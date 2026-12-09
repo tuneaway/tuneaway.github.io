@@ -15,12 +15,12 @@ Répondre **en français, en notes courtes**, sans jargon. Être franc quand une
 
 ## Branches et publication — LE SITE EN LIGNE NE DOIT JAMAIS CASSER
 - `sources` : le code (on pousse ici). `main` : site GitHub Pages. `site-v18` : l'ancienne v18 complète, gardée en secours.
-- **Depuis le 30/11/2026, la racine (https://taoclogne-oss.github.io/vinyle/) sert la nouvelle version** (bascule faite ; les anciens app.js / style.css de la v18 sont restés, inoffensifs).
-- Chaque push sur `sources` : `.github/workflows/verifier.yml` vérifie puis publie dans `main/next/` → https://taoclogne-oss.github.io/vinyle/next/ (version de test). Tao teste là d'abord.
+- **Depuis le 09/12/2026 : nouvelle adresse https://tuneaway.github.io/** (organisation GitHub gratuite « tuneaway » de Tao, dépôt `tuneaway/tuneaway.github.io` = remote `origin` ; l'ancien dépôt taoclogne-oss/vinyle = remote `ancien`). L'ancienne adresse taoclogne-oss.github.io/vinyle/ renvoie vers la nouvelle avec `tools/demenagement/` (index.html + sw.js qui se retire) ; elle emporte les clés ph17: du téléphone dans le lien (`#ph17move=`), rangées par `src/app/move-in.ts` (importé EN PREMIER par main.ts, seulement si on arrive de l'ancienne adresse et sans écraser une collection). Relais Discogs : accepte les deux adresses.
+- Chaque push sur `sources` : `.github/workflows/verifier.yml` vérifie puis publie dans `main/next/` → https://tuneaway.github.io/next/ (version de test). Tao teste là d'abord.
 - **Mettre à jour le site principal** (seulement avec l'accord de Tao, après test sur /next/) : `bash tools/publier-racine.sh "message"` (Git Bash, depuis `phono`). Puis vérifier la racine en ligne (index → assets/index-*.js, sw.js contient « phono-b| », manifest « Tuneaway »).
 - Retour arrière d'urgence : remettre à la racine de `main` les fichiers de la branche `site-v18` (ou republier un commit précédent de `sources`).
 - Pas de force-push ni de suppression sans l'accord de Tao.
-- Données : même origine pour /vinyle/ et /vinyle/next/ (localStorage partagé dans Safari) ; l'app installée sur l'écran d'accueil a son propre stockage. Le service worker de la racine remplace phono-v18 et garde les pochettes (test sw.test.ts).
+- Données : même origine pour / et /next/ (localStorage partagé dans Safari) ; l'app installée sur l'écran d'accueil a son propre stockage. Le service worker de la racine remplace phono-v18 et garde les pochettes (test sw.test.ts).
 
 ## Contraintes absolues
 - Clés localStorage **`ph17:` jamais renommées** (données à conserver). Les caches ont d'autres préfixes (ph17ad2:, ph17dp:…).
@@ -126,6 +126,6 @@ Prompt « 5 évolutions » (03/12/2026) : lot 1 (Écouter en entier, pressages, 
 
 ### Captcha Turnstile + mot de passe 8 (06/12)
 - Mot de passe : 8 minimum dans l'appli ET dans Supabase (réglé par Tao).
-- `src/features/account/captcha.ts` : Cloudflare Turnstile, clé du site publique `TURNSTILE_KEY` (0x4AAAAAAGijUUklsevKJi53, nom d'hôte taoclogne-oss.github.io) ; clé de test 1x00000000000000000000AA hors github.io ; script chargé seulement à l'ouverture du formulaire ; « interaction-only ».
+- `src/features/account/captcha.ts` : Cloudflare Turnstile, clé du site publique `TURNSTILE_KEY` (0x4AAAAAAGijUUklsevKJi53, noms d'hôte taoclogne-oss.github.io + tuneaway.github.io à déclarer chez Cloudflare) ; clé de test 1x00000000000000000000AA hors github.io ; script chargé seulement à l'ouverture du formulaire ; « interaction-only ».
 - Jeton passé à `signUp(…, captchaToken)` / `signIn(…, captchaToken)` ; erreur captcha_failed → message clair. La clé SECRÈTE est seulement dans Supabase (Authentification › Protection contre les attaques), jamais dans le code.
 - Ordre impératif : code publié sur le site principal AVANT d'allumer le captcha dans Supabase.
