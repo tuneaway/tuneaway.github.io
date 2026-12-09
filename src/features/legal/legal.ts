@@ -4,7 +4,7 @@
    · Pas de bandeau cookies : seul le stockage nécessaire au service est utilisé, aucun pistage.
    · Âge minimum 15 ans pour créer un compte (majorité numérique en France).
    · Avis masqué après signalements : l'auteur le voit et peut contester (DSA art. 16-17).
-   · CONTACT : vide tant que l'adresse e-mail du projet n'existe pas (créée avec le nom définitif).
+   · CONTACT : adresse e-mail du projet (créée par Tao le 09/12/2026), jamais son adresse personnelle.
    ===================================================================== */
 import "./legal.css";
 import {el, btn, openSheet} from "../../core/dom";
@@ -14,7 +14,7 @@ import {anyAffiliate, supportUrl} from "../money/money";
 /** version des textes acceptés à l'inscription (gardée dans le compte) */
 export const LEGAL_VERSION = "2026-12-06";
 /** adresse de contact publique du projet (jamais l'adresse personnelle de l'éditeur) */
-export const CONTACT = "";
+export const CONTACT = "tuneaway.app@gmail.com";
 
 export type LegalPage = "mentions" | "privacy" | "terms";
 type Block = [string, string];

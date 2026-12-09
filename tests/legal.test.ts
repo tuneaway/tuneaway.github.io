@@ -29,7 +29,8 @@ describe("pages légales", () => {
     expect(s).toContain("l'éditeur garde l'anonymat");
     expect(s).toContain("GitHub, Inc.");
     expect(s).toContain("Union européenne");
-    expect(s).not.toMatch(/@gmail|taoclogne/i);
+    expect(s.replace(/tuneaway.app@gmail.com/g, "")).not.toMatch(/@gmail|taoclogne/i);   // seule l'adresse du projet
+    expect(s).toContain("tuneaway.app@gmail.com");
     expect(lg.CONTACT).not.toMatch(/taoclogne/i);
   });
 
