@@ -149,6 +149,8 @@ export function closeSheet() {
   const f = sheetClose; sheetClose = null; if (f) f();
 }
 export const sheetIsOpen = () => $("sheet").classList.contains("on");
+/* clavier (ordinateur) : Échap referme la fiche ouverte */
+if (typeof document !== "undefined") document.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && document.getElementById("sheet")?.classList.contains("on")) closeSheet(); });
 
 /** titre de section (numéro + titre + compteur) */
 export function sec(num: string | null, title: string, count?: number | string | null) {

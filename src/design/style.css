@@ -262,9 +262,13 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 @media (max-height:720px){
   .vhead{padding-top:calc(var(--st) + 12px)}.vhead h1{font-size:var(--fs-xl)}
 }
+/* ---------- ordinateur, tablette : une colonne lisible au centre (680 px), bandeaux orange et barres sur toute la largeur ;
+   l'Atlas (globe plein écran) n'est pas touché. 100vw = largeur de l'app (la page elle-même ne défile pas). ---------- */
 @media (min-width:700px){
-  .view>*{max-width:640px;margin-left:auto;margin-right:auto}
-  #v-atlas>*,#v-bac>*{max-width:none}
+  .view:not(#v-atlas){--gut:max(0px,calc((100vw - 680px) / 2));padding-left:var(--gut);padding-right:var(--gut)}
+  .view:not(#v-atlas)>.vhead{margin-left:calc(-1 * var(--gut));margin-right:calc(-1 * var(--gut));padding-left:calc(var(--gut) + 20px);padding-right:calc(var(--gut) + 20px)}
+  #tabs{padding-left:max(0px,calc((100vw - 680px) / 2));padding-right:max(0px,calc((100vw - 680px) / 2))}
+  #v-atlas .a-dock{left:50%;right:auto;width:min(680px,calc(100% - 28px));transform:translateX(-50%)}
   #sheet{left:50%;right:auto;width:600px;transform:translate(-50%,104%)}#sheet.on{transform:translate(-50%,0)}
   .grid3{grid-template-columns:repeat(4,1fr)}
   .grid3>:nth-child(3n){border-right:1px solid var(--line)}.grid3>:nth-child(4n){border-right:0}
