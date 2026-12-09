@@ -243,6 +243,8 @@ describe("compte : les écrans", () => {
     expect(chk.getAttribute("role")).toBe("checkbox"); expect(chk.getAttribute("aria-checked")).toBe("false");
     chk.click(); expect(chk.getAttribute("aria-checked")).toBe("true");
     form.requestSubmit();
+    await vi.waitFor(() => expect(txt(document.querySelector(".welcome"))).toContain("sur ton ordinateur"));   // ordinateur : installation proposée
+    button(document.querySelector<HTMLElement>(".welcome")!, "Plus tard").click();
     await vi.waitFor(() => expect(document.querySelector(".welcome")).toBeNull());
     expect(db.users.size).toBe(1);
     expect(st.ONB.seen).toBe(true);

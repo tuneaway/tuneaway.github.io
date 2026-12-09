@@ -14,7 +14,7 @@ import {SCENES10} from "../discovery/curation";
 import {WORLD} from "../../data/mondial";
 import {t as T, nb, getLang, setLang} from "../../i18n/i18n";
 import {langPicker} from "../../i18n/lang-picker";
-import {canOfferInstall, installView} from "./install";
+import {canOfferInstall, installView, onComputer} from "./install";
 import {startTour} from "./tour";
 import {accountReady, accountUser, settle} from "../account/account";
 import {authForm} from "../account/ui-account";
@@ -66,13 +66,14 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
     foot(btn("big ghost", T("Retour"), () => { page = "hello"; draw(); }));
   };
   const install = () => {
-    head(T("Écran d'accueil"), T("Installer Tuneaway"));
-    w.append(el("p", "w-q", nb(T("Tu veux installer Tuneaway sur ton écran d'accueil comme une vraie application ?"))),
-      el("p", "w-sub", T("Plein écran, une icône à toi, et l'app s'ouvre d'un geste. Gratuit, sans App Store.")));
+    const pc = onComputer();
+    head(pc ? T("Ordinateur") : T("Écran d'accueil"), T("Installer Tuneaway"));
+    w.append(el("p", "w-q", nb(pc ? T("Tu veux installer Tuneaway sur ton ordinateur comme un vrai logiciel ?") : T("Tu veux installer Tuneaway sur ton écran d'accueil comme une vraie application ?"))),
+      el("p", "w-sub", pc ? T("Sa propre fenêtre, une icône dans le menu Démarrer ou le Dock. Gratuit.") : T("Plein écran, une icône à toi, et l'app s'ouvre d'un geste. Gratuit, sans App Store.")));
     foot(btn("big cop", T("Voir le tuto d'installation"), () => { saveOnb({install: "tuto"}); page = "tuto"; draw(); }), btn("big ghost", T("Plus tard"), later));
   };
   const tuto = () => {
-    head(T("Écran d'accueil"), T("Installer Tuneaway"));
+    head(onComputer() ? T("Ordinateur") : T("Écran d'accueil"), T("Installer Tuneaway"));
     w.appendChild(installView({onDone: () => finish()}));
     foot(btn("big cop", T("C'est fait"), () => finish()), btn("big ghost", T("Plus tard"), later));
   };

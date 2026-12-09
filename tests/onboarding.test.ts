@@ -63,6 +63,37 @@ describe("installation sur l'écran d'accueil", () => {
     expect(inst.BRANDS.map(b => b.id)).toEqual(["apple", "samsung", "xiaomi", "oppo", "vivo", "other"]);
   });
 
+  it("ordinateur : Edge (« Application disponible »), Chrome (icône de la barre d'adresse), Safari (« Ajouter au Dock »), Firefox → Edge ou Chrome", async () => {
+    const {inst} = await fresh();
+    expect(inst.browserOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Edg/131.0")).toBe("edge");
+    expect(inst.browserOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")).toBe("chrome");
+    expect(inst.browserOf("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15")).toBe("safari");
+    expect(inst.browserOf("Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0")).toBe("pcother");
+    expect(inst.installSteps("edge")[0].text).toMatch(/« Application disponible »/);
+    expect(inst.installSteps("chrome")[0].text).toMatch(/barre d'adresse/);
+    expect(inst.installSteps("safari")[1].text).toMatch(/« Ajouter au Dock »/);
+    expect(inst.installSteps("pcother")[1].text).toMatch(/Edge.*Chrome/);
+    for (const b of ["edge", "chrome", "safari", "pcother"] as const) expect(inst.installSteps(b)).toHaveLength(3);
+  });
+
+  it("le tuto sur ordinateur : « Quel navigateur utilises-tu ? » (4 choix, le sien repéré), et l'on peut passer aux téléphones", async () => {
+    const {inst} = await fresh();
+    phone("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Edg/131.0");
+    expect(inst.canOfferInstall()).toBe(true);
+    inst.openInstall();
+    const sh = document.getElementById("sheetin")!;
+    expect(sheetText()).toContain("Quel navigateur utilises-tu ?");
+    expect(sh.querySelectorAll(".inst-brand")).toHaveLength(4);
+    expect(sh.querySelector(".inst-brand.here")!.getAttribute("data-b")).toBe("edge");
+    expect(sh.querySelector(".inst-brand.here small")!.textContent).toBe("C'est ton navigateur");
+    sh.querySelector<HTMLButtonElement>('.inst-brand[data-b="edge"]')!.click();
+    expect(sh.querySelector(".inst-cur")!.textContent).toBe("Microsoft Edge");
+    expect(sh.querySelector(".inst-steps")!.textContent).toMatch(/Application disponible/);
+    button(sh, "Changer").click();
+    button(sh, "Tu es sur téléphone ?").click();
+    expect(sh.querySelectorAll(".inst-brand")).toHaveLength(6);
+  });
+
   it("app déjà ouverte depuis l'écran d'accueil : rien à proposer, le tuto le dit", async () => {
     const {inst} = await fresh();
     phone(IPHONE);
@@ -122,7 +153,9 @@ describe("écran d'accueil (premier lancement)", () => {
     expect(txt(w)).toContain("10 scènes signées");
     expect(document.getElementById("tabs")!.inert).toBe(true);               // l'app dessous est hors d'atteinte
     expect(txt(w)).not.toMatch(/Créer un compte|Se connecter/);        // le compte arrive au lot 4
-    button(w, "Commencer").click();                                           // ordinateur : pas de proposition d'installation
+    button(w, "Commencer").click();
+    expect(txt(w)).toContain("Tu veux installer Tuneaway sur ton ordinateur comme un vrai logiciel ?");   // ordinateur : proposé aussi
+    button(w, "Plus tard").click();
     await vi.advanceTimersByTimeAsync(300);
     expect(onb()).toMatchObject({seen: true});
     expect(localStorage.getItem("ph17:lang")).toBe('"fr"');
@@ -148,6 +181,8 @@ describe("écran d'accueil (premier lancement)", () => {
     expect(w.querySelector(".lang.on")!.getAttribute("lang")).toBe("en");
     expect(localStorage.getItem("ph17:lang")).toBe('"en"');
     button(w, "Get started").click();
+    expect(txt(w)).toContain("Want to install Tuneaway on your computer like real software?");
+    button(w, "Later").click();
     await vi.waitFor(() => expect(document.querySelector(".welcome")).toBeNull(), {timeout: 2000});
     expect(onb()).toMatchObject({seen: true});
     expect(localStorage.getItem("ph17:lang")).toBe('"en"');

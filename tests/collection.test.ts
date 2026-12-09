@@ -146,10 +146,10 @@ describe("écran Collection", () => {
     ui.showColl("set");
     expect([...V.querySelectorAll(".sec h2")].slice(0, 3).map(h => h.textContent)).toEqual(["Langue", "Prise en main", "Platine"]);
     const rows = [...V.querySelectorAll(".srow")];
-    const inst = rows.find(r => r.querySelector("b")!.textContent === "Installer l'app sur l'écran d'accueil")!;
+    const inst = rows.find(r => r.querySelector("b")!.textContent === "Installer l'app sur l'ordinateur")!;   // les tests tournent « sur ordinateur »
     inst.querySelector<HTMLButtonElement>("button")!.click();
     expect(document.getElementById("sheetin")!.textContent).toContain("Installer Tuneaway");
-    expect(document.querySelectorAll("#sheetin .inst-brand")).toHaveLength(6);   // d'abord « Quel téléphone as-tu ? »
+    expect(document.querySelectorAll("#sheetin .inst-brand")).toHaveLength(4);   // d'abord « Quel navigateur utilises-tu ? »
     document.querySelector<HTMLButtonElement>("#sheetin .inst-brand")!.click();
     expect(document.querySelectorAll("#sheetin .inst-steps li")).toHaveLength(3);
     const tour = await import("../src/features/onboarding/tour");

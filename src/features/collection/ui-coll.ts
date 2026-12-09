@@ -27,7 +27,7 @@ import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, countryName, fmtDate, locale} from "../../i18n/i18n";
 import {langPicker} from "../../i18n/lang-picker";
-import {isStandalone, openInstall} from "../onboarding/install";
+import {isStandalone, openInstall, onComputer} from "../onboarding/install";
 import {startTour} from "../onboarding/tour";
 import {accountReady, accountUser, onAccount} from "../account/account";
 import {drawAccount} from "../account/ui-account";
@@ -337,8 +337,9 @@ function drawSet(b: HTMLElement) {
   b.appendChild(langPicker());
   /* prise en main : installer l'app, relancer la visite guidée */
   b.appendChild(sec("", T("Prise en main")));
-  if (isStandalone()) { const ok = el("i", "srow-ok"); ok.innerHTML = ICON.check; ok.setAttribute("role", "img"); ok.setAttribute("aria-label", T("Installée")); row(T("Installer l'app sur l'écran d'accueil"), T("C'est fait : Tuneaway s'ouvre depuis ton écran d'accueil."), ok); }
-  else row(T("Installer l'app sur l'écran d'accueil"), T("Plein écran, comme une vraie application."), btn("pill", T("Voir le tuto"), () => openInstall()));
+  const pcI = onComputer(), instT = pcI ? T("Installer l'app sur l'ordinateur") : T("Installer l'app sur l'écran d'accueil");
+  if (isStandalone()) { const ok = el("i", "srow-ok"); ok.innerHTML = ICON.check; ok.setAttribute("role", "img"); ok.setAttribute("aria-label", T("Installée")); row(instT, pcI ? T("C'est fait : Tuneaway s'ouvre dans sa propre fenêtre.") : T("C'est fait : Tuneaway s'ouvre depuis ton écran d'accueil."), ok); }
+  else row(instT, pcI ? T("Sa propre fenêtre, comme un vrai logiciel.") : T("Plein écran, comme une vraie application."), btn("pill", T("Voir le tuto"), () => openInstall()));
   row(T("Relancer la visite guidée"), T("Les écrans de Tuneaway en une minute, sur la vraie interface."), btn("pill ghost", T("Lancer"), () => startTour()));
   b.appendChild(sec("", T("Platine")));
   const th = el("div", "ttthemes"), cur = ttTheme(SET.ttTheme);

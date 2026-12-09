@@ -35,6 +35,9 @@
 .inst-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 10px;border-bottom:1px solid var(--line)}
 .inst-cur{font-weight:650;font-size:var(--fs-md)}
 .inst-change{min-height:44px;padding:0;border:0;background:none;color:var(--cop2);font-size:var(--fs-meta);text-decoration:underline;touch-action:manipulation}
+.inst-brand.here{border-color:var(--cop)}
+.inst-brand.here small{color:var(--cop2)}
+.inst-switch{display:block;margin:10px 0 0}
 .inst-tip{margin:14px 0 0;font-size:var(--fs-meta);line-height:1.45;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){.inst-brand{transition:none}.inst-brand:active{transform:none}}
 .inst-steps{list-style:none}
