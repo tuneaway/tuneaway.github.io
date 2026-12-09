@@ -88,7 +88,8 @@ export function turntable(al: Album | null, theme: TurntableTheme = "graphite", 
   const flip = w.querySelector<HTMLElement>(".rg-flip")!;
   flip.addEventListener("animationend", () => flip.classList.remove("flipping"));
   const lab = w.querySelector<HTMLElement>(".rg-label")!;
-  if (al && al.cover) lab.style.backgroundImage = `url("${al.cover}")`; else { lab.classList.add("blank"); lab.appendChild(el("span", "", "Tuneaway")); }
+  /* sans pochette : macaron sombre ; le mot Tuneaway seulement si un disque tourne (pour voir la rotation), jamais sur la platine vide */
+  if (al && al.cover) lab.style.backgroundImage = `url("${al.cover}")`; else { lab.classList.add("blank"); if (al) lab.appendChild(el("span", "", "Tuneaway")); }
   /* vraies commandes, posées sur le dessin (zones tactiles généreuses) */
   const hit = (cls: string, label: string, fn: () => void) => { const h = el("button", "tt-hit " + cls); h.type = "button"; h.setAttribute("aria-label", label); h.addEventListener("click", fn); w.appendChild(h); return h; };
   hit("ss", T("Démarrer / arrêter la lecture"), () => { if (opts.onStartStop) opts.onStartStop(); else toast(T("Pose d'abord un disque : ouvre le Bac ou l'Atlas")); });

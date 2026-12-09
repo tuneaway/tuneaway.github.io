@@ -237,7 +237,7 @@ describe("textes de la Platine", () => {
     const {V} = await freshDeck();
     (V.querySelector(".rega .tt-hit.ss") as HTMLButtonElement).click();
     expect(document.getElementById("toast")!.textContent).toMatch(/Pose d'abord un disque/);
-    expect(V.querySelector(".rg-label.blank")!.textContent).toBe("Tuneaway");
+    expect(V.querySelector(".rg-label.blank")!.textContent).toBe("");   // platine vide : pas de nom écrit au milieu
   });
 
   it("le bras avance dans la face : repos 5°, début 31°, fin 45°", async () => {
