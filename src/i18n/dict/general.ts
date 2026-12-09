@@ -82,6 +82,7 @@ export const GENERAL: Dict = {
   "Genre, ville, pays, artiste…": ["Genre, city, country, artist…", "Género, ciudad, país, artista…", "Genre, Stadt, Land, Künstler…", "Genere, città, paese, artista…", "ジャンル、都市、国、アーティスト…"],
   "Toutes familles": ["All families", "Todas las familias", "Alle Familien", "Tutte le famiglie", "すべての系統"],
   "Aucun genre trouvé.": ["No genre found.", "No se encontró ningún género.", "Kein Genre gefunden.", "Nessun genere trovato.", "ジャンルが見つかりません。"],
+  "{n} genres": ["{n} genres", "{n} géneros", "{n} Genres", "{n} generi", "{n} ジャンル"],
   "Sélection Tuneaway · albums de référence, puis tout le catalogue": ["Tuneaway Selection · essential albums, then the whole catalogue", "Selección Tuneaway · álbumes de referencia, luego todo el catálogo", "Tuneaway-Auswahl · Referenzalben, dann der ganze Katalog", "Selezione Tuneaway · album di riferimento, poi tutto il catalogo", "Tuneawayセレクション · 定番アルバム、そしてカタログ全体へ"],
   "déjà proposé": ["already suggested", "ya propuesto", "schon vorgeschlagen", "già proposto", "提案済み"],
   "Pas encore trouvé en écoute · cherche-le en vinyle": ["Not available to listen to yet · look for it on vinyl", "Aún no disponible para escuchar · búscalo en vinilo", "Noch nicht zum Anhören gefunden · such es auf Vinyl", "Non ancora disponibile all'ascolto · cercalo in vinile", "まだ試聴できません · レコードで探してみよう"],

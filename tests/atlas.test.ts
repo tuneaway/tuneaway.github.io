@@ -164,6 +164,8 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     expect(atlas.searchGenres("barcelone").some(h => h.nom === "Rumba catalane")).toBe(true);
     expect(atlas.searchGenres("orhan gencebay").some(h => h.nom === "Arabesk")).toBe(true);
     expect(atlas.searchGenres("kizomba", "rock")).toEqual([]);                  // filtre de famille
+    const W = (await import("../src/data/mondial")).WORLD;
+    expect(atlas.searchGenres("").length).toBe(W.length + 10);                  // « Toutes familles » : TOUS les genres (+ les 10 scènes), sans plafond
   });
 
   it("la loupe ouvre la recherche ; choisir un genre fait voler le globe puis ouvre sa fiche", async () => {

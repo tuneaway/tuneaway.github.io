@@ -38,7 +38,7 @@ const cn = (c: string) => countryName(c, COUNTRY_NAME[c] || c);
 /* ---------- recherche (pure : testée) ---------- */
 export interface SearchHit { kind: "scene" | "world"; id: string; nom: string; sub: string; acc: string; fam: string | null }
 /** cherche un genre par son nom, sa ville, son pays, son ADN musical ou ses artistes fondateurs (sans accents ni majuscules) */
-export function searchGenres(q: string, fam: string | null = null, max = 40): SearchHit[] {
+export function searchGenres(q: string, fam: string | null = null, max = Infinity): SearchHit[] {
   const k = ukey(q), hits: (SearchHit & {score: number})[] = [];
   const score = (name: string, extra: string[]) => { const n = ukey(name); if (!k) return 1; if (n.startsWith(k)) return 3; if (n.includes(k)) return 2; return extra.some(x => ukey(x).includes(k)) ? 1 : 0; };
   if (!fam) for (const sc of SCENES10) { const s = score(sc.nom, [sc.lieu, COUNTRY_NAME[sc.pays] || "", cn(sc.pays)]); if (s) hits.push({kind: "scene", id: sc.id, nom: sc.nom, sub: T("Scène signée · {0} · {1}", {0: sc.lieu.split(" · ")[0], 1: sc.annees.replace(/\s/g, "")}), acc: sc.acc, fam: null, score: s + 1}); }
@@ -273,7 +273,7 @@ function searchSheet() {
   const inp = el("input", "gs-in"); inp.type = "search"; inp.placeholder = T("Genre, ville, pays, artiste…"); inp.enterKeyHint = "search"; inp.autocapitalize = "none"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("aria-label", T("Chercher un genre"));
   root.appendChild(inp);
   const fams = el("div", "sc-decs gs-fams"); root.appendChild(fams);
-  const res = el("div", "gs-res"); root.appendChild(res);
+  const count = el("div", "kick gs-count"), res = el("div", "gs-res"); root.append(count, res);
   const drawFams = () => {
     fams.textContent = "";
     [null, ...FAMILIES.map(f => f[0])].forEach(id => {
@@ -284,7 +284,9 @@ function searchSheet() {
   const draw = () => {
     res.textContent = "";
     const hits = searchGenres(inp.value, famPick());
+    count.textContent = hits.length ? T("{n} genres", {n: hits.length}) : "";
     if (!hits.length) { res.appendChild(el("p", "empty sm", T("Aucun genre trouvé."))); return; }
+    const frag = document.createDocumentFragment();
     hits.forEach(h => {
       const r = btn("gs-row", null); r.style.setProperty("--a", h.acc);
       r.append(el("i", h.kind === "scene" ? "gs-dot sig" : "gs-dot"), (() => { const d = el("div"); d.append(el("b", "", h.nom), el("span", "", h.sub)); return d; })());
@@ -293,8 +295,9 @@ function searchSheet() {
         if (h.kind === "scene") setTimeout(() => openScene(h.id), 280);
         else G?.focusWorld(h.id, {k: 3.6, dy: Math.round(innerHeight * .27), done: () => openWorld(h.id)});
       });
-      res.appendChild(r);
+      frag.appendChild(r);
     });
+    res.appendChild(frag);
   };
   inp.addEventListener("input", draw);
   drawFams(); draw();
