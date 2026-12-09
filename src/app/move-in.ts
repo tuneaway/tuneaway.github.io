@@ -51,6 +51,5 @@ export const MOVING = !!m;
 if (m) {
   const ok = document.referrer.startsWith(OLD_ORIGIN + "/") && !hasLocal();
   const done = () => { history.replaceState(null, "", location.pathname + location.search + withoutMove(location.hash)); location.reload(); };
-  document.body.textContent = "Tuneaway…";
   (ok ? decodeMove(m[1], m[2]).then(j => { applyMove(j); }) : Promise.resolve()).catch(() => { /* données illisibles : on démarre à vide */ }).then(done);
 }
