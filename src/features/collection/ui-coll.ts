@@ -19,8 +19,7 @@ import {COUNTRIES} from "../../data/countries";
 import {worldById, familyOf} from "../../data/mondial";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
 import {setCrackle} from "../platine/player";
-import {turntable, applyFinish} from "../platine/turntable";
-import {TT_MATS, colorsFor, fixLook, ttLook, swatchFill, finishThumb, type Look} from "../platine/finish";
+import {finishPicker} from "../platine/finish-panel";
 import {openPressage} from "../platine/vinyl-panel";
 import {drawHearts} from "../hearts/ui-hearts";
 import {myProgress, XP_RULES, GRADES} from "./progress";
@@ -70,33 +69,6 @@ export function showColl(t?: string) {
   const body = el("div", "cbody"); view.appendChild(body);
   if (tab === "bib") drawBib(body); else if (tab === "crates") drawCrates(body); else if (tab === "pass") drawPass(body); else drawSet(body);
   view.scrollTop = st0;
-}
-
-/* ---------- finition de la platine : matériau puis couleur, avec un aperçu (Collection › Réglages › Platine) ---------- */
-function finishPicker(): HTMLElement {
-  const box = el("div", "ttfinish"), look = ttLook(SET);
-  const prev = el("div", "ttprev"); prev.setAttribute("aria-hidden", "true"); prev.appendChild(turntable(null, look)); box.appendChild(prev);
-  const set = (l: Look) => {
-    SET.ttColor = l.color; SET.ttMat = l.mat; saveSet();
-    document.querySelectorAll<HTMLElement>(".rega").forEach(r => applyFinish(r, l));
-    showColl();
-    const m = TT_MATS.find(x => x[0] === l.mat)!, c = colorsFor(l.mat).find(x => x[0] === l.color)!;
-    toast(T("Finition : {0}, {1}", {0: T(m[1]), 1: T(c[1])}));
-  };
-  const chip = (l: Look, name: string, on: boolean, pick: () => void) => {
-    const t = btn("ttth" + (on ? " on" : ""), null, pick); t.setAttribute("aria-pressed", String(on));
-    const sw = el("i", "ttsw"); sw.dataset.mat = l.mat; sw.style.setProperty("--c", swatchFill(l));
-    const img = finishThumb(l); if (img) sw.style.backgroundImage = `url("${img}")`;
-    t.append(sw, el("span", "", T(name))); return t;
-  };
-  const row = (label: string, kids: HTMLElement[]) => {
-    box.appendChild(el("p", "ttlab", T(label)));
-    const r = el("div", "ttthemes"); r.setAttribute("role", "group"); r.setAttribute("aria-label", T(label)); r.append(...kids); box.appendChild(r);
-  };
-  row(tk("Matériau"), TT_MATS.map(([m, name]) => { const l = fixLook(m === "bois" && look.mat !== "bois" ? "noyer" : look.color, m); return chip(l, name, m === look.mat, () => set(l)); }));
-  row(tk("Couleur"), colorsFor(look.mat).map(([c, name]) => chip({color: c, mat: look.mat}, name, c === look.color, () => set({color: c, mat: look.mat}))));
-  if (look.mat === "bois") box.appendChild(el("p", "ttnote", T("Le bois prend la couleur choisie comme une teinture ; « Noyer », c'est le bois naturel.")));
-  return box;
 }
 
 /* ---------- profil : photo, pseudo, statut, grade, XP, variété ---------- */
@@ -370,7 +342,7 @@ function drawSet(b: HTMLElement) {
   else row(instT, pcI ? T("Sa propre fenêtre, comme un vrai logiciel.") : T("Plein écran, comme une vraie application."), btn("pill", T("Voir le tuto"), () => openInstall()));
   row(T("Relancer la visite guidée"), T("Les écrans de Tuneaway en une minute, sur la vraie interface."), btn("pill ghost", T("Lancer"), () => startTour()));
   b.appendChild(sec("", T("Platine")));
-  b.appendChild(finishPicker());
+  b.appendChild(finishPicker({preview: true, toast: true}));
   row(T("Pressage du vinyle"), T("Noir, couleur, cristal, marbré ou splatter : à voir en direct sur la platine."), btn("pill", T("Régler"), () => { NAV.go("deck"); openPressage(); }));
   row(T("Craquement du vinyle"), T("Un léger souffle superposé, jamais mélangé au son."), sw(!!SET.crackle, v => { SET.crackle = v; saveSet(); (setCrackle as (v: boolean) => void)(v); }));
   b.appendChild(sec("", T("Découverte")));

@@ -44,6 +44,8 @@ export const PLATINE: Dict = {
   "Laqué": ["Gloss", "Lacado", "Lackiert", "Laccato", "光沢"],
   "Aluminium": ["Aluminium", "Aluminio", "Aluminium", "Alluminio", "アルミ"],
   "Acrylique": ["Acrylic", "Acrílico", "Acryl", "Acrilico", "アクリル"],
+  "Finition de la platine": ["Turntable finish", "Acabado del tocadiscos", "Plattenspieler-Finish", "Finitura del giradischi", "プレーヤーの仕上げ"],
+  "Couleur et matériau": ["Colour and material", "Color y material", "Farbe und Material", "Colore e materiale", "色と素材"],
   "Matériau": ["Material", "Material", "Material", "Materiale", "素材"],
   "Finition : {0}, {1}": ["Finish: {0}, {1}", "Acabado: {0}, {1}", "Finish: {0}, {1}", "Finitura: {0}, {1}", "仕上げ：{0}・{1}"],
   "Le bois prend la couleur choisie comme une teinture ; « Noyer », c'est le bois naturel.": ["Wood takes the chosen colour like a stain; “Walnut” is natural wood.", "La madera toma el color elegido como un tinte; «Nogal» es la madera natural.", "Das Holz nimmt die gewählte Farbe wie eine Beize an; „Nussbaum“ ist naturbelassenes Holz.", "Il legno prende il colore scelto come una tinta; «Noce» è il legno naturale.", "木材は選んだ色に染まります。「ウォールナット」は天然木です。"],

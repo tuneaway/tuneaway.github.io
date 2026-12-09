@@ -9,6 +9,7 @@ import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState} from "..
 import {P, on, toggle, next, prev, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, ARM_SWING_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
+import {openFinish} from "./finish-panel";
 import {SET, saveSet, isHeart, toggleHeart, onChange} from "../../core/store";
 import {keepBtn, crateSheet} from "../../shared/ui-common";
 import {dayCard} from "../bac/ui-day";
@@ -99,8 +100,10 @@ function header(sub: string) {
   t.append(el("div", "kick", sub), el("h1", "", T("Platine")));
   /* « Pressage » : la matière du disque, réglée en direct (on remonte pour voir la platine au-dessus du tiroir) */
   const vy = svgBtn("ib dk-press", ICON.vinyl, T("Pressage du vinyle"), () => openPressage());
+  /* « Finition » : couleur + matériau de la platine, réglés en direct de la même façon */
+  const fin = svgBtn("ib dk-finish", ICON.deck, T("Finition de la platine"), () => openFinish());
   const x = svgBtn("ib", ICON.down, T("Réduire"), () => NAV.go(NAV.back || "atlas"));
-  const acts = el("div", "dk-acts"); acts.append(vy, x); h.append(t, acts); return h;
+  const acts = el("div", "dk-acts"); acts.append(vy, fin, x); h.append(t, acts); return h;
 }
 /** « Écouter en entier » : le morceau en cours (ou le disque) sur Deezer, Spotify, Apple Music ou YouTube Music */
 function listenBtn(al: Album) {

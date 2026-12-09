@@ -275,6 +275,28 @@ describe("textes de la Platine", () => {
     open.mockRestore();
   });
 
+  it("« Finition » : à côté du pressage, un tiroir change la platine en direct (matériau puis couleur) et la garde", async () => {
+    const {pl, V} = await freshDeck();
+    await pl.load(FOR_YOU);
+    const btn = V.querySelector<HTMLButtonElement>(".dk-finish")!;
+    expect(btn.getAttribute("aria-label")).toBe("Finition de la platine");
+    expect(btn.previousElementSibling!.classList.contains("dk-press")).toBe(true);             // juste à côté du pressage
+    btn.click();
+    const sh = document.getElementById("sheet")!;
+    expect(sh.classList.contains("on")).toBe(true);
+    expect(document.getElementById("scrim")!.classList.contains("clear")).toBe(true);         // pas de voile : on voit la platine
+    expect(sh.querySelector(".ttprev")).toBeNull();                                            // pas d'aperçu : la vraie platine est au-dessus
+    const rows = () => [...sh.querySelectorAll(".ttthemes")];
+    [...rows()[0].querySelectorAll<HTMLButtonElement>(".ttth")].find(b => b.textContent === "Bois")!.click();
+    const deck = V.querySelector<HTMLElement>(".rega")!;
+    expect(deck.dataset.mat).toBe("bois"); expect(deck.dataset.color).toBe("noyer");
+    [...rows()[1].querySelectorAll<HTMLButtonElement>(".ttth")].find(b => b.textContent === "Rouge")!.click();
+    expect(deck.dataset.color).toBe("rouge");
+    expect(rows()[1].querySelector(".ttth.on span")!.textContent).toBe("Rouge");
+    const st = await import("../src/core/store");
+    expect(st.SET.ttMat).toBe("bois"); expect(st.SET.ttColor).toBe("rouge");
+  });
+
   it("« Pressage » : le tiroir change la matière du disque en direct et la garde (ph17:vinyl-style)", async () => {
     const {pl, V} = await freshDeck();
     await pl.load(FOR_YOU);

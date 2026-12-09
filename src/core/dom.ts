@@ -31,6 +31,7 @@ export const ICON = {
   bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   share: '<svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8"/></svg>',
   ext: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',
+  deck: '<svg viewBox="0 0 24 24"><path d="M3 4h18v16H3z"/><circle cx="10.5" cy="12" r="5"/><circle cx="10.5" cy="12" r=".9" fill="currentColor" stroke="none"/><path d="M18 6.5v7.5l-3 2.5"/></svg>',
   vinyl: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.2"/></svg>',
   far: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0"/><path d="M12 3c-2.6 3.2-2.6 14.8 0 18M3.5 12h17"/><path d="m15.5 8.5 4-4M16 4.5h3.5V8"/></svg>',
   plane: '<svg viewBox="0 0 24 24"><path d="M10.5 21l1.5-1 1.5 1v-2.2l-1-.8V13l7.5 3v-2l-7.5-5V4.5a1 1 0 0 0-2 0V9L3 14v2l7.5-3v5l-1 .8z"/></svg>',
