@@ -99,7 +99,7 @@ html[data-pal=galerie] #v-atlas{--bg:#09090B;--card:#131316;--card2:#1A1A1F;--ca
 html[data-pal=galerie] body[data-view=atlas] #tabs{--bg:#09090B;--ink:#F4F4F5;--mut:#8A8A93;--line:#262626}
 
 /* =====================================================================
-   FINITIONS DE LA PLATINE DJ (métal brossé) — graphite par défaut ; bois, noir, blanc, rouge.
+   PLATINE DJ : valeurs par défaut des --tt-* (la finition couleur + matériau les remplace : platine/finish.ts).
    Les reliefs (ombres, reflets) sont permis ici : la platine est un objet, pas l'interface.
    ===================================================================== */
 .rega{
@@ -108,7 +108,3 @@ html[data-pal=galerie] body[data-view=atlas] #tabs{--bg:#09090B;--ink:#F4F4F5;--
   --tt-base:#16171a;--tt-ring:rgba(255,255,255,.16);--tt-metal:#c9c9ce;--tt-arm:#dcdce0;--tt-armshadow:rgba(0,0,0,.45);--tt-accent:var(--cop);--tt-ink:rgba(244,244,245,.55);
   --tt-key:#2a2b2f;--tt-keytop:#323338;--tt-slot:#060607;--tt-screw:#8d8d93;
   --tt-led:var(--cop)}           /* voyants « en marche », lampe stroboscopique */
-.rega[data-theme=blanc]{--tt-plinth:#e9e8e4;--tt-top1:rgba(255,255,255,.55);--tt-top2:rgba(0,0,0,.06);--tt-edge:rgba(0,0,0,.1);--tt-base:#d3d1cc;--tt-ring:rgba(0,0,0,.14);--tt-metal:#3a3b3f;--tt-arm:#4a4b50;--tt-ink:rgba(30,30,32,.6);--tt-shadow:rgba(0,0,0,.4);--tt-key:#cfcdc8;--tt-keytop:#dad8d3;--tt-screw:#77767a}
-.rega[data-theme=bois]{--tt-plinth:#6e4529;--tt-top1:rgba(255,226,190,.12);--tt-top2:rgba(40,18,6,.25);--tt-edge:rgba(255,220,180,.18);--tt-base:#4a2c19;--tt-ring:rgba(255,226,190,.2);--tt-ink:rgba(255,236,214,.65);--tt-key:#3d2414;--tt-keytop:#4a2d1a}
-.rega[data-theme=noir]{--tt-plinth:#0d0e10;--tt-top1:rgba(255,255,255,.035);--tt-edge:rgba(255,255,255,.08);--tt-base:#08090a;--tt-metal:#9c9a95;--tt-arm:#b9b6b0;--tt-key:#17181b;--tt-keytop:#1d1e21}
-.rega[data-theme=rouge]{--tt-plinth:#a8241c;--tt-top1:rgba(255,255,255,.12);--tt-top2:rgba(0,0,0,.2);--tt-edge:rgba(255,255,255,.16);--tt-base:#7d1a14;--tt-ring:rgba(255,255,255,.2);--tt-ink:rgba(255,235,225,.62);--tt-key:#7a1913;--tt-keytop:#8a1d16;--tt-led:#FFD2C2}

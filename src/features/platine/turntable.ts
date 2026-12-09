@@ -2,18 +2,28 @@
    PLATINE DJ à entraînement direct (vue de dessus, en SVG) — dessin Tuneaway, aucune marque réelle.
    Châssis en métal brossé, plateau à points stroboscopiques, bras en S avec contrepoids,
    START/STOP, sélecteurs 33/45, fader de pitch gradué (décor : on ne modifie jamais le son des extraits).
-   Couleurs pilotées par les tokens --tt-* (tokens.css) : thème via data-theme="graphite|bois|blanc|noir|rouge".
+   Finition = couleur + matériau (finish.ts) : variables --tt-* posées sur .rega, data-color / data-mat,
+   texture du socle (bois, aluminium brossé, mat) dans <image class="tt-tex">, reflets du laqué / de l'acrylique en SVG.
    Bras : axe (300,62) ; repos 5°, début du sillon 31°, fin de face 45° (variable CSS --arm).
    Gabarit 360×280 inchangé : le disque (.rg-flip) et la géométrie du bras restent valables.
    ===================================================================== */
 import {el, toast} from "../../core/dom";
 import type {Album} from "../../core/types";
-import {t as T, tk} from "../../i18n/i18n";
+import {t as T} from "../../i18n/i18n";
+import {DEFAULT_LOOK, TEXTURED, finishVars, finishTexture, readyTexture, type Look} from "./finish";
 
-export type TurntableTheme = "graphite" | "bois" | "blanc" | "noir" | "rouge";
-/** finitions proposées dans Collection › Réglages : [id, nom] */
-export const TT_THEMES: [TurntableTheme, string][] = [["graphite", tk("Graphite")], ["bois", tk("Bois")], ["noir", tk("Noir")], ["blanc", tk("Blanc")], ["rouge", tk("Rouge")]];
-export const ttTheme = (v: unknown): TurntableTheme => (TT_THEMES.some(x => x[0] === v) ? v : "graphite") as TurntableTheme;
+/** pose une finition sur une platine déjà dessinée (variables, reflets, texture du socle) */
+export function applyFinish(w: HTMLElement, l: Look) {
+  w.dataset.color = l.color; w.dataset.mat = l.mat;
+  const v = finishVars(l); for (const k in v) w.style.setProperty(k, v[k]);
+  const img = w.querySelector<SVGImageElement>(".tt-tex"); if (!img) return;
+  const key = l.mat + "|" + l.color; img.dataset.k = key;
+  if (!TEXTURED.has(l.mat)) { img.classList.remove("on"); img.removeAttribute("href"); return; }
+  const ready = readyTexture(l);
+  if (ready) { img.setAttribute("href", ready); img.classList.add("on"); return; }
+  img.classList.remove("on");
+  void finishTexture(l).then(url => { if (!url || img.dataset.k !== key) return; img.setAttribute("href", url); requestAnimationFrame(() => img.classList.add("on")); });
+}
 export const ARM = {rest: 5, start: 31, sweep: 14} as const;
 
 /** angle du bras : au repos, ou posé et avançant dans la face (prog de 0 à 1) */
@@ -34,14 +44,25 @@ let uid = 0;
 /** graduations du fader de pitch : 17 traits de +8 à −8 */
 const ticks = () => Array.from({length: 17}, (_, k) => { const y = 152 + k * 6.6, long = k % 4 === 0; return `<path class="tt-grad" d="M${long ? 324 : 327} ${y.toFixed(1)}h${long ? 8 : 5}"/>`; }).join("");
 
-export function turntable(al: Album | null, theme: TurntableTheme = "graphite", opts: {onStartStop?: () => void} = {}) {
-  const w = el("div", "rega"); w.dataset.theme = theme; w.dataset.speed = String(speed);
+export function turntable(al: Album | null, look: Look = DEFAULT_LOOK, opts: {onStartStop?: () => void} = {}) {
+  const w = el("div", "rega"); w.dataset.speed = String(speed);
   const b = "ttb" + (++uid);
   w.innerHTML = `<svg class="rg-base" viewBox="0 0 360 280" aria-hidden="true">
-<defs><pattern id="${b}" width="360" height="1.6" patternUnits="userSpaceOnUse"><rect width="360" height=".55" fill="#fff" opacity=".045"/></pattern></defs>
+<defs><clipPath id="${b}c"><rect x="2" y="2" width="356" height="272" rx="8"/></clipPath>
+<linearGradient id="${b}g" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".42" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+<linearGradient id="${b}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="${b}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+<linearGradient id="${b}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient>
+<linearGradient id="${b}e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".35" stop-color="#fff" stop-opacity=".16"/><stop offset=".7" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient></defs>
 <rect class="tt-shadow" x="6" y="10" width="350" height="268" rx="9"/>
+<g class="tt-inner"><rect x="12" y="15" width="340" height="255" rx="6" fill="none" stroke="#fff" stroke-opacity=".16"/><g fill="#fff" fill-opacity=".1" stroke="#fff" stroke-opacity=".24"><circle cx="26" cy="28" r="11"/><circle cx="336" cy="28" r="11"/><circle cx="26" cy="250" r="11"/><circle cx="336" cy="250" r="11"/></g><path d="M300 62C318 90 330 120 333 150M60 240C90 236 110 236 128 230" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="2"/><rect x="246" y="224" width="58" height="36" rx="2" fill="#fff" fill-opacity=".05" stroke="#fff" stroke-opacity=".13"/></g>
 <rect class="tt-plinth" x="2" y="2" width="356" height="272" rx="8"/>
-<rect x="2" y="2" width="356" height="272" rx="8" fill="url(#${b})"/>
+<image class="tt-tex" x="2" y="2" width="356" height="272" preserveAspectRatio="none" clip-path="url(#${b}c)"/>
+<g class="tt-fx tt-fx-mat"><rect x="2" y="2" width="356" height="272" rx="8" fill="url(#${b}m)"/></g>
+<g class="tt-fx tt-fx-laque" clip-path="url(#${b}c)"><rect x="2" y="2" width="356" height="272" fill="url(#${b}g)"/><path d="M40 2H118L46 274H-32z" fill="url(#${b}r)"/><path d="M150 2H172L100 274H78z" fill="url(#${b}r)" opacity=".55"/><rect x="3" y="3" width="354" height="270" rx="7" fill="none" stroke="#fff" stroke-opacity=".24"/></g>
+<g class="tt-fx tt-fx-bois" clip-path="url(#${b}c)"><rect x="2" y="2" width="356" height="272" fill="url(#${b}s)"/><rect x="3" y="3" width="354" height="270" rx="7" fill="none" stroke="#ffeedd" stroke-opacity=".14"/></g>
+<g class="tt-fx tt-fx-alu"><rect x="3.2" y="3.2" width="353.6" height="269.6" rx="6.8" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width=".8"/></g>
+<g class="tt-fx tt-fx-acryl" clip-path="url(#${b}c)"><rect x="9" y="12" width="346" height="258" rx="6" fill="#fff" fill-opacity=".045" stroke="#fff" stroke-opacity=".12"/><path d="M60 2H130L58 274H-12z" fill="url(#${b}r)"/><path d="M176 2H190L118 274H104z" fill="url(#${b}r)" opacity=".6"/><rect x="6.5" y="6.5" width="347" height="263" rx="5" fill="none" stroke="#fff" stroke-opacity=".24"/><rect x="3" y="3" width="354" height="270" rx="7.2" fill="none" stroke="url(#${b}e)" stroke-width="2.4"/></g>
 <rect class="tt-top" x="2" y="2" width="356" height="272" rx="8"/>
 <rect class="tt-edge" x="2.5" y="2.5" width="355" height="271" rx="7.5"/>
 <g class="tt-screw"><circle cx="8" cy="8" r="2.4"/><circle cx="352" cy="8" r="2.4"/><circle cx="8" cy="268" r="2.4"/><circle cx="352" cy="268" r="2.4"/></g>
@@ -84,6 +105,7 @@ export function turntable(al: Album | null, theme: TurntableTheme = "graphite", 
 <g transform="translate(300 232) rotate(-14)"><path class="tt-shell" d="M-6 -9h12l1 17h-14z"/><rect class="tt-cart" x="-4" y="-3" width="8" height="9" rx="1"/><path class="tt-lift" d="M-7 -5 h-8"/></g>
 </g>
 </g></svg>`;
+  applyFinish(w, look);
   /* « retourner le disque » : l'animation joue une fois puis s'efface, la rotation n'est jamais bloquée */
   const flip = w.querySelector<HTMLElement>(".rg-flip")!;
   flip.addEventListener("animationend", () => flip.classList.remove("flipping"));

@@ -5,12 +5,19 @@
 #v-deck{background:var(--bg)}
 .dk-head{padding-bottom:6px}
 .dk-stage{position:relative;margin:4px 14px 0}
-/* platine : thèmes par variables (graphite par défaut, blanc / noir / rouge prêts) → tokens.css */
+/* platine : finition par variables --tt-* (valeurs par défaut dans tokens.css, finition posée par finish.ts) */
 .rega{position:relative;width:100%;aspect-ratio:360/280;--arm:5deg}
 .rega>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .tt-shadow{fill:var(--tt-shadow);filter:blur(6px)}
 .tt-plinth{fill:var(--tt-plinth)}
 .tt-top{fill:var(--tt-top1);opacity:.6}
+/* finition : texture du socle (bois, aluminium brossé, mat) en fondu une fois prête ; reflets propres à chaque matériau */
+.tt-tex{opacity:0;transition:opacity .25s var(--ease-out)}
+.tt-tex.on{opacity:1}
+.tt-fx,.tt-inner{display:none}
+.rega[data-mat=acryl] .tt-inner{display:inline}   /* plexiglas : on voit les pieds et la plaque du dessous à travers */
+.rega[data-mat=mat] .tt-fx-mat,.rega[data-mat=laque] .tt-fx-laque,.rega[data-mat=bois] .tt-fx-bois,.rega[data-mat=alu] .tt-fx-alu,.rega[data-mat=acryl] .tt-fx-acryl{display:inline}
+@media (prefers-reduced-motion:reduce){.tt-tex{transition:none}}
 .tt-edge{fill:none;stroke:var(--tt-edge);stroke-width:1}
 .tt-platter{fill:var(--tt-platter)}
 .tt-rim{fill:none;stroke:var(--tt-rim);stroke-width:1}

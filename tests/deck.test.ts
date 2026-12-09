@@ -62,7 +62,8 @@ describe("écran Platine", () => {
     expect(V.querySelectorAll(".trk").length).toBe(3);
     expect(text(V, ".dk-ctx")).toBe("Pourquoi ce disque : Sélection City Pop");
     expect(text(V, ".dk-msg")).toBe("Touche lecture : le disque tourne, le bras se pose, la musique part.");
-    expect(V.querySelector(".rega")!.getAttribute("data-theme")).toBe("graphite");
+    expect(V.querySelector(".rega")!.getAttribute("data-mat")).toBe("mat");                     // finition par défaut : mat noir
+    expect(V.querySelector(".rega")!.getAttribute("data-color")).toBe("noir");
   });
 
   it("commandes sous le pouce : ❤ · ⏮ · ⏯ · ⏭ · 🔖 ; « Mettre de côté » n'est plus à côté du titre", async () => {

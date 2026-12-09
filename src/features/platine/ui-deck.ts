@@ -15,7 +15,8 @@ import {dayCard} from "../bac/ui-day";
 import {SC} from "../discovery/curation";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
-import {turntable, armAngle, ttTheme} from "./turntable";
+import {turntable, armAngle} from "./turntable";
+import {ttLook} from "./finish";
 import {linerSheet} from "./liner-sheet";
 import {pickForReview} from "../community/ui-community";
 import {t as T, tk, tn} from "../../i18n/i18n";
@@ -132,7 +133,7 @@ function render() {
   const al = P.al;
   if (!al) {
     V.appendChild(header(T("Aucun disque")));
-    const st = el("div", "dk-stage idle"); st.appendChild(turntable(null, ttTheme(SET.ttTheme))); V.appendChild(st);
+    const st = el("div", "dk-stage idle"); st.appendChild(turntable(null, ttLook(SET))); V.appendChild(st);
     /* message + les deux chemins (bac, atlas) groupés sous le message, puis le disque du jour */
     const ways = el("div", "deck-ways");
     ways.append(btn("pill ghost", T("Ouvrir le Bac"), () => NAV.go("bac")), btn("pill ghost", T("Ouvrir l'Atlas"), () => NAV.go("atlas")));
@@ -142,7 +143,7 @@ function render() {
   const sc = al.sc ? SC.get(al.sc) : null;
   V.style.setProperty("--a", (sc && sc.acc) || "var(--cop)");
   R.head = header(T("Face {0}", {0: sideL(P)})); V.appendChild(R.head);
-  const stage = el("div", "dk-stage"); R.deck = turntable(al, ttTheme(SET.ttTheme), {onStartStop: () => toggle()}); stage.appendChild(R.deck);
+  const stage = el("div", "dk-stage"); R.deck = turntable(al, ttLook(SET), {onStartStop: () => toggle()}); stage.appendChild(R.deck);
   R.flip = el("div", "flipcard"); const fl = btn("big cop", null, () => { if (P.state === "flip") toggle(); }); fl.innerHTML = ICON.flip + "<span>" + T("Retourner le disque") + "</span>";
   R.flipT = el("b", "", ""); R.flip.append(R.flipT, fl); stage.appendChild(R.flip);
   V.appendChild(stage);

@@ -151,7 +151,6 @@ export const COLLECTION: Dict = {
   "Les disques chargent encore…": ["The records are still loading…", "Los discos aún se están cargando…", "Die Platten laden noch…", "I dischi si stanno ancora caricando…", "レコードを読み込み中…"],
   /* réglages */
   "Langue": ["Language", "Idioma", "Sprache", "Lingua", "言語"],
-  "Finition « {0} »": ["“{0}” finish", "Acabado «{0}»", "Ausführung „{0}“", "Finitura «{0}»", "仕上げ「{0}」"],
   "Pressage du vinyle": ["Vinyl pressing", "Prensado del vinilo", "Vinyl-Pressung", "Stampa del vinile", "レコードのプレス"],
   "Noir, couleur, cristal, marbré ou splatter : à voir en direct sur la platine.": ["Black, colour, crystal, marbled or splatter: see it live on the turntable.", "Negro, color, cristal, marmolado o splatter: míralo en directo en el tocadiscos.", "Schwarz, Farbe, Kristall, marmoriert oder Splatter: live auf dem Plattenspieler zu sehen.", "Nero, colore, cristallo, marmorizzato o splatter: da vedere dal vivo sul giradischi.", "ブラック、カラー、クリスタル、マーブル、スプラッター：プレーヤーでその場で確認できます。"],
   "Régler": ["Adjust", "Ajustar", "Einstellen", "Regola", "調整"],
