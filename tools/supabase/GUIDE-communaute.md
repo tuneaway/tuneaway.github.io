@@ -37,3 +37,8 @@ Dis-moi « c'est fait » (ou envoie une capture si un message rouge apparaît).
 - Photos de profil : 300 Ko maximum, images seulement, un fichier par compte, signalables.
 - « Supprimer mon compte » efface aussi le profil public et les avis.
 - Aucune clé secrète, aucun pistage.
+
+## Cœurs sur les avis (09/12/2026)
+« ♥ » sur un avis public = « j'ai aimé ton avis » (l'auteur voit le nombre) ; « ⊕ » = ajouter le son à mes coups de cœur (sur le téléphone, rien dans la base).
+1. **SQL Editor** → « + New query » → colle **tout** `tools/supabase/coeurs.sql` → **Run** (« Success »).
+Tant que ce n'est pas fait, les cœurs n'apparaissent simplement pas (rien ne casse).

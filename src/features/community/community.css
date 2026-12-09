@@ -35,7 +35,12 @@
 .cm-tr{font:500 var(--fs-meta) var(--mono);color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
 .cm-fine{font-size:var(--fs-xs);color:var(--mut2)}
 .cm-acts{display:flex;gap:2px;margin:-4px -6px -6px}
-.cm-acts .hb.heart.on svg{fill:var(--heart);stroke:var(--heart)}
+.cm-acts .hb.fav.on svg{stroke:var(--cop)}
+.cm-acts .hb.like{width:auto;min-width:38px;padding:0 8px;display:inline-flex;align-items:center;gap:5px}
+.cm-acts .hb.like[hidden]{display:none}
+.cm-acts .hb.like.on svg{fill:var(--heart);stroke:var(--heart)}
+.cm-likes{font:500 var(--fs-meta)/1 var(--mono);color:var(--mut)}
+.cm-acts .hb.like.on .cm-likes{color:var(--heart)}
 .cm-sec{margin:14px 0 4px;font:500 var(--fs-meta) var(--mono);text-transform:uppercase;color:var(--mut);letter-spacing:.08em}
 .cm-edit .cm-disc{margin-top:10px}
 .cm-big{display:flex;align-items:baseline;justify-content:center;gap:4px;margin-top:16px}

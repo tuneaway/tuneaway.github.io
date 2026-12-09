@@ -33,6 +33,27 @@ beforeEach(async () => {
 });
 const svc = () => import("../src/features/community/public");
 
+describe("cœurs sur les avis", () => {
+  it("les cartes affichées ensemble = UNE requête ; nombre et « mon cœur » ; donner puis retirer", async () => {
+    acc.user = {id: ME, email: ""};
+    const R1 = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa", R2 = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
+    route = c => c.url.includes("/pub_likes?select") ? [200, [{review_id: R1, user_id: BEA}, {review_id: R1, user_id: ME}]] : [201, undefined];
+    const S = await svc();
+    const [a, b] = await Promise.all([S.likesOf(R1), S.likesOf(R2)]);
+    expect(calls.filter(c => c.url.includes("pub_likes?select"))).toHaveLength(1);
+    expect(a).toEqual({n: 2, mine: true}); expect(b).toEqual({n: 0, mine: false});
+    expect(await S.setLike(R2, true)).toEqual({n: 1, mine: true});
+    const post = calls[calls.length - 1]; expect(post.method).toBe("POST"); expect(post.body).toEqual({review_id: R2, user_id: ME});
+    expect(await S.setLike(R1, false)).toEqual({n: 1, mine: false});
+    expect(calls[calls.length - 1].method).toBe("DELETE"); expect(calls[calls.length - 1].url).toContain("user_id=eq." + ME);
+  });
+  it("table pas encore créée : pas de cœur, rien ne casse", async () => {
+    route = c => c.url.includes("pub_likes") ? [404, {code: "42P01", message: "relation does not exist"}] : [200, []];
+    const S = await svc();
+    expect(await S.likesOf("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")).toBeNull();
+  });
+});
+
 describe("Communauté publique : le service", () => {
   it("lire le fil sans compte : clé publique seulement, avis masqués exclus, aucune bibliothèque chargée", async () => {
     const S = await svc();
@@ -156,6 +177,21 @@ describe("Communauté publique : l'écran", () => {
     button(card, "Plus d'options").click();
     button(sheet(), "Signaler l'avis").click();
     expect(sheet().textContent).toContain("Un compte Tuneaway est nécessaire");              // signaler = compte
+  });
+
+  it("carte du fil : ⊕ ajoute le son à MES coups de cœur ; ♥ (avec le nombre) dit « j'ai aimé ton avis » ; sans compte → se connecter", async () => {
+    const RID = "cccccccc-cccc-cccc-cccc-cccccccccccc";
+    route = c => c.url.includes("pub_reviews") ? [200, [rev(RID, BEA, "Bea")]] : c.url.includes("pub_likes?select") ? [200, [{review_id: RID, user_id: "x"}]] : [200, []];
+    const {V, st} = await screen();
+    await tick(); await tick(); await tick();
+    const card = V.querySelector(".cm-card")!;
+    const fav = card.querySelector<HTMLButtonElement>(".hb.fav")!, like = card.querySelector<HTMLButtonElement>(".hb.like")!;
+    expect(fav.getAttribute("aria-label")).toBe("Ajouter à mes coups de cœur");
+    expect(like.hidden).toBe(false); expect(like.querySelector(".cm-likes")!.textContent).toBe("1");
+    fav.click();
+    expect(st.hearts().length).toBe(1); expect(fav.classList.contains("on")).toBe(true);
+    like.click();
+    expect(sheet().textContent).toContain("Connecte-toi pour donner un cœur");
   });
 
   it("fil vide ou hors ligne : un message clair, jamais de faux avis", async () => {

@@ -15,7 +15,7 @@ import {myProgress} from "../collection/progress";
 import {P, current} from "../platine/player";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
-import {pubReady, myId, unpublishId, type PubReview} from "./public";
+import {pubReady, myId, unpublishId, likesOf, setLike, type PubReview, type Likes} from "./public";
 import {publicFeed, meRow, pubAvatar, openProfile, moreSheet, publishFlow, unpublishFlow, localOf, needLogin, invalidateFeed} from "./ui-public";
 import {accountUser} from "../account/account";
 import {t as T, tk, lbl, locale, fmtNum} from "../../i18n/i18n";
@@ -94,8 +94,17 @@ export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = 
   const acts = el("div", "cm-acts");
   const al = (): Album => (r.al as Album) || {t: r.t, a: r.a, year: r.y, cover: r.cover};
   acts.appendChild(svgBtn("hb play", ICON.play, T("Écouter sur la platine"), () => listen(r)));
-  const hb = svgBtn("hb heart" + (isHeart(al(), null) ? " on" : ""), ICON.heart, T("Coup de cœur (album)"), () => { const on = toggleHeart(al(), null); hb.classList.toggle("on", on); toast(on ? T("Ajouté à tes coups de cœur") : T("Retiré de tes coups de cœur")); });
-  acts.append(hb, svgBtn("hb", ICON.bag, T("Fiche vinyle (Shop)"), () => { closeSheet(); NAV.shop(al()); }));
+  /* ⊕ : ajouter le son à MES coups de cœur (sur mon téléphone) */
+  const fav0 = isHeart(al(), null);
+  const hb = svgBtn("hb fav" + (fav0 ? " on" : ""), fav0 ? ICON.addcOn : ICON.addc, fav0 ? T("Retirer de mes coups de cœur") : T("Ajouter à mes coups de cœur"), () => {
+    const on = toggleHeart(al(), null); hb.classList.toggle("on", on); hb.innerHTML = on ? ICON.addcOn : ICON.addc;
+    hb.setAttribute("aria-label", on ? T("Retirer de mes coups de cœur") : T("Ajouter à mes coups de cœur"));
+    toast(on ? T("Ajouté à tes coups de cœur") : T("Retiré de tes coups de cœur"));
+  });
+  acts.appendChild(hb);
+  /* ♥ : « j'ai aimé ton avis » — seulement sur les avis publics ; la personne voit le nombre de cœurs reçus */
+  if (pb && !pb.hidden) acts.appendChild(likeBtn(pb, me));
+  acts.append(svgBtn("hb", ICON.bag, T("Fiche vinyle (Shop)"), () => { closeSheet(); NAV.shop(al()); }));
   if (pb) {
     if (me) acts.append(svgBtn("hb", ICON.notes, T("Modifier mon avis"), () => { const loc = localOf(pb); reviewEditor(loc && loc.al ? loc.al as Album : al(), r.tr); }),
       svgBtn("hb", ICON.x, T("Retirer de la Communauté"), async () => {
@@ -111,6 +120,27 @@ export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = 
   } else acts.appendChild(svgBtn("hb", ICON.x, T("Retirer de mon fil"), () => { removeReceived(r.id); toast(T("Avis retiré de ton fil")); }));
   c.appendChild(acts);
   return c;
+}
+/** le cœur d'un avis public (caché tant que le nombre n'est pas arrivé, ou si la table n'existe pas encore) */
+function likeBtn(pb: PubReview, me: boolean): HTMLElement {
+  const b = btn("hb like" + (me ? " own" : ""), null), n = el("span", "cm-likes");
+  b.innerHTML = ICON.heart; b.appendChild(n); b.hidden = true;
+  let L: Likes = {n: 0, mine: false}, busy = false;
+  const paint = () => {
+    b.classList.toggle("on", L.mine); n.textContent = L.n ? fmtNum(L.n) : "";
+    b.setAttribute("aria-label", me ? T("Cœurs reçus : {0}", {0: L.n}) : L.mine ? T("Retirer mon cœur ({0})", {0: L.n}) : T("J'aime cet avis ({0})", {0: L.n}));
+    b.setAttribute("aria-pressed", String(L.mine));
+  };
+  b.addEventListener("click", async () => {
+    if (me) { toast(L.n ? T("Ton avis a reçu {0} cœur(s).", {0: L.n}) : T("Les cœurs que les autres donnent à ton avis s'affichent ici.")); return; }
+    if (!accountUser()) { needLogin(T("Connecte-toi pour donner un cœur à cet avis.")); return; }
+    if (busy) return; busy = true;
+    const was = L; L = {n: Math.max(0, L.n + (L.mine ? -1 : 1)), mine: !L.mine}; paint();   // tout de suite, sans attendre la base
+    try { L = await setLike(pb.id, L.mine); } catch (e) { L = was; toast((e as Error).message); }
+    busy = false; paint();
+  });
+  void likesOf(pb.id).then(x => { if (!x) return; L = x; b.hidden = false; paint(); });
+  return b;
 }
 /** supprimer mon avis : s'il est publié, il est d'abord retiré de la Communauté */
 async function removeMine(r: Review) {

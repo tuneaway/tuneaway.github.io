@@ -10,7 +10,7 @@ import {accountUser} from "../account/account";
 import {t as T, tk, tn} from "../../i18n/i18n";
 import {feed, getProfile, reviewsOf, myProfile, knownProfile, saveMyProfile, setMyPhoto, publish, unpublish, report, block, unblock, myBlocks,
   isAdmin, modQueue, modSetHidden, modDelete, avatarUrl, asReview, pseudoError, myId, itemKey, PAGE, PSEUDO_MAX,
-  type PubReview, type PubProfile, type Reason, type ModItem} from "./public";
+  clearLikes, type PubReview, type PubProfile, type Reason, type ModItem} from "./public";
 import {reviewCard, myBy} from "./ui-community";
 
 /* chargés à la demande : l'écran Communauté reste léger */
@@ -44,7 +44,7 @@ let redraw: () => void = () => {};
 export function publicFeed(box: HTMLElement, again: () => void) {
   redraw = again;
   const uid = myId();
-  if (!F || F.uid !== uid || (!F.busy && Date.now() - F.at > 120e3)) { F = {items: [], more: false, at: Date.now(), uid, err: null, busy: true}; void load(F, false); }
+  if (!F || F.uid !== uid || (!F.busy && Date.now() - F.at > 120e3)) { clearLikes(); F = {items: [], more: false, at: Date.now(), uid, err: null, busy: true}; void load(F, false); }
   const f = F;
   if (f.busy && !f.items.length) { box.appendChild(el("p", "cm-wait", T("Chargement du fil…"))); return; }
   if (f.err && !f.items.length) {

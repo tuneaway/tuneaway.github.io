@@ -215,3 +215,35 @@ export const modDelete = (target: string) => call<void>("/rest/v1/rpc/mod_delete
 
 /** pour les tests */
 export function _resetPublic() { mine = null; admin = null; }
+
+/* ---------- cœurs sur les avis (« j'ai aimé ton avis » ; table pub_likes, tools/supabase/coeurs.sql) ----------
+   Les cartes affichées en même temps sont regroupées en UNE requête. Si la table n'existe pas encore : pas de cœur, rien ne casse. */
+export interface Likes { n: number; mine: boolean }
+const LK = new Map<string, Likes>();
+let batch: {ids: string[]; done: Promise<void>} | null = null, likesOff = false;
+export const clearLikes = () => { LK.clear(); likesOff = false; };
+export function likesOf(id: string): Promise<Likes | null> {
+  const c = LK.get(id); if (c) return Promise.resolve(c);
+  if (likesOff || !/^[0-9a-f-]{36}$/i.test(id)) return Promise.resolve(null);
+  if (!batch) { const b: {ids: string[]; done: Promise<void>} = {ids: [], done: Promise.resolve()}; b.done = Promise.resolve().then(() => fetchLikes(b)); batch = b; }
+  const b = batch; if (!b.ids.includes(id)) b.ids.push(id);
+  return b.done.then(() => LK.get(id) || null);
+}
+async function fetchLikes(b: {ids: string[]}) {
+  if (batch === b) batch = null;
+  try {
+    const rows = await call<{review_id: string; user_id: string}[]>("/rest/v1/pub_likes?select=review_id,user_id&review_id=in.(" + b.ids.join(",") + ")");
+    const me = myId();
+    b.ids.forEach(i => LK.set(i, {n: 0, mine: false}));
+    (rows || []).forEach(r => { const x = LK.get(r.review_id); if (!x) return; x.n++; if (me && r.user_id === me) x.mine = true; });
+  } catch (e) { if (e instanceof PubError && e.status !== 0) likesOff = true; }
+}
+/** donner (on = vrai) ou retirer son cœur ; renvoie le nouvel état */
+export async function setLike(id: string, on: boolean): Promise<Likes> {
+  const me = myId(); if (!me) throw new PubError(T("Connecte-toi pour continuer."), "auth", 401);
+  const cur = LK.get(id) || {n: 0, mine: false};
+  if (on && !cur.mine) await call("/rest/v1/pub_likes", {method: "POST", auth: true, body: {review_id: id, user_id: me}, prefer: "return=minimal"});
+  if (!on && cur.mine) await call("/rest/v1/pub_likes?review_id=eq." + q(id) + "&user_id=eq." + q(me), {method: "DELETE", auth: true});
+  const next = {n: Math.max(0, cur.n + (on === cur.mine ? 0 : on ? 1 : -1)), mine: on};
+  LK.set(id, next); return next;
+}

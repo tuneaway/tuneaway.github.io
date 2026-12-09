@@ -38,8 +38,29 @@ beforeAll(async () => {
   await db.exec(SQL("communaute.sql"));
   await db.exec(SQL("communaute.sql")); /* se relance sans danger */
   await db.exec(SQL("discogs.sql")); await db.exec(SQL("discogs.sql"));
+  await db.exec(SQL("coeurs.sql")); await db.exec(SQL("coeurs.sql"));   /* cœurs sur les avis, se relance sans danger */
   for (const [u, p] of [[A, "Tao"], [B, "Bea"], [C, "Cleo"], [D, "Dani"], [M, "Modo"]]) await as(u, "insert into public.pub_profiles (pseudo) values ($1)", [p]);
 }, 60000);
+
+describe("Cœurs sur les avis (coeurs.sql)", () => {
+  it("un cœur par personne et par avis, visible par tous ; on ne retire que le sien ; pas sur son propre avis ni sur un avis masqué", async () => {
+    const [r] = await review(D, "lk1");
+    await as(B, "insert into public.pub_likes (review_id) values ($1)", [r.id]);
+    await fails(as(B, "insert into public.pub_likes (review_id) values ($1)", [r.id]), /unique|duplicate/i);
+    await as(C, "insert into public.pub_likes (review_id) values ($1)", [r.id]);
+    expect((await as(null, "select user_id from public.pub_likes where review_id = $1", [r.id])).length).toBe(2);
+    await fails(as(D, "insert into public.pub_likes (review_id) values ($1)", [r.id]));                  // son propre avis
+    await fails(as(null, "insert into public.pub_likes (review_id, user_id) values ($1, $2)", [r.id, A]));   // sans compte
+    await fails(as(A, "insert into public.pub_likes (review_id, user_id) values ($1, $2)", [r.id, B]));      // au nom d'un autre
+    expect((await as(A, "delete from public.pub_likes where review_id = $1 returning user_id", [r.id])).length).toBe(0);
+    expect((await as(B, "delete from public.pub_likes where review_id = $1 returning user_id", [r.id])).length).toBe(1);
+    await as(M, "update public.pub_reviews set hidden = true where id = $1", [r.id]).catch(() => null);
+    await db.query("update public.pub_reviews set hidden = true where id = $1", [r.id]);
+    await fails(as(A, "insert into public.pub_likes (review_id) values ($1)", [r.id]));                     // avis masqué
+    await db.query("delete from public.pub_reviews where id = $1", [r.id]);
+    expect((await db.query("select * from public.pub_likes where review_id = $1", [r.id])).rows.length).toBe(0);   // effacés avec l'avis
+  });
+});
 
 describe("Communauté publique : règles de la base (communaute.sql)", () => {
   it("pseudo unique (sans tenir compte des majuscules) et propre", async () => {
