@@ -18,7 +18,7 @@ describe("liens de bacs (#bac=…)", () => {
   it("aller-retour : accents, japonais, emoji", async () => {
     const st = await freshStore();
     const link = st.crateLink({name: "Été à Shibuya ☀️", by: "Tao", items: [{a: "小沢健二", t: "Life", year: 1994}, {a: "Björk", t: "Début", y0: 1993}]});
-    expect(link.startsWith("https://taoclogne-oss.github.io/vinyle/#bac=")).toBe(true);
+    expect(link.startsWith("https://tuneaway.github.io/#bac=")).toBe(true);
     const back = st.readCrateLink(new URL(link).hash)!;
     expect(back.name).toBe("Été à Shibuya ☀️");
     expect(back.items.map(x => [x.a, x.t, x.year])).toEqual([["小沢健二", "Life", 1994], ["Björk", "Début", 1993]]);

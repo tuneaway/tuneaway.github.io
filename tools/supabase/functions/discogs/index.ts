@@ -1,6 +1,6 @@
 /* =====================================================================
-   PHØNO — relais Discogs (fonction Supabase, déployée sous le nom « clever-api »)
-   Depuis décembre 2026, Discogs refuse toute requête sans clé. La clé de l'appli PHØNO
+   Tuneaway — relais Discogs (fonction Supabase, déployée sous le nom « clever-api »)
+   Depuis décembre 2026, Discogs refuse toute requête sans clé. La clé de l'appli Tuneaway
    reste ICI, côté serveur : DISCOGS_KEY et DISCOGS_SECRET sont rangées dans Supabase
    (Edge Functions → Secrets), jamais dans le code du site ni dans la conversation.
 
@@ -8,22 +8,22 @@
       Petite mémoire (prix 30 min, le reste 6 h) pour ménager la limite Discogs (60 / minute).
       Adresse : …/functions/v1/clever-api?p=<chemin Discogs encodé>
    2) Liaison du compte Discogs de la personne (OAuth 1.0a, signature HMAC-SHA1) :
-      …/oauth/start?n=<code>&back=<site>  → Discogs demande « autoriser PHØNO ? »
+      …/oauth/start?n=<code>&back=<site>  → Discogs demande « autoriser Tuneaway ? »
       …/oauth/callback                      → jeton rangé quelques minutes dans la table dgs_pending
       …/oauth/claim?n=<code>                → l'appli récupère son « pass » (une seule fois)
       Le pass est le jeton Discogs CHIFFRÉ (AES-GCM, clé tirée de DISCOGS_SECRET) : le téléphone
       le garde mais ne peut rien en faire seul ; le relais le déchiffre et signe chaque demande.
    3) Demandes au nom de la personne (en-tête x-dgs = le pass) : sa collection, sa wantlist,
       ajouter un disque à sa collection ou à sa wantlist, fiches d'édition. Seulement SON compte.
-   Seulement depuis le site PHØNO (et l'ordinateur de travail : localhost).
+   Seulement depuis le site Tuneaway (et l'ordinateur de travail : localhost).
    « Verify JWT » doit être DÉSACTIVÉ pour cette fonction (les visiteurs sans compte s'en servent aussi).
    ===================================================================== */
 
 const PATHS = [/^releases\/\d+$/, /^masters\/\d+\/versions$/, /^marketplace\/stats\/\d+$/, /^database\/search$/];
-const ORIGIN = /^(https:\/\/taoclogne-oss\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
-const SITE = "https://taoclogne-oss.github.io";
-const HOME = SITE + "/vinyle/";
-const UA = "PHONO/1.0 +https://taoclogne-oss.github.io/vinyle/";
+const ORIGIN = /^(https:\/\/(tuneaway|taoclogne-oss)\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;   // nouvelle adresse + ancienne (déménagement du 09/12)
+const SITE = "https://tuneaway.github.io";
+const HOME = SITE + "/";
+const UA = "Tuneaway/1.0 +https://tuneaway.github.io/";
 const API = "https://api.discogs.com/";
 const MAX_MEMO = 400;
 const PENDING_MIN = 15;
@@ -96,7 +96,7 @@ function selfUrl(env: Env, url: URL) {
   const name = i > 0 ? parts[i - 1] : parts[parts.length - 1];
   return (env.sbUrl || url.origin).replace(/\/$/, "") + "/functions/v1/" + name;
 }
-/** retour vers le site PHØNO seulement (jamais ailleurs) */
+/** retour vers le site Tuneaway seulement (jamais ailleurs) */
 function safeBack(b: string | null) {
   try { const u = new URL(b || ""); return ORIGIN.test(u.origin) ? u.origin + u.pathname : HOME; } catch (e) { return HOME; }
 }

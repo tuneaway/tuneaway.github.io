@@ -37,7 +37,7 @@ describe("relais Discogs (fonction Supabase)", () => {
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.discogs.com/releases/9");
     expect((init.headers as Record<string, string>).Authorization).toBe("Discogs key=K, secret=S");
-    expect((init.headers as Record<string, string>)["User-Agent"]).toMatch(/^PHONO\//);
+    expect((init.headers as Record<string, string>)["User-Agent"]).toMatch(/^Tuneaway\//);
   });
 
   it("garde la recherche telle quelle, mais retire tout identifiant glissé dans l'adresse", async () => {
@@ -116,8 +116,18 @@ describe("relais Discogs (fonction Supabase)", () => {
     expect((await u("users/tao/collection/folders/1/releases/9", "DELETE")).status).toBe(400);
     expect((await handle(at("?p=releases%2F9", O, "GET", {"x-dgs": "faux"}), E2, ff)).status).toBe(401);
     /* refus ou retour mal formé : on revient sur le site sans rien lier */
-    expect((await handle(at("/oauth/callback?st=nimporte&oauth_token=RT&oauth_verifier=V"), E2, ff)).headers.get("location")).toBe("https://taoclogne-oss.github.io/vinyle/?dgs=no");
+    expect((await handle(at("/oauth/callback?st=nimporte&oauth_token=RT&oauth_verifier=V"), E2, ff)).headers.get("location")).toBe("https://tuneaway.github.io/?dgs=no");
     expect((await handle(at("/oauth/start?n=court"), E2, ff)).status).toBe(400);
+  });
+
+  it("déménagement : accepte la nouvelle adresse tuneaway.github.io ET l'ancienne, refuse les autres", async () => {
+    for (const o of ["https://tuneaway.github.io", "https://taoclogne-oss.github.io"]) {
+      const r = await handle(req("releases/9", o, "OPTIONS"), ENV);
+      expect(r.headers.get("access-control-allow-origin")).toBe(o);
+    }
+    const bad = await handle(req("releases/9", "https://tuneaway.github.io.pirate.com", "OPTIONS"), ENV);
+    expect(bad.headers.get("access-control-allow-origin")).toBe("https://tuneaway.github.io");
+    expect((await handle(req("releases/9", "https://autre.github.io"), ENV)).status).toBe(403);
   });
 
   it("répond au contrôle préalable du navigateur et dit clairement quand la clé manque", async () => {

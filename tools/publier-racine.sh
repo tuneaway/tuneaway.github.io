@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =====================================================================
-# Publier la version actuelle de « sources » sur le SITE PRINCIPAL (https://taoclogne-oss.github.io/vinyle/).
+# Publier la version actuelle de « sources » sur le SITE PRINCIPAL (https://tuneaway.github.io/ — avant le 09/12 : taoclogne-oss.github.io/vinyle/).
 # À lancer seulement avec l'accord de Tao, après test sur /next/.
 #  · construit l'app (npm run check), puis copie dist/ à la racine de la branche main ;
 #  · ne touche jamais au dossier next/ (version de test) ;

@@ -2,7 +2,7 @@
    · l'app (coquille, textures NASA, contours) est en cache : l'Atlas s'ouvre même hors ligne ;
    · les pochettes déjà vues sont gardées (cache « ph-img-1 », le même qu'en v18) : ta sélection reste consultable hors ligne ;
    · les API (Apple, Deezer, MusicBrainz, Wikipédia, Discogs) passent toujours par le réseau.
-   Sécurité : les caches sont partagés par tout le site (/vinyle/ et /vinyle/next/). Ce service worker
+   Sécurité : les caches sont partagés par tout le site (/ et /next/). Ce service worker
    ne supprime donc QUE ses propres anciennes versions (même adresse), jamais celles d'une autre version de l'app.
    La liste des fichiers et le numéro de version ci-dessous sont remplis à la construction (vite.config.ts). */
 const SHELL = __SHELL__, BUILD = __BUILD__;
@@ -27,7 +27,7 @@ self.addEventListener("fetch", e => {
   const r = e.request; if (r.method !== "GET") return;
   const u = new URL(r.url);
   if (u.origin === location.origin) {
-    if (!r.url.startsWith(SCOPE)) return;   // une autre version de l'app (ex. /vinyle/ vue depuis /vinyle/next/) : on ne s'en mêle pas
+    if (!r.url.startsWith(SCOPE)) return;   // une autre version de l'app (ex. / vue depuis /next/) : on ne s'en mêle pas
     if (/\/(tex|geo)\//.test(u.pathname)) { e.respondWith(fromMine(r).then(m => m || fetch(r).then(res => { const c = res.clone(); caches.open(V).then(ch => ch.put(r, c)); return res; }))); return; }
     e.respondWith(fetch(r, {cache: "no-cache"}).then(res => { if (res.ok) { const c = res.clone(); caches.open(V).then(ch => ch.put(r, c)); } return res; })
       .catch(() => fromMine(r).then(m => m || caches.open(V).then(c => c.match("./")))));

@@ -1,6 +1,6 @@
 # À chaque envoi sur « sources » :
 #  1. vérifier : TypeScript, tests, construction ;
-#  2. si tout est vert, publier la VERSION DE TEST sur https://taoclogne-oss.github.io/vinyle/next/
+#  2. si tout est vert, publier la VERSION DE TEST sur https://tuneaway.github.io/next/
 #     (dossier next/ de la branche main). La racine du site (v18) n'est JAMAIS modifiée :
 #     l'envoi est refusé si un seul fichier hors de next/ change.
 name: Vérifier

@@ -30,7 +30,7 @@ export default defineConfig({
   plugins: [serviceWorker()],
   test: {
     environment: "happy-dom",
-    environmentOptions: {happyDOM: {url: "https://taoclogne-oss.github.io/vinyle/"}},
+    environmentOptions: {happyDOM: {url: "https://tuneaway.github.io/"}},
     include: ["tests/**/*.test.ts"],
     restoreMocks: true
   }
