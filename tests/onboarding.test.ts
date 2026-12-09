@@ -57,6 +57,10 @@ describe("installation sur l'écran d'accueil", () => {
     expect(ios[0]).toMatch(/Partager/); expect(ios[0]).toMatch(/•••/);
     expect(ios[1]).toMatch(/« Sur l'écran d'accueil »/); expect(ios[2]).toMatch(/« Ajouter »/);
     expect(and[0]).toMatch(/⋮/); expect(and[1]).toMatch(/« Installer l'application »/);
+    const sam = inst.installSteps("samsung").map(s => s.text);
+    expect(sam[0]).toMatch(/Samsung Internet/); expect(sam[1]).toMatch(/« Écran d'accueil »/);
+    for (const b of ["xiaomi", "oppo", "vivo", "other"] as const) expect(inst.installSteps(b)[0].text).toMatch(/Chrome/);
+    expect(inst.BRANDS.map(b => b.id)).toEqual(["apple", "samsung", "xiaomi", "oppo", "vivo", "other"]);
   });
 
   it("app déjà ouverte depuis l'écran d'accueil : rien à proposer, le tuto le dit", async () => {
@@ -69,20 +73,28 @@ describe("installation sur l'écran d'accueil", () => {
     expect(inst.installView().querySelector(".inst-ok")!.textContent).toMatch(/C'est fait/);
   });
 
-  it("le tuto : onglets iPhone / Android, 3 étapes ; sur iPhone avec des données, il prévient de la mémoire séparée", async () => {
+  it("le tuto : « Quel téléphone as-tu ? » (6 choix), puis 3 étapes ; sur iPhone avec des données, il prévient de la mémoire séparée", async () => {
     localStorage.setItem("ph17:heart", JSON.stringify([{id: "x", t: "Timely!!", a: "Anri", tr: null, at: 1}]));
     const {inst} = await fresh();
     phone(IPHONE);
     inst.openInstall();
     const sh = document.getElementById("sheetin")!;
+    const pick = (b: string) => sh.querySelector<HTMLButtonElement>(`.inst-brand[data-b="${b}"]`)!.click();
     expect(sheetText()).toContain("Installer Tuneaway");
-    expect(sh.querySelector(".inst-seg button.on")!.textContent).toBe("iPhone");
+    expect(sheetText()).toContain("Quel téléphone as-tu ?");
+    expect(sh.querySelectorAll(".inst-brand")).toHaveLength(6);
+    pick("apple");
+    expect(sh.querySelector(".inst-cur")!.textContent).toBe("iPhone");
     expect(sh.querySelectorAll(".inst-steps li")).toHaveLength(3);
     expect(sh.querySelector(".inst-more .note")!.textContent).toMatch(/sa propre mémoire/);
-    button(sh, "Android").click();
-    expect(sh.querySelector(".inst-seg button.on")!.textContent).toBe("Android");
-    expect(sh.querySelector(".inst-steps")!.textContent).toMatch(/Chrome/);
+    button(sh, "Changer de téléphone").click();
+    pick("samsung");
+    expect(sh.querySelector(".inst-steps")!.textContent).toMatch(/Samsung Internet/);
     expect(sh.querySelector(".inst-more .note")).toBeNull();
+    button(sh, "Changer de téléphone").click();
+    pick("xiaomi");
+    expect(sh.querySelector(".inst-steps")!.textContent).toMatch(/Chrome/);
+    expect(sh.querySelector(".inst-tip")!.textContent).toMatch(/raccourcis/);
   });
 });
 
@@ -156,8 +168,10 @@ describe("écran d'accueil (premier lancement)", () => {
     expect(txt(w)).toContain("Tu veux installer Tuneaway sur ton écran d'accueil comme une vraie application ?");
     button(w, "Voir le tuto d'installation").click();
     expect(onb()).toMatchObject({seen: true, install: "tuto"});
+    expect(txt(w)).toContain("Quel téléphone as-tu ?");
+    w.querySelector<HTMLButtonElement>('.inst-brand[data-b="apple"]')!.click();
     expect(w.querySelectorAll(".inst-steps li")).toHaveLength(3);
-    expect(w.querySelector(".inst-seg button.on")!.textContent).toBe("iPhone");
+    expect(w.querySelector(".inst-cur")!.textContent).toBe("iPhone");
     button(w, "C'est fait").click();
     await vi.advanceTimersByTimeAsync(300);
     expect(document.querySelector(".welcome")).toBeNull();
