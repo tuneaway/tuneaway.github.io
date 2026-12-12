@@ -96,7 +96,8 @@ const CHROME: InstallStep[] = [
 export function installSteps(p: Brand | Platform): InstallStep[] {
   const b: Brand = p === "ios" ? "apple" : p === "android" ? "other" : p;
   if (b === "apple") return [
-    {icon: "share", text: tk("Dans Safari, touche Partager (le carré avec une flèche vers le haut). Pas visible ? Touche d'abord « ••• » en bas de l'écran.")},
+    {icon: "menu", text: tk("Dans Safari, touche les 3 petits traits (≡) en bas à gauche, à côté de l'adresse. Ancien iPhone, sans ≡ ? Touche directement Partager (le carré avec une flèche), puis passe à l'étape 3.")},
+    {icon: "share", text: tk("Dans le menu, touche « Partager ».")},
     {icon: "add", text: tk("Fais défiler et touche « Sur l'écran d'accueil ».")},
     {icon: "check", text: tk("Touche « Ajouter » : Tuneaway s'ouvre ensuite en plein écran, comme une app.")}];
   if (b === "edge") return [

@@ -53,9 +53,9 @@ describe("installation sur l'écran d'accueil", () => {
   it("les étapes suivent les libellés du téléphone (Safari : Partager › Sur l'écran d'accueil › Ajouter ; Chrome : ⋮ › Installer)", async () => {
     const {inst} = await fresh();
     const ios = inst.installSteps("ios").map(s => s.text), and = inst.installSteps("android").map(s => s.text);
-    expect(ios).toHaveLength(3); expect(and).toHaveLength(3);
-    expect(ios[0]).toMatch(/Partager/); expect(ios[0]).toMatch(/•••/);
-    expect(ios[1]).toMatch(/« Sur l'écran d'accueil »/); expect(ios[2]).toMatch(/« Ajouter »/);
+    expect(ios).toHaveLength(4); expect(and).toHaveLength(3);
+    expect(ios[0]).toMatch(/≡/); expect(ios[0]).toMatch(/en bas à gauche/); expect(ios[1]).toMatch(/« Partager »/);   // Safari récent : ≡ › Partager
+    expect(ios[2]).toMatch(/« Sur l'écran d'accueil »/); expect(ios[3]).toMatch(/« Ajouter »/);
     expect(and[0]).toMatch(/⋮/); expect(and[1]).toMatch(/« Installer l'application »/);
     const sam = inst.installSteps("samsung").map(s => s.text);
     expect(sam[0]).toMatch(/Samsung Internet/); expect(sam[1]).toMatch(/« Écran d'accueil »/);
@@ -118,19 +118,20 @@ describe("installation sur l'écran d'accueil", () => {
     button(sh, "Lancer le tuto").click();
     const g = () => document.querySelector<HTMLElement>(".guide")!;
     expect(g().getAttribute("role")).toBe("dialog");
-    expect(g().querySelector(".kick")!.textContent).toBe("Étape 1 / 3 · iPhone");
-    expect(g().dataset.spot).toBe("bottom");                                                   // Partager : la barre du bas de Safari
+    expect(g().querySelector(".kick")!.textContent).toBe("Étape 1 / 4 · iPhone");
+    expect(g().dataset.spot).toBe("bottom-left");                                              // ≡ : en bas à gauche, à côté de l'adresse
     expect(g().querySelector(".gd-arrow.down")).not.toBeNull();
-    expect(g().querySelector(".gd-txt")!.textContent).toMatch(/Partager/);
+    expect(g().querySelector(".gd-txt")!.textContent).toMatch(/≡/);
     expect(g().querySelector<HTMLButtonElement>(".gd-prev")!.disabled).toBe(true);
+    button(g(), "Suivant").click();
+    expect(g().querySelector(".gd-frame b")!.textContent).toBe("Partager");
     button(g(), "Suivant").click();
     expect(g().dataset.spot).toBe("sheet");
     expect(g().querySelector(".gd-frame b")!.textContent).toBe("Sur l'écran d'accueil");
-    button(g(), "Précédent").click();
-    expect(g().dataset.spot).toBe("bottom");
-    document.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowRight"}));
-    document.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowRight"}));
-    expect(g().querySelector(".kick")!.textContent).toMatch(/^Étape 3 \/ 3/);
+    button(g(), "Précédent").click(); button(g(), "Précédent").click();
+    expect(g().dataset.spot).toBe("bottom-left");
+    for (let k = 0; k < 3; k++) document.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowRight"}));
+    expect(g().querySelector(".kick")!.textContent).toMatch(/^Étape 4 \/ 4/);
     button(g(), "Terminer").click();
     expect(document.querySelector(".guide")).toBeNull();
     /* Échap quitte ; sur ordinateur, Edge : le cadre monte vers la barre d'adresse */
@@ -160,7 +161,7 @@ describe("installation sur l'écran d'accueil", () => {
     expect(sh.querySelectorAll(".inst-brand")).toHaveLength(6);
     pick("apple");
     expect(sh.querySelector(".inst-cur")!.textContent).toBe("iPhone");
-    expect(sh.querySelectorAll(".inst-steps li")).toHaveLength(3);
+    expect(sh.querySelectorAll(".inst-steps li")).toHaveLength(4);
     expect(sh.querySelector(".inst-more .note")!.textContent).toMatch(/sa propre mémoire/);
     button(sh, "Changer de téléphone").click();
     pick("samsung");
@@ -249,7 +250,7 @@ describe("écran d'accueil (premier lancement)", () => {
     expect(onb()).toMatchObject({seen: true, install: "tuto"});
     expect(txt(w)).toContain("Quel téléphone as-tu ?");
     w.querySelector<HTMLButtonElement>('.inst-brand[data-b="apple"]')!.click();
-    expect(w.querySelectorAll(".inst-steps li")).toHaveLength(3);
+    expect(w.querySelectorAll(".inst-steps li")).toHaveLength(4);
     expect(w.querySelector(".inst-cur")!.textContent).toBe("iPhone");
     button(w, "C'est fait").click();
     await vi.advanceTimersByTimeAsync(300);

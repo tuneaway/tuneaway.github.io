@@ -9,13 +9,13 @@ import {t as T, tk, nb} from "../../i18n/i18n";
 import {installSteps, INSTALL_ICONS, BRANDS, COMPUTERS, type Brand} from "./install";
 
 /** où se trouve la chose à toucher : au bord de l'écran (bouton du navigateur) ou dans un menu / une fenêtre du navigateur */
-export type Spot = "bottom" | "bottom-right" | "top-right" | "top-left" | "bar" | "menu-top" | "sheet" | "dialog" | "done";
+export type Spot = "bottom" | "bottom-left" | "bottom-right" | "top-right" | "top-left" | "bar" | "menu-top" | "sheet" | "dialog" | "done";
 export interface GuideSpot { spot: Spot; label?: string }
 
 const CHROME_PHONE: GuideSpot[] = [{spot: "top-right", label: "⋮"}, {spot: "menu-top", label: tk("Installer l'application")}, {spot: "dialog", label: tk("Installer")}];
 /** l'endroit de chaque étape, dans l'ordre de installSteps (null : pas de tuto guidé, ce navigateur n'installe pas) */
 export function guideSpots(b: Brand): GuideSpot[] | null {
-  if (b === "apple") return [{spot: "bottom", label: tk("Partager")}, {spot: "sheet", label: tk("Sur l'écran d'accueil")}, {spot: "top-right", label: tk("Ajouter")}];
+  if (b === "apple") return [{spot: "bottom-left"}, {spot: "sheet", label: tk("Partager")}, {spot: "sheet", label: tk("Sur l'écran d'accueil")}, {spot: "top-right", label: tk("Ajouter")}];
   if (b === "samsung") return [{spot: "bottom-right", label: "☰"}, {spot: "sheet", label: tk("Ajouter la page à")}, {spot: "dialog", label: tk("Ajouter")}];
   if (b === "edge") return [{spot: "bar", label: tk("Application disponible")}, {spot: "menu-top", label: tk("Installer")}, {spot: "done"}];
   if (b === "chrome") return [{spot: "bar"}, {spot: "menu-top", label: tk("Installer")}, {spot: "done"}];
@@ -24,7 +24,7 @@ export function guideSpots(b: Brand): GuideSpot[] | null {
   return CHROME_PHONE;
 }
 /** le cadre est au bord de l'écran : la flèche montre le bouton du navigateur juste derrière */
-const EDGE: Partial<Record<Spot, "up" | "down">> = {"bottom": "down", "bottom-right": "down", "top-right": "up", "top-left": "up", "bar": "up"};
+const EDGE: Partial<Record<Spot, "up" | "down">> = {"bottom": "down", "bottom-left": "down", "bottom-right": "down", "top-right": "up", "top-left": "up", "bar": "up"};
 
 let open: HTMLElement | null = null;
 /** ouvre le tuto guidé pour un téléphone / un navigateur ; onClose : quand on le quitte (fini ou non) */

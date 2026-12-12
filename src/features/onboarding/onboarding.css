@@ -102,6 +102,8 @@ body.hasmini .tour-card:not(.top){bottom:calc(var(--tab) + var(--sb) + 74px)}
 .gd-mock>i{height:30px;background:var(--card2)}
 /* au bord de l'écran, juste à côté du bouton du navigateur ; la flèche le montre */
 .gd-bottom{left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%)}
+/* iPhone (Safari récent) : le bouton ≡ est à gauche de l'adresse, vers le premier tiers de la barre */
+.gd-bottom-left{left:max(12px,calc(50% - 112px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 .gd-bottom-right{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));align-items:flex-end}
 .gd-top-right{right:12px;top:calc(12px + env(safe-area-inset-top,0px));flex-direction:column-reverse;align-items:flex-end}
 .gd-top-left{left:12px;top:calc(12px + env(safe-area-inset-top,0px));flex-direction:column-reverse;align-items:flex-start}
@@ -115,7 +117,7 @@ body.hasmini .tour-card:not(.top){bottom:calc(var(--tab) + var(--sb) + 74px)}
 .gd-done .gd-ic svg{width:34px;height:34px;stroke:var(--cop)}
 /* la consigne : à l'opposé du cadre */
 .gd-card{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;padding:14px 16px 16px;background:var(--sheet);border:1px solid var(--line2)}
-.guide[data-spot=bottom] .gd-card,.guide[data-spot=bottom-right] .gd-card,.guide[data-spot=sheet] .gd-card{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
+.guide[data-spot=bottom] .gd-card,.guide[data-spot=bottom-left] .gd-card,.guide[data-spot=bottom-right] .gd-card,.guide[data-spot=sheet] .gd-card{bottom:auto;top:calc(12px + env(safe-area-inset-top,0px))}
 .gd-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .gd-x{min-height:44px;padding:0 0 0 12px;font-size:var(--fs-sm);font-weight:600;color:var(--mut);-webkit-user-select:none;user-select:none}
 .gd-txt{margin:6px 0 0;font-size:var(--fs-md);line-height:1.45}
