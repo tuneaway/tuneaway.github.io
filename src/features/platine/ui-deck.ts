@@ -64,8 +64,8 @@ export function contextLine(p: PlayerModel): string {
 /** badge de source : on dit honnêtement « Extrait 30 s » */
 export function sourceBadge(al: Album, full: boolean) {
   if (full) return T("Écoute intégrale");
-  const s = sourceLabel(al);
-  return T("Extrait 30 s · {0}", {0: s}) + (s === "Deezer" ? T(" (secours)") : "");
+  void al;   // la source (Apple Music / Deezer) est déjà dite par le lien juste dessous
+  return T("Extrait 30 s");
 }
 /** avancée du bras dans la face (0 → 1) */
 export function sideProgress(p: PlayerModel, t: number, d: number) {

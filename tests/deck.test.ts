@@ -56,7 +56,7 @@ describe("écran Platine", () => {
     await pl.load(FOR_YOU);
     expect(text(V, ".dk-meta h2")).toBe("For You");
     expect(text(V, ".dk-meta p")).toBe("Tatsuro Yamashita · 1982");
-    expect(text(V, ".badge")).toBe("Extrait 30 s · Apple Music");
+    expect(text(V, ".badge")).toBe("Extrait 30 s");
     expect(text(V, ".kick")).toBe("Face A");
     expect([...V.querySelectorAll(".sides button")].map(b => b.textContent)).toEqual(["Face A", "Face B"]);
     expect(V.querySelectorAll(".trk").length).toBe(3);
@@ -208,9 +208,10 @@ describe("textes de la Platine", () => {
     expect(deck.deckMessage({...p, pendingSeek: 1})).toBe("Reprise · face B, piste 2");
   });
 
-  it("secours Deezer signalé, écoute intégrale prête pour MusicKit", async () => {
+  it("badge « Extrait 30 s » sans la source (dite par le lien dessous), écoute intégrale prête pour MusicKit", async () => {
     const {deck} = await freshDeck();
-    expect(deck.sourceBadge({...FOR_YOU, id: "dz42"}, false)).toBe("Extrait 30 s · Deezer (secours)");
+    expect(deck.sourceBadge({...FOR_YOU, id: "dz42"}, false)).toBe("Extrait 30 s");
+    expect(deck.sourceBadge(FOR_YOU, false)).toBe("Extrait 30 s");
     expect(deck.sourceBadge(FOR_YOU, true)).toBe("Écoute intégrale");
   });
 
