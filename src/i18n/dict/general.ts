@@ -3,6 +3,25 @@
 import type {Dict} from "../i18n";
 
 export const GENERAL: Dict = {
+  "Chercher un genre": ["Search for a genre", "Buscar un género", "Genre suchen", "Cerca un genere", "ジャンルを探す"],
+  "Genre, ville, pays, artiste…": ["Genre, city, country, artist…", "Género, ciudad, país, artista…", "Genre, Stadt, Land, Künstler…", "Genere, città, paese, artista…", "ジャンル、都市、国、アーティスト…"],
+  "Rechercher": ["Search", "Buscar", "Suchen", "Cerca", "検索"],
+  "Artiste, titre, album, genre, pays…": ["Artist, song, album, genre, country…", "Artista, canción, álbum, género, país…", "Künstler, Titel, Album, Genre, Land …", "Artista, brano, album, genere, paese…", "アーティスト、曲、アルバム、ジャンル、国…"],
+  "Voir les {n} autres": ["Show {n} more", "Ver {n} más", "{n} weitere anzeigen", "Mostra altri {n}", "他{n}件を表示"],
+  "Genres": ["Genres", "Géneros", "Genres", "Generi", "ジャンル"],
+  "Artistes": ["Artists", "Artistas", "Künstler", "Artisti", "アーティスト"],
+  "Albums de la Sélection": ["Selection albums", "Álbumes de la Selección", "Alben der Auswahl", "Album della Selezione", "セレクションのアルバム"],
+  "{n} genre": ["{n} genre", "{n} género", "{n} Genre", "{n} genere", "{n}ジャンル"],
+  "Rien dans l'Atlas pour l'instant.": ["Nothing in the Atlas yet.", "Nada en el Atlas por ahora.", "Noch nichts im Atlas.", "Ancora niente nell'Atlante.", "アトラスにはまだありません。"],
+  "Partout · recherche…": ["Everywhere · searching…", "En todas partes · buscando…", "Überall · Suche läuft …", "Ovunque · ricerca in corso…", "すべて · 検索中…"],
+  "Partout · en écoute sur Deezer": ["Everywhere · to listen on Deezer", "En todas partes · para escuchar en Deezer", "Überall · auf Deezer anhören", "Ovunque · da ascoltare su Deezer", "すべて · Deezerで試聴"],
+  "{n} fan": ["{n} fan", "{n} fan", "{n} Fan", "{n} fan", "ファン{n}人"],
+  "{n} fans": ["{n} fans", "{n} fans", "{n} Fans", "{n} fan", "ファン{n}人"],
+  "Artiste": ["Artist", "Artista", "Künstler", "Artista", "アーティスト"],
+  "Albums": ["Albums", "Álbumes", "Alben", "Album", "アルバム"],
+  "Recherche": ["Search", "Búsqueda", "Suche", "Ricerca", "検索"],
+  "Titres": ["Songs", "Canciones", "Titel", "Brani", "曲"],
+  "Partout · recherche en ligne indisponible (réseau ?)": ["Everywhere · online search unavailable (network?)", "En todas partes · búsqueda en línea no disponible (¿red?)", "Überall · Online-Suche nicht verfügbar (Netzwerk?)", "Ovunque · ricerca online non disponibile (rete?)", "すべて · オンライン検索を利用できません（ネットワーク？）"],
   "Jazz & improvisation": ["Jazz & improvisation", "Jazz e improvisación", "Jazz & Improvisation", "Jazz e improvvisazione", "ジャズ & 即興"],
   "Soul, funk & disco": ["Soul, funk & disco", "Soul, funk y disco", "Soul, Funk & Disco", "Soul, funk e disco", "ソウル、ファンク & ディスコ"],
   "Hip-hop & basses": ["Hip-hop & bass", "Hip-hop y graves", "Hip-Hop & Bass", "Hip-hop e bassi", "ヒップホップ & ベース"],
@@ -55,7 +74,6 @@ export const GENERAL: Dict = {
 
   /* ---------- Atlas ---------- */
   "Scène signée · {0} · {1}": ["Curated scene · {0} · {1}", "Escena seleccionada · {0} · {1}", "Kuratierte Szene · {0} · {1}", "Scena curata · {0} · {1}", "厳選シーン · {0} · {1}"],
-  "Chercher un genre": ["Search for a genre", "Buscar un género", "Genre suchen", "Cerca un genere", "ジャンルを探す"],
   "Ailleurs": ["Elsewhere", "Otro lugar", "Anderswo", "Altrove", "別の場所"],
   "Avion": ["Plane", "Avión", "Flugzeug", "Aereo", "飛行機"],
   "Atlas · {0} scènes · {1} genres": ["Atlas · {0} scenes · {1} genres", "Atlas · {0} escenas · {1} géneros", "Atlas · {0} Szenen · {1} Genres", "Atlante · {0} scene · {1} generi", "アトラス · {0}シーン · {1}ジャンル"],
@@ -79,7 +97,6 @@ export const GENERAL: Dict = {
   "Remplir le bac": ["Fill the crate", "Llenar el cajón", "Kiste füllen", "Riempi la cassa", "レコード箱を満たす"],
   "Pas trouvé en écoute pour l'instant.": ["Not available to listen to yet.", "Aún no disponible para escuchar.", "Noch nicht zum Anhören gefunden.", "Non ancora disponibile all'ascolto.", "まだ試聴できる音源が見つかりません。"],
   "Genres voisins": ["Related genres", "Géneros vecinos", "Verwandte Genres", "Generi vicini", "近いジャンル"],
-  "Genre, ville, pays, artiste…": ["Genre, city, country, artist…", "Género, ciudad, país, artista…", "Genre, Stadt, Land, Künstler…", "Genere, città, paese, artista…", "ジャンル、都市、国、アーティスト…"],
   "Toutes familles": ["All families", "Todas las familias", "Alle Familien", "Tutte le famiglie", "すべての系統"],
   "Aucun genre trouvé.": ["No genre found.", "No se encontró ningún género.", "Kein Genre gefunden.", "Nessun genere trovato.", "ジャンルが見つかりません。"],
   "{n} genres": ["{n} genres", "{n} géneros", "{n} Genres", "{n} generi", "{n} ジャンル"],

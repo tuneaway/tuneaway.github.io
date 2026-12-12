@@ -18,7 +18,13 @@ vi.mock("../src/services/data", () => ({
   resolveItem: async (it: {a: string; t: string; y: number}) => ({id: "x" + it.t, t: it.t, a: it.a, year: it.y, src: "apple", cover: null}),
   resolvedSync: () => false, loadArtist: async () => [], dzRelated: async () => [], itunesDown: () => false, srcOf: () => "apple",
   albumTracks: async () => [{i: 0, n: 1, disc: 1, t: "Piste 1", ms: 200000, src: "https://audio.test/p.m4a", id: "t0"}],
-  refreshTrack: async () => null, forgetTracks: () => {}, jsonp: async () => ({}), searchAlbumsAny: async () => [], probe: async () => [], quickProbe: async () => true
+  refreshTrack: async () => null, forgetTracks: () => {}, jsonp: async () => ({}), searchAlbumsAny: async () => [], probe: async () => [], quickProbe: async () => true,
+  /* recherche « partout » (Deezer) simulée : Sting n'est pas dans le catalogue, il vient d'ici */
+  dzFind: async (q: string) => /sting/i.test(q) ? {
+    artists: [{n: "Sting", dz: 1520, pic: null, fans: 1200000}],
+    albums: [{id: "dz11", t: "The Soul Cages", a: "Sting", cover: null, year: null, src: "deezer"}],
+    tracks: [{t: "Englishman in New York", a: "Sting", al: {id: "dz12", t: "...Nothing Like the Sun", a: "Sting", cover: null, year: null, src: "deezer"}}]
+  } : {artists: [], albums: [], tracks: []}
 }));
 vi.mock("../src/services/liner", () => ({historyText: async () => null, credits: async () => null, mbAlbum: async () => null,
   trimText: (t: string) => t,
@@ -166,6 +172,51 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     expect(atlas.searchGenres("kizomba", "rock")).toEqual([]);                  // filtre de famille
     const W = (await import("../src/data/mondial")).WORLD;
     expect(atlas.searchGenres("").length).toBe(W.length + 10);                  // « Toutes familles » : TOUS les genres (+ les 10 scènes), sans plafond
+  });
+
+  it("recherche multi-entités (catalogue) : artistes, albums de la Sélection, pays, genres — sans accents, majuscules ni espaces en trop", async () => {
+    const {atlas} = await freshAtlas();
+    const h = atlas.searchCatalog("  ORHAN   gencebay ");
+    expect(h.artists[0]).toMatchObject({n: "Orhan Gencebay", at: [{kind: "world", id: "arabesk"}]});
+    expect(h.genres.some(g => g.nom === "Arabesk")).toBe(true);                    // le genre dont il est fondateur
+    const y = atlas.searchCatalog("tatsuro");
+    expect(y.artists.find(a => a.n === "Tatsuro Yamashita")!.at[0]).toMatchObject({kind: "scene", id: "citypop"});
+    const fy = atlas.searchCatalog("for you");
+    expect(fy.albums.some(x => x.it.t === "For You" && x.scene === "citypop")).toBe(true);
+    const tr = atlas.searchCatalog("turquie");
+    expect(tr.countries[0]).toMatchObject({c: "TR", name: "Turquie"});
+    expect(atlas.genresIn("TR").some(g => g.nom === "Arabesk")).toBe(true);
+    expect(atlas.searchCatalog("s")).toMatchObject({artists: [], albums: [], countries: []});   // une lettre : genres seulement
+  });
+
+  it("« Sting » : la recherche ne s'arrête pas aux genres — rubrique Artistes (Deezer), puis sa fiche avec ses albums", async () => {
+    const {V} = await freshAtlas();
+    (V.querySelector(".a-find") as HTMLButtonElement).click();
+    const s = sheet(), inp = s.querySelector<HTMLInputElement>(".gs-in")!;
+    expect(inp.placeholder).toBe("Artiste, titre, album, genre, pays…");
+    inp.value = "Sting"; inp.dispatchEvent(new Event("input"));
+    await vi.advanceTimersByTimeAsync(400);
+    const web = s.querySelector(".gs-web")!;
+    expect([...web.querySelectorAll(".gs-sec")].map(x => x.textContent)).toEqual(["Partout · en écoute sur Deezer", "Artistes", "Albums", "Titres"]);
+    expect(web.querySelector(".gs-row.trk")!.textContent).toContain("Englishman in New York");
+    [...web.querySelectorAll<HTMLButtonElement>(".gs-row.art")].find(r => r.textContent!.startsWith("Sting"))!.click();
+    expect(text(sheet(), ".gsartist h2")).toBe("Sting");
+  });
+
+  it("un artiste du catalogue ouvre son genre, son nom déjà choisi ; un pays montre ses genres", async () => {
+    const {V} = await freshAtlas();
+    (V.querySelector(".a-find") as HTMLButtonElement).click();
+    let inp = sheet().querySelector<HTMLInputElement>(".gs-in")!;
+    inp.value = "turquie"; inp.dispatchEvent(new Event("input"));
+    [...sheet().querySelectorAll<HTMLButtonElement>(".gs-row.cty")][0].click();
+    expect(sheet().querySelector(".gs-back")!.textContent).toBe("× Turquie");
+    expect([...sheet().querySelectorAll(".gs-row b")].some(b => b.textContent === "Arabesk")).toBe(true);
+    inp = sheet().querySelector<HTMLInputElement>(".gs-in")!;
+    inp.value = "müslüm"; inp.dispatchEvent(new Event("input"));
+    [...sheet().querySelectorAll<HTMLButtonElement>(".gs-row.art")][0].click();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(text(sheet(), ".sc-ht h2")).toBe("Arabesk");
+    expect(sheet().querySelector(".wg-art.on")!.textContent).toBe("Müslüm Gürses");
   });
 
   it("la loupe ouvre la recherche ; choisir un genre fait voler le globe puis ouvre sa fiche", async () => {

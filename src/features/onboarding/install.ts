@@ -10,6 +10,7 @@ import "./onboarding.css";
 import {el, btn, openSheet, closeSheet, toast, infoNote, ICON} from "../../core/dom";
 import {hasUserData} from "../../core/store";
 import {t as T, tk, nb} from "../../i18n/i18n";
+import {openGuide, guideSpots} from "./guide";
 
 export type Platform = "ios" | "android" | "other";
 /** iPhone / iPad (iPadOS se présente comme un Mac tactile), Android, ou autre (ordinateur) */
@@ -56,6 +57,7 @@ const SVG = {
   web: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17M12 3.5c-2.6 2.4-2.6 14.6 0 17"/></svg>',
   check: ICON.check
 };
+export const INSTALL_ICONS = SVG;
 export interface InstallStep { icon: keyof typeof SVG; text: string }
 
 /* ---------- le téléphone : les 5 plus grandes marques (2026 : Samsung, Apple, Xiaomi, OPPO, vivo) + les autres ----------
@@ -128,9 +130,9 @@ export function installTip(b: Brand): string | null {
 }
 
 /** le tuto (dans l'écran d'accueil ou dans une fiche des Réglages) : d'abord « Quel téléphone as-tu ? », puis les étapes */
-export function installView(o: {onDone?: () => void} = {}): HTMLElement {
+export function installView(o: {onDone?: () => void; again?: boolean} = {}): HTMLElement {
   const box = el("div", "inst");
-  if (isStandalone()) { box.appendChild(el("p", "inst-ok", onComputer() ? T("C'est fait : tu utilises Tuneaway installée sur ton ordinateur.") : T("C'est fait : tu utilises Tuneaway installée sur ton écran d'accueil."))); return box; }
+  if (isStandalone() && !o.again) { box.appendChild(el("p", "inst-ok", onComputer() ? T("C'est fait : tu utilises Tuneaway installée sur ton ordinateur.") : T("C'est fait : tu utilises Tuneaway installée sur ton écran d'accueil."))); return box; }
   let b: Brand | null = null, pc = onComputer();
   const mine = pc && typeof navigator !== "undefined" ? browserOf(navigator.userAgent || "") : null;
   const draw = () => {
@@ -156,18 +158,22 @@ export function installView(o: {onDone?: () => void} = {}): HTMLElement {
     if (b !== "apple" && b !== "safari" && b !== "pcother" && hasInstallPrompt()) more.appendChild(btn("big cop", T("Installer maintenant"), async () => { if (await promptInstall()) { toast(isComputer(b!) ? T("Tuneaway est installée sur ton ordinateur.") : T("Tuneaway est sur ton écran d'accueil.")); if (o.onDone) o.onDone(); } }));
     /* sur iPhone, l'app installée a sa propre mémoire : on le dit avant, et comment y passer ses disques */
     if (b === "apple" && hasUserData()) more.appendChild(infoNote(T("Sur iPhone, l'app installée a sa propre mémoire."), nb(T("Tes disques, bacs et coups de cœur de Safari n'y passent pas tout seuls. Pour les retrouver : Collection › Réglages › Exporter mes données ici, puis Importer une sauvegarde dans l'app installée."))));
-    box.append(top, list, more);
+    /* « Lancer le tuto » : les mêmes étapes, une à la fois, avec un cadre orange sur l'endroit à toucher */
+    const guide = guideSpots(b) ? btn((hasInstallPrompt() && b !== "apple" && b !== "safari" ? "big ghost" : "big cop") + " inst-guide", T("Lancer le tuto"), () => openGuide(b!)) : null;
+    box.append(top, ...(guide ? [guide] : []), list, more);
   };
   draw();
   return box;
 }
 
 /** fiche « Installer Tuneaway » (Collection › Réglages) */
-export function openInstall() {
+export function openInstall(o: {again?: boolean} = {}) {
   const root = el("div", "sh-pad");
   const pc = onComputer();
   root.append(el("div", "kick", pc ? T("Ordinateur") : T("Écran d'accueil")), el("h2", "sh-h", T("Installer Tuneaway")),
     el("p", "inst-lead", pc ? T("Tuneaway dans sa propre fenêtre, avec son icône dans le menu Démarrer ou le Dock, comme un vrai logiciel. Gratuit.") : T("Une icône sur ton écran d'accueil, et Tuneaway s'ouvre en plein écran, comme une vraie application. Gratuit, sans App Store.")));
-  root.appendChild(installView({onDone: () => closeSheet()}));
+  /* déjà installée : « Revoir le tuto » (pour le retester, ou aider quelqu'un) */
+  if (o.again && isStandalone()) root.appendChild(el("p", "inst-tip", T("Tuneaway est déjà installée ici : voici le tuto pour le revoir ou aider quelqu'un.")));
+  root.appendChild(installView({onDone: () => closeSheet(), again: o.again}));
   openSheet(root, {closeButton: true});
 }

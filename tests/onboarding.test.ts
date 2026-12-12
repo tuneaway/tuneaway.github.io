@@ -102,6 +102,50 @@ describe("installation sur l'écran d'accueil", () => {
     expect(inst.isStandalone()).toBe(true);
     expect(inst.canOfferInstall()).toBe(false);
     expect(inst.installView().querySelector(".inst-ok")!.textContent).toMatch(/C'est fait/);
+    /* déjà installée, « Revoir le tuto » (Réglages) : le tuto complet reste accessible */
+    inst.openInstall({again: true});
+    const sh = document.getElementById("sheetin")!;
+    expect(sh.querySelector(".inst-tip")!.textContent).toMatch(/déjà installée ici/);
+    expect(sh.querySelectorAll(".inst-brand").length).toBeGreaterThan(0);
+  });
+
+  it("« Lancer le tuto » : une étape à la fois, cadre orange au bon endroit, Suivant / Précédent / Échap", async () => {
+    const {inst} = await fresh();
+    phone(IPHONE);
+    inst.openInstall();
+    const sh = document.getElementById("sheetin")!;
+    sh.querySelector<HTMLButtonElement>('.inst-brand[data-b="apple"]')!.click();
+    button(sh, "Lancer le tuto").click();
+    const g = () => document.querySelector<HTMLElement>(".guide")!;
+    expect(g().getAttribute("role")).toBe("dialog");
+    expect(g().querySelector(".kick")!.textContent).toBe("Étape 1 / 3 · iPhone");
+    expect(g().dataset.spot).toBe("bottom");                                                   // Partager : la barre du bas de Safari
+    expect(g().querySelector(".gd-arrow.down")).not.toBeNull();
+    expect(g().querySelector(".gd-txt")!.textContent).toMatch(/Partager/);
+    expect(g().querySelector<HTMLButtonElement>(".gd-prev")!.disabled).toBe(true);
+    button(g(), "Suivant").click();
+    expect(g().dataset.spot).toBe("sheet");
+    expect(g().querySelector(".gd-frame b")!.textContent).toBe("Sur l'écran d'accueil");
+    button(g(), "Précédent").click();
+    expect(g().dataset.spot).toBe("bottom");
+    document.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowRight"}));
+    document.dispatchEvent(new KeyboardEvent("keydown", {key: "ArrowRight"}));
+    expect(g().querySelector(".kick")!.textContent).toMatch(/^Étape 3 \/ 3/);
+    button(g(), "Terminer").click();
+    expect(document.querySelector(".guide")).toBeNull();
+    /* Échap quitte ; sur ordinateur, Edge : le cadre monte vers la barre d'adresse */
+    button(sh, "Changer de téléphone").click();
+    button(sh, "Tu es sur ordinateur ?").click();
+    sh.querySelector<HTMLButtonElement>('.inst-brand[data-b="edge"]')!.click();
+    button(sh, "Lancer le tuto").click();
+    expect(g().dataset.spot).toBe("bar");
+    expect(g().querySelector(".gd-arrow.up")).not.toBeNull();
+    document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape"}));
+    expect(document.querySelector(".guide")).toBeNull();
+    /* Firefox n'installe pas : pas de tuto guidé */
+    button(sh, "Changer").click();
+    sh.querySelector<HTMLButtonElement>('.inst-brand[data-b="pcother"]')!.click();
+    expect([...sh.querySelectorAll("button")].some(b => b.textContent === "Lancer le tuto")).toBe(false);
   });
 
   it("le tuto : « Quel téléphone as-tu ? » (6 choix), puis 3 étapes ; sur iPhone avec des données, il prévient de la mémoire séparée", async () => {

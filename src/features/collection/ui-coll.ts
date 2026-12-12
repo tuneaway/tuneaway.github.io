@@ -338,7 +338,7 @@ function drawSet(b: HTMLElement) {
   /* prise en main : installer l'app, relancer la visite guidée */
   b.appendChild(sec("", T("Prise en main")));
   const pcI = onComputer(), instT = pcI ? T("Installer l'app sur l'ordinateur") : T("Installer l'app sur l'écran d'accueil");
-  if (isStandalone()) { const ok = el("i", "srow-ok"); ok.innerHTML = ICON.check; ok.setAttribute("role", "img"); ok.setAttribute("aria-label", T("Installée")); row(instT, pcI ? T("C'est fait : Tuneaway s'ouvre dans sa propre fenêtre.") : T("C'est fait : Tuneaway s'ouvre depuis ton écran d'accueil."), ok); }
+  if (isStandalone()) row(instT, pcI ? T("C'est fait : Tuneaway s'ouvre dans sa propre fenêtre.") : T("C'est fait : Tuneaway s'ouvre depuis ton écran d'accueil."), btn("pill ghost", T("Revoir le tuto"), () => openInstall({again: true})));   // déjà installée : le tuto reste accessible (le retester, aider quelqu'un)
   else row(instT, pcI ? T("Sa propre fenêtre, comme un vrai logiciel.") : T("Plein écran, comme une vraie application."), btn("pill", T("Voir le tuto"), () => openInstall()));
   row(T("Relancer la visite guidée"), T("Les écrans de Tuneaway en une minute, sur la vraie interface."), btn("pill ghost", T("Lancer"), () => startTour()));
   b.appendChild(sec("", T("Platine")));

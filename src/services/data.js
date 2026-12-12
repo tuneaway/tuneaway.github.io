@@ -135,6 +135,23 @@ function dzAlbums(tracks, decade) {
   }
   return [...map.values()].filter(Boolean).sort((x, y) => COMPILATION.test(x.t) - COMPILATION.test(y.t));
 }
+/* ---------- recherche libre de l'Atlas (artistes, albums, titres) : Deezer, sans clé ; résultats gardés 10 min en mémoire ---------- */
+const FIND = new Map();
+export function dzFind(q, limit = 6) {
+  const k = String(q || "").trim().toLowerCase(); if (k.length < 2) return Promise.resolve({artists: [], albums: [], tracks: []});
+  const hit = FIND.get(k); if (hit && Date.now() - hit.at < 600e3) return hit.p;
+  const u = path => "https://api.deezer.com/search" + path + "?q=" + encodeURIComponent(k) + "&limit=" + limit + "&output=jsonp";
+  const list = d => Array.isArray(d && d.data) ? d.data : [];
+  const alb = (x, artist) => x && x.id && x.title ? sanitizeAlbum({id: "dz" + x.id, t: x.title, a: artist || "", cover: x.cover_big || x.cover_medium, url: x.link, year: null, genre: null,
+    fmt: x.record_type === "single" ? "single" : x.record_type === "ep" ? "ep" : "album"}) : null;
+  const p = Promise.all([jsonp(u("/artist")), jsonp(u("/album")), jsonp(u(""))]).then(([ar, al, tr]) => ({
+    artists: list(ar).filter(x => x.id && x.name).map(x => ({n: String(x.name).slice(0, 80), dz: +x.id, pic: safeUrl(x.picture_medium), fans: +x.nb_fan || 0})),
+    albums: list(al).map(x => alb(x, x.artist && x.artist.name)).filter(Boolean),
+    tracks: list(tr).filter(x => x.title && x.album).map(x => ({t: String(x.title).slice(0, 100), a: String(x.artist && x.artist.name || "").slice(0, 80), al: alb(x.album, x.artist && x.artist.name)})).filter(x => x.al)
+  }));
+  FIND.set(k, {at: Date.now(), p}); p.catch(() => FIND.delete(k));
+  return p;
+}
 /* disjoncteur : au premier échec iTunes, on passe sur Deezer, et on s'en souvient 12 h (plus d'attente au lancement suivant) */
 const itDown = (() => { try { const v = JSON.parse(localStorage.getItem("vb8:itdown") || "null"); if (v && Date.now() - v.at < 12 * 3600e3) return v; } catch (e) { /* */ } return {at: 0, n: 0}; })();
 const markDown = () => { itDown.n = 9; itDown.at = Date.now(); try { localStorage.setItem("vb8:itdown", JSON.stringify(itDown)); } catch (e) { /* */ } };

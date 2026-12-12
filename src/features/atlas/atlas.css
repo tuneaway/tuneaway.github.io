@@ -93,8 +93,20 @@ body.hasmini .a-dock{bottom:calc(var(--tab) + var(--sb) + 74px)}
 .gs-row>div{flex:1;min-width:0;display:flex;flex-direction:column}
 .gs-row b{font:700 var(--fs-md)/1.2 var(--disp);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gs-row span{font:500 var(--fs-meta) var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.08em;text-transform:uppercase}
-.gs-dot{width:9px;height:9px;flex:none;border-radius:0;background:var(--a)}
+.gs-dot{width:9px;height:9px;flex:none;border-radius:0;background:var(--a,var(--mut2))}
 .gs-dot.sig{width:11px;height:11px;background:var(--cop)}
+/* recherche multi-entités : une rubrique par type, vignettes carrées pour ce qui vient de Deezer */
+.gs-sec{margin:18px 0 2px;font:500 var(--fs-meta)/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.gs-websec{margin-top:26px;padding-top:12px;border-top:1px solid var(--line2);color:var(--ink)}
+.gs-wait{margin-top:22px}
+.gs-web{display:flex;flex-direction:column}
+
+.gs-row.art .gs-dot{border-radius:50%;background:var(--ink)}
+.gs-row.cty .gs-dot{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mut)}
+.gs-pic{width:40px;height:40px;flex:none;object-fit:cover;background:var(--card2)}
+.gs-row.art .gs-pic{border-radius:50%}
+.gs-more{align-self:flex-start;margin:10px 0 0;padding:6px 0}
+.gs-back{align-self:flex-start;margin-top:14px}
 
 /* ---------- fiche d'un genre mondial ---------- */
 .wg-meta{display:flex;flex-wrap:wrap;gap:6px;padding:14px 20px 0}

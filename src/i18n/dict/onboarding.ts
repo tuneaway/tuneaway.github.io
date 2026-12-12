@@ -6,6 +6,20 @@ import type {Dict} from "../i18n";
 
 export const ONBOARDING: Dict = {
   /* ---------- écran d'accueil ---------- */
+  "Revoir le tuto": ["See the tutorial again", "Ver el tutorial otra vez", "Anleitung noch mal ansehen", "Rivedi il tutorial", "チュートリアルをもう一度見る"],
+  "Tuneaway est déjà installée ici : voici le tuto pour le revoir ou aider quelqu'un.": ["Tuneaway is already installed here: here's the tutorial to see it again or help someone.", "Tuneaway ya está instalada aquí: aquí tienes el tutorial para verlo otra vez o ayudar a alguien.", "Tuneaway ist hier schon installiert: Hier ist die Anleitung, um sie noch mal anzusehen oder jemandem zu helfen.", "Tuneaway è già installata qui: ecco il tutorial per rivederlo o aiutare qualcuno.", "Tuneawayはここにインストール済みです。もう一度見たり、誰かを手伝ったりするためのチュートリアルです。"],
+  "Lancer le tuto": ["Start the tutorial", "Iniciar el tutorial", "Anleitung starten", "Avvia il tutorial", "チュートリアルを開始"],
+  "Étape {0} / {1}": ["Step {0} / {1}", "Paso {0} / {1}", "Schritt {0} / {1}", "Passo {0} / {1}", "ステップ {0} / {1}"],
+  "Quitter": ["Exit", "Salir", "Beenden", "Esci", "終了"],
+  "Précédent": ["Back", "Anterior", "Zurück", "Indietro", "戻る"],
+  "Installer l'application": ["Install app", "Instalar aplicación", "App installieren", "Installa app", "アプリをインストール"],
+  "Installer": ["Install", "Instalar", "Installieren", "Installa", "インストール"],
+  "Sur l'écran d'accueil": ["Add to Home Screen", "Añadir a pantalla de inicio", "Zum Home-Bildschirm", "Aggiungi alla schermata Home", "ホーム画面に追加"],
+  "Ajouter": ["Add", "Añadir", "Hinzufügen", "Aggiungi", "追加"],
+  "Ajouter la page à": ["Add page to", "Añadir página a", "Seite hinzufügen zu", "Aggiungi pagina a", "ページを追加"],
+  "Application disponible": ["App available", "Aplicación disponible", "App verfügbar", "App disponibile", "アプリを利用できます"],
+  "Fichier": ["File", "Archivo", "Ablage", "File", "ファイル"],
+  "Ajouter au Dock": ["Add to Dock", "Añadir al Dock", "Zum Dock hinzufügen", "Aggiungi al Dock", "Dockに追加"],
   "Bienvenue": ["Welcome", "Te damos la bienvenida", "Willkommen", "Ti diamo il benvenuto", "ようこそ"],
   "La musique du monde, lieu par lieu, époque par époque, disque par disque.": ["The world's music, place by place, era by era, record by record.", "La música del mundo, lugar a lugar, época a época, disco a disco.", "Die Musik der Welt – Ort für Ort, Epoche für Epoche, Platte für Platte.", "La musica del mondo, luogo per luogo, epoca per epoca, disco per disco.", "世界の音楽を、場所ごと、時代ごと、一枚ずつ。"],
   "Un globe : {0} scènes signées et {1} genres du monde entier.": ["A globe: {0} curated scenes and {1} genres from all over the world.", "Un globo: {0} escenas seleccionadas y {1} géneros de todo el mundo.", "Ein Globus: {0} kuratierte Szenen und {1} Genres aus aller Welt.", "Un globo: {0} scene curate e {1} generi da tutto il mondo.", "地球儀：{0}の厳選シーンと、世界中の{1}ジャンル。"],
@@ -74,7 +88,6 @@ export const ONBOARDING: Dict = {
   "Installer l'app sur l'écran d'accueil": ["Install the app on your home screen", "Instalar la app en la pantalla de inicio", "App auf dem Startbildschirm installieren", "Installa l'app sulla schermata Home", "アプリをホーム画面に追加"],
   "Plein écran, comme une vraie application.": ["Full screen, just like a real app.", "Pantalla completa, como una app de verdad.", "Vollbild, wie eine echte App.", "A schermo intero, come una vera app.", "全画面で、本物のアプリのように。"],
   "C'est fait : Tuneaway s'ouvre depuis ton écran d'accueil.": ["Done: Tuneaway opens from your home screen.", "Hecho: Tuneaway se abre desde tu pantalla de inicio.", "Erledigt: Tuneaway startet von deinem Startbildschirm.", "Fatto: Tuneaway si apre dalla tua schermata Home.", "完了：Tuneawayはホーム画面から開けます。"],
-  "Installée": ["Installed", "Instalada", "Installiert", "Installata", "インストール済み"],
   "Voir le tuto": ["See how", "Ver cómo", "Anleitung", "Vedi come", "手順を見る"],
   "Relancer la visite guidée": ["Replay the guided tour", "Repetir la visita guiada", "Rundgang noch einmal", "Rifai la visita guidata", "ガイドツアーをもう一度"],
   "Les écrans de Tuneaway en une minute, sur la vraie interface.": ["Tuneaway's screens in one minute, on the real interface.", "Las pantallas de Tuneaway en un minuto, sobre la interfaz real.", "Tuneaway in einer Minute, direkt in der echten App.", "Le schermate di Tuneaway in un minuto, sull'interfaccia vera.", "Tuneawayの画面を1分で。実際の画面で案内します。"],
