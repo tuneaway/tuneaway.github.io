@@ -56,7 +56,7 @@ describe("installation sur l'écran d'accueil", () => {
     expect(ios).toHaveLength(4); expect(and).toHaveLength(3);
     expect(ios[0]).toMatch(/≡/); expect(ios[0]).toMatch(/en bas à gauche/); expect(ios[1]).toMatch(/« Partager »/);   // Safari récent : ≡ › Partager
     expect(ios[2]).toMatch(/« Sur l'écran d'accueil »/); expect(ios[3]).toMatch(/« Ajouter »/);
-    expect(and[0]).toMatch(/⋮/); expect(and[1]).toMatch(/« Installer l'application »/);
+    expect(and[0]).toMatch(/⋮/); expect(and[0]).toMatch(/en bas à droite si ta barre/); expect(and[1]).toMatch(/« Ajouter à l'écran d'accueil »/); expect(and[2]).toMatch(/« Installer » \(pas « Créer un raccourci »\)/);
     const sam = inst.installSteps("samsung").map(s => s.text);
     expect(sam[0]).toMatch(/Samsung Internet/); expect(sam[1]).toMatch(/« Écran d'accueil »/);
     for (const b of ["xiaomi", "oppo", "vivo", "other"] as const) expect(inst.installSteps(b)[0].text).toMatch(/Chrome/);

@@ -12,7 +12,7 @@ import {installSteps, INSTALL_ICONS, BRANDS, COMPUTERS, type Brand} from "./inst
 export type Spot = "bottom" | "bottom-left" | "bottom-right" | "top-right" | "top-left" | "bar" | "menu-top" | "sheet" | "dialog" | "done";
 export interface GuideSpot { spot: Spot; label?: string }
 
-const CHROME_PHONE: GuideSpot[] = [{spot: "top-right", label: "⋮"}, {spot: "menu-top", label: tk("Installer l'application")}, {spot: "dialog", label: tk("Installer")}];
+const CHROME_PHONE: GuideSpot[] = [{spot: "top-right", label: "⋮"}, {spot: "menu-top", label: tk("Ajouter à l'écran d'accueil")}, {spot: "dialog", label: tk("Installer")}];
 /** l'endroit de chaque étape, dans l'ordre de installSteps (null : pas de tuto guidé, ce navigateur n'installe pas) */
 export function guideSpots(b: Brand): GuideSpot[] | null {
   if (b === "apple") return [{spot: "bottom-left"}, {spot: "sheet", label: tk("Partager")}, {spot: "sheet", label: tk("Sur l'écran d'accueil")}, {spot: "top-right", label: tk("Ajouter")}];

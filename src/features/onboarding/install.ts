@@ -90,9 +90,9 @@ export const BRANDS: {id: Brand; name: string; sub?: string}[] = [
   {id: "other", name: tk("Autre Android"), sub: tk("Google Pixel, Motorola, Honor, Huawei…")}
 ];
 const CHROME: InstallStep[] = [
-  {icon: "dots", text: tk("Dans Chrome, ouvre le menu ⋮ en haut à droite.")},
-  {icon: "install", text: tk("Touche « Installer l'application » (ou « Ajouter à l'écran d'accueil »).")},
-  {icon: "check", text: tk("Confirme : Tuneaway arrive sur ton écran d'accueil.")}];
+  {icon: "dots", text: tk("Dans Chrome, ouvre le menu ⋮ : en haut à droite, ou en bas à droite si ta barre d'adresse est en bas.")},
+  {icon: "install", text: tk("Touche « Ajouter à l'écran d'accueil ». Selon la version : « Installer l'application » ou « Installer et créer un raccourci ».")},
+  {icon: "check", text: tk("Choisis « Installer » (pas « Créer un raccourci ») : Tuneaway arrive sur ton écran d'accueil et s'ouvre en plein écran.")}];
 export function installSteps(p: Brand | Platform): InstallStep[] {
   const b: Brand = p === "ios" ? "apple" : p === "android" ? "other" : p;
   if (b === "apple") return [
@@ -101,7 +101,7 @@ export function installSteps(p: Brand | Platform): InstallStep[] {
     {icon: "add", text: tk("Fais défiler et touche « Sur l'écran d'accueil ».")},
     {icon: "check", text: tk("Touche « Ajouter » : Tuneaway s'ouvre ensuite en plein écran, comme une app.")}];
   if (b === "edge") return [
-    {icon: "bar", text: tk("Dans la barre d'adresse, à droite (à côté de l'étoile), clique sur « Application disponible ». Pas visible ? Menu ⋯ › « Applications » › « Installer ce site en tant qu'application ».")},
+    {icon: "bar", text: tk("Dans la barre d'adresse, à droite (à côté de l'étoile), clique sur « Application disponible ». Pas visible ? Menu ⋯ › « Applications » (parfois dans « Plus d'outils ») › « Installer ce site en tant qu'application ».")},
     {icon: "install", text: tk("Clique sur « Installer ».")}, DONE_PC];
   if (b === "chrome") return [
     {icon: "bar", text: tk("Dans la barre d'adresse, à droite, clique sur l'icône d'installation (un écran avec une flèche). Pas visible ? Menu ⋮ › « Caster, enregistrer et partager » › « Installer la page en tant qu'application ».")},
@@ -115,7 +115,7 @@ export function installSteps(p: Brand | Platform): InstallStep[] {
     {icon: "bar", text: tk("Ouvre tuneaway.github.io dans Microsoft Edge (déjà installé sur Windows) ou Google Chrome.")},
     {icon: "install", text: tk("Puis suis les étapes « Microsoft Edge » ou « Google Chrome » : bouton « Changer » ci-dessus.")}];
   if (b === "samsung") return [
-    {icon: "menu", text: tk("Dans Samsung Internet (le navigateur déjà installé), touche le menu ☰ en bas à droite.")},
+    {icon: "menu", text: tk("Dans Samsung Internet (appelé aussi « Samsung Browser », le navigateur déjà installé), touche le menu ☰ en bas à droite.")},
     {icon: "add", text: tk("Touche « Ajouter la page à » (ou « Ajouter à »), puis « Écran d'accueil ».")},
     {icon: "check", text: tk("Touche « Ajouter » : Tuneaway arrive sur ton écran d'accueil.")}];
   return CHROME;
