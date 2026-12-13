@@ -306,7 +306,8 @@ export function openWorld(id: string, o: {artist?: string} = {}) {
     nb.forEach(x => { const b = btn("wg-nb", null, () => { closeSheet(); setTimeout(() => openWorld(x.id), 280); }); b.style.setProperty("--a", x.acc); b.append(el("b", "", x.nom), el("span", "", x.ville + " · " + x.annees)); row.appendChild(b); });
     root.appendChild(row);
   }
-  openSheet(root, {half: true, closeButton: true, onClose: () => { G?.setActive(null); }});
+  /* fiche refermée : la caméra était décalée vers le sud (place pour la fiche) → on recentre le lieu dans le viseur */
+  openSheet(root, {half: true, closeButton: true, onClose: () => { if (G) G.focusWorld(g.id, {k: G.state.k, ms: 650}); G?.setActive(null); }});
 }
 /** albums d'un artiste vérifié d'un genre mondial (par ses identifiants), dans son époque du genre */
 async function worldAlbums(a: Artist): Promise<Album[]> {
@@ -463,7 +464,8 @@ export function openScene(id: string, o: {dec?: number | null; banner?: HTMLElem
       resolve(it, -1).then(al => { if (grid.__tok !== tok || !al || !al.cover) return; card.replaceChild(cover(al), card.firstChild!); });
     });
   };
-  draw(); openSheet(root, {half: true, closeButton: true, onClose: () => { G?.setActive(null); }});
+  /* fiche refermée : la caméra était décalée vers le sud (place pour la fiche) → on recentre la ville dans le viseur */
+  draw(); openSheet(root, {half: true, closeButton: true, onClose: () => { if (G) G.focusScene(sc.id, {k: G.state.k, ms: 650}); G?.setActive(null); }});
 }
 async function sortir(sc: Scene, dec: number | null) {
   const s = makeStream({sc: sc.id, dec, strict: !!sc.world});   // genre mondial : strict, jamais de voisins
