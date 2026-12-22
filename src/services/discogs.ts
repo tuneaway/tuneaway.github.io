@@ -253,10 +253,11 @@ export const SHOPS: [string, (t: string) => string][] = [
   ["E.Leclerc", t => `https://www.e.leclerc/recherche?q=${q8(t + " vinyle")}`],
   ["leboncoin", t => `https://www.leboncoin.fr/recherche?text=${q8(t + " vinyle")}`],
   ["Vinted", t => `https://www.vinted.fr/catalog?search_text=${q8(t + " vinyle")}`],
+  ["eBay", t => `https://www.ebay.fr/sch/i.html?_nkw=${q8(t + " vinyle")}`],
   ["iMusic", t => `https://www.google.com/search?q=${q8("site:imusic.fr " + t + " vinyle")}`],
   [tk("Disquaires proches"), () => `https://www.google.com/maps/search/${q8("disquaire vinyle")}`]
 ];
 /** type d'enseigne, pour le filtre Neuf / Occasion / Disquaire */
 export type ShopKind = "neuf" | "occasion" | "local";
-export const SHOP_KIND: Record<string, ShopKind> = {"Discogs": "occasion", "Fnac": "neuf", "Cultura": "neuf", "E.Leclerc": "neuf", "leboncoin": "occasion", "Vinted": "occasion", "iMusic": "neuf", "Amazon": "neuf", "Disquaires proches": "local"};
-export const SHOP_SUB: Record<string, string> = {"Discogs": tk("neuf & occasion · toutes les annonces"), "leboncoin": tk("occasion · annonces"), "Vinted": tk("occasion · annonces"), "Disquaires proches": tk("carte autour de toi")};
+export const SHOP_KIND: Record<string, ShopKind> = {"Discogs": "occasion", "Fnac": "neuf", "Cultura": "neuf", "E.Leclerc": "neuf", "leboncoin": "occasion", "Vinted": "occasion", "eBay": "occasion", "iMusic": "neuf", "Amazon": "neuf", "Disquaires proches": "local"};
+export const SHOP_SUB: Record<string, string> = {"Discogs": tk("neuf & occasion · toutes les annonces"), "leboncoin": tk("occasion · annonces"), "Vinted": tk("occasion · annonces"), "eBay": tk("neuf & occasion · toutes les annonces"), "Disquaires proches": tk("carte autour de toi")};

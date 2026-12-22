@@ -130,7 +130,7 @@ describe("moteur Discogs", () => {
   it("enseignes : recherche directe chez elles (aucun prix inventé)", async () => {
     vi.resetModules();
     const {SHOPS} = await import("../src/services/discogs");
-    expect(SHOPS.map(s => s[0])).toEqual(["Discogs", "Fnac", "Cultura", "E.Leclerc", "leboncoin", "Vinted", "iMusic", "Disquaires proches"]);
+    expect(SHOPS.map(s => s[0])).toEqual(["Discogs", "Fnac", "Cultura", "E.Leclerc", "leboncoin", "Vinted", "eBay", "iMusic", "Disquaires proches"]);
     expect(SHOPS[1][1]("Anri Timely!!")).toContain(encodeURIComponent("Anri Timely!! vinyle"));
     expect(SHOPS[0][1]("x")).toContain("format_exact=Vinyl");
   });
@@ -306,7 +306,7 @@ describe("écran Shop", () => {
     chip("Neuf").click();
     expect([...V.querySelectorAll(".retail .rt b")].map(b => b.textContent)).toEqual(["Fnac", "Cultura", "E.Leclerc", "iMusic"]);
     chip("Occasion").click();
-    expect([...V.querySelectorAll(".retail .rt b")].map(b => b.textContent)).toEqual(["Discogs", "leboncoin", "Vinted"]);
+    expect([...V.querySelectorAll(".retail .rt b")].map(b => b.textContent)).toEqual(["Discogs", "leboncoin", "Vinted", "eBay"]);
     chip("Disquaire").click();
     expect([...V.querySelectorAll(".retail .rt b")].map(b => b.textContent)).toEqual(["Disquaires proches"]);
   });
@@ -327,7 +327,7 @@ describe("écran Shop", () => {
     expect(V.querySelector(".pref")!.textContent).toMatch(/Data provided by Discogs/);
     expect(V.querySelector(".attr")!.textContent).toMatch(/^Data provided by Discogs/);
     expect(V.querySelector(".pref")!.textContent).not.toMatch(/conseill/);                // jamais de « prix conseillé »
-    expect(V.querySelectorAll(".retail .rt").length).toBe(8);
+    expect(V.querySelectorAll(".retail .rt").length).toBe(9);
   });
 
   it("pas de lien MusicBrainz (ou MusicBrainz muet) : recherche Discogs directe ; si rien ne correspond, on le dit sans inventer", async () => {
