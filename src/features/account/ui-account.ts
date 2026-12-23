@@ -7,21 +7,28 @@ import {el, btn, openSheet, closeSheet, toast, sec} from "../../core/dom";
 import {t as T, tn, nb, locale} from "../../i18n/i18n";
 import {openLegal, LEGAL_VERSION} from "../legal/legal";
 import {mountCaptcha} from "./captcha";
-import {accountReady, accountUser, accountState, signUp, signIn, signOut, deleteAccount, settle, refresh, bindAccountUI,
+import {lastEmail, accountReady, accountUser, accountState, signUp, signIn, signOut, deleteAccount, settle, refresh, bindAccountUI,
   type AuthResult, type Meta, type Summary, type Status} from "./account";
 
 type Mode = "login" | "signup";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** Chrome / Android : propose d'enregistrer l'identifiant. iPhone : c'est Safari qui le propose, quand le formulaire envoyé disparaît de la page. */
+function offerSave(id: string, password: string) {
+  try {
+    const PC = (window as unknown as {PasswordCredential?: new (x: {id: string; password: string; name: string}) => Credential}).PasswordCredential;
+    if (PC && navigator.credentials?.store) navigator.credentials.store(new PC({id, password, name: id})).catch(() => {});
+  } catch (e) { /* non géré */ }
+}
 /** formulaire e-mail + mot de passe (le même à l'accueil et dans Réglages) */
 export function authForm(mode: Mode, o: {onDone: (r: Extract<AuthResult, {ok: true}>) => void; onSwitch?: (m: Mode) => void}): HTMLFormElement {
-  const f = el("form", "acc-form"); f.noValidate = true;
+  const f = el("form", "acc-form"); f.noValidate = true; f.method = "post"; f.action = "#";   // un vrai formulaire de connexion, pour les gestionnaires de mots de passe
   const field = (label: string, input: HTMLElement) => { const l = el("label", "pfield"); l.append(el("span", "", label), input); f.appendChild(l); };
-  const em = el("input"); em.type = "email"; em.name = "email"; em.autocomplete = "username"; em.inputMode = "email"; em.maxLength = 254; em.required = true; em.spellcheck = false;
+  const em = el("input"); em.type = "email"; em.name = "email"; em.autocomplete = "username"; em.inputMode = "email"; em.maxLength = 254; em.required = true; em.spellcheck = false; em.id = "acc-email"; if (mode === "login") em.value = lastEmail();
   em.setAttribute("autocapitalize", "none"); em.setAttribute("autocorrect", "off"); em.setAttribute("enterkeyhint", "next");
   field(T("E-mail"), em);
-  const pw = el("input"); pw.type = "password"; pw.name = "password"; pw.autocomplete = mode === "signup" ? "new-password" : "current-password"; pw.maxLength = 72; pw.required = true;
-  pw.setAttribute("enterkeyhint", "go"); if (mode === "signup") pw.minLength = 8;
+  const pw = el("input"); pw.type = "password"; pw.name = "password"; pw.autocomplete = mode === "signup" ? "new-password" : "current-password"; pw.maxLength = 72; pw.required = true; pw.id = "acc-password";
+  pw.setAttribute("enterkeyhint", "go"); if (mode === "signup") { pw.minLength = 8; pw.setAttribute("passwordrules", "minlength: 8; maxlength: 72;"); }
   const eye = btn("acc-eye", T("Afficher"), () => { const show = pw.type === "password"; pw.type = show ? "text" : "password"; eye.textContent = show ? T("Masquer") : T("Afficher"); eye.setAttribute("aria-pressed", String(show)); });
   eye.setAttribute("aria-pressed", "false");
   const pwr = el("div", "acc-pw"); pwr.append(pw, eye);
@@ -53,12 +60,15 @@ export function authForm(mode: Mode, o: {onDone: (r: Extract<AuthResult, {ok: tr
     if (!EMAIL.test(email)) { err.textContent = T("Cet e-mail ne semble pas valide."); em.focus(); return; }
     if (mode === "signup" ? pass.length < 8 : !pass) { err.textContent = mode === "signup" ? T("Mot de passe trop court : au moins 8 caractères.") : T("Écris ton mot de passe."); pw.focus(); return; }
     if (!agreed) { err.textContent = T("Coche la case pour créer ton compte."); chk.focus(); return; }
+    pw.type = "password"; eye.textContent = T("Afficher"); eye.setAttribute("aria-pressed", "false");   // champ en clair = pas reconnu comme mot de passe
     sending = true; go.disabled = true; go.textContent = T("Un instant…"); f.classList.add("busy");
     const tok = await cap.token();
     const r = mode === "signup" ? await signUp(email, pass, {terms: LEGAL_VERSION, terms_at: new Date().toISOString()}, tok) : await signIn(email, pass, tok);
     cap.reset();                                        // un jeton ne sert qu'une fois
     sending = false; go.disabled = false; go.textContent = label; f.classList.remove("busy");
     if (!r.ok) { err.textContent = r.why; return; }
+    offerSave(email, pass);
+    f.remove();                                         // le formulaire disparaît : l'iPhone propose « Enregistrer le mot de passe »
     o.onDone(r);
   });
   return f;

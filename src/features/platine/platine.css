@@ -131,6 +131,9 @@
 .dk-ctl .keep.on svg{fill:var(--ink);stroke:var(--ink)}
 .dk-ctl .heart.pop svg{animation:pop .22s var(--ease-out)}
 @media (prefers-reduced-motion:reduce){.dk-ctl .heart.pop svg{animation:none}}
+.dk-skip{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 40px);min-height:44px;height:auto;margin:14px 20px 0;padding:8px 14px;background:var(--card2)}
+.dk-skip span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-skip i{flex:none;font-style:normal;color:var(--cop2)}
 .dk-msg{margin:10px 20px 0;text-align:center;color:var(--mut);font-size:var(--fs-sm);min-height:18px}
 .sides{margin:16px 20px 6px}
 .tracks{list-style:none;margin:0 20px}

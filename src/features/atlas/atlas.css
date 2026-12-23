@@ -5,6 +5,11 @@
 body[data-view=atlas] #tabs{background:var(--bg)}
 .atlas{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 44%,#05070d 0,var(--space) 60%)}
 .gholder{position:absolute;inset:0;touch-action:none}
+/* pincer zoome le globe seul : aucun élément de l'Atlas ne laisse Safari agrandir la page (voir pinch.ts).
+   Page déjà agrandie ailleurs (.pagezoom) : le geste revient à Safari, pour pouvoir en sortir. */
+#v-atlas .atlas,#v-atlas .atlas *{touch-action:none}
+#v-atlas .a-decs,#v-atlas .a-decs *{touch-action:pan-x}
+#v-atlas .atlas.pagezoom,#v-atlas .atlas.pagezoom *{touch-action:pinch-zoom}
 .gholder canvas{position:absolute;inset:0;width:100%;height:100%}
 .g-earth{opacity:0;transition:opacity 1.2s var(--ease)}
 .gholder.tex .g-earth{opacity:1}
@@ -76,6 +81,9 @@ body.hasmini .a-dock{bottom:calc(var(--tab) + var(--sb) + 74px)}
 .stop>i{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:0;background:var(--ink);color:var(--bg);font:700 var(--fs-meta) var(--mono);font-style:normal}
 .stop .cov{width:48px;flex:none}
 .stop>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.stop-x{width:44px;height:44px;flex:none;margin-right:-8px;display:grid;place-items:center;color:var(--mut);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.stop-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.stop-x:active{color:var(--ink)}
 .stop b{font-size:var(--fs-md);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stop span{font-size:var(--fs-sm);color:var(--mut)}
 

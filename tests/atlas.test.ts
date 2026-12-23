@@ -56,7 +56,40 @@ const text = (root: ParentNode, sel: string) => root.querySelector(sel)?.textCon
 beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); });
 afterEach(() => vi.useRealTimers());
 
+/** faux toucher à plusieurs doigts */
+function touch(type: string, on: Element, pts: [Element, number, number][]) {
+  const e = new Event(type, {bubbles: true, cancelable: true});
+  Object.defineProperty(e, "touches", {value: pts.map(([target, clientX, clientY]) => ({target, clientX, clientY}))});
+  on.dispatchEvent(e); return e;
+}
+
 describe("écran Atlas", () => {
+  it("pincer avec un doigt sur un bouton : le globe zoome, la page non ; fiche ouverte : on n'y touche pas", async () => {
+    const {atlas, V} = await freshAtlas();
+    const gh = V.querySelector(".gholder")!, b = V.querySelector(".dbtn")!, k = () => atlas.atlasGlobe()!.state.k;
+    expect(touch("touchstart", b, [[gh, 100, 100], [b, 100, 200]]).defaultPrevented).toBe(true);
+    expect(touch("touchmove", b, [[gh, 100, 50], [b, 100, 250]]).defaultPrevented).toBe(true);
+    expect(k()).toBeCloseTo(2, 3);
+    touch("touchend", b, []); touch("touchmove", b, [[gh, 0, 0], [b, 0, 900]]);
+    expect(k()).toBeCloseTo(2, 3);                                                      // doigts levés : plus rien
+    const g = new Event("gesturestart", {bubbles: true, cancelable: true}); gh.dispatchEvent(g); expect(g.defaultPrevented).toBe(true);
+    sheet().classList.add("on");
+    const g2 = new Event("gesturestart", {bubbles: true, cancelable: true}); gh.dispatchEvent(g2); expect(g2.defaultPrevented).toBe(false);
+  });
+
+  it("avion : on peut retirer une escale avant d'embarquer, il en reste toujours une", async () => {
+    const {V, calls} = await freshAtlas();
+    [...V.querySelectorAll<HTMLButtonElement>(".dbtn")].find(b => b.textContent === "Avion")!.click();
+    await vi.advanceTimersByTimeAsync(200);
+    const names = () => [...sheet().querySelectorAll(".stop .kick + b")].map(b => b.textContent);
+    const all = names(); expect(all.length).toBe(3);
+    sheet().querySelectorAll<HTMLButtonElement>(".stop-x")[0].click();
+    expect(names()).toEqual(all.slice(1));
+    [...sheet().querySelectorAll<HTMLButtonElement>(".big")].find(b => b.textContent === "Embarquer")!.click();
+    expect(calls.play[0].al.t).toBe(all[1]);
+    expect((calls.play[0].o as {queue: Album[]}).queue.map(a => a.t)).toEqual([all[2]]);
+  });
+
   it("s'ouvre sur le globe, la marque, les puces de décennie et le dock", async () => {
     const {V} = await freshAtlas();
     expect(V.querySelector(".gholder")).not.toBeNull();

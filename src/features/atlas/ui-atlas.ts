@@ -7,6 +7,7 @@ import "./atlas.css";
 import {el, btn, svgBtn, link, ICON, phono, cover, openSheet, closeSheet, sheetIsOpen, toast} from "../../core/dom";
 import * as CUR from "../discovery/curation";
 import {createGlobe, type Globe} from "./globe";
+import {pinchGlobeOnly} from "./pinch";
 import {resolveItem, albumTracks, loadArtist, dzFind} from "../../services/data";
 import {WORLD_ARTISTS} from "../../data/mondial-artistes";
 import {WORLD, worldById, FAMILIES, familyOf, worldPhoto, activeIn, type WorldGenre} from "../../data/mondial";
@@ -157,6 +158,7 @@ export function mountAtlas(view: HTMLElement) {
   }, WORLD);
   G.setDim(sc => !!SET.dec && !itemsFor(sc, SET.dec).length);
   applyWorldFilter();
+  pinchGlobeOnly(wrap, gh, () => G, () => NAV.view() === "atlas" && !sheetIsOpen());   // pincer = le globe, jamais la page
   onPlayer("advance", (al: Album) => { if (al && al.sc && NAV.view() === "atlas") G?.focusScene(al.sc, {k: 2.6, dy: 120}); });
   onPlayer("state", (s: string) => { if (s === "playing") stopPreview(); });
 }
@@ -509,12 +511,18 @@ async function flightSheet() {
   if (!tk.isConnected) return;
   tk.textContent = "";
   if (stops.length < 2) { tk.appendChild(el("p", "muted", T("Pas assez de disques inédits pour un vol. Réglages → revoir les disques déjà proposés."))); return; }
-  tk.appendChild(el("div", "route", "✈ " + flightLabel(stops)));
-  stops.forEach((s, k) => {
-    const r = el("div", "stop"); r.style.setProperty("--a", s.sc.acc);
-    r.append(el("i", "", String(k + 1)), cover(s.al));
-    const t = el("div"); t.append(el("span", "kick", s.sc.lieu.split(" · ")[0] + " · " + s.y + " · " + s.sc.nom), el("b", "", s.al.t), el("span", "", s.al.a)); r.appendChild(t); tk.appendChild(r);
-  });
+  /* chaque escale peut être retirée avant de partir (il en reste toujours au moins une) */
+  const draw = () => {
+    tk.textContent = ""; tk.appendChild(el("div", "route", "✈ " + flightLabel(stops)));
+    stops.forEach((s, k) => {
+      const r = el("div", "stop"), city = s.sc.lieu.split(" · ")[0]; r.style.setProperty("--a", s.sc.acc);
+      r.append(el("i", "", String(k + 1)), cover(s.al));
+      const t = el("div"); t.append(el("span", "kick", city + " · " + s.y + " · " + s.sc.nom), el("b", "", s.al.t), el("span", "", s.al.a)); r.appendChild(t);
+      if (stops.length > 1) r.appendChild(svgBtn("stop-x", ICON.x, T("Passer l'escale {0}", {0: city}), () => { stops.splice(k, 1); draw(); }));
+      tk.appendChild(r);
+    });
+  };
+  draw();
   go.disabled = false;
   go.onclick = () => {
     stops.forEach(s => markSeen(s.al)); markFlight(stops.length); closeSheet();

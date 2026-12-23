@@ -6,7 +6,7 @@
 import {appleAff} from "../money/money";
 import "./platine.css";
 import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState} from "../../core/dom";
-import {P, on, toggle, next, prev, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, ARM_SWING_MS, type PlayerModel} from "./player";
+import {P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, ARM_SWING_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
 import {openFinish} from "./finish-panel";
@@ -175,6 +175,13 @@ function render() {
   }) as HTMLButtonElement;
   ctl.append(R.heart, svgBtn("rb", ICON.prev, T("Piste précédente"), () => prev()), R.pp, svgBtn("rb", ICON.next, T("Piste suivante"), () => next()), keepBtn(() => P.al, "rb"));
   V.appendChild(ctl);
+  /* avion ou bac en cours : passer au disque suivant sans finir celui-ci */
+  if (P.queue.length) {
+    const nx = P.queue[0], nsc = nx.sc ? SC.get(nx.sc) : null, vol = (P.ctx as PlayCtx | null)?.kind === "vol";
+    const sk = btn("pill ghost dk-skip", null, () => skipDisc());
+    sk.append(el("span", "", vol ? T("Passer à l'escale suivante · {0}", {0: nsc ? nsc.lieu.split(" · ")[0] : nx.t}) : T("Disque suivant · {0}", {0: nx.t})), el("i", "", "→"));
+    V.appendChild(sk);
+  }
   R.msg = el("p", "dk-msg", ""); V.appendChild(R.msg);
 
   /* faces + pistes */

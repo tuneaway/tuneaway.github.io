@@ -18,6 +18,10 @@ import {platform, isStandalone} from "../onboarding/install";
 
 const P = KEY_PREFIX;
 export const SESSION_KEY = "ph17auth:session";
+/** dernier e-mail utilisé, pour le retrouver déjà écrit à la reconnexion (jamais le mot de passe : c'est le trousseau du téléphone qui le garde) */
+const EMAIL_KEY = "ph17auth:email";
+export const lastEmail = () => { try { return localStorage.getItem(EMAIL_KEY) || ""; } catch (e) { return ""; } };
+const keepEmail = (v: string) => { try { localStorage.setItem(EMAIL_KEY, v.trim()); } catch (e) { /* mémoire pleine ou refusée */ } };
 const SYNC_KEY = "ph17auth:sync", RESTORED = "ph17auth:restored";
 /** propres à l'appareil ou déjà dans les réglages du compte : jamais dans la copie */
 const LOCAL_ONLY = new Set(["lang", "vinyl-style", "onboarding", "resume"]);
@@ -297,6 +301,7 @@ export async function signUp(email: string, password: string, meta?: Record<stri
     const {data, error} = await c.auth.signUp({email: email.trim(), password, options: {...(meta ? {data: meta} : {}), ...(captchaToken ? {captchaToken} : {})}});
     if (error) return {ok: false, why: why(error)};
     if (!data.session || !data.user) return {ok: false, why: T("Confirme ton compte avec l'e-mail reçu, puis connecte-toi.")};
+    keepEmail(email);
     return {ok: true, fresh: true, tutorialSeen: await begin(data.user, true)};
   } catch (e) { return {ok: false, why: why(e as Err)}; }
 }
@@ -307,6 +312,7 @@ export async function signIn(email: string, password: string, captchaToken?: str
     const {data, error} = await c.auth.signInWithPassword({email: email.trim(), password, ...(captchaToken ? {options: {captchaToken}} : {})});
     if (error) return {ok: false, why: why(error)};
     if (!data.session || !data.user) return {ok: false, why: why(null)};
+    keepEmail(email);
     return {ok: true, fresh: false, tutorialSeen: await begin(data.user, false)};
   } catch (e) { return {ok: false, why: why(e as Err)}; }
 }
@@ -389,7 +395,7 @@ export async function deleteAccount(): Promise<{ok: true} | {ok: false; why: str
     const {error} = await c.rpc("delete_my_account");
     if (error) return {ok: false, why: why(error)};
     try { await c.auth.signOut({scope: "local"}); } catch (e) { /* le compte n'existe plus */ }
-    try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* */ }
+    try { localStorage.removeItem(SESSION_KEY); localStorage.removeItem(EMAIL_KEY); } catch (e) { /* */ }
     reset(true);
     return {ok: true};
   } catch (e) { return {ok: false, why: why(e as Err)}; }

@@ -123,7 +123,7 @@ function drawCompare(body: HTMLElement) {
       let list: Album[] = []; try { list = await searchAny(q); } catch (e) { list = []; }
       if (my !== tok) return; res.textContent = "";
       if (!list.length) { res.appendChild(el("p", "muted", T("Rien trouvé."))); return; }
-      list.slice(0, 12).forEach(al => { const r = btn("lrow", null, () => showShop(al)); r.append(cover(al), row2(al.t, al.a + (al.year ? " · " + al.year : ""))); res.appendChild(r); });
+      list.slice(0, 12).forEach(al => { const r = btn("lrow", null, () => showShop(al)); r.append(cover(al), row2(al.t, al.a + (al.year ? " · " + al.year : ""))); res.appendChild(playRow(r, al)); });
     }, SEARCH_DEBOUNCE_MS);
   });
   inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
@@ -248,8 +248,7 @@ function drawHit(card: HTMLElement, h: BarcodeHit) {
   const acts = el("div", "edacts"); card.appendChild(acts);
   const listen = btn("big cop", null, async () => {
     listen.disabled = true; listen.lastChild!.textContent = T("Je cherche l'album…");
-    let found: Album | null = null;
-    try { const res = await searchAny(h.a + " " + h.t); found = res.find(x => akey(x) === akey(al)) || res.find(x => akey({a: x.a, t: ""}) === akey({a: h.a, t: ""})) || null; } catch (e) { found = null; }
+    const found = await findSound(al);
     listen.disabled = false; listen.lastChild!.textContent = T("Écouter sur la platine");
     if (!found) { toast(T("Pas trouvé en écoute pour l'instant")); return; }
     NAV.play(found, {ctx: {kind: "shop", ...lbl(tk("Scanné en magasin"))}});
@@ -382,9 +381,29 @@ function drawColl(body: HTMLElement) {
   const list = el("div", "olist");
   O.forEach(it => {
     const al = it as unknown as Album, ed = editionOf(it);
-    const r = btn("lrow", null, () => showShop(al)); r.append(cover(al), row2(al.t, al.a + " · " + (ed ? editionLine(ed) : T("édition non précisée")))); list.appendChild(r);
+    const r = btn("lrow", null, () => showShop(al)); r.append(cover(al), row2(al.t, al.a + " · " + (ed ? editionLine(ed) : T("édition non précisée")))); list.appendChild(playRow(r, al));
   });
   body.appendChild(list);
+}
+
+/* ---------- écouter un disque depuis le Shop ---------- */
+const SHOP_CTX = () => ({ctx: {kind: "shop", ...lbl(tk("Shop"))}});
+/** le même disque dans le catalogue d'écoute (Apple / Deezer) ; null = pas trouvé (jamais un autre album du même artiste) */
+async function findSound(al: Pick<Album, "a" | "t">): Promise<Album | null> {
+  try { const res = await searchAny(al.a + " " + al.t); return res.find(x => akey(x) === akey(al)) || null; } catch (e) { return null; }
+}
+/** disque prêt à être écouté : tel quel, ou retrouvé (wishlist et vinyles venus de Discogs ou d'un code-barres) */
+async function withSound(al: Album, b: HTMLButtonElement): Promise<Album | null> {
+  if (al.id) return al;
+  b.disabled = true; const x = await findSound(al); b.disabled = false;
+  if (!x) toast(T("Pas trouvé en écoute pour l'instant"));
+  return x;
+}
+async function playFromShop(al: Album, b: HTMLButtonElement) { const x = await withSound(al, b); if (x) NAV.play(x, {...SHOP_CTX(), autoplay: true}); }
+/** ligne de disque + bouton lecture à côté */
+function playRow(row: HTMLElement, al: Album) {
+  const w = el("div", "lplay"), b = svgBtn("rb", ICON.play, T("Écouter {0} sur la platine", {0: al.t}), () => { void playFromShop(al, b as HTMLButtonElement); });
+  w.append(row, b); return w;
 }
 
 /* ---------- fiche vinyle d'un disque ---------- */
@@ -407,8 +426,12 @@ async function renderAlbum(al: Album) {
   own.addEventListener("click", () => { const on = toggleOwned(al); refresh(); toast(on ? T("Ajouté à tes vinyles") : T("Retiré de tes vinyles")); });
   want.addEventListener("click", () => { const on = toggleWanted(al); refresh(); toast(on ? T("Ajouté à ta wishlist vinyle") : T("Retiré de ta wishlist")); });
   togs.append(own, want); refresh();
-  if (al.id) m.appendChild(btn("lnk", T("Écouter / fiche du disque"), () => albumSheet(al)));
   top.appendChild(m); view.appendChild(top);
+  /* le disque sous les yeux : l'écouter, ou ouvrir sa fiche (aussi en touchant la pochette) */
+  const la = btn("big cop", null, () => { void playFromShop(al, la); }); la.innerHTML = ICON.play + "<span>" + T("Écouter") + "</span>";
+  const fi = btn("big ghost", T("Fiche du disque"), () => { void withSound(al, fi).then(x => { if (x) albumSheet(x, SHOP_CTX()); }); });
+  const la2 = el("div", "sh-acts"); la2.append(la, fi); view.appendChild(la2);
+  const cv = top.firstElementChild as HTMLElement; cv.classList.add("tap"); cv.addEventListener("click", () => fi.click());
 
   const best = el("button", "pref") as HTMLButtonElement; best.type = "button"; view.appendChild(best);
   const box = el("div", "eds"); box.appendChild(el("p", "muted", T("Je cherche les éditions dans MusicBrainz puis Discogs…"))); view.appendChild(box);

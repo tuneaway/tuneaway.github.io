@@ -66,6 +66,20 @@ describe("écran Platine", () => {
     expect(V.querySelector(".rega")!.getAttribute("data-color")).toBe("noir");
   });
 
+  it("avion : « Passer à l'escale suivante » saute le disque en cours ; plus de bouton à la dernière escale", async () => {
+    const {pl, V} = await freshDeck(); TRACKS["2"] = mkTracks(2);
+    const LAGOS: Album = {id: "2", t: "Zombie", a: "Fela Kuti", sc: "afrobeat"};
+    await pl.load(FOR_YOU, {queue: [LAGOS], ctx: {kind: "vol", label: "Vol"}});
+    const sk = V.querySelector<HTMLButtonElement>(".dk-skip")!;
+    expect(sk.textContent).toContain("Passer à l'escale suivante · Lagos");
+    const seen: string[] = []; pl.on("advance", (a: Album) => seen.push(a.t));
+    sk.click(); await vi.advanceTimersByTimeAsync(20);
+    expect(seen).toEqual(["Zombie"]);
+    expect(text(V, ".dk-meta h2")).toBe("Zombie"); expect(pl.P.state).toBe("playing");
+    expect(V.querySelector(".dk-skip")).toBeNull();
+    pl.skipDisc(); expect(pl.P.al!.t).toBe("Zombie");                                  // rien après : on ne coupe pas le disque
+  });
+
   it("commandes sous le pouce : ❤ · ⏮ · ⏯ · ⏭ · 🔖 ; « Mettre de côté » n'est plus à côté du titre", async () => {
     const {pl, V} = await freshDeck();
     await pl.load(FOR_YOU);

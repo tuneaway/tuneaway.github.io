@@ -32,7 +32,7 @@ vi.mock("../src/services/data", () => ({
 vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY: ""}));   // sans relais : Discogs en direct (le relais a ses propres tests)
 vi.mock("../src/services/liner", () => ({mbAlbum: async () => { if (net.mbFail) throw new Error("mb"); return net.master ? {discogsMaster: net.master} : {discogsMaster: null}; }}));
 vi.mock("../src/features/platine/player", () => ({P: {al: null}}));
-vi.mock("../src/shared/ui-common", () => ({albumSheet: () => {}}));
+vi.mock("../src/shared/ui-common", () => ({albumSheet: (al: {t: string}) => { (net as {sheet?: string}).sheet = al.t; }}));
 
 const SHELL = `<div id="app"><main id="views"><section class="view" id="v-shop"></section></main>
 <div id="scrim"></div><div id="sheet" aria-hidden="true"><div id="sheetin"></div></div><div id="toast"></div></div>`;
@@ -264,6 +264,16 @@ describe("écran Shop", () => {
     inp.value = "yamashita"; inp.dispatchEvent(new Event("input"));
     await vi.advanceTimersByTimeAsync(shop.SEARCH_DEBOUNCE_MS + 20);
     expect(V.querySelector(".shopres .lrow b")!.textContent).toBe("For You");
+    /* lecture à côté de la ligne ; sur la fiche : « Écouter », et la pochette ouvre la fiche du disque */
+    const {NAV} = await import("../src/app/nav"); const played: [string, unknown][] = []; NAV.play = (a, o) => { played.push([a.t, o?.autoplay]); };
+    V.querySelector<HTMLButtonElement>(".shopres .lplay > .rb")!.click(); await vi.advanceTimersByTimeAsync(20);
+    expect(played).toEqual([["For You", true]]);
+    V.querySelector<HTMLButtonElement>(".shopres .lrow")!.click();
+    const acts = [...V.querySelectorAll<HTMLButtonElement>(".sh-acts .big")]; expect(acts.map(b => b.textContent)).toEqual(["Écouter", "Fiche du disque"]);
+    acts[0].click(); await vi.advanceTimersByTimeAsync(20); expect(played.length).toBe(2);
+    V.querySelector<HTMLElement>(".sh-album > .cov")!.click(); await vi.advanceTimersByTimeAsync(20);
+    expect((net as {sheet?: string}).sheet).toBe("For You");
+    shop.showShop(null);
     const tab = (name: string) => [...V.querySelectorAll<HTMLButtonElement>(".shtab")].find(b => b.textContent!.startsWith(name))!;
     tab("Wishlist").click();
     expect(V.querySelectorAll(".wrow").length).toBe(1);

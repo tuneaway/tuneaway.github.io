@@ -63,6 +63,8 @@ export const PLATINE: Dict = {
   "face {0} ensuite": ["side {0} next", "luego la cara {0}", "danach Seite {0}", "poi il lato {0}", "次は{0}面"],
   "Écoute intégrale": ["Full listening", "Escucha completa", "Vollständiges Hören", "Ascolto integrale", "フル再生"],
   "Extrait 30 s": ["30 s preview", "Fragmento de 30 s", "30-s-Hörprobe", "Anteprima 30 s", "30秒試聴"],
+  "Passer à l'escale suivante · {0}": ["Skip to next stop · {0}", "Pasar a la siguiente escala · {0}", "Zum nächsten Zwischenstopp · {0}", "Passa allo scalo successivo · {0}", "次の経由地へ · {0}"],
+  "Disque suivant · {0}": ["Next record · {0}", "Siguiente disco · {0}", "Nächste Platte · {0}", "Disco successivo · {0}", "次のレコード · {0}"],
   "Escale suivante : {0}": ["Next stop: {0}", "Siguiente escala: {0}", "Nächster Zwischenstopp: {0}", "Prossimo scalo: {0}", "次の経由地：{0}"],
   "Écouter en entier": ["Listen in full", "Escuchar completo", "Ganz anhören", "Ascolta per intero", "フルで聴く"],
   "Aucun disque": ["No record", "Ningún disco", "Keine Platte", "Nessun disco", "レコードなし"],

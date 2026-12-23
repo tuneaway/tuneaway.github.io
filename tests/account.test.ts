@@ -259,9 +259,13 @@ describe("compte : les écrans", () => {
     button(box, "Se connecter").click();
     const form = document.querySelector<HTMLFormElement>("#sheetin form.acc-form")!;
     const [em, pw] = [...form.querySelectorAll("input")];
-    expect(pw.autocomplete).toBe("current-password");
-    em.value = MAIL; pw.value = PASS; form.requestSubmit();
+    expect(pw.autocomplete).toBe("current-password"); expect(em.autocomplete).toBe("username");
+    expect(em.value).toBe(MAIL);                                                                     // dernier e-mail déjà écrit
+    expect(JSON.stringify({...localStorage})).not.toContain(PASS);                                   // le mot de passe n'est jamais gardé par l'app
+    pw.value = PASS; button(form, "Afficher").click(); expect(pw.type).toBe("text");
+    form.requestSubmit(); expect(pw.type).toBe("password");                                          // reconnu comme mot de passe à l'envoi
     await vi.waitFor(() => expect(txt(document.getElementById("toast"))).toBe("Connecté"));
+    expect(form.isConnected).toBe(false);                                                            // formulaire retiré : l'iPhone propose d'enregistrer
     expect(acc.accountUser()?.email).toBe(MAIL);
     box = document.createElement("div"); ui.drawAccount(box);
     expect(txt(box)).toContain(MAIL); expect(txt(box)).toContain("Copie de tes données");
@@ -269,7 +273,7 @@ describe("compte : les écrans", () => {
     expect(sheetText()).toContain("Supprimer ton compte ?");
     button(document.getElementById("sheetin")!, "Supprimer définitivement").click();
     await vi.waitFor(() => expect(acc.accountUser()).toBeNull());
-    expect(db.users.size).toBe(0);
+    expect(db.users.size).toBe(0); expect(acc.lastEmail()).toBe("");
     expect(txt(document.getElementById("toast"))).toBe("Compte supprimé · tes données restent sur ce téléphone");
   });
 });

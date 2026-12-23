@@ -150,9 +150,13 @@ function endOfSide() {
   engine.pause();
   if (P.side < P.sides.length - 1 && P.sides.slice(P.side + 1).some((_s, k) => firstPlayable(P.side + 1 + k) >= 0)) { setState("flip", T("Fin de la face {0}", {0: P.sides[P.side].l})); save(); return; }
   /* fin du disque */
-  if (P.queue.length) { const nx = P.queue.shift()!; emit("advance", nx); load(nx, {autoplay: true}); return; }
+  if (advance()) return;
   setState("end", T("Fin du disque")); clearResume();
 }
+/** disque suivant de la file (escale de l'avion, bac) ; false s'il n'y en a plus */
+function advance() { const nx = P.queue.shift(); if (!nx) return false; emit("advance", nx); void load(nx, {autoplay: true}); return true; }
+/** passer tout de suite au disque suivant, sans finir celui-ci (« Escale suivante ») */
+export function skipDisc() { if (!P.queue.length) return; unlock(); advance(); }
 /** retourner le disque : face suivante */
 export function flip() {
   if (!P.al) return; unlock();

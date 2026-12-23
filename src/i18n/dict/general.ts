@@ -111,6 +111,7 @@ export const GENERAL: Dict = {
   "Ailleurs · {0} · {1}": ["Elsewhere · {0} · {1}", "Otro lugar · {0} · {1}", "Anderswo · {0} · {1}", "Altrove · {0} · {1}", "別の場所 · {0} · {1}"],
   "Sortir le disque": ["Pull out the record", "Sacar el disco", "Platte herausnehmen", "Tira fuori il disco", "レコードを出す"],
   "Ailleurs · {0}": ["Elsewhere · {0}", "Otro lugar · {0}", "Anderswo · {0}", "Altrove · {0}", "別の場所 · {0}"],
+  "Passer l'escale {0}": ["Skip the {0} stop", "Saltar la escala {0}", "Zwischenstopp {0} überspringen", "Salta lo scalo {0}", "経由地{0}をスキップ"],
   "Embarquement": ["Boarding", "Embarque", "Boarding", "Imbarco", "搭乗"],
   "Trois escales, trois époques": ["Three stops, three eras", "Tres escalas, tres épocas", "Drei Zwischenstopps, drei Epochen", "Tre scali, tre epoche", "3つの経由地、3つの時代"],
   "L'avion choisit trois scènes éloignées et un disque à chaque escale. Tu écoutes, il vole.": ["The plane picks three far-apart scenes and a record at each stop. You listen, it flies.", "El avión elige tres escenas lejanas y un disco en cada escala. Tú escuchas, él vuela.", "Das Flugzeug wählt drei weit entfernte Szenen und an jedem Zwischenstopp eine Platte. Du hörst zu, es fliegt.", "L'aereo sceglie tre scene lontane e un disco a ogni scalo. Tu ascolti, lui vola.", "飛行機が遠く離れた3つのシーンを選び、経由地ごとに1枚かけます。あなたは聴くだけ、飛ぶのは飛行機。"],
