@@ -86,6 +86,7 @@ function profileCard() {
   c.appendChild(top);
   if (p.bio) c.appendChild(el("p", "pbio", p.bio));
   const gr = el("div", "pgrade"); gr.append(el("span", "kick", T("Grade")), el("span", "gbadge g" + g.grade.i, T(g.grade.name)));
+  const inf = btn("pinfo", null, () => xpSheet(true)); inf.innerHTML = ICON.info; inf.append(el("span", "", T("Infos"))); inf.setAttribute("aria-label", T("Voir tous les grades")); gr.appendChild(inf);
   c.appendChild(gr);
   /* tableau de bord : chiffres géants + micro-libellés (rien d'inventé : tout vient de l'activité réelle) */
   const stats = el("div", "pstats");
@@ -100,16 +101,19 @@ function profileCard() {
   c.appendChild(next);
   return c;
 }
-function xpSheet() {
+/** grades et XP ; gradesFirst = ouverte depuis « Infos » : la liste des grades en haut */
+function xpSheet(gradesFirst = false) {
   const g = myProgress(), root = el("div", "sh-pad");
   root.append(el("div", "kick", T("Grade de collectionneur")), el("h2", "sh-h", T(g.grade.name) + " · " + g.xp.toLocaleString(locale()) + " XP"));
-  root.appendChild(el("p", "fine", T("Calculé à partir de ce que tu fais vraiment dans Tuneaway, sur ton téléphone. Chaque chose ne compte qu'une fois (un même disque réécouté ne rapporte rien de plus).")));
+  const how = el("div"), ranks = el("div"); root.append(...(gradesFirst ? [ranks, how] : [how, ranks]));
+  if (gradesFirst) how.appendChild(sec("", T("Comment gagner de l'XP")));
+  how.appendChild(el("p", "fine", T("Calculé à partir de ce que tu fais vraiment dans Tuneaway, sur ton téléphone. Chaque chose ne compte qu'une fois (un même disque réécouté ne rapporte rien de plus).")));
   const t = el("div", "xprules");
   XP_RULES.forEach(([k, pts, label]) => { const r = el("div", "xprule"); r.append(el("span", "", T(label)), el("b", "", "+" + pts), el("i", "", String(g.a[k]))); t.appendChild(r); });
-  root.appendChild(t);
-  root.appendChild(sec("", T("Les grades")));
-  const gl = el("div", "glist"); GRADES.forEach(([n, x], k) => { const r = el("div", "grow" + (k === g.grade.i ? " on" : k < g.grade.i ? " done" : "")); r.append(el("span", "gbadge g" + k, T(n)), el("i", "", x.toLocaleString(locale()) + " XP")); gl.appendChild(r); });
-  root.appendChild(gl);
+  how.appendChild(t);
+  ranks.appendChild(sec("", T("Les grades"), GRADES.length));
+  const gl = el("div", "glist"); GRADES.forEach(([n, x], k) => { const r = el("div", "grow" + (k === g.grade.i ? " on" : k < g.grade.i ? " done" : "")); r.append(el("span", "gbadge g" + k, T(n)), el("i", "", k === g.grade.i ? T("Ton grade") : (k < g.grade.i ? "✓ " : "") + x.toLocaleString(locale()) + " XP")); gl.appendChild(r); });
+  ranks.appendChild(gl);
   root.appendChild(el("p", "fine", T("Variété musicale (0 à 100) : nombre de pays, de décennies, de genres et de familles de genres que tu as explorés.")));
   openSheet(root, {tall: true, closeButton: true});
 }

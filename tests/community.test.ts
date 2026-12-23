@@ -2,7 +2,7 @@ import {describe, it, expect, beforeEach, vi} from "vitest";
 import type {Album} from "../src/core/types";
 
 const net = vi.hoisted(() => ({resolved: null as Album | null}));
-vi.mock("../src/services/data", () => ({resolveItem: async () => net.resolved, searchAlbumsAny: async () => [], loadArtist: async () => [], resolvedSync: () => false, dzRelated: async () => [], srcOf: () => "apple", itunesDown: () => false}));
+vi.mock("../src/services/data", () => ({resolveItem: async () => net.resolved, albumTracks: async () => [{i: 0, t: "Loveland, Island", src: "x"}, {i: 1, t: "Sparkle", src: "x"}], searchAlbumsAny: async () => [], loadArtist: async () => [], resolvedSync: () => false, dzRelated: async () => [], srcOf: () => "apple", itunesDown: () => false}));
 /* ici : l'appli sans compte en ligne (config vide) ; la Communauté publique est testée dans public.test.ts */
 vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY: ""}));
 vi.mock("../src/features/platine/player", () => ({P: {al: null}, current: () => null}));
@@ -109,6 +109,13 @@ describe("onglet Communauté", () => {
     net.resolved = {id: "z", t: "Ride on Time", a: "Tatsuro Yamashita"};
     (card.querySelector(".hb.play") as HTMLButtonElement).click(); await new Promise(r2 => setTimeout(r2, 0)); await new Promise(r2 => setTimeout(r2, 0));
     expect(env.calls.play[0][0].t).toBe("Ride on Time");
+    /* toucher l'album de l'avis = l'écouter, la musique part toute seule */
+    (card.querySelector("button.cm-disc") as HTMLButtonElement).click(); await new Promise(r2 => setTimeout(r2, 5));
+    expect(env.calls.play[1][0].t).toBe("Ride on Time"); expect(env.calls.play[1][1]).toMatchObject({autoplay: true}); expect(env.calls.play[1][1]).not.toHaveProperty("at");
+    /* avis sur un morceau : on commence par ce morceau */
+    const tr = env.ui.reviewCard({id: "q", a: "Tatsuro Yamashita", t: "For You", tr: "Sparkle", y: 1982, cover: null, note: 9, text: "", at: Date.now(), by: null, al: null} as never);
+    (tr.querySelector("button.cm-disc") as HTMLButtonElement).click(); await new Promise(r2 => setTimeout(r2, 5));
+    expect(env.calls.play[2][1]).toMatchObject({autoplay: true, at: {i: 1}});
     (card.querySelector('.hb[aria-label="Fiche vinyle (Shop)"]') as HTMLButtonElement).click();
     expect(env.calls.shop[0].t).toBe("Ride on Time");
     expect(env.st.addReceived(got)).toBe(false);                                         // pas de doublon

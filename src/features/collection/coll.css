@@ -16,6 +16,8 @@
 
 
 
+.pinfo{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-8px 0 -8px auto;padding:0;color:var(--cop2);font-size:var(--fs-sm);font-weight:600;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.pinfo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
 /* sous la barre d'XP : reste à gagner + aide, une ligne */
 .pnext{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:var(--fs-xs);color:var(--mut);margin-top:-2px}
 .pnext span{min-width:0}
@@ -35,7 +37,7 @@
 .xprule b{font:600 var(--fs-sm) var(--mono);color:var(--cop2);text-align:right}
 .xprule i{font:500 var(--fs-sm) var(--mono);font-style:normal;color:var(--mut);text-align:right}
 .glist{display:flex;flex-direction:column;gap:6px;margin-top:4px}
-.grow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;opacity:.55}
+.grow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;opacity:.8}
 .grow.done,.grow.on{opacity:1}
 .grow.on{padding:8px 10px;border-radius:0;background:var(--card);box-shadow:inset 3px 0 0 var(--cop)}
 .grow i{font:500 var(--fs-meta) var(--mono);font-style:normal;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}

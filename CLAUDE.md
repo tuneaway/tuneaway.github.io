@@ -57,6 +57,8 @@ Répondre **en français, en notes courtes**, sans jargon. Être franc quand une
 - **Avion** (23/12) : « × » sur une escale avant d'embarquer ; sur la platine, « Passer à l'escale suivante · Ville » (`skipDisc`, aussi « Disque suivant » pour un bac écouté).
 - **Shop → écoute** (23/12) : lecture à côté de chaque ligne (`playRow`), fiche avec « Écouter » / « Fiche du disque » ; disque sans identifiant (Discogs, code-barres) → retrouvé par `findSound` (même titre et artiste seulement).
 
+- **Avis → écoute** (23/12) : toucher le disque d'un avis (`button.cm-disc`, triangle orange) ou ▶ = lecture immédiate, au morceau noté s'il y en a un. **Grades** : « Infos » à côté du grade → `xpSheet(true)` (les 7 grades en haut). **Identifiants du téléphone** : iPhone = Safari les propose au-dessus du clavier (rien à coder d'autre que `autocomplete`) ; Chrome = `offerSaved` ouvre la liste au premier appui.
+
 ## Compte en ligne (Supabase) — lot 4, 03/12/2026
 - **Mot de passe enregistré** (23/12) : c'est le trousseau du téléphone qui le garde, jamais l'app. Le formulaire est retiré de la page après la connexion (sinon Safari ne propose pas d'enregistrer) ; Chrome : `navigator.credentials.store`. Seul le dernier e-mail est gardé (`ph17auth:email`, effacé avec le compte).
 - `src/features/account/` : `config.ts` (adresse du projet + clé **publique** `sb_publishable_…` ; **vides = aucun bouton de compte, l'app est exactement comme avant**), `account.ts` (connexion, réglages du compte, copie, conflits), `ui-account.ts` (formulaire, Réglages › Compte, fiches de choix et de suppression), `account.css`. Base : `tools/supabase/schema.sql` (tables + règles RLS + `delete_my_account()`) et `GUIDE.md` (les 4 étapes de Tao).

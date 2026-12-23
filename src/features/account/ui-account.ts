@@ -20,11 +20,25 @@ function offerSave(id: string, password: string) {
     if (PC && navigator.credentials?.store) navigator.credentials.store(new PC({id, password, name: id})).catch(() => {});
   } catch (e) { /* non géré */ }
 }
+/** Chrome / Android : au premier appui dans un champ, la liste des comptes enregistrés sur le téléphone s'ouvre ; en choisir un remplit tout.
+ *  iPhone : Safari montre la même chose lui-même, au-dessus du clavier (les champs portent les bonnes étiquettes). */
+function offerSaved(em: HTMLInputElement, pw: HTMLInputElement) {
+  let asked = false;
+  const ask = async () => {
+    if (asked || pw.value || !("PasswordCredential" in window) || !navigator.credentials?.get) return; asked = true;
+    try {
+      const c = await navigator.credentials.get({password: true, mediation: "optional"} as CredentialRequestOptions) as (Credential & {password?: string}) | null;
+      if (c && c.password && !pw.value) { em.value = c.id; pw.value = c.password; }
+    } catch (e) { /* refusé ou non géré : on tape à la main */ }
+  };
+  em.addEventListener("focus", ask); pw.addEventListener("focus", ask);
+}
 /** formulaire e-mail + mot de passe (le même à l'accueil et dans Réglages) */
 export function authForm(mode: Mode, o: {onDone: (r: Extract<AuthResult, {ok: true}>) => void; onSwitch?: (m: Mode) => void}): HTMLFormElement {
   const f = el("form", "acc-form"); f.noValidate = true; f.method = "post"; f.action = "#";   // un vrai formulaire de connexion, pour les gestionnaires de mots de passe
   const field = (label: string, input: HTMLElement) => { const l = el("label", "pfield"); l.append(el("span", "", label), input); f.appendChild(l); };
-  const em = el("input"); em.type = "email"; em.name = "email"; em.autocomplete = "username"; em.inputMode = "email"; em.maxLength = 254; em.required = true; em.spellcheck = false; em.id = "acc-email"; if (mode === "login") em.value = lastEmail();
+  const em = el("input"); em.type = "email"; em.name = "email"; em.autocomplete = mode === "signup" ? "email" : "username";   // inscription : tes adresses ; connexion : tes comptes enregistrés
+  em.inputMode = "email"; em.maxLength = 254; em.required = true; em.spellcheck = false; em.id = "acc-email"; if (mode === "login") em.value = lastEmail();
   em.setAttribute("autocapitalize", "none"); em.setAttribute("autocorrect", "off"); em.setAttribute("enterkeyhint", "next");
   field(T("E-mail"), em);
   const pw = el("input"); pw.type = "password"; pw.name = "password"; pw.autocomplete = mode === "signup" ? "new-password" : "current-password"; pw.maxLength = 72; pw.required = true; pw.id = "acc-password";
@@ -33,6 +47,10 @@ export function authForm(mode: Mode, o: {onDone: (r: Extract<AuthResult, {ok: tr
   eye.setAttribute("aria-pressed", "false");
   const pwr = el("div", "acc-pw"); pwr.append(pw, eye);
   field(mode === "signup" ? T("Mot de passe · 8 caractères minimum") : T("Mot de passe"), pwr);
+  if (mode === "login") {
+    offerSaved(em, pw);
+    if (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches) f.appendChild(el("p", "acc-fine", nb(T("Mot de passe déjà enregistré sur ton téléphone ? Touche un champ, puis choisis ton compte au-dessus du clavier : tout se remplit."))));
+  }
   /* création de compte : 15 ans ou plus + conditions et confidentialité acceptées (case obligatoire, textes lisibles d'un geste) */
   let agreed = mode !== "signup";
   const chk = btn("acc-check", null, () => { agreed = !agreed; chk.setAttribute("aria-checked", String(agreed)); if (agreed) err.textContent = ""; });

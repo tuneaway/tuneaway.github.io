@@ -10,11 +10,12 @@ import {appealLink} from "../legal/legal";
 import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, toast, infoNote, emptyState} from "../../core/dom";
 import {myReviews, receivedReviews, saveReview, deleteReview, addReceived, removeReceived, reviewLink, myReviewOf, reviewsFor, hearts, side,
   toggleHeart, isHeart, onChange, profile, SET, REVIEW_MAX, setReviewPub, type Review, type ReviewBy} from "../../core/store";
-import {resolveItem, searchAlbumsAny} from "../../services/data";
+import {resolveItem, searchAlbumsAny, albumTracks} from "../../services/data";
 import {myProgress} from "../collection/progress";
 import {P, current} from "../platine/player";
 import {NAV} from "../../app/nav";
-import type {Album} from "../../core/types";
+import type {Album, Track} from "../../core/types";
+import {ukey} from "../../core/util";
 import {pubReady, myId, unpublishId, likesOf, setLike, type PubReview, type Likes} from "./public";
 import {publicFeed, meRow, pubAvatar, openProfile, moreSheet, publishFlow, unpublishFlow, localOf, needLogin, invalidateFeed} from "./ui-public";
 import {accountUser} from "../account/account";
@@ -79,7 +80,9 @@ export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = 
   /* la note en grand, à côté du disque : c'est ce qu'on lit en premier */
   const note = el("div", "cm-note"); note.append(el("b", "", noteText(r.note)), el("span", "", "/10"));
   if (!o.compact) {
-    const top = el("div", "cm-top"), disc = el("div", "cm-disc"); disc.appendChild(cover({cover: r.cover, a: r.a, t: r.t} as Album));
+    const top = el("div", "cm-top"), disc = btn("cm-disc", null, () => { void listen(r, disc); }), cv = cover({cover: r.cover, a: r.a, t: r.t} as Album);
+    /* toucher le disque = l'écouter (triangle sur la pochette) */
+    disc.setAttribute("aria-label", T("Écouter {0} sur la platine", {0: r.tr || r.t})); const tri = el("i", "cm-tri"); tri.innerHTML = ICON.play; cv.appendChild(tri); disc.appendChild(cv);
     const d = el("div"); d.append(el("b", "", r.tr || r.t), el("span", "", (r.tr ? r.t + " · " : "") + r.a + (r.y ? " · " + r.y : ""))); disc.appendChild(d);
     top.append(disc, note); c.appendChild(top);
     if (r.text) c.appendChild(el("p", "cm-text", r.text));
@@ -93,7 +96,7 @@ export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = 
   if (r.by && !pb) c.appendChild(el("p", "cm-fine", T("Grade et variété calculés sur le téléphone de {0}.", {0: by.name})));
   const acts = el("div", "cm-acts");
   const al = (): Album => (r.al as Album) || {t: r.t, a: r.a, year: r.y, cover: r.cover};
-  acts.appendChild(svgBtn("hb play", ICON.play, T("Écouter sur la platine"), () => listen(r)));
+  acts.appendChild(svgBtn("hb play", ICON.play, T("Écouter sur la platine"), () => { void listen(r); }));
   /* ⊕ : ajouter le son à MES coups de cœur (sur mon téléphone) */
   const fav0 = isHeart(al(), null);
   const hb = svgBtn("hb fav" + (fav0 ? " on" : ""), fav0 ? ICON.addcOn : ICON.addc, fav0 ? T("Retirer de mes coups de cœur") : T("Ajouter à mes coups de cœur"), () => {
@@ -151,13 +154,19 @@ async function removeMine(r: Review) {
   } else if (!confirm(T("Supprimer ton avis sur « {0} » ?", {0: r.tr || r.t}))) return;
   deleteReview(r.id); toast(T("Avis supprimé"));
 }
-async function listen(r: Review) {
-  closeSheet();
-  if (r.al && r.al.id) { NAV.play(r.al as Album, {ctx: {kind: "review", ...lbl(tk("Avis · {0}"), {0: r.by ? r.by.name : T("toi")})}}); return; }
-  toast(T("Je cherche le disque…"));
-  const al = await resolve({a: r.a, t: r.t, y: r.y}, -6).catch(() => null);
-  if (!al) { toast(T("Pas trouvé en écoute pour l'instant")); return; }
-  NAV.play(al, {ctx: {kind: "review", ...lbl(tk("Avis · {0}"), {0: r.by ? r.by.name : T("toi")})}});
+/** écouter le disque d'un avis : la musique part toute seule, au morceau noté s'il y en a un */
+let listening = false;
+async function listen(r: Review, b?: HTMLButtonElement) {
+  if (listening) return; listening = true; b?.classList.add("wait");
+  try {
+    let al = r.al && r.al.id ? r.al as Album : null;
+    if (!al) { toast(T("Je cherche le disque…")); al = await resolve({a: r.a, t: r.t, y: r.y}, -6).catch(() => null); }
+    if (!al) { toast(T("Pas trouvé en écoute pour l'instant")); return; }
+    let i = -1;
+    if (r.tr) { const k = ukey(r.tr), tr = await (albumTracks as unknown as (x: Album) => Promise<Track[]>)(al).catch(() => [] as Track[]); i = tr.findIndex(x => !!x.src && ukey(x.t) === k); }
+    closeSheet();
+    NAV.play(al, {ctx: {kind: "review", ...lbl(tk("Avis · {0}"), {0: r.by ? r.by.name : T("toi")})}, autoplay: true, ...(i >= 0 ? {at: {i}} : {})});
+  } finally { listening = false; b?.classList.remove("wait"); }
 }
 
 /* ---------- écrire un avis ---------- */

@@ -78,7 +78,7 @@ export async function load(al: Album, opts: LoadOpts = {}) {
   if (!tr.length) { setState("ready", T("Liste des pistes introuvable pour ce disque.")); emit("load", al); return false; }
   if (!tr.some(t => t.src)) { setState("ready", T("Aucun extrait disponible pour ce disque.")); emit("load", al); return false; }
   const at = opts.at;
-  if (at && P.tracks[at.i]) { P.i = at.i; P.side = Math.max(0, sideOfTrack(at.i)); P.pendingSeek = at.t || 0; P.started = true; }
+  if (at && P.tracks[at.i]) { P.i = at.i; P.side = Math.max(0, sideOfTrack(at.i)); P.pendingSeek = at.t || 0; P.started = !opts.autoplay; }
   else { P.side = 0; P.i = firstPlayable(0); }
   setState(at ? "paused" : "ready", ""); emit("load", al); emit("track", current());
   if (opts.autoplay) drop(true);

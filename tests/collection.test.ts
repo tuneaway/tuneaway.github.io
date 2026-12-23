@@ -62,6 +62,10 @@ describe("écran Collection", () => {
     const {ui, st, V} = await freshColl();
     ui.showColl();
     expect(V.querySelector(".pcard .gbadge")!.textContent).toBe("Débutant");
+    (V.querySelector(".pgrade .pinfo") as HTMLButtonElement).click();                                 // « Infos » : tous les grades, en haut de la fiche
+    expect([...sheet().querySelectorAll(".glist .gbadge")].map(b => b.textContent)).toEqual(["Débutant", "Initié", "Amateur éclairé", "Confirmé", "Digger", "Expert", "Audiophile Légendaire"]);
+    expect(sheet().querySelector(".grow.on i")!.textContent).toBe("Ton grade");
+    expect(sheet().querySelector(".glist")!.compareDocumentPosition(sheet().querySelector(".xprules")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     (V.querySelector(".pcard .pill") as HTMLButtonElement).click();
     const [nm, stt] = [...sheet().querySelectorAll<HTMLInputElement>(".pfield input")];
     const bio = sheet().querySelector<HTMLTextAreaElement>(".pfield textarea")!;
