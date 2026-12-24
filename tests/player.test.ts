@@ -286,3 +286,39 @@ describe("moteur interchangeable (MusicKit plus tard)", () => {
     expect(full.loads).toEqual([0]);
   });
 });
+
+describe("mode découverte", () => {
+  const RADIO = {kind: "radio", st: {sc: "citypop", dec: null}};
+  const tick = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
+  it("radio : un morceau, puis le disque suivant, sans face à retourner", async () => {
+    TRACKS["1"] = mkTracks(12); TRACKS["2"] = mkTracks(12);
+    const {pl, eng} = await freshPlayer();
+    await pl.load(album("1"), {autoplay: true, ctx: RADIO, queue: [album("2")]});
+    expect(pl.P.state).toBe("playing"); expect(pl.P.i).toBeLessThan(8);
+    eng.fire("ended"); await tick();
+    expect(pl.P.al!.id).toBe("2"); expect(pl.P.state).toBe("playing");
+    const was = pl.P.i; eng.fire("ended"); await tick();
+    expect(pl.P.state).toBe("playing"); expect(pl.P.al!.id).toBe("2"); expect(pl.P.i).not.toBe(was);   // suite pas encore trouvée : jamais de silence
+    pl.enqueue([album("1")]); pl.skipDisc(); await tick(); expect(pl.P.al!.id).toBe("1");
+  });
+  it("radio : plus rien à passer du tout → on le dit", async () => {
+    TRACKS["1"] = mkTracks(1); const {pl, eng} = await freshPlayer();
+    await pl.load(album("1"), {autoplay: true, ctx: RADIO}); eng.fire("ended");
+    expect(pl.P.state).toBe("end"); expect(pl.P.msg).toContain("cherche l'artiste suivant");
+  });
+  it("découverte : un des trois morceaux les plus écoutés, quand Deezer le dit", async () => {
+    TRACKS["1"] = mkTracks(12).map((t, i) => ({...t, pop: i >= 9 ? 900 + i : i}));
+    for (let k = 0; k < 6; k++) { const {pl} = await freshPlayer(); await pl.load(album("1"), {autoplay: true, ctx: RADIO}); expect(pl.P.i).toBeGreaterThanOrEqual(9); }
+  });
+  it("radio : un disque sans extrait est passé tout seul", async () => {
+    TRACKS["1"] = mkTracks(3, {noSrc: [0, 1, 2]}); TRACKS["2"] = mkTracks(3);
+    const {pl} = await freshPlayer();
+    await pl.load(album("1"), {autoplay: true, ctx: RADIO, queue: [album("2")]}); await tick();
+    expect(pl.P.al!.id).toBe("2"); expect(pl.P.state).toBe("playing");
+  });
+  it("hors radio, rien ne change : la piste suivante du même disque", async () => {
+    TRACKS["1"] = mkTracks(4); const {pl, eng} = await freshPlayer();
+    await pl.load(album("1"), {autoplay: true, queue: [album("2")]}); eng.fire("ended"); expect(pl.P.i).toBe(1); expect(pl.P.al!.id).toBe("1");
+  });
+
+});

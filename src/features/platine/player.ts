@@ -29,7 +29,7 @@ export interface PlayerModel {
 }
 export const P: PlayerModel = {al: null, tracks: [], sides: [], side: 0, i: -1, state: "empty", queue: [], ctx: null, msg: "", started: false, pendingSeek: null};
 
-type Ev = "state" | "load" | "track" | "time" | "flip" | "advance" | "error";
+type Ev = "state" | "load" | "track" | "time" | "flip" | "advance" | "error" | "queue";
 const subs: Partial<Record<Ev, Set<(x: any) => void>>> = {};
 export const on = (ev: Ev, fn: (x: any) => void) => { (subs[ev] = subs[ev] || new Set()).add(fn); return () => subs[ev]!.delete(fn); };
 const emit = (ev: Ev, x?: unknown) => (subs[ev] || []).forEach(fn => { try { fn(x); } catch (e) { console.error(e); } });
@@ -63,6 +63,18 @@ if (typeof document !== "undefined") document.addEventListener("pointerdown", un
 function crackle() { if (actx && crG) crG.gain.setTargetAtTime(P.state === "playing" && SET.crackle ? .07 : 0, actx.currentTime, .4); }
 export function setCrackle(v: boolean) { SET.crackle = !!v; crackle(); }
 
+/* ---------- mode découverte (radio.ts) ---------- */
+/** radio : un morceau par disque, puis le suivant (jamais de face à retourner) */
+/** le morceau qui présente le mieux l'artiste : un des trois plus écoutés de l'album (popularité Deezer), sinon un des huit premiers au hasard */
+function showcase(tr: Track[]) {
+  const ok = tr.map((_t, i) => i).filter(playable), top = ok.some(i => tr[i].pop) ? ok.sort((x, y) => (tr[y].pop || 0) - (tr[x].pop || 0)).slice(0, 3) : ok.slice(0, 8);
+  return top[Math.floor(Math.random() * top.length)];
+}
+export const isRadio = () => (P.ctx as {kind?: string} | null)?.kind === "radio";
+/** ajoute des disques à la suite ; replace = repart d'une file vide */
+export function enqueue(list: Album[], replace = false) { if (replace) P.queue = []; P.queue.push(...list); emit("queue"); save(); }
+let duds = 0;
+
 /* ---------- charger un disque ---------- */
 export interface LoadOpts { queue?: Album[]; ctx?: unknown; autoplay?: boolean; at?: {i: number; t?: number} }
 let loadTok = 0;
@@ -75,10 +87,14 @@ export async function load(al: Album, opts: LoadOpts = {}) {
   try { tr = await albumTracks(al); } catch (e) { tr = []; }
   if (tok !== loadTok) return false;
   P.tracks = tr; P.sides = sidesOf(tr);
+  /* radio : un disque muet ne bloque pas la suite (4 d'affilée au plus : au-delà, c'est le réseau) */
+  if (isRadio() && !tr.some(t => t.src) && duds++ < 4 && advance()) return false;
+  duds = 0;
   if (!tr.length) { setState("ready", T("Liste des pistes introuvable pour ce disque.")); emit("load", al); return false; }
   if (!tr.some(t => t.src)) { setState("ready", T("Aucun extrait disponible pour ce disque.")); emit("load", al); return false; }
   const at = opts.at;
   if (at && P.tracks[at.i]) { P.i = at.i; P.side = Math.max(0, sideOfTrack(at.i)); P.pendingSeek = at.t || 0; P.started = !opts.autoplay; }
+  else if (isRadio()) { P.i = showcase(tr); P.side = Math.max(0, sideOfTrack(P.i)); }
   else { P.side = 0; P.i = firstPlayable(0); }
   setState(at ? "paused" : "ready", ""); emit("load", al); emit("track", current());
   if (opts.autoplay) drop(true);
@@ -135,6 +151,12 @@ export function toggle() {
 }
 export function playTrack(i: number) { if (!playable(i)) return; unlock(); startTrack(i, 0); }
 export function next() {
+  if (isRadio()) {
+    unlock(); if (advance()) return;
+    /* le disque suivant n'est pas encore trouvé (premier démarrage, réseau lent) : un autre morceau du même disque, jamais de silence */
+    const more = P.tracks.map((_t, i) => i).filter(i => i !== P.i && playable(i)); if (more.length) { emit("queue"); startTrack(more[Math.floor(Math.random() * more.length)], 0); return; }
+    engine.pause(); setState("end", T("Je cherche l'artiste suivant…")); return;
+  }
   const side = P.sides[P.side]; if (!side) return;
   const k = side.idx.indexOf(P.i), rest = side.idx.slice(k + 1).filter(playable);
   if (rest.length) { startTrack(rest[0], 0); return; }

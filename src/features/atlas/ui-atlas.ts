@@ -13,7 +13,7 @@ import {WORLD_ARTISTS} from "../../data/mondial-artistes";
 import {WORLD, worldById, FAMILIES, familyOf, worldPhoto, activeIn, type WorldGenre} from "../../data/mondial";
 import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
 import {ukey} from "../../core/util";
-import {makeStream, farScene, flightRoute, flightLabel, worldScene, inArtistEra, dist} from "../discovery/discover";
+import {makeStream, farScene, flightRoute, flightLabel, worldScene, inArtistEra, dist, knownArtist} from "../discovery/discover";
 import {WORLD_LINKS} from "../../data/mondial-liens";
 import {genreHistory, trimText} from "../../services/liner";
 import {SET, saveSet, isSeen, markSeen, seenCount, markExplore, markFlight} from "../../core/store";
@@ -21,6 +21,8 @@ import {P, on as onPlayer} from "../platine/player";
 import {photoUrl} from "../../data/photos";
 import {albumSheet, typoSleeve, keepBtn} from "../../shared/ui-common";
 import {NAV} from "../../app/nav";
+import {quizMenu} from "../quiz/ui-quiz";
+import {startRadio} from "../platine/radio";
 import type {Album, Track} from "../../core/types";
 import type {Scene, CurItem, Artist} from "../discovery/types";
 import {t as T, tk, tn, lbl, countryName, langNote} from "../../i18n/i18n";
@@ -132,12 +134,13 @@ export function mountAtlas(view: HTMLElement) {
   const row = el("div", "dock-row");
   const far = btn("dbtn", null, () => ailleurs()); far.innerHTML = ICON.far + "<span>" + T("Ailleurs") + "</span>";
   const vol = btn("dbtn", null, () => flightSheet()); vol.innerHTML = ICON.plane + "<span>" + T("Avion") + "</span>";
-  row.append(far, vol); dock.appendChild(row); wrap.appendChild(dock);
+  const quiz = btn("dbtn", null, () => { stopPreview(); quizMenu(); }); quiz.innerHTML = ICON.target + "<span>" + T("Défi") + "</span>";
+  row.append(far, vol, quiz); dock.appendChild(row); wrap.appendChild(dock);
   /* textes, redits quand la langue change (le globe n'est pas touché) */
   relabel = () => {
     bk.textContent = T("Atlas · {0} scènes · {1} genres", {0: SCENES10.length, 1: WORLD.length});
     find.setAttribute("aria-label", T("Rechercher"));
-    far.querySelector("span")!.textContent = T("Ailleurs"); vol.querySelector("span")!.textContent = T("Avion");
+    far.querySelector("span")!.textContent = T("Ailleurs"); vol.querySelector("span")!.textContent = T("Avion"); quiz.querySelector("span")!.textContent = T("Défi");
     drawDecs(decs); aim.classList.remove("on"); fchip.querySelector("button")?.setAttribute("aria-label", T("Revenir au monde"));
   };
   relabel();
@@ -281,7 +284,7 @@ export function openWorld(id: string, o: {artist?: string} = {}) {
   if (wsc && wsc.arts && wsc.arts.length) {
     root.appendChild(el("p", "curator", T("Atlas mondial") + " · " + tn(wsc.arts.length, "{n} artiste vérifié", "{n} artistes vérifiés")));
     const acts = el("div", "sc-acts"), go = btn("big cop", null, () => sortir(wsc, null)); go.innerHTML = ICON.vinyl + "<span>" + T("Sortir un disque") + "</span>";
-    acts.append(go, btn("big ghost", T("Remplir le bac"), () => { closeSheet(); NAV.bac(wsc.id, null); })); root.appendChild(acts);
+    acts.append(go, btn("big ghost", T("Remplir le bac"), () => { closeSheet(); NAV.bac(wsc.id, null); })); root.appendChild(acts); root.appendChild(radioBtn(wsc.id, () => null));
     const chips = el("div", "wg-arts"), grid = el("div", "wg-albums") as HTMLDivElement & {__tok?: object};
     const show = async (a: Artist, b: HTMLButtonElement) => {
       chips.querySelectorAll(".on").forEach(x => x.classList.remove("on")); b.classList.add("on");
@@ -412,15 +415,18 @@ function searchSheet() {
   setTimeout(() => inp.focus(), 350);
 }
 /** un artiste trouvé « partout » : ses albums en écoute (Deezer, par son identifiant : jamais un homonyme) */
-function artistSheet(n: string, dz: number) {
+/** la même fiche, d'après le nom seul (Platine) ; « A & B » introuvable → A */
+export function openArtist(n: string) { const a = knownArtist(n), k = ukey(a?.n || n); artistSheet(a?.n || n, artistIndex().find(x => x.k === k)?.dz, a?.ja); }
+function artistSheet(n: string, dz?: number, ja: string | null = null) {
   const root = el("div", "sh-pad gsartist");
   root.append(el("div", "kick", T("Artiste")), el("h2", "sh-h", n));
   const grid = el("div", "wg-albums"); grid.appendChild(el("p", "muted", "…")); root.appendChild(grid);
   openSheet(root, {half: true, closeButton: true});
-  const a: Artist = {n, ja: null, c: "", dec: [], tier: 2, m: [], dz, am: null, anyEra: true};
+  const a: Artist = {n, ja, c: "", dec: [], tier: 2, m: [], dz, am: null, anyEra: true};
   artistAlbums(a, -4).then(list => {
     grid.textContent = "";
-    const albums = list.filter(al => !COMP_T.test(al.t)).slice(0, 12);
+    const albums = list.filter(al => !COMP_T.test(al.t)).slice(0, 12), lead = n.split(/\s*(?:&|,|\bfeat\.?|\band\b|\s[x×]\s)\s*/i)[0];
+    if (!albums.length && !dz && lead && lead !== n) { if (root.isConnected) openArtist(lead); return; }
     if (!albums.length) { grid.appendChild(el("p", "muted", T("Pas trouvé en écoute pour l'instant."))); return; }
     albums.forEach(al => {
       const card = btn("acard", null); card.appendChild(cover(al));
@@ -446,7 +452,7 @@ export function openScene(id: string, o: {dec?: number | null; banner?: HTMLElem
   const hist = el("div", "sc-hist"); sc.histoire.forEach(t => hist.appendChild(el("p", "", t))); root.appendChild(hist);
   root.appendChild(el("p", "curator", T("Sélection Tuneaway · albums de référence, puis tout le catalogue")));
   const acts = el("div", "sc-acts"), go = btn("big cop", null, () => sortir(sc, dec)); go.innerHTML = ICON.vinyl + "<span>" + T("Sortir un disque") + "</span>";
-  acts.append(go, btn("big ghost", T("Remplir le bac"), () => { closeSheet(); NAV.bac(sc.id, dec); })); root.appendChild(acts);
+  acts.append(go, btn("big ghost", T("Remplir le bac"), () => { closeSheet(); NAV.bac(sc.id, dec); })); root.appendChild(acts); root.appendChild(radioBtn(sc.id, () => dec));
   const chips = el("div", "sc-decs"); root.appendChild(chips);
   const grid = el("div", "grid3") as HTMLDivElement & {__tok?: object}; root.appendChild(grid);
   const draw = () => {
@@ -499,6 +505,11 @@ async function ailleurs() {
 }
 
 /* ---------- l'avion : Tokyo 1983 → Lagos 1975 → Paris 1998 ---------- */
+/** « Découvrir des artistes » : uniquement ce genre, un morceau par artiste, sans fin */
+function radioBtn(id: string, dec: () => number | null) {
+  const b = btn("sc-radio", null, () => { stopPreview(); closeSheet(); void startRadio({sc: id, dec: dec()}); }); b.innerHTML = ICON.compass;
+  const d = el("div"); d.append(el("b", "", T("Découvrir des artistes")), el("span", "", T("Un morceau de chacun, puis le suivant"))); b.append(d, el("i", "", "→")); return b;
+}
 async function flightSheet() {
   const root = el("div", "vol");
   root.append(el("div", "kick", T("Embarquement")), el("h2", "sh-h", T("Trois escales, trois époques")), el("p", "sh-sub", T("L'avion choisit trois scènes éloignées et un disque à chaque escale. Tu écoutes, il vole.")));

@@ -7,7 +7,7 @@
 import {$, el, btn, svgBtn, ICON, cover, closeSheet, sheetIsOpen, toast} from "../core/dom";
 import {NAV} from "./nav";
 import {P, on, load, toggle, restore, time, current} from "../features/platine/player";
-import {mountAtlas, startGlobe, stopGlobe, openScene, atlasGlobe, relabelAtlas} from "../features/atlas/ui-atlas";
+import {mountAtlas, startGlobe, stopGlobe, openScene, atlasGlobe, relabelAtlas, openArtist} from "../features/atlas/ui-atlas";
 import {mountBac, showBac, bacSet, refreshBac} from "../features/bac/ui-bac";
 import {mountDeck, refreshDeck} from "../features/platine/ui-deck";
 import {mountShop, showShop} from "../features/shop/ui-shop";
@@ -44,6 +44,7 @@ NAV.go = go; NAV.view = () => view;
 NAV.play = (al, o = {}) => { load(al, {queue: o.queue || [], ctx: o.ctx || null, autoplay: !!o.autoplay, ...(o.at ? {at: o.at} : {})}); go("deck"); };
 NAV.shop = al => { go("shop"); showShop(al || null); };
 NAV.scene = (id, o) => { go("atlas"); openScene(id, o || {}); };
+NAV.artist = n => openArtist(n);
 NAV.bac = (id, dec) => { bacSet(id, dec); go("bac"); };
 NAV.refresh = () => { if (view === "coll") showColl(); };
 

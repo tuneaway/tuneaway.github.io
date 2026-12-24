@@ -156,7 +156,7 @@ export function crateLink(c: Pick<Crate, "name" | "by" | "items">) {
 export function readCrateLink(hash: string | null | undefined): SharedCrate | null {
   const m = /#bac=([A-Za-z0-9_-]+)/.exec(hash || ""); if (!m) return null;
   try { const d = JSON.parse(ub64u(m[1])); if (!d || !Array.isArray(d.i)) return null;
-    return {name: String(d.n || T("Bac partagé")).slice(0, 40), by: String(d.b || "").slice(0, 30), items: (d.i as unknown[]).slice(0, 40).filter((x): x is unknown[] => Array.isArray(x) && !!x[0] && !!x[1]).map(x => ({a: String(x[0]).slice(0, 80), t: String(x[1]).slice(0, 80), y0: +(x[2] as number) || null, year: +(x[2] as number) || null}))};
+    return {name: String(d.n || T("Playlist partagée")).slice(0, 40), by: String(d.b || "").slice(0, 30), items: (d.i as unknown[]).slice(0, 40).filter((x): x is unknown[] => Array.isArray(x) && !!x[0] && !!x[1]).map(x => ({a: String(x[0]).slice(0, 80), t: String(x[1]).slice(0, 80), y0: +(x[2] as number) || null, year: +(x[2] as number) || null}))};
   } catch (e) { return null; }
 }
 
@@ -251,6 +251,8 @@ export function logPlay(al: Album, info: PlayInfo) {
   LOG = LOG.slice(0, 1500); sv("log", LOG); emit("log");
 }
 export const log = () => LOG;
+/** l'XP a changé ailleurs que dans le journal (défi) : redessine les écrans concernés */
+export const notifyLog = () => emit("log");
 export function weekBounds(d = new Date()): [Date, Date] {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()), dow = (x.getDay() + 6) % 7;
   const a = new Date(+x - dow * 864e5), b = new Date(+a + 7 * 864e5); return [a, b];

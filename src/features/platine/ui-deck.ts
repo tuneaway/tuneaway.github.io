@@ -6,9 +6,10 @@
 import {appleAff} from "../money/money";
 import "./platine.css";
 import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState} from "../../core/dom";
-import {P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, ARM_SWING_MS, type PlayerModel} from "./player";
+import {P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, isRadio, ARM_SWING_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
+import {startRadio, stopRadio, stationFor, wholeAlbum, initRadio, WORLD_FM} from "./radio";
 import {openFinish} from "./finish-panel";
 import {SET, saveSet, isHeart, toggleHeart, onChange} from "../../core/store";
 import {keepBtn, crateSheet} from "../../shared/ui-common";
@@ -27,7 +28,7 @@ import {t as T, tk, tn} from "../../i18n/i18n";
 interface PlayCtx { label?: string; kind?: string; lk?: string; lv?: Record<string, string | number> }
 /** disque en cours enregistré avant les langues (étiquette française seule) : on retrouve sa clé pour la retraduire */
 const OLD_CTX: Record<string, [RegExp, string]> = {
-  bac: [/^Bac (.+)$/, tk("Bac {0}")], crate: [/^Bac · (.+)$/, tk("Bac · {0}")], far: [/^Ailleurs · (.+)$/, tk("Ailleurs · {0}")], review: [/^Avis · (.+)$/, tk("Avis · {0}")],
+  bac: [/^Bac (.+)$/, tk("Bac {0}")], crate: [/^Bac · (.+)$/, tk("Playlist · {0}")], far: [/^Ailleurs · (.+)$/, tk("Ailleurs · {0}")], review: [/^Avis · (.+)$/, tk("Avis · {0}")],
   day: [/^Disque du jour$/, tk("Disque du jour")], side: [/^Mis de côté$/, tk("Mis de côté")], heart: [/^Coup de cœur$/, tk("Coup de cœur")], shop: [/^Scanné en magasin$/, tk("Scanné en magasin")]};
 function ctxLabel(c: PlayCtx): string {
   if (c.lk) return T(c.lk, c.lv);
@@ -45,6 +46,7 @@ export function deckMessage(p: PlayerModel): string {
   if (s === "loading") return T("Je sors le disque de sa pochette…");
   if (s === "starting") return T("Le bras se pose…");
   if (s === "ready") return hasPreview(p) ? T("Touche lecture : le disque tourne, le bras se pose, la musique part.") : p.msg;
+  if (s === "end" && (p.ctx as PlayCtx | null)?.kind === "radio") return p.msg;
   if (s === "end") return T("Fin du disque. Touche lecture pour le réécouter.");
   if (s === "paused" && p.msg) return p.msg;     // problème signalé (son bloqué, lecture refusée…)
   if (s === "paused" && p.pendingSeek != null) {
@@ -75,10 +77,10 @@ export function sideProgress(p: PlayerModel, t: number, d: number) {
 }
 
 /* ---------- écran ---------- */
-interface Refs {
+interface Refs { h2?: HTMLElement; by?: HTMLElement;
   head?: HTMLElement; deck?: HTMLElement; flip?: HTMLElement; flipT?: HTMLElement; ctx?: HTMLElement;
   bar?: HTMLElement; t1?: HTMLElement; t2?: HTMLElement; tt?: HTMLElement; pp?: HTMLButtonElement; msg?: HTMLElement; heart?: HTMLButtonElement;
-  sides?: HTMLElement; list?: HTMLOListElement;
+  sides?: HTMLElement; list?: HTMLOListElement; nextUp?: HTMLElement;
 }
 let V: HTMLElement | null = null, R: Refs = {};
 export function mountDeck(view: HTMLElement) {
@@ -87,7 +89,8 @@ export function mountDeck(view: HTMLElement) {
   on("time", () => updTime());
   on("flip", () => { const d = V?.querySelector<HTMLElement>(".rg-flip"); if (d) { d.classList.remove("flipping"); void d.offsetWidth; d.classList.add("flipping"); } renderTracks(); });
   on("error", (m: string) => toast(m));
-  on("advance", (al: Album) => toast(T("Escale suivante : {0}", {0: al.t})));
+  on("advance", (al: Album) => { if (!isRadio()) toast(T("Escale suivante : {0}", {0: al.t})); });
+  on("queue", () => { drawNext(); updTrack(); }); initRadio();
   onChange(w => { if (w === "heart") updHeart(); });   // retiré depuis l'onglet Coups de cœur : le cœur s'éteint
   render();
 }
@@ -139,7 +142,7 @@ function render() {
     const st = el("div", "dk-stage idle"); st.appendChild(turntable(null, ttLook(SET))); V.appendChild(st);
     /* message + les deux chemins (bac, atlas) groupés sous le message, puis le disque du jour */
     const ways = el("div", "deck-ways");
-    ways.append(btn("pill ghost", T("Ouvrir le Bac"), () => NAV.go("bac")), btn("pill ghost", T("Ouvrir l'Atlas"), () => NAV.go("atlas")));
+    ways.append(btn("pill cop", T("Découvrir des artistes"), () => void startRadio({sc: WORLD_FM, dec: null})), btn("pill ghost", T("Ouvrir le Bac"), () => NAV.go("bac")), btn("pill ghost", T("Ouvrir l'Atlas"), () => NAV.go("atlas")));
     V.append(emptyState({cls: "deck-empty", title: T("La platine attend un disque."), text: T("Sors-en un du bac, ou commence par celui du jour."), action: ways}), dayCard("indeck"));
     return;
   }
@@ -153,7 +156,7 @@ function render() {
 
   /* pochette + titre */
   const now = el("div", "dk-now");
-  const m = el("div", "dk-meta"); m.append(el("h2", "", al.t), el("p", "", al.a + (al.y0 || al.year ? " · " + (al.y0 || al.year) : "")));
+  const m = el("div", "dk-meta"); R.h2 = el("h2"); R.by = el("p"); m.append(R.h2, R.by); names();
   const srcl = el("div", "srcline");
   srcl.appendChild(el("span", "badge", sourceBadge(al, engineInfo().full)));
   if (al.url) srcl.appendChild(link("srclink", (sourceLabel(al) === "Deezer" ? "Deezer" : "Apple Music") + " ↗", appleAff(al.url)));
@@ -175,13 +178,7 @@ function render() {
   }) as HTMLButtonElement;
   ctl.append(R.heart, svgBtn("rb", ICON.prev, T("Piste précédente"), () => prev()), R.pp, svgBtn("rb", ICON.next, T("Piste suivante"), () => next()), keepBtn(() => P.al, "rb"));
   V.appendChild(ctl);
-  /* avion ou bac en cours : passer au disque suivant sans finir celui-ci */
-  if (P.queue.length) {
-    const nx = P.queue[0], nsc = nx.sc ? SC.get(nx.sc) : null, vol = (P.ctx as PlayCtx | null)?.kind === "vol";
-    const sk = btn("pill ghost dk-skip", null, () => skipDisc());
-    sk.append(el("span", "", vol ? T("Passer à l'escale suivante · {0}", {0: nsc ? nsc.lieu.split(" · ")[0] : nx.t}) : T("Disque suivant · {0}", {0: nx.t})), el("i", "", "→"));
-    V.appendChild(sk);
-  }
+  R.nextUp = el("div", "dk-nextup"); V.appendChild(R.nextUp); drawNext();
   R.msg = el("p", "dk-msg", ""); V.appendChild(R.msg);
 
   /* faces + pistes */
@@ -192,10 +189,34 @@ function render() {
   /* réglages rapides */
   const foot = el("div", "dk-foot");
   const cr = btn("tog" + (SET.crackle ? " on" : ""), T("Craquement"), () => { SET.crackle = !SET.crackle; saveSet(); setCrackle(SET.crackle); cr.classList.toggle("on", SET.crackle); });
-  foot.append(cr, btn("tog", T("Notes de pochette"), () => linerSheet(al)), btn("tog", T("Ranger"), () => crateSheet(al)), btn("tog", T("Vinyle"), () => NAV.shop(al)), btn("tog", T("Mon avis"), () => pickForReview()));
+  foot.append(cr, btn("tog", T("Notes de pochette"), () => linerSheet(al)), btn("tog", T("Playlist"), () => crateSheet(al)), btn("tog", T("Shop"), () => NAV.shop(al)), btn("tog", T("Mon avis"), () => pickForReview()));
   V.appendChild(foot);
   renderTracks(); updTrack(); updState(); updTime();
 }
+
+/** le grand titre : l'album ; en mode découverte, le morceau d'abord (on découvre un artiste, pas un album) */
+function names() {
+  const al = P.al, t = isRadio() ? current() : null, y = al && (al.y0 || al.year); if (!al || !R.h2 || !R.by) return;
+  R.h2.textContent = t ? t.t : al.t; R.by.textContent = al.a + (t ? " · " + al.t : "") + (y ? " · " + y : "");
+}
+/** sous les commandes : le disque suivant (avion, bac, découverte), et le mode découverte à lancer ou à arrêter */
+function drawNext() {
+  if (!R.nextUp) return; names(); R.nextUp.textContent = "";
+  if (P.queue.length) {
+    const nx = P.queue[0], nsc = nx.sc ? SC.get(nx.sc) : null, vol = (P.ctx as PlayCtx | null)?.kind === "vol";
+    const sk = btn("pill ghost dk-skip", null, () => skipDisc());
+    sk.append(el("span", "", vol ? T("Passer à l'escale suivante · {0}", {0: nsc ? nsc.lieu.split(" · ")[0] : nx.t}) : isRadio() ? T("Artiste suivant · {0}", {0: nx.a}) : T("Disque suivant · {0}", {0: nx.t})), el("i", "", "→"));
+    R.nextUp.appendChild(sk);
+  }
+  const s = stationFor(P.al), r = el("div", "dk-radio"), radio = isRadio();
+  if (radio && P.al) {
+    const who = P.al.a, more = el("div", "dk-radio"), x = btn("tog", null, () => NAV.artist(who)), w = btn("tog", null, () => wholeAlbum());
+    x.append(el("span", "", T("Plus de {0}", {0: who}))); w.append(el("span", "", T("Tout l'album"))); more.append(x, w); R.nextUp.appendChild(more);
+  }
+  const b = btn("tog" + (radio ? " on" : ""), null, () => { if (isRadio()) stopRadio(); else void startRadio(s || {sc: WORLD_FM, dec: null}, P.al); }); b.innerHTML = ICON.compass; b.append(el("span", "", T("Découverte"))); b.setAttribute("aria-pressed", String(radio));
+  r.append(b); R.nextUp.appendChild(r);
+}
+
 
 /** égaliseur de la piste en cours : trois barres (animées en transform) */
 const eqBars = () => { const u = el("u", "eq"); u.append(el("i"), el("i"), el("i")); return u; };
@@ -220,11 +241,11 @@ function updHeart() {
   R.heart.setAttribute("aria-label", on ? T("Retirer des coups de cœur") : T("Coup de cœur"));
 }
 function updTrack() {
-  updHeart();
+  updHeart(); names();
   if (!R.list) return;
   R.list.querySelectorAll<HTMLElement>(".trk").forEach(li => li.classList.toggle("cur", +(li.dataset.i || -1) === P.i));
   const t = current(), s = P.sides[P.side]; if (R.tt) R.tt.textContent = t ? (s ? s.l + (s.idx.indexOf(t.i) + 1) + " · " : "") + t.t : "";
-  if (R.head) R.head.querySelector(".kick")!.textContent = T("Face {0}", {0: s ? s.l : "A"}) + (P.queue.length ? " · " + tn(P.queue.length, "{n} escale ensuite", "{n} escales ensuite") : "");
+  if (R.head) R.head.querySelector(".kick")!.textContent = T("Face {0}", {0: s ? s.l : "A"}) + (isRadio() ? " · " + T("Découverte") : P.queue.length ? " · " + tn(P.queue.length, "{n} escale ensuite", "{n} escales ensuite") : "");
   if (R.sides && s && !R.sides.querySelector(".on")?.textContent?.endsWith(s.l)) renderTracks();
 }
 /* lancement : bras levé pendant le pivot (ARM_SWING_MS), puis il se pose (CUE_DROP_MS), puis le son part (player.ts) */
