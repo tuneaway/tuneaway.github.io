@@ -11,17 +11,20 @@
    ===================================================================== */
 import "./shop.css";
 import {el, btn, svgBtn, link, ICON, cover, toast, eur, sec, openSheet, closeSheet, infoNote, emptyState} from "../../core/dom";
-import {searchAlbumsAny} from "../../services/data";
+import {searchAlbumsAny, resolveItem} from "../../services/data";
 import {amazonTag, amazonUrl, shopAff} from "../money/money";
 import {mbAlbum} from "../../services/liner";
 import {versions, price, priceCached, release, classify, byBarcode, searchEditions, sellUrl, CAT, SHOPS, SHOP_KIND, SHOP_SUB, type ClassedEdition, type Cat, type ShopKind, type Price, type BarcodeHit} from "../../services/discogs";
 import {eanOk, digits, startCamera, type CameraScan, type CamError} from "./scanner";
-import {isOwned, toggleOwned, isWanted, toggleWanted, wanted, owned, setTarget, onChange, akey, SET, saveSet, side, hearts,
+import {isOwned, toggleOwned, isWanted, toggleWanted, wanted, owned, setTarget, onChange, akey, SET, saveSet, side, hearts, viewed, markViewed, recent,
   ownedEntry, wantedEntry, editionOf, setOwnedEdition, setWantedEdition, patchWanted, crateLink, type VinylEdition, type Wanted} from "../../core/store";
 import {checkAlerts, unseenAlerts, markAlertsSeen} from "./alerts";
 import {shelfItems, shelfValue, missing, refreshShelf} from "./shelf";
 import {P} from "../platine/player";
-import {albumSheet} from "../../shared/ui-common";
+import {albumSheet, typoSleeve} from "../../shared/ui-common";
+import {ALL_ITEMS, SC as SC_} from "../discovery/curation";
+import {hashStr, rng} from "../../core/util";
+import type {CurItem, Scene} from "../discovery/types";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, fmtNum} from "../../i18n/i18n";
@@ -78,7 +81,9 @@ function updateBadges() {
   dot.textContent = String(n); dot.setAttribute("aria-label", tn(n, "{n} alerte", "{n} alertes"));
 }
 /** ouvre le Shop (al = un disque → sa fiche vinyle ; null → accueil ; rien → reste où on était) */
-export function showShop(al?: Album | null) { if (al !== undefined) curAl = al; if (curAl) renderAlbum(curAl); else renderShop(); }
+export function showShop(al?: Album | null) { if (al) markViewed(al); if (al !== undefined) curAl = al; if (curAl) renderAlbum(curAl); else renderShop(); }
+/** une fiche vinyle est ouverte dans le Shop (bouton « retour » du téléphone) */
+export const shopDeep = () => !!curAl;
 export const shopKey = (al: Album) => akey(al);
 
 const row2 = (b: string, s: string) => { const d = el("div"); d.append(el("b", "", b), el("span", "", s)); return d; };
@@ -86,6 +91,7 @@ const row2 = (b: string, s: string) => { const d = el("div"); d.append(el("b", "
 export const editionLine = (e: Pick<VinylEdition, "y" | "c" | "label" | "catno">) => [e.y ? String(e.y) : "", e.c, e.label, String(e.catno || "").split(",")[0].trim()].filter(Boolean).join(" · ");
 const tabNow = () => (TABS.some(t => t[0] === SET.shopTab) ? SET.shopTab : "compare") as string;
 
+const SC = SC_ as unknown as Map<string, Scene>, resolveIt = resolveItem as unknown as (it: CurItem, prio?: number) => Promise<Album | null>;
 /* ---------- accueil : sous-onglets ---------- */
 function renderShop() {
   if (!V) return;
@@ -108,28 +114,37 @@ function renderShop() {
   };
   draw();
 }
+/** dernière recherche : gardée quand on ouvre un disque ou un autre onglet (avant, il fallait tout retaper) */
+let LAST: {q: string; list: Album[] | null; top: number} = {q: "", list: null, top: 0};
 function drawCompare(body: HTMLElement) {
   body.appendChild(infoNote(T("Prix Discogs en direct : le plus bas, hors frais de port."), T("Prix Discogs en direct (plus bas prix, en euros, hors frais de port). Les autres enseignes ne publient pas leurs prix : Tuneaway ouvre leur recherche.")));
   const s = el("label", "search"); s.innerHTML = ICON.search;
   const inp = el("input"); inp.type = "search"; inp.placeholder = T("Artiste ou album…"); inp.enterKeyHint = "search"; inp.autocomplete = "off"; inp.setAttribute("aria-label", T("Chercher un disque"));
-  s.appendChild(inp); body.appendChild(s);
+  const wipe = svgBtn("search-x", ICON.x, T("Effacer"), e => { e.preventDefault(); inp.value = ""; inp.dispatchEvent(new Event("input")); inp.focus(); });
+  s.append(inp, wipe); body.appendChild(s);
   const res = el("div", "shopres"); body.appendChild(res);
+  const show = (list: Album[]) => {
+    res.textContent = "";
+    if (!list.length) { res.appendChild(el("p", "muted", T("Rien trouvé."))); return; }
+    list.slice(0, 12).forEach(al => { const r = btn("lrow", null, () => { LAST.top = V ? V.scrollTop : 0; showShop(al); }); r.append(cover(al), row2(al.t, al.a + (al.year ? " · " + al.year : ""))); res.appendChild(playRow(r, al)); });
+  };
   let tm: ReturnType<typeof setTimeout> | undefined, tok = 0;
   inp.addEventListener("input", () => {
     clearTimeout(tm);
     tm = setTimeout(async () => {
-      const q = inp.value.trim(), my = ++tok; res.textContent = ""; if (q.length < 2) return;
+      const q = inp.value.trim(), my = ++tok; res.textContent = ""; LAST = {q, list: null, top: 0}; if (q.length < 2) return;
       res.appendChild(el("p", "muted", T("Recherche…")));
       let list: Album[] = []; try { list = await searchAny(q); } catch (e) { list = []; }
-      if (my !== tok) return; res.textContent = "";
-      if (!list.length) { res.appendChild(el("p", "muted", T("Rien trouvé."))); return; }
-      list.slice(0, 12).forEach(al => { const r = btn("lrow", null, () => showShop(al)); r.append(cover(al), row2(al.t, al.a + (al.year ? " · " + al.year : ""))); res.appendChild(playRow(r, al)); });
+      if (my !== tok) return; if (LAST.q === q && list.length) LAST.list = list; show(list);
     }, SEARCH_DEBOUNCE_MS);
   });
   inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
   /* raccourcis tirés de TES listes (rien d'inventé) : masqués pendant une recherche */
   const quick = el("div", "shop-quick"); body.appendChild(quick);
-  inp.addEventListener("input", () => { quick.hidden = inp.value.trim().length >= 2; });
+  const mode = () => { quick.hidden = inp.value.trim().length >= 2; wipe.hidden = !inp.value; };
+  inp.addEventListener("input", mode);
+  if (LAST.list) { inp.value = LAST.q; show(LAST.list); }
+  mode();
   if (P.al) {
     const al = P.al as Album;
     quick.appendChild(sec("", T("Sur la platine")));
@@ -144,10 +159,20 @@ function drawCompare(body: HTMLElement) {
   };
   const seen = new Set<string>(), uniq = (l: Album[]) => l.filter(al => { const k = akey(al); if (seen.has(k)) return false; seen.add(k); return true; });
   if (P.al) seen.add(akey(P.al as Album));
+  shelf(T("Vus récemment"), uniq(viewed() as unknown as Album[]));
+  shelf(T("Écoutés récemment"), uniq(recent(12).map(e => ({id: e.id, t: e.al, a: e.a, cover: e.cover, y0: e.y, year: e.y, src: e.src, sc: e.sc} as unknown as Album))));
   shelf(T("Mis de côté"), uniq(side() as unknown as Album[]));
   shelf(T("Tes coups de cœur"), uniq(hearts() as unknown as Album[]));
-  if (!quick.childElementCount) quick.appendChild(emptyState({cls: "shop-empty", icon: ICON.search, title: T("Compare les prix d'un vinyle"),
-    text: T("Cherche un artiste ou un album : le plus bas prix Discogs, puis la recherche des autres disquaires en un appui.")}));
+  /* « rayon du jour » : six disques de la Sélection, les mêmes toute la journée ; jamais d'accueil vide */
+  const day = new Date(), r = rng(hashStr("rayon:" + day.getFullYear() + "-" + day.getMonth() + "-" + day.getDate())), pool = (ALL_ITEMS as unknown as CurItem[]).slice(), box = el("div"), row = el("div", "qrow");
+  box.append(sec("", T("Le rayon du jour")), el("p", "fine top", T("Six disques de la Sélection Tuneaway à chercher en vinyle.")), row);
+  for (let i = 0; i < 6 && pool.length; i++) {
+    const it = pool.splice(Math.floor(r() * pool.length), 1)[0], c = btn("acard", null); c.append(typoSleeve(it, SC.get(it.sc)), row2(it.t, it.a + " · " + it.y)); c.lastElementChild!.className = "am"; row.appendChild(c);
+    const got = resolveIt(it, -6).catch(() => null); void got.then(al => { if (al && al.cover && c.isConnected) c.replaceChild(cover(al), c.firstChild!); });
+    c.addEventListener("click", () => { void got.then(al => showShop(al ? {...al, y0: it.y, year: it.y, sc: it.sc} : {t: it.t, a: it.a, y0: it.y, year: it.y, sc: it.sc} as unknown as Album)); });
+  }
+  quick.appendChild(box);
+  if (LAST.list && LAST.top && V) V.scrollTop = LAST.top;
 }
 /* icône code-barres (traits fins, comme les autres icônes) */
 const CAM_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>';

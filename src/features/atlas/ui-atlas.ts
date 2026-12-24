@@ -9,12 +9,12 @@ import * as CUR from "../discovery/curation";
 import {createGlobe, type Globe, type FocusOpts} from "./globe";
 import {pinchGlobeOnly} from "./pinch";
 import {resolveItem, albumTracks, loadArtist, dzFind} from "../../services/data";
-import {WORLD_ARTISTS} from "../../data/mondial-artistes";
+import {WORLD_ARTISTS} from "../../data/artistes";
 import {WORLD, worldById, FAMILIES, familyOf, worldPhoto, activeIn, type WorldGenre} from "../../data/mondial";
 import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
 import {ukey} from "../../core/util";
 import {makeStream, farScene, flightRoute, flightLabel, worldScene, inArtistEra, dist, knownArtist} from "../discovery/discover";
-import {WORLD_LINKS} from "../../data/mondial-liens";
+import {WORLD_LINKS} from "../../data/artistes";
 import {genreHistory, trimText} from "../../services/liner";
 import {SET, saveSet, isSeen, markSeen, seenCount, markExplore, markFlight} from "../../core/store";
 import {P, on as onPlayer} from "../platine/player";
@@ -71,8 +71,8 @@ function artistIndex() {
   };
   for (const sc of SCENES10) for (const it of sc.items) add(it.a, {kind: "scene", id: sc.id, nom: sc.nom});
   for (const [gid, arts] of WORLD_ARTISTS) { const g = worldById.get(gid); if (g) for (const a of arts) add(a.n, {kind: "world", id: gid, nom: g.nom}, a.dz); }
-  ARTIDX = [...m.values()];
-  return ARTIDX;
+  const all = [...m.values()]; if (WORLD_ARTISTS.size) ARTIDX = all;   // artistes pas encore arrivés (toute première visite) : on refera la liste
+  return all;
 }
 /** genres nés dans un pays (scènes signées comprises) */
 export function genresIn(c: string): SearchHit[] {
@@ -357,6 +357,8 @@ const link_ = (href: string, txt: string) => link("", txt, href);
    Le catalogue d'abord (tout de suite, hors ligne) ; puis « Partout » : Deezer (artistes, albums, titres en écoute). */
 type DzFind = {artists: {n: string; dz: number; pic: string | null; fans: number}[]; albums: Album[]; tracks: {t: string; a: string; al: Album}[]};
 const find = dzFind as unknown as (q: string) => Promise<DzFind>;
+/** dernière recherche : proposée de nouveau, déjà sélectionnée (taper la remplace) ; avant, ouvrir un résultat la faisait perdre */
+let lastQ = "";
 function searchSheet() {
   const root = el("div", "sh-pad gsearch");
   root.append(el("div", "kick", T("Atlas")), el("h2", "sh-h", T("Rechercher")));
@@ -438,10 +440,11 @@ function searchSheet() {
       }, () => { if (tok === wtok) { web.textContent = ""; web.appendChild(el("p", "gs-sec", T("Partout · recherche en ligne indisponible (réseau ?)"))); } });
     }, 350);
   };
-  inp.addEventListener("input", () => { country = null; draw(); });
+  inp.addEventListener("input", () => { country = null; lastQ = inp.value; draw(); });
+  inp.value = lastQ;
   drawFams(); draw();
   openSheet(root, {tall: true, closeButton: true, onClose: () => { clearTimeout(wtimer); wtok++; }});
-  setTimeout(() => inp.focus(), 350);
+  setTimeout(() => { inp.focus(); if (inp.value) inp.select(); }, 350);
 }
 /** un artiste trouvé « partout » : ses albums en écoute (Deezer, par son identifiant : jamais un homonyme) */
 /** la même fiche, d'après le nom seul (Platine) ; « A & B » introuvable → A */

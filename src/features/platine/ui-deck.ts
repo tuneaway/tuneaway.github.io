@@ -9,7 +9,7 @@ import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState} from "..
 import {playWanted, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, isRadio, stage, ARM_SWING_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
-import {startRadio, stopRadio, stationFor, wholeAlbum, initRadio, WORLD_FM} from "./radio";
+import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
 import {openFinish} from "./finish-panel";
 import {SET, saveSet, isHeart, toggleHeart, onChange, isOwned, toggleOwned, isWanted, toggleWanted} from "../../core/store";
 import {keepBtn, crateSheet} from "../../shared/ui-common";
@@ -79,7 +79,7 @@ export function sideProgress(p: PlayerModel, t: number, d: number) {
 interface Refs { own?: HTMLButtonElement; want?: HTMLButtonElement; h2?: HTMLElement; by?: HTMLElement;
   head?: HTMLElement; deck?: HTMLElement; ctx?: HTMLElement;
   bar?: HTMLElement; t1?: HTMLElement; t2?: HTMLElement; tt?: HTMLElement; pp?: HTMLButtonElement; msg?: HTMLElement; heart?: HTMLButtonElement;
-  sides?: HTMLElement; list?: HTMLOListElement; nextUp?: HTMLElement;
+  sides?: HTMLElement; list?: HTMLOListElement; nextUp?: HTMLElement; sleep?: HTMLElement;
 }
 let V: HTMLElement | null = null, R: Refs = {};
 export function mountDeck(view: HTMLElement) {
@@ -224,9 +224,10 @@ function drawNext() {
     x.append(el("span", "", T("Plus de {0}", {0: who}))); w.append(el("span", "", T("Tout l'album"))); more.append(x, w); R.nextUp.appendChild(more);
   }
   const b = btn("tog" + (radio ? " on" : ""), null, () => { if (isRadio()) stopRadio(); else void startRadio(s || {sc: WORLD_FM, dec: null}, P.al); }); b.innerHTML = ICON.compass; b.append(el("span", "", T("Découverte"))); b.setAttribute("aria-pressed", String(radio));
-  r.append(b); R.nextUp.appendChild(r);
+  const z = btn("tog", null, () => sleepSheet(() => updSleep())); z.innerHTML = ICON.moon; R.sleep = el("span"); z.appendChild(R.sleep); updSleep();
+  r.append(b, z); R.nextUp.appendChild(r);
 }
-
+function updSleep() { if (!R.sleep) return; const n = sleepLeft(), s = n ? T("Encore {0} min", {0: n}) : T("Minuteur"); if (R.sleep.textContent !== s) { R.sleep.textContent = s; R.sleep.parentElement!.classList.toggle("on", !!n); } }
 
 /** égaliseur de la piste en cours : trois barres (animées en transform) */
 const eqBars = () => { const u = el("u", "eq"); u.append(el("i"), el("i"), el("i")); return u; };
@@ -280,6 +281,7 @@ function updState() {
   updTime();
 }
 function updTime() {
+  updSleep();
   if (!R.bar || !R.t1 || !R.t2) return; const {t, d} = time(); const f = Math.max(0, Math.min(1, d ? t / d : 0));
   R.bar.style.width = (f * 100).toFixed(2) + "%"; R.t1.textContent = fmtTime(t); R.t2.textContent = fmtTime(d || 30);
   if (!P.sides[P.side] || !R.deck) return;

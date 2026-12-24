@@ -3,16 +3,17 @@
    Pour découvrir vite : le morceau plaît → « Plus de … » (ses albums) ou « Tout l'album ». Morceau le plus écouté quand Deezer le dit, sinon au hasard.
    Un genre → uniquement ce genre (flux strict du Bac) ; « monde » → les dix scènes mélangées.
    L'état tient dans le contexte d'écoute (kind « radio ») : il survit donc à la fermeture de l'app.
+   MINUTEUR : à l'heure dite, la musique s'arrête à la fin du morceau en cours (jamais en plein milieu).
    ===================================================================== */
-import {P, on, unlock, enqueue, skipDisc, playTrack, isRadio} from "./player";
+import {P, on, unlock, enqueue, skipDisc, playTrack, isRadio, setSleep, sleepAt} from "./player";
 import {makeStream, makeMixStream, knownArtist, sceneById, type Stream} from "../discovery/discover";
-import {toast} from "../../core/dom";
+import {el, btn, openSheet, closeSheet, toast} from "../../core/dom";
 import {akey} from "../../core/store";
 import {ukey} from "../../core/util";
 import {albumTracks, deezerFirst} from "../../services/data";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
-import {t as T, tk, lbl} from "../../i18n/i18n";
+import {t as T, tk, tn, lbl} from "../../i18n/i18n";
 
 export interface Station { sc: string; dec: number | null }
 export const WORLD_FM = "*";
@@ -69,3 +70,14 @@ export function stopRadio() { if (!isRadio()) return; P.ctx = null; enqueue([], 
 export function wholeAlbum() { if (!isRadio()) return; P.ctx = null; enqueue([], true); const i = P.tracks.findIndex(t => !!t.src); if (i >= 0) playTrack(i); }
 /** à appeler une fois au démarrage */
 export function initRadio() { on("load", () => void refill()); on("state", s => { if (s === "end") void refill(); }); on("track", () => void refill()); }
+
+/* ---------- minuteur ---------- */
+export const sleepLeft = () => (sleepAt() ? Math.max(1, Math.ceil((sleepAt() - Date.now()) / 60000)) : 0);
+export function sleepSheet(done: () => void) {
+  const root = el("div", "sh-pad"), left = sleepLeft();
+  root.append(el("div", "kick", T("Minuteur")), el("h2", "sh-h", left ? tn(left, "Encore {n} minute", "Encore {n} minutes") : T("S'endormir en musique")), el("p", "muted", T("La musique s'arrête à la fin du morceau en cours.")));
+  const g = el("div", "scgrid"); const set = (m: number) => { setSleep(m ? Date.now() + m * 60000 : 0); closeSheet(); toast(m ? T("La musique s'arrêtera dans {0} min", {0: m}) : T("Minuteur coupé")); done(); };
+  [10, 20, 30, 45, 60, 90].forEach(m => { const b = btn("scbtn", null, () => set(m)); b.append(el("b", "", m + " min")); g.appendChild(b); }); root.appendChild(g);
+  if (left) root.appendChild(btn("big ghost", T("Couper le minuteur"), () => set(0)));
+  openSheet(root, {closeButton: true});
+}

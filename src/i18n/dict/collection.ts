@@ -241,4 +241,13 @@ export const COLLECTION: Dict = {
   "Remplacer et recharger": ["Replace and reload", "Reemplazar y recargar", "Ersetzen und neu laden", "Sostituisci e ricarica", "置き換えて再読み込み"],
   "Sauvegarde importée": ["Backup imported", "Copia de seguridad importada", "Backup importiert", "Backup importato", "バックアップを読み込みました"],
   "Annuler": ["Cancel", "Cancelar", "Abbrechen", "Annulla", "キャンセル"],
+  "Écouter le disque du jour": ["Play the record of the day", "Escuchar el disco del día", "Platte des Tages hören", "Ascolta il disco del giorno", "今日の一枚を聴く"],
+  "Filtrer…": ["Filter…", "Filtrar…", "Filtern…", "Filtra…", "絞り込み…"],
+  "Filtrer cette liste": ["Filter this list", "Filtrar esta lista", "Diese Liste filtern", "Filtra questo elenco", "このリストを絞り込む"],
+  "Récents": ["Recent", "Recientes", "Neueste", "Recenti", "新しい順"],
+  "Année": ["Year", "Año", "Jahr", "Anno", "年"],
+  "Taille du texte": ["Text size", "Tamaño del texto", "Textgröße", "Dimensione del testo", "文字の大きさ"],
+  "Normal": ["Normal", "Normal", "Normal", "Normale", "標準"],
+  "Grand": ["Large", "Grande", "Groß", "Grande", "大"],
+  "Très grand": ["Very large", "Muy grande", "Sehr groß", "Molto grande", "特大"]
 };

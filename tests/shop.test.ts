@@ -5,6 +5,7 @@ import path from "node:path";
 /* --- Discogs et MusicBrainz simulés : on compte les appels et on contrôle les réponses --- */
 const net = vi.hoisted(() => ({calls: [] as {url: string; at: number}[], master: 42 as number | null, mbFail: false}));
 vi.mock("../src/services/data", () => ({
+  resolveItem: async () => null,
   jsonp: async (url: string) => {
     net.calls.push({url, at: Date.now()});
     if (url.includes("/masters/")) return {meta: {status: 200}, data: {versions: [
@@ -32,7 +33,7 @@ vi.mock("../src/services/data", () => ({
 vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY: ""}));   // sans relais : Discogs en direct (le relais a ses propres tests)
 vi.mock("../src/services/liner", () => ({mbAlbum: async () => { if (net.mbFail) throw new Error("mb"); return net.master ? {discogsMaster: net.master} : {discogsMaster: null}; }}));
 vi.mock("../src/features/platine/player", () => ({P: {al: null}}));
-vi.mock("../src/shared/ui-common", () => ({albumSheet: (al: {t: string}) => { (net as {sheet?: string}).sheet = al.t; }}));
+vi.mock("../src/shared/ui-common", () => ({typoSleeve: () => document.createElement("div"), albumSheet: (al: {t: string}) => { (net as {sheet?: string}).sheet = al.t; }}));
 
 const SHELL = `<div id="app"><main id="views"><section class="view" id="v-shop"></section></main>
 <div id="scrim"></div><div id="sheet" aria-hidden="true"><div id="sheetin"></div></div><div id="toast"></div></div>`;
@@ -53,6 +54,21 @@ const settle = async (ms = 30000) => { for (let i = 0; i < ms / 500; i++) await 
 /* par défaut, la requête directe échoue → on passe par le secours JSONP simulé ci-dessus (un test vérifie la requête directe) */
 beforeEach(() => { localStorage.clear(); net.calls = []; net.master = 42; net.mbFail = false; vi.useFakeTimers(); vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("réseau"); })); });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+describe("recherche du Shop gardée", () => {
+  it("ouvrir un disque puis revenir : texte et résultats sont toujours là ; « Effacer » vide tout", async () => {
+    const {shop, V} = await freshShop(); shop.showShop(null);
+    const inp = () => V.querySelector<HTMLInputElement>(".search input")!, wipe = () => V.querySelector<HTMLButtonElement>(".search-x")!;
+    expect(wipe().hidden).toBe(true);
+    inp().value = "for you"; inp().dispatchEvent(new Event("input")); await vi.advanceTimersByTimeAsync(1500);
+    V.querySelector<HTMLButtonElement>(".shopres .lrow")!.click(); expect(shop.shopDeep()).toBe(true);
+    shop.showShop(null);
+    expect([inp().value, V.querySelectorAll(".shopres .lrow").length, V.querySelector<HTMLElement>(".shop-quick")!.hidden, wipe().hidden]).toEqual(["for you", 1, true, false]);
+    wipe().click(); await vi.advanceTimersByTimeAsync(1500);
+    expect([inp().value, V.querySelectorAll(".shopres .lrow").length, V.querySelector<HTMLElement>(".shop-quick")!.hidden]).toEqual(["", 0, false]);
+    shop.showShop(null); expect(inp().value).toBe("");
+  });
+});
 
 describe("moteur Discogs", () => {
   it("range les éditions : originaux (2 ans), rééditions, collector, live ; repère les pressages japonais", async () => {

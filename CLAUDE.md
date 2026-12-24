@@ -67,6 +67,14 @@ Répondre **en français, en notes courtes**, sans jargon. Être franc quand une
 - **Voyages du globe** (24/12, ui-atlas.ts ; globe.ts inchangé) : `travel` / `travelThen` = le lieu arrive pile dans le cercle, aucun encart pendant le trajet, la fiche ARRIVE_MS après. Le décalage `dy` ne sert qu'avec une fiche ouverte (`makeRoom`) ; le cercle est alors caché (`body.sheeted`) et le lieu recentré à la fermeture (`onSheetClosed`).
 - **Platine** (24/12) : boutons « Playlist » (avant « Ranger ») et « Shop » (avant « Vinyle »). Boutons en couleurs PLEINES, jamais de contour ni de texte gris (choix de Tao) : fond noir et texte blanc = on peut appuyer, orange = en marche. Tout en bas : « Je l'ai en vinyle » / « Wishlist vinyle » (`updMine`, mêmes listes que le Shop).
 
+## Nouveautés de « test 2 » reprises (24/12, demande de Tao)
+- **Couleurs pleines** (règle de Tao) : jamais de contour ni de texte gris sur un bouton ; fond noir + texte blanc = on peut appuyer, orange = en marche.
+- `app/back.ts` (bouton retour : ferme la fiche, puis écran d'avant, puis Atlas), `app/keys.ts` (clavier sur ordinateur), `app/text-size.ts` (taille du texte, Réglages), `collection/history.ts` (journal d'écoute), `collection/recap.ts` + `ui-recap.ts` + `shared/poster.ts` (« Ton année », image du passeport), minuteur (`platine/radio.ts`, `setSleep` du lecteur), Shop : vus récemment / rayon du jour / recherche gardée.
+- `services/net.ts` : `fetchT` (12 s en lecture, 30 s en envoi) au lieu de `fetch` pour tout service extérieur.
+- `data/artistes.ts` : artistes, liens et popularité chargés à part ; **ne jamais importer mondial-artistes / -liens / -popularite directement** (test artistes.test.ts).
+- `sw.js` : fichiers de /assets/ pris en cache sans réseau ; page demandée au réseau 1,5 s au plus ; le site principal ne répond jamais pour /next/.
+- Contrôles automatiques avec Edge : `tools/audit/` (LISEZ-MOI.md) ; avant chaque publication : `mise-a-jour.mjs` (données gardées en passant de l'ancienne à la nouvelle version) et `parcours.mjs`. `bash tools/check.sh` = types + tests + construction.
+
 ## Compte en ligne (Supabase) — lot 4, 03/12/2026
 - **Mot de passe enregistré** (23/12) : c'est le trousseau du téléphone qui le garde, jamais l'app. Le formulaire est retiré de la page après la connexion (sinon Safari ne propose pas d'enregistrer) ; Chrome : `navigator.credentials.store`. Seul le dernier e-mail est gardé (`ph17auth:email`, effacé avec le compte).
 - `src/features/account/` : `config.ts` (adresse du projet + clé **publique** `sb_publishable_…` ; **vides = aucun bouton de compte, l'app est exactement comme avant**), `account.ts` (connexion, réglages du compte, copie, conflits), `ui-account.ts` (formulaire, Réglages › Compte, fiches de choix et de suppression), `account.css`. Base : `tools/supabase/schema.sql` (tables + règles RLS + `delete_my_account()`) et `GUIDE.md` (les 4 étapes de Tao).

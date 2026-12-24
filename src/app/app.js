@@ -6,11 +6,14 @@
    ===================================================================== */
 import {$, el, btn, svgBtn, ICON, cover, closeSheet, sheetIsOpen, toast} from "../core/dom";
 import {NAV} from "./nav";
-import {P, on, load, toggle, restore, time, current} from "../features/platine/player";
+import {initBack} from "./back";
+import {initKeys} from "./keys";
+import {applyText} from "./text-size";
+import {P, on, load, toggle, next, prev, restore, time, current} from "../features/platine/player";
 import {mountAtlas, startGlobe, stopGlobe, openScene, atlasGlobe, relabelAtlas, openArtist} from "../features/atlas/ui-atlas";
 import {mountBac, showBac, bacSet, refreshBac} from "../features/bac/ui-bac";
 import {mountDeck, refreshDeck} from "../features/platine/ui-deck";
-import {mountShop, showShop} from "../features/shop/ui-shop";
+import {mountShop, showShop, shopDeep} from "../features/shop/ui-shop";
 import {mountColl, showColl, importCrate} from "../features/collection/ui-coll";
 import {mountCommunity, showCommunity, importReview} from "../features/community/ui-community";
 import {readCrateLink, readReviewLink, SET} from "../core/store";
@@ -98,7 +101,9 @@ onLang(() => {
 let started = false;
 export function start() {
   if (started) return; started = true;
-  relabel();
+  applyText(); relabel();
+  initBack({canStep: () => view !== "atlas", step: () => { if (view === "shop" && shopDeep()) showShop(null); else go(view === "deck" && back !== "deck" ? back : "atlas"); }});
+  initKeys({has: () => !!P.al, view: () => view, toggle, next, prev});
   mountAtlas($("v-atlas")); mountBac($("v-bac")); mountDeck($("v-deck")); mountShop($("v-shop")); mountCommunity($("v-comm")); mountColl($("v-coll"));
   quickProbe();
   go("atlas");

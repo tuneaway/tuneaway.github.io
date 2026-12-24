@@ -27,11 +27,15 @@ import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, countryName, fmtDate, locale} from "../../i18n/i18n";
 import {langPicker} from "../../i18n/lang-picker";
+import {textPicker} from "../../app/text-size";
 import {isStandalone, openInstall, onComputer} from "../onboarding/install";
 import {startTour} from "../onboarding/tour";
 import {accountReady, accountUser, onAccount} from "../account/account";
 import {drawAccount} from "../account/ui-account";
 import {drawDiscogs, initDiscogs} from "./ui-discogs";
+import {recentRow, historySheet, logRow} from "./history";
+import {recapCard} from "./ui-recap";
+import {poster, text, png, shareFile, INK, MUT, COP, MONO} from "../../shared/poster";
 
 type Tab = "bib" | "pass" | "crates" | "set";
 type Shelf = "hearts" | "side" | "vinyls";
@@ -161,11 +165,15 @@ function editProfile() {
    « Tout voir » la déplie sur place. */
 const BIB_LIMIT: Record<Shelf, number> = {hearts: 4, side: 6, vinyls: 4};
 let openShelf: Shelf | null = null;
+type Order = "t" | "a" | "y"; let order: Order = "t";
 function drawBib(b: HTMLElement) {
   const H = hearts(), L = side(), O = owned();
+  /* derniers disques écoutés, à relancer (ce n'est pas un rangement : pas de compteur, mais tout le journal derrière) */
+  if (log().length) { const h = sec("", T("Écoutés récemment")); h.classList.add("hs-head"); h.appendChild(btn("lnk", T("Journal"), () => historySheet())); b.append(h, recentRow()); }
   if (!H.length && !L.length && !O.length) {
     b.appendChild(emptyState({icon: ICON.vinyl, title: T("Ta bibliothèque est vide"),
       text: T("Pendant l'écoute, le cœur garde un morceau et le marque-page met un disque de côté. Sur la fiche vinyle (Shop) : « Je l'ai ».")}));
+    const ways = el("div", "deck-ways"); ways.append(btn("pill cop", T("Écouter le disque du jour"), () => NAV.go("deck")), btn("pill ghost", T("Ouvrir l'Atlas"), () => NAV.go("atlas"))); if (!log().length) b.appendChild(ways);
     return;
   }
   const head = (id: Shelf, title: string, n: number) => {
@@ -173,22 +181,32 @@ function drawBib(b: HTMLElement) {
     if (n > BIB_LIMIT[id]) h.appendChild(btn("lnk", openShelf === id ? T("Réduire") : T("Tout voir"), () => { openShelf = openShelf === id ? null : id; showColl(); }));
     b.appendChild(h);
   };
-  const cap = <T,>(id: Shelf, list: T[]) => openShelf === id ? list : list.slice(0, BIB_LIMIT[id]);
+  const cap = <X extends {a: string; year?: number | null; y0?: number | null}>(id: Shelf, list: X[]) => openShelf !== id ? list.slice(0, BIB_LIMIT[id]) : order === "a" ? list.slice().sort((x, y) => x.a.localeCompare(y.a, locale(), {sensitivity: "base"})) : order === "y" ? list.slice().sort((x, y) => (x.y0 || x.year || 9999) - (y.y0 || y.year || 9999)) : list;
+  /* section dépliée : trier, et chercher parmi ce qui est affiché */
+  const sorter = (id: Shelf, items: () => HTMLElement[]) => {
+    if (openShelf !== id) return;
+    const row = el("div", "bibtools"), inp = el("input"), seg = el("div", "togs"); inp.type = "search"; inp.placeholder = T("Filtrer…"); inp.setAttribute("aria-label", T("Filtrer cette liste")); inp.autocomplete = "off"; inp.enterKeyHint = "search";
+    const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    inp.addEventListener("input", () => { const q = plain(inp.value.trim()); items().forEach(n => { n.hidden = !!q && !plain(n.textContent || "").includes(q); }); });
+    ([["t", T("Récents")], ["a", T("Artiste")], ["y", T("Année")]] as [Order, string][]).forEach(([o, l]) => seg.appendChild(btn("tog" + (order === o ? " on" : ""), l, () => { order = o; showColl(); })));
+    row.append(inp, seg); b.appendChild(row);
+  };
   const hint = (txt: string) => b.appendChild(el("p", "empty sm bibhint", txt));
   /* coups de cœur (morceaux) */
   head("hearts", T("Coups de cœur"), H.length);
-  if (H.length) { const box = el("div"); drawHearts(box, openShelf === "hearts" ? undefined : BIB_LIMIT.hearts); b.appendChild(box); }
+  if (H.length) { const box = el("div"); sorter("hearts", () => [...box.querySelectorAll<HTMLElement>(".hrow")]); drawHearts(box, undefined, cap("hearts", H)); b.appendChild(box); }
   else hint(T("Pendant l'écoute, touche le cœur à gauche de « Précédent » : le morceau arrive ici."));
   /* mis de côté (disques) */
   head("side", T("Mis de côté"), L.length);
   if (L.length) {
-    const g = el("div", "grid3");
+    const g = el("div", "grid3"); sorter("side", () => [...g.children] as HTMLElement[]);
     cap("side", L).forEach(it => { const al = it as unknown as Album; const c = btn("acard", null, () => albumSheet(al, {ctx: {kind: "side", ...lbl(tk("Mis de côté"))}})); c.appendChild(cover(al)); const m = el("div", "am"); m.append(el("b", "", al.t), el("span", "", al.a)); c.appendChild(m); g.appendChild(c); });
     b.appendChild(g);
   } else hint(T("Touche le marque-page à droite de « Suivant » sur la platine pour garder un disque ici."));
   /* mes vinyles (éditions) */
   head("vinyls", T("Mes vinyles"), O.length);
-  if (O.length) cap("vinyls", O).forEach(it => { const al = it as unknown as Album, ed = editionOf(it); const r = btn("lrow", null, () => NAV.shop(al)); const d = el("div"); d.append(el("b", "", al.t), el("span", "", al.a + " · " + (ed ? [ed.y, ed.c, ed.label].filter(Boolean).join(" · ") : T("édition non précisée")))); r.append(cover(al), d); b.appendChild(r); });
+  const vin: HTMLElement[] = []; if (O.length) sorter("vinyls", () => vin);
+  if (O.length) cap("vinyls", O).forEach(it => { const al = it as unknown as Album, ed = editionOf(it); const r = btn("lrow", null, () => NAV.shop(al)); const d = el("div"); d.append(el("b", "", al.t), el("span", "", al.a + " · " + (ed ? [ed.y, ed.c, ed.label].filter(Boolean).join(" · ") : T("édition non précisée")))); r.append(cover(al), d); b.appendChild(r); vin.push(r); });
   else hint(T("Sur la fiche vinyle d'un disque (Shop) : « Je l'ai — cette édition »."));
   b.appendChild(el("div", "bibgap"));
   b.appendChild(infoNote(T("Hors ligne : pochettes et notes oui, l'écoute non."), T("Les pochettes et les notes restent consultables hors ligne. L'écoute, elle, demande du réseau (les extraits ne peuvent pas être stockés).")));
@@ -207,7 +225,7 @@ function drawPass(b: HTMLElement) {
   [[g.a.countries, T("pays")], [g.a.genres, T("genres")], [g.a.decades, T("décennies")], [g.a.flights, T("vols")]].forEach(([n, l]) => { const d = el("div"); d.append(el("b", "", String(n)), el("span", "", String(l))); big.appendChild(d); });
   card.appendChild(big);
   card.appendChild(el("p", "pline", T("Variété musicale : {0}/100", {0: g.variety})));
-  b.appendChild(card);
+  b.append(recapCard(), card);
   /* tampons mérités (et ceux qui restent à gagner, avec la façon de les obtenir) */
   b.appendChild(sec("", T("Tampons"), g.stamps.filter(s => s.got).length + "/" + g.stamps.length));
   const ts = el("div", "tampons");
@@ -245,35 +263,24 @@ function drawWeek(b: HTMLElement) {
   b.appendChild(card);
   const sh = btn("big cop", null, () => sharePass(w)); sh.innerHTML = ICON.share + "<span>" + T("Partager mon passeport de la semaine") + "</span>"; b.appendChild(sh);
   b.appendChild(sec("", T("Écoutes de la semaine"), w.items.length));
-  w.items.slice(0, 30).forEach(e => { const r = el("div", "lrow"); const d = el("div"); d.append(el("b", "", e.al), el("span", "", e.a + (e.y ? " · " + e.y : "") + (e.c ? " · " + cname(e.c) : ""))); r.append(cover({cover: e.cover, a: e.a, t: e.al}), d); b.appendChild(r); });
+  w.items.slice(0, 8).forEach(e => b.appendChild(logRow(e)));
+  if (log().length > Math.min(8, w.items.length)) b.appendChild(btn("big ghost", T("Tout le journal"), () => historySheet()));
   if (!w.items.length) b.appendChild(el("p", "empty sm", T("Écoute un disque pour tamponner ton passeport.")));
   const prev = [1, 2, 3].map(k => weekStats(new Date(Date.now() - k * 7 * 864e5))).filter(x => x.n);
   if (prev.length) { b.appendChild(sec("", T("Semaines précédentes"))); prev.forEach(x => b.appendChild(el("p", "pline", T("{0} → {1} · {2} pays · {3} décennies · {4} genres nouveaux", {0: f(x.from), 1: f(x.to), 2: x.countries.length, 3: x.decades.length, 4: x.fresh.length})))); }
 }
 type Week = ReturnType<typeof weekStats>;
-function passPNG(w: Week): Promise<Blob | null> {
-  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d")!;
-  c.fillStyle = "#141517"; c.fillRect(0, 0, W, H);
-  const g = c.createRadialGradient(W * .8, H * .15, 10, W * .8, H * .15, W); g.addColorStop(0, "rgba(201,138,91,.22)"); g.addColorStop(1, "rgba(201,138,91,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.strokeStyle = "#C98A5B"; c.lineWidth = 3; c.strokeRect(48, 48, W - 96, H - 96); c.lineWidth = 1; c.strokeRect(62, 62, W - 124, H - 124);
-  const sans = '-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif', mono = 'ui-monospace,"SF Mono",Menlo,monospace';
-  c.fillStyle = "#EDE7DD"; c.font = `600 64px ${sans}`; c.fillText("Tuneaway", 110, 190);
-  c.fillStyle = "#C98A5B"; c.font = `500 26px ${mono}`; c.fillText("PASSEPORT · SEMAINE DU " + w.from.toLocaleDateString(locale()).toUpperCase(), 110, 240);
-  if (SET.name) { c.fillStyle = "#9A958C"; c.font = `500 28px ${sans}`; c.fillText(SET.name + " · " + T(myProgress().grade.name), 110, 285); }
-  ([[w.countries.length, T("pays")], [w.decades.length, T("décennies")], [w.fresh.length, T("genres nouveaux")]] as [number, string][]).forEach(([n, l], i) => { const x = 110 + i * 300; c.fillStyle = "#EDE7DD"; c.font = `700 150px ${sans}`; c.fillText(String(n), x, 470); c.fillStyle = "#9A958C"; c.font = `500 32px ${sans}`; c.fillText(l, x, 520); });
-  c.font = `600 30px ${mono}`; let x = 110, y = 640;
-  w.countries.slice(0, 14).forEach((cc, i) => { const t = cname(cc).toUpperCase(), tw = c.measureText(t).width + 56; if (x + tw > W - 110) { x = 110; y += 96; } c.save(); c.translate(x + tw / 2, y); c.rotate(((i * 37) % 9 - 4) * Math.PI / 180); c.strokeStyle = "#C98A5B"; c.lineWidth = 3; c.beginPath(); if (c.roundRect) c.roundRect(-tw / 2, -34, tw, 68, 34); else c.rect(-tw / 2, -34, tw, 68); c.stroke(); c.fillStyle = "#E0A877"; c.textAlign = "center"; c.fillText(t, 0, 11); c.restore(); x += tw + 22; });
-  c.textAlign = "left"; c.fillStyle = "#EDE7DD"; c.font = `500 34px ${sans}`;
-  if (w.decades.length) c.fillText(T("Époques : {0}", {0: w.decades.map(decName).join(" · ")}), 110, y + 130);
-  if (w.fresh.length) c.fillText(T("Nouveau : {0}", {0: w.fresh.slice(0, 4).map(sceneName).join(" · ")}), 110, y + 186);
-  c.fillStyle = "#9A958C"; c.font = `500 26px ${mono}`; c.fillText(T("ATLAS MUSICAL · LIEU × ÉPOQUE × GENRE"), 110, H - 110);
-  return new Promise(res => cv.toBlob(res, "image/png"));
-}
-/** partage un fichier (feuille de partage iPhone) ; sinon le télécharge */
-async function shareFile(blob: Blob, name: string, type: string, text: string) {
-  const file = new File([blob], name, {type});
-  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text}); return; } } catch (e) { if ((e as DOMException)?.name === "AbortError") return; }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+async function passPNG(w: Week): Promise<Blob | null> {
+  const W = 1080, H = 1350, f = (d: Date) => fmtDate(d, {day: "numeric", month: "short"}), {cv, c} = await poster(W, H, T("Semaine du {0} au {1}", {0: f(w.from), 1: f(w.to)}), T("Passeport Tuneaway"));
+  if (SET.name) text(c, SET.name + " · " + T(myProgress().grade.name), 80, 330, 650, 36, INK, {max: W - 160});
+  ([[w.countries.length, T("pays")], [w.decades.length, T("décennies")], [w.fresh.length, T("genres nouveaux")]] as [number, string][]).forEach(([n, l], i) => { const x = 80 + i * 320; text(c, String(n), x - 6, 530, 800, 180, COP); text(c, l.toUpperCase(), x, 580, 500, 25, MUT, {font: MONO, max: 300}); });
+  let x = 80, y = 690; c.font = `500 28px ${MONO}`;
+  w.countries.slice(0, 14).forEach(cc => { const t = cname(cc).toUpperCase(); c.font = `500 28px ${MONO}`; const tw = c.measureText(t).width + 44; if (x + tw > W - 80) { x = 80; y += 80; } c.fillStyle = "#1A1A1F"; c.fillRect(x, y - 42, tw, 64); text(c, t, x + 22, y, 500, 28, INK, {font: MONO}); x += tw + 14; });
+  y += 110;
+  if (w.decades.length) { text(c, T("Époques : {0}", {0: w.decades.map(decName).join(" · ")}), 80, y, 650, 36, INK, {max: W - 160}); y += 62; }
+  if (w.fresh.length) text(c, T("Nouveau : {0}", {0: w.fresh.slice(0, 4).map(sceneName).join(" · ")}), 80, y, 650, 36, INK, {max: W - 160});
+  text(c, T("ATLAS MUSICAL · LIEU × ÉPOQUE × GENRE"), 80, H - 70, 500, 25, MUT, {font: MONO, max: W - 160});
+  return png(cv);
 }
 async function sharePass(w: Week) {
   const blob = await passPNG(w); if (!blob) return;
@@ -335,7 +342,7 @@ export function importCrate(d: SharedCrate) {
 
 /* ---------- réglages ---------- */
 function drawSet(b: HTMLElement) {
-  const row = (title: string, sub: string, control: HTMLElement) => { const r = el("div", "srow"); const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.append(d, control); b.appendChild(r); };
+  const row = (title: string, sub: string, control: HTMLElement) => { const r = el("div", "srow"); const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.append(d, control); if (control.classList.contains("sw")) control.setAttribute("aria-label", title); b.appendChild(r); };
   const sw = (on: boolean, fn: (v: boolean) => void) => { const s = btn("sw" + (on ? " on" : ""), null, () => { const v = !s.classList.contains("on"); s.classList.toggle("on", v); s.setAttribute("aria-pressed", String(v)); fn(v); }); s.setAttribute("aria-pressed", String(on)); s.appendChild(el("i")); return s; };
   drawAccount(b);                                     // compte en ligne (seulement s'il est configuré)
   drawDiscogs(b, () => { if (NAV.view() === "coll" && tab === "set") showColl(); });   // compte Discogs (seulement si le relais existe)
@@ -351,6 +358,8 @@ function drawSet(b: HTMLElement) {
   b.appendChild(finishPicker({preview: true, toast: true}));
   row(T("Pressage du vinyle"), T("Noir, couleur, cristal, marbré ou splatter : à voir en direct sur la platine."), btn("pill", T("Régler"), () => { NAV.go("deck"); openPressage(); }));
   row(T("Craquement du vinyle"), T("Un léger souffle superposé, jamais mélangé au son."), sw(!!SET.crackle, v => { SET.crackle = v; saveSet(); (setCrackle as (v: boolean) => void)(v); }));
+  b.appendChild(sec("", T("Taille du texte")));
+  b.appendChild(textPicker());
   b.appendChild(sec("", T("Découverte")));
   row(T("Revoir les disques déjà proposés"), T("{0} disques mémorisés · d'habitude, ils ne reviennent jamais.", {0: seenCount()}), sw(!!SET.showSeen, v => { SET.showSeen = v; saveSet(); }));
   const clr = btn("pill ghost", T("Effacer"), () => { if (clr.dataset.a) { clearSeen(); toast(T("Mémoire des propositions effacée")); showColl(); } else { clr.dataset.a = "1"; clr.textContent = T("Confirmer"); } });

@@ -66,7 +66,7 @@ if (typeof document !== "undefined") document.addEventListener("pointerdown", un
 function crackle() { if (actx && crG) crG.gain.setTargetAtTime(P.state === "playing" && SET.crackle ? .07 : 0, actx.currentTime, .4); }
 export function setCrackle(v: boolean) { SET.crackle = !!v; crackle(); }
 
-/* ---------- mode découverte (radio.ts) ---------- */
+/* ---------- radio et minuteur (radio.ts) ---------- */
 /** radio : un morceau par disque, puis le suivant (jamais de face à retourner) */
 /** le morceau qui présente le mieux l'artiste : un des trois plus écoutés de l'album (popularité Deezer), sinon un des huit premiers au hasard */
 function showcase(tr: Track[]) {
@@ -76,7 +76,9 @@ function showcase(tr: Track[]) {
 export const isRadio = () => (P.ctx as {kind?: string} | null)?.kind === "radio";
 /** ajoute des disques à la suite ; replace = repart d'une file vide */
 export function enqueue(list: Album[], replace = false) { if (replace) P.queue = []; P.queue.push(...list); emit("queue"); save(); }
-let duds = 0;
+let sleepT = 0, duds = 0;
+export const sleepAt = () => sleepT;
+export const setSleep = (at: number) => { sleepT = at; };
 
 /* ---------- charger un disque ---------- */
 export interface LoadOpts { queue?: Album[]; ctx?: unknown; autoplay?: boolean; at?: {i: number; t?: number} }
@@ -218,7 +220,11 @@ export const time = () => (P.pendingSeek != null && !engine.isLoaded(current()))
 /* ---------- événements du moteur ---------- */
 let errTries = 0, lastPos = 0, confirmSeek: number | null = null;
 const events = {
-  ended() { if (P.state === "playing") next(); },
+  ended() {
+    if (P.state !== "playing") return;
+    if (sleepT && Date.now() >= sleepT) { sleepT = 0; needsReload = true; P.pendingSeek = null; setState("paused", T("Minuteur terminé. Bonne nuit !")); save(); return; }
+    next();
+  },
   meta() {
     if (!P.pendingSeek) return;
     /* normalement déjà au bon endroit (position donnée au chargement) ; sinon on y va */
