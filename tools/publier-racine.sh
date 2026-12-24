@@ -22,7 +22,7 @@ cp -r dist/. "$WT/"
 grep -q '"name":"Tuneaway"' "$WT/manifest.webmanifest" || { echo "Manifest inattendu (nom ≠ Tuneaway) : on arrête."; exit 1; }
 cd "$WT"
 git add -A
-git commit -q -m "$MSG (sources $SRC)" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+git commit -q -m "$MSG (sources $SRC)" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 git push -q origin main
 cd - >/dev/null
 git worktree remove --force "$WT"

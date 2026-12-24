@@ -62,7 +62,7 @@ Répondre **en français, en notes courtes**, sans jargon. Être franc quand une
 
 - **Découverte** (24/12, `platine/radio.ts`, contexte `kind: "radio"`, ne jamais l'appeler « radio » à l'écran) : un morceau par artiste, sans fin ; uniquement le genre choisi, ou les dix scènes mélangées. `deezerFirst` (data.js) : Deezer d'abord pendant la recherche (Apple = une demande toutes les 3,5 s). « Plus de … » = `NAV.artist`, « Tout l'album » = `wholeAlbum`.
 - **Défi « à l'aveugle »** (24/12, `features/quiz/`, clé `ph17:quiz`) : 5 extraits à placer sur une carte à plat (le globe n'est pas touché) + l'époque ; défi du jour identique pour tous (+15 XP). Carte : monde entier visible au départ (`clampView`, `fit`).
-- **Platine** (24/12) : boutons « Playlist » (avant « Ranger ») et « Shop » (avant « Vinyle »).
+- **Platine** (24/12) : boutons « Playlist » (avant « Ranger ») et « Shop » (avant « Vinyle »). Boutons en couleurs PLEINES, jamais de contour ni de texte gris (choix de Tao) : blanc = on peut appuyer, orange = en marche, noir à texte blanc pour les rangées du bas. Tout en bas : « Je l'ai en vinyle » / « Wishlist vinyle » (`updMine`, mêmes listes que le Shop).
 
 ## Compte en ligne (Supabase) — lot 4, 03/12/2026
 - **Mot de passe enregistré** (23/12) : c'est le trousseau du téléphone qui le garde, jamais l'app. Le formulaire est retiré de la page après la connexion (sinon Safari ne propose pas d'enregistrer) ; Chrome : `navigator.credentials.store`. Seul le dernier e-mail est gardé (`ph17auth:email`, effacé avec le compte).
