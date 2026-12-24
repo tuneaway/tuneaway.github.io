@@ -10,7 +10,7 @@
    ===================================================================== */
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {SUPABASE_URL, SUPABASE_KEY} from "./config";
-import {KEY_PREFIX, ONB, saveOnb, onWrite, exportData, hasUserData} from "../../core/store";
+import {putRaw, KEY_PREFIX, ONB, saveOnb, onWrite, exportData, hasUserData} from "../../core/store";
 import {toast} from "../../core/dom";
 import {t as T, getLang, setLang, onLang, isLang} from "../../i18n/i18n";
 import {loadVinyl, saveVinyl, applyVinyl, cleanVinyl, type VinylStyle} from "../platine/vinyl-style";
@@ -192,7 +192,7 @@ function applyCopy(d: Record<string, unknown>, meta: Meta) {
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && mine(k)) before.push([k, localStorage.getItem(k) || ""]); }
   try {
     before.forEach(([k]) => { if (!(k in d)) localStorage.removeItem(k); });
-    Object.keys(d).forEach(k => { if (mine(k)) localStorage.setItem(k, JSON.stringify(d[k])); });
+    Object.keys(d).forEach(k => { if (mine(k)) putRaw(k, JSON.stringify(d[k])); });
   } catch (e) {
     /* plus de place sur le téléphone : on remet tout comme avant */
     Object.keys(d).forEach(k => { if (mine(k)) localStorage.removeItem(k); });
