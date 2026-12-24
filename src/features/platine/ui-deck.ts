@@ -6,11 +6,11 @@
 import {appleAff} from "../money/money";
 import "./platine.css";
 import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState} from "../../core/dom";
-import {playWanted, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, engineInfo, current, isRadio, stage, ARM_SWING_MS, type PlayerModel} from "./player";
+import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, setSkate, engineInfo, current, isRadio, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
 import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
-import {openFinish} from "./finish-panel";
+import {openFinish, onModel} from "./finish-panel";
 import {SET, saveSet, isHeart, toggleHeart, onChange, isOwned, toggleOwned, isWanted, toggleWanted} from "../../core/store";
 import {keepBtn, crateSheet} from "../../shared/ui-common";
 import {dayCard} from "../bac/ui-day";
@@ -18,7 +18,8 @@ import {SC} from "../discovery/curation";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
 import {turntable, armAngle} from "./turntable";
-import {ttLook} from "./finish";
+import {DECK, neutral, pickSpeed, setPower, syncDeck} from "./controls";
+import {lookFor, ttModel} from "./models";
 import {linerSheet} from "./liner-sheet";
 import {pickForReview} from "../community/ui-community";
 import {t as T, tk, tn} from "../../i18n/i18n";
@@ -92,6 +93,7 @@ export function mountDeck(view: HTMLElement) {
   on("advance", (al: Album) => { if (!isRadio()) toast(T("Escale suivante : {0}", {0: al.t})); });
   on("queue", () => { drawNext(); updTrack(); }); initRadio();
   onChange(w => { if (w === "heart") updHeart(); if (w === "vinyl") updMine(); });   // retiré depuis l'onglet Coups de cœur : le cœur s'éteint
+  onModel(m => { if (m !== "dj") { neutral(); setSkate(DECK.skate); } render(); });   // autre platine : même disque, même lecture
   render();
 }
 
@@ -105,8 +107,7 @@ function header(sub: string) {
   const vy = svgBtn("ib dk-press", ICON.vinyl, T("Pressage du vinyle"), () => openPressage());
   /* « Finition » : couleur + matériau de la platine, réglés en direct de la même façon */
   const fin = svgBtn("ib dk-finish", ICON.deck, T("Finition de la platine"), () => openFinish());
-  const x = svgBtn("ib", ICON.down, T("Réduire"), () => NAV.go(NAV.back || "atlas"));
-  const acts = el("div", "dk-acts"); acts.append(vy, fin, x); h.append(t, acts); return h;
+  const acts = el("div", "dk-acts"); acts.append(vy, fin); h.append(t, acts); return h;
 }
 /** « Écouter en entier » : le morceau en cours (ou le disque) sur Deezer, Spotify, Apple Music ou YouTube Music */
 function listenBtn(al: Album) {
@@ -139,7 +140,7 @@ function render() {
   const al = P.al;
   if (!al) {
     V.appendChild(header(T("Aucun disque")));
-    const st = el("div", "dk-stage idle"); st.appendChild(turntable(null, ttLook(SET))); V.appendChild(st);
+    const st = el("div", "dk-stage idle"); st.appendChild(turntable(null, lookFor(SET), {model: ttModel(SET)})); V.appendChild(st);
     /* message + les deux chemins (bac, atlas) groupés sous le message, puis le disque du jour */
     const ways = el("div", "deck-ways");
     ways.append(btn("pill cop", T("Découvrir des artistes"), () => void startRadio({sc: WORLD_FM, dec: null})), btn("pill ghost", T("Ouvrir le Bac"), () => NAV.go("bac")), btn("pill ghost", T("Ouvrir l'Atlas"), () => NAV.go("atlas")));
@@ -149,7 +150,7 @@ function render() {
   const sc = al.sc ? SC.get(al.sc) : null;
   V.style.setProperty("--a", (sc && sc.acc) || "var(--cop)");
   R.head = header(T("Face {0}", {0: sideL(P)})); V.appendChild(R.head);
-  const plate = el("div", "dk-stage"); R.deck = turntable(al, ttLook(SET), {onStartStop: () => toggle()}); plate.appendChild(R.deck);
+  const plate = el("div", "dk-stage"); R.deck = turntable(al, lookFor(SET), {model: ttModel(SET), onStartStop: startStop, onPower: power, onCue: cueLever, onSkate: setSkate}); plate.appendChild(R.deck);
   V.appendChild(plate);
 
   /* pochette + titre */
@@ -188,6 +189,8 @@ function render() {
   const foot = el("div", "dk-foot");
   const cr = btn("tog" + (SET.crackle ? " on" : ""), T("Craquement"), () => { SET.crackle = !SET.crackle; saveSet(); setCrackle(SET.crackle); cr.classList.toggle("on", SET.crackle); });
   foot.append(cr, btn("tog", T("Notes de pochette"), () => linerSheet(al)), btn("tog", T("Playlist"), () => crateSheet(al)), btn("tog", T("Shop"), () => NAV.shop(al)), btn("tog", T("Mon avis"), () => pickForReview()));
+  /* platine sans boutons : 33/45 se choisit ici */
+  if (ttModel(SET) !== "dj") { const sp = btn("tog", T("{0} tours", {0: 45}), () => { pickSpeed(DECK.speed === 45 ? 33 : 45); show(); }), show = () => { sp.classList.toggle("on", DECK.speed === 45); sp.setAttribute("aria-pressed", String(DECK.speed === 45)); }; show(); foot.prepend(sp); }
   V.appendChild(foot);
   /* ce disque chez moi : sans passer par le Shop (qui reste l'endroit pour préciser l'édition) */
   const mine = el("div", "dk-foot dk-mine");
@@ -260,9 +263,30 @@ function updTrack() {
   if (R.sides && s && !R.sides.querySelector(".on")?.textContent?.endsWith(s.l)) renderTracks();
 }
 /* lancement : bras levé pendant le pivot (ARM_SWING_MS), puis il se pose (CUE_DROP_MS), puis le son part (player.ts) */
+/* ---------- levier CUE, POWER ----------
+   air : null = bras posé ; "spin" = levé, le disque tourne toujours ; "still" = levé, disque arrêté ; "down" = il redescend, la musique va reprendre.
+   Pour le lecteur, bras levé = pause : écran verrouillé, reprise et minuteur ne changent pas. */
+let air: null | "spin" | "still" | "down" = null, airT: ReturnType<typeof setTimeout> | undefined;
+function setAir(a: typeof air) { clearTimeout(airT); air = a; updState(); }
+function cueLever() {
+  if (P.state === "playing") { air = "spin"; toggle(); updState(); return; }
+  if (P.state !== "paused" || !P.started) { toast(ttModel(SET) === "dj" ? T("Le bras est au repos : START · STOP le pose sur le disque") : T("Le bras est au repos : touche le disque pour lancer la musique")); return; }
+  if (air === "still") { setAir(null); return; }
+  if (air !== "spin") { setAir(air ? "spin" : "still"); return; }
+  unlock(); setAir("down");
+  airT = setTimeout(() => { if (air === "down" && P.state === "paused") toggle(); }, CUE_DROP_MS);
+}
+/** bras levé et disque qui tourne : START · STOP arrête le plateau ; sinon, comme le bouton lecture */
+function startStop() { if (P.state === "paused" && (air === "spin" || air === "down")) setAir("still"); else toggle(); }
+function power(on: boolean) {
+  if (on) return;
+  if (P.state === "playing" || P.state === "starting" || P.state === "flip" || (P.state === "loading" && playWanted())) toggle();
+  if (air === "spin" || air === "down") setAir("still");
+}
+
 let cueT: ReturnType<typeof setTimeout> | undefined, cueFor: HTMLElement | null = null;
 function cue(deck: HTMLElement, s: string) {
-  if (s !== "starting") { clearTimeout(cueT); cueFor = null; deck.classList.toggle("cue-up", s === "flip"); return; }   // face finie : le bras se lève et s'écarte
+  if (s !== "starting") { clearTimeout(cueT); cueFor = null; deck.classList.toggle("cue-up", s === "flip" || air === "spin" || air === "still"); return; }   // face finie : le bras se lève et s'écarte
   if (cueFor === deck) return;                      // déjà en cours pour ce lancement
   cueFor = deck; deck.classList.add("cue-up");
   clearTimeout(cueT); cueT = setTimeout(() => deck.classList.remove("cue-up"), ARM_SWING_MS);
@@ -272,11 +296,13 @@ function updState() {
   const s = P.state, deck = R.deck;
   document.body.classList.toggle("playing", s === "playing");
   if (!deck || !R.pp || !R.msg) return;
+  if (s !== "paused") { clearTimeout(airT); air = null; }
+  if (s === "playing" || s === "starting" || s === "flip") setPower(true);          // lancer un disque rallume la platine
   cue(deck, s);
-  deck.classList.toggle("spin", s === "playing" || s === "starting"); deck.classList.toggle("armdown", s === "playing" || s === "paused" || s === "starting");
+  deck.classList.toggle("spin", s === "playing" || s === "starting" || air === "spin" || air === "down"); syncDeck(deck); deck.classList.toggle("armdown", s === "playing" || s === "paused" || s === "starting");
   R.pp.innerHTML = s === "playing" || s === "starting" || s === "flip" ? ICON.pause : ICON.play;
   R.pp.classList.toggle("resume", (s === "paused" && P.pendingSeek != null) || (s === "ready" && hasPreview(P)));
-  R.msg.textContent = deckMessage(P);
+  R.msg.textContent = air === "spin" ? (ttModel(SET) === "dj" ? T("Bras levé : touche CUE pour le reposer au même endroit") : T("Bras levé : touche le petit levier pour le reposer au même endroit")) : deckMessage(P);
   if (R.ctx) R.ctx.textContent = contextLine(P);
   updTime();
 }
@@ -287,5 +313,5 @@ function updTime() {
   if (!P.sides[P.side] || !R.deck) return;
   const down = P.state === "playing" || P.state === "paused" || P.state === "starting";
   /* posé sur le bras seul : sur la platine entière, ses 200 éléments étaient recalculés 4 fois par seconde (micro-saccades) */
-  R.deck.querySelector<SVGElement>(".rg-arm")?.style.setProperty("--arm", armAngle(down, P.state === "starting" ? 0 : sideProgress(P, t, d)) + "deg");
+  R.deck.querySelector<SVGElement>(".rg-arm")?.style.setProperty("--arm", armAngle(down, P.state === "starting" ? 0 : sideProgress(P, t, d), ttModel(SET)) + "deg");
 }
