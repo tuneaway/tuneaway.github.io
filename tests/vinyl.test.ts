@@ -11,11 +11,11 @@ describe("pressage du vinyle", () => {
     expect(cleanVinyl({finish: "crystal", primaryColor: "#aabbcc", opacity: .05}).opacity).toBe(.2);
     expect(cleanVinyl({finish: "crystal", primaryColor: "#aabbcc"}).primaryColor).toBe("#AABBCC");
   });
-  it("8 matières, et 4 à 6 pastilles pour chaque matière colorée (aucune dorée ni argentée)", () => {
-    expect(FINISHES.map(f => f[0])).toEqual(["classic", "opaque", "crystal", "marble", "splatter", "split", "burst", "smoke"]);
+  it("9 matières, et 4 à 6 pastilles pour chaque matière colorée (aucune dorée ni argentée)", () => {
+    expect(FINISHES.map(f => f[0])).toEqual(["classic", "opaque", "crystal", "marble", "splatter", "split", "burst", "smoke", "liquid"]);
     expect(PRESETS.opaque.map(p => p.name)).toEqual(["Blanc cassé", "Bordeaux", "Bleu cobalt", "Vert forêt", "Terracotta", "Jaune moutarde"]);
     expect(PRESETS.crystal.map(p => p.name)).toEqual(["Cristal clair", "Ambre fumé", "Bleu glacier", "Vert émeraude"]);
-    for (const f of ["opaque", "crystal", "marble", "splatter", "split", "burst", "smoke"] as const) expect(PRESETS[f].length).toBeGreaterThanOrEqual(4);
+    for (const f of ["opaque", "crystal", "marble", "splatter", "split", "burst", "smoke", "liquid"] as const) expect(PRESETS[f].length).toBeGreaterThanOrEqual(4);
     expect(JSON.stringify(PRESETS)).not.toMatch(/doré|argent|gold|silver/i);
     expect(Object.values(PRESETS).flat().some(p => /^or$/i.test(p.name))).toBe(false);
   });
@@ -39,6 +39,26 @@ describe("pressage du vinyle", () => {
     expect(document.documentElement.getAttribute("style") || "").not.toContain("--vy");       // rien ne traîne en revenant au noir
     expect(document.documentElement.classList.contains("vy-nomask")).toBe(false);
   });
+});
+
+describe("disque liquide : la physique, disque posé à plat", () => {
+  const rnd = () => { let s = 7; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+  it.each(["FINE", "LITE"] as const)("%s — liquide dispersé, volume gardé, entraîné par le disque, calme à l'arrêt", async q => {
+    const m = await import("../src/features/platine/water"), w = new m.Water(m[q], rnd()); let a = 0;
+    const run = (s: number, om: number) => { for (let k = 0; k < s * 60; k++) { w.step(1 / 60, om, a); a += om / 60; } };
+    /** quarts du disque où il y a de l'air : rien ne « tombe » d'un côté */
+    const quarters = () => { const s = new Set<number>(); for (let k = 0; k < 720; k++) { const t = k * Math.PI / 360; for (let r = .4; r < .88; r += .04) if (w.at(Math.cos(t) * r, Math.sin(t) * r) < .3) s.add(Math.floor(k / 180)); } return s.size; };
+    const air = w.stats().air; expect(air).toBeGreaterThan(.2); expect(air).toBeLessThan(.36);
+    run(.5, 0); expect(w.energy()).toBeLessThan(.12);
+    run(.1, 3.49); expect(w.energy()).toBeGreaterThan(.8);                    // départ : le liquide reste en arrière
+    run(2.5, 3.49); expect(w.energy()).toBeLessThan(.4);                        // puis il est entraîné
+    run(3, 4.71); expect(quarters()).toBeGreaterThanOrEqual(3);
+    run(.1, 0); expect(w.energy()).toBeGreaterThan(.8);                       // arrêt : il continue sur sa lancée
+    run(3, 0); expect(w.energy()).toBeLessThan(.08);
+    w.push(0, .6, 5, 0, .5); run(.4, 0);
+    expect(Math.abs(w.stats().air - air)).toBeLessThan(.02);
+    for (const b of w.bubbles) { const d = Math.hypot(b.x, b.y); expect(d > m.IN && d < m.OUT).toBe(true); }
+  }, 20000);
 });
 
 describe("écouter en entier ailleurs", () => {
