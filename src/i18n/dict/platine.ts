@@ -108,6 +108,8 @@ export const PLATINE: Dict = {
   "Craquement": ["Crackle", "Crepitar", "Knistern", "Fruscio", "ノイズ"],
   "Playlist": ["Playlist", "Playlist", "Playlist", "Playlist", "プレイリスト"],
   "Je sors la liste des pistes…": ["Getting the track list…", "Sacando la lista de canciones…", "Ich hole die Titelliste…", "Recupero la tracklist…", "曲目を取得中…"],
+  "{n} disque ensuite": ["{n} more record", "{n} disco más", "noch {n} Platte", "ancora {n} disco", "残りのレコード {n}枚"],
+  "{n} disques ensuite": ["{n} more records", "{n} discos más", "noch {n} Platten", "ancora {n} dischi", "残りのレコード {n}枚"],
   "{n} escale ensuite": ["{n} more stop", "{n} escala más", "noch {n} Zwischenstopp", "ancora {n} scalo", "残りの経由地 {n}"],
   "{n} escales ensuite": ["{n} more stops", "{n} escalas más", "noch {n} Zwischenstopps", "ancora {n} scali", "残りの経由地 {n}"],
 

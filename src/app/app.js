@@ -4,7 +4,7 @@
    Écrans : Atlas · Bac · Platine · Shop · Collection
    Sources : Apple (extraits 30 s) · secours Deezer · MusicBrainz · Wikipédia · Discogs · NASA
    ===================================================================== */
-import {$, el, btn, svgBtn, ICON, cover, closeSheet, sheetIsOpen, toast} from "../core/dom";
+import {$, el, btn, svgBtn, ICON, cover, closeSheet, toast} from "../core/dom";
 import {NAV} from "./nav";
 import {initBack} from "./back";
 import {initKeys} from "./keys";
@@ -80,7 +80,6 @@ document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click
   go(v);
 }));
 $("scrim").addEventListener("click", () => closeSheet());
-document.addEventListener("keydown", e => { if (e.key === "Escape" && sheetIsOpen()) closeSheet(); });
 
 /* ---------- langue : textes fixes de la page, et changement en direct (sans recharger) ---------- */
 const TAB_NAMES = {atlas: tk("Atlas"), bac: tk("Bac"), deck: tk("Platine"), shop: tk("Shop"), comm: tk("Communauté"), coll: tk("Collection")};

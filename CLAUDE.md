@@ -125,6 +125,7 @@ Répondre **en français, en notes courtes**, sans jargon. Être franc quand une
 - `tools/mondial/` : chaîne de fabrication des genres et artistes de l'Atlas (lier-local → valides.json → ecrire-liens → recolter-artistes → verifier-artistes → popularite (score 0–100 de chaque genre : Wikipédia + fans Deezer), exclusions dans exclus.json).
 
 ## Pièges connus
+- **Panne ≠ introuvable** (contrôle complet du 25/12) : une panne de réseau ou « quota » de Deezer (`{error: {code: 4 ou 700}}`, 50 demandes en 5 s) ne doit JAMAIS être gardée en cache comme une réponse vide : `jsonp` la rejette (après un 2e essai), `resolveItem` / `dzRelated` ne gardent rien. Hors ligne, `itunesDown()` répond oui sans noter Apple « en panne ». Tests : `data.test.ts`.
 - **Mémoire du téléphone pleine** (24/12) : les copies de recherche ({at: …}, hors ph17:) ne sont jamais effacées, environ 6 000 caractères par disque écouté pour 5 millions au total. Toute donnée importante s'écrit avec `sv` ou `putRaw` (store.ts), qui jettent les plus vieilles copies (`freeCopies`) puis recommencent ; jamais `localStorage.setItem` direct pour une clé ph17:. Test : `tests/storage-full.test.ts`.
 - PowerShell 5.1 : `Set-Content`/`Get-Content -Raw` sans encodage cassent les accents (mojibake) et un BOM casse le shebang des `.mjs` → modifier les fichiers avec l'outil Edit, Git Bash ou des scripts `node`.
 - Wikimedia : limite sévère (429) → requêtes SPARQL groupées ; ne jamais mettre d'info personnelle dans le User-Agent.

@@ -98,6 +98,8 @@ export const SHOP: Dict = {
   "✓ Prévenir si remis en vente": ["✓ Notify me if back on sale", "✓ Avisar si vuelve a la venta", "✓ Benachrichtigen, wenn wieder im Verkauf", "✓ Avvisami se torna in vendita", "✓ 再販されたら知らせる"],
   "Prévenir si remis en vente": ["Notify me if back on sale", "Avisar si vuelve a la venta", "Benachrichtigen, wenn wieder im Verkauf", "Avvisami se torna in vendita", "再販されたら知らせる"],
   "Prix : Data provided by Discogs.": ["Prices: " + DPD + ".", "Precios: " + DPD + ".", "Preise: " + DPD + ".", "Prezzi: " + DPD + ".", "価格：" + DPD + "."],
+  "+ {n} autre disque": ["+ {n} more record", "+ {n} disco más", "+ {n} weitere Platte", "+ {n} altro disco", "ほか{n}枚"],
+  "+ {n} autres disques": ["+ {n} more records", "+ {n} discos más", "+ {n} weitere Platten", "+ {n} altri dischi", "ほか{n}枚"],
   "Wishlist vinyle": ["Vinyl wishlist", "Lista de deseos de vinilos", "Vinyl-Wunschliste", "Wishlist vinile", "ほしい物リスト（レコード）"],
   ". L'image se partage partout (Messages, Instagram…) ; le lien s'ouvre dans Tuneaway comme une playlist.": [". The image can be shared anywhere (Messages, Instagram…); the link opens in Tuneaway like a playlist.", ". La imagen se comparte en cualquier sitio (Mensajes, Instagram…); el enlace se abre en Tuneaway como una playlist.", ". Das Bild lässt sich überall teilen (Nachrichten, Instagram…); der Link öffnet sich in Tuneaway wie eine Playlist.", ". L'immagine si condivide ovunque (Messaggi, Instagram…); il link si apre in Tuneaway come una playlist.", "。画像はどこでも共有できます（メッセージ、Instagram…）。リンクはTuneawayでプレイリストとして開きます。"],
   "Partager l'image": ["Share the image", "Compartir la imagen", "Bild teilen", "Condividi l'immagine", "画像を共有"],

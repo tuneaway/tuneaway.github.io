@@ -245,9 +245,16 @@ const events = {
     if (confirmSeek != null) { if (engine.t < confirmSeek - 1.5) engine.seek(confirmSeek); confirmSeek = null; }
   },
   async error() {
-    if (!P.al) return; const tr = current(); if (!tr) return;
-    if (errTries < 1) { errTries++; const u = await refreshTrack(tr); if (u) { tr.src = u; startTrack(P.i, 0); return; } forgetTracks(P.al); }
-    errTries = 0; emit("error", T("Extrait indisponible")); next();
+    const al = P.al, tr = current(); if (!al || !tr) return;
+    const keep = P.pendingSeek ?? confirmSeek ?? (engine.t > 0 ? engine.t : null), hold = () => { needsReload = true; P.pendingSeek = keep; };   // en pause : on rechargera à la reprise, sans relancer le son
+    if (errTries < 1) {
+      errTries++; const u = await refreshTrack(tr);
+      if (current() !== tr) { errTries = 0; return; }        // autre disque ou autre piste entre-temps
+      if (u) { tr.src = u; if (P.state === "playing") startTrack(P.i, keep); else hold(); return; }
+      forgetTracks(al);
+    }
+    errTries = 0; if (P.state !== "playing") { hold(); return; }
+    emit("error", T("Extrait indisponible")); next();
   },
   time() {
     emit("time", time());
@@ -292,7 +299,7 @@ function media() {
   const k = P.al.id + ":" + tr.i; if (k === metaKey) return; metaKey = k;
   try {
     const art = P.al.cover ? [{src: P.al.cover.replace(/\/\d+x\d+bb\./, "/600x600bb."), sizes: "600x600", type: "image/jpeg"}] : [];
-    ms.metadata = new MediaMetadata({title: tr.t, artist: tr.a || P.al.a, album: P.al.t + " · Face " + (P.sides[P.side] ? P.sides[P.side].l : "A"), artwork: art});
+    ms.metadata = new MediaMetadata({title: tr.t, artist: tr.a || P.al.a, album: P.al.t + " · " + T("Face {0}", {0: P.sides[P.side] ? P.sides[P.side].l : "A"}), artwork: art});
   } catch (e) { /* */ }
 }
 function position() { if (!ms || !ms.setPositionState) return; try { const {t, d} = time(); if (d > 0 && t <= d) ms.setPositionState({duration: d, position: t, playbackRate: 1}); } catch (e) { /* */ } }

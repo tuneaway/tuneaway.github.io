@@ -22,14 +22,18 @@ export function sanitizeAlbum(a) {
     genre: typeof a.genre === "string" && a.genre ? a.genre.slice(0, 30) : null, fmt: ["album", "ep", "single"].includes(a.fmt) ? a.fmt : "album"};
 }
 
-function jsonp(url) {
+const QUOTA = "quota", QUOTA_WAIT = 1500;
+/** une demande ; Deezer débordé (50 demandes en 5 s) : on redemande une fois, un peu plus tard */
+const jsonp = url => jsonpOnce(url).catch(e => { if (!e || e.message !== QUOTA) throw e; return new Promise(r => setTimeout(r, QUOTA_WAIT)).then(() => jsonpOnce(url)); });
+function jsonpOnce(url) {
   return new Promise((resolve, reject) => {
     const cb = "vb_" + Math.random().toString(36).slice(2);
     const s = document.createElement("script");
     /* réponse arrivée trop tard : ignorée sans erreur, puis oubliée */
     const finish = (fn, v) => { clearTimeout(timer); window[cb] = () => {}; setTimeout(() => { delete window[cb]; }, 60000); s.remove(); fn(v); };
     const timer = setTimeout(() => finish(reject, new Error(T("délai dépassé"))), CONFIG.timeoutMs);
-    window[cb] = d => finish(resolve, d);
+    /* Deezer débordé (4 : trop de demandes, 700 : occupé) : c'est une panne passagère, pas une réponse vide */
+    window[cb] = d => (d && d.error && (d.error.code === 4 || d.error.code === 700) ? finish(reject, new Error(QUOTA)) : finish(resolve, d));
     s.onerror = () => finish(reject, new Error(T("réseau")));
     s.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cb;
     document.head.appendChild(s);
@@ -160,8 +164,10 @@ export function dzFind(q, limit = 6, only = "") {
 }
 /* disjoncteur : au premier échec iTunes, on passe sur Deezer, et on s'en souvient 12 h (plus d'attente au lancement suivant) */
 const itDown = (() => { try { const v = JSON.parse(localStorage.getItem("vb8:itdown") || "null"); if (v && Date.now() - v.at < 12 * 3600e3) return v; } catch (e) { /* */ } return {at: 0, n: 0}; })();
-const markDown = () => { itDown.n = 9; itDown.at = Date.now(); try { localStorage.setItem("vb8:itdown", JSON.stringify(itDown)); } catch (e) { /* */ } };
-export const itunesDown = () => itDown.n >= 1 && Date.now() - itDown.at < 12 * 3600e3;
+const offline = () => typeof navigator !== "undefined" && navigator.onLine === false;
+/* téléphone hors ligne : ce n'est pas la faute d'iTunes, on ne le retient pas */
+const markDown = () => { if (offline()) return; itDown.n = 9; itDown.at = Date.now(); try { localStorage.setItem("vb8:itdown", JSON.stringify(itDown)); } catch (e) { /* */ } };
+export const itunesDown = () => offline() || itDown.n >= 1 && Date.now() - itDown.at < 12 * 3600e3;
 /* test éclair au démarrage : 2,5 s pour savoir si iTunes répond depuis cet appareil */
 export function quickProbe() {
   if (itunesDown()) return Promise.resolve(false);
@@ -326,7 +332,7 @@ export async function dzRelated(name) {
     const s = await jsonp("https://api.deezer.com/search/artist?q=" + encodeURIComponent(name) + "&limit=3&output=jsonp");
     const hit = (s && s.data || []).find(x => norm(x.name) === norm(name)) || (s && s.data || [])[0];
     if (hit) { const r = await jsonp("https://api.deezer.com/artist/" + hit.id + "/related?limit=12&output=jsonp"); v = (r && r.data || []).map(x => x.name).filter(Boolean); }
-  } catch (e) { v = []; }
+  } catch (e) { return []; }   // panne passagère : on redemandera (rien n'est retenu)
   relMem.set(k, v); try { localStorage.setItem(k, JSON.stringify({at: Date.now(), v})); } catch (e) { /* plein */ }
   return v;
 }
@@ -369,7 +375,7 @@ async function dzAlbumSearch(a, t) {
   if (!list.length) { d = await jsonp("https://api.deezer.com/search/album?q=" + encodeURIComponent(a + " " + t) + "&limit=10&output=jsonp"); list = d && Array.isArray(d.data) ? d.data : []; }
   return list;
 }
-/* une ligne de curation → un album jouable (ou null). Cache : 10 jours si trouvé, 2 jours si introuvable. */
+/* une ligne de curation → un album jouable (ou null). Cache : 10 jours si trouvé, 2 jours si introuvable ; réseau en panne : rien n'est retenu. */
 const curMem = new Map();
 const itemKey = it => "ph17f:" + ukey(it.a) + "|" + ukey(it.t);
 /* déjà trouvé (en cache) ? → permet de proposer d'abord ce qui s'affiche tout de suite */
@@ -379,7 +385,7 @@ export function resolveItem(it, prio = 0) {
   if (curMem.has(k)) { if (prio < -1) bump(k, prio); return curMem.get(k); }
   try { const c = JSON.parse(localStorage.getItem(k) || "null"); if (c && Date.now() - c.at < (c.v ? 10 : 2) * 864e5 && !(c.v && c.v.src === "deezer" && !itunesDown() && Date.now() - c.at > 864e5)) { const p = Promise.resolve(c.v ? {...c.v, sc: it.sc, y0: it.y} : null); curMem.set(k, p); return p; } } catch (e) { /* */ }
   const quick = fast > 0;
-  const p = resolveNow(it, prio, k).then(v => v || !quick || itunesDown() ? v : resolveNow(it, prio, k, true)).then(v => { try { localStorage.setItem(k, JSON.stringify({at: Date.now(), v})); } catch (e) { /* plein */ } return v; }, () => { curMem.delete(k); return null; });
+  const p = resolveNow(it, prio, k).catch(e => { if (!quick || itunesDown()) throw e; return null; }).then(v => v || !quick || itunesDown() ? v : resolveNow(it, prio, k, true)).then(v => { try { localStorage.setItem(k, JSON.stringify({at: Date.now(), v})); } catch (e) { /* plein */ } return v; }, () => { curMem.delete(k); return null; });
   curMem.set(k, p); return p;
 }
 async function resolveNow(it, prio, tag, apple = false) {
@@ -396,11 +402,11 @@ async function resolveNow(it, prio, tag, apple = false) {
       }
     } catch (e) { markDown(); }
   }
-  try {
+  {   // (une panne remonte à resolveItem : « pas de réseau » n'est pas « introuvable »)
     const list = (await dzAlbumSearch(it.a, it.q ? it.q.replace(it.a, "").trim() || it.t : it.t)).filter(x => artistOk(x.artist && x.artist.name, it.a) || (it.ja && artistOk(x.artist && x.artist.name, it.ja)));
     const hit = bestTitle(list, it.q ? it.q.replace(it.a, "").trim() || it.t : it.t, x => x.title);
     if (hit) return mk({id: "dz" + hit.id, dzId: hit.id, t: it.t, a: it.a, cover: hit.cover_xl || hit.cover_big || hit.cover_medium, year: it.y, y0: it.y, url: hit.link, src: "deezer", sc: it.sc});
-  } catch (e) { /* introuvable */ }
+  }
   return null;
 }
 

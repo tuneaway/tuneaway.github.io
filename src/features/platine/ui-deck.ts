@@ -83,6 +83,8 @@ interface Refs { crk?: HTMLButtonElement; own?: HTMLButtonElement; want?: HTMLBu
   sides?: HTMLElement; list?: HTMLOListElement; nextUp?: HTMLElement; sleep?: HTMLElement;
 }
 let V: HTMLElement | null = null, R: Refs = {};
+/** un vol (mode Avion) : on parle d'escales ; sinon (playlist, bac) de disques */
+const flying = () => (P.ctx as PlayCtx | null)?.kind === "vol";
 export function mountDeck(view: HTMLElement) {
   V = view;
   on("load", () => render()); on("state", () => updState()); on("track", () => { updTrack(); updState(); });
@@ -90,7 +92,7 @@ export function mountDeck(view: HTMLElement) {
   on("flip", () => { const w = R.deck, d = w?.querySelector(".rg-flip"); if (!w || !d) return; [w, d].forEach(x => x.classList.remove("flipping")); void w.offsetWidth; [w, d].forEach(x => x.classList.add("flipping")); });
   stage.seen = () => view.classList.contains("on");
   on("error", (m: string) => toast(m));
-  on("advance", (al: Album) => { if (!isRadio()) toast(T("Escale suivante : {0}", {0: al.t})); });
+  on("advance", (al: Album) => { if (!isRadio()) toast(flying() ? T("Escale suivante : {0}", {0: al.t}) : T("Disque suivant · {0}", {0: al.t})); });
   on("queue", () => { drawNext(); updTrack(); }); initRadio();
   onChange(w => { if (w === "heart") updHeart(); if (w === "vinyl") updMine(); });   // retiré depuis l'onglet Coups de cœur : le cœur s'éteint
   onModel(m => { settle(m); setSkate(DECK.skate); render(); });   // autre platine : même disque, même lecture
@@ -216,7 +218,7 @@ function names() {
 function drawNext() {
   if (!R.nextUp) return; names(); R.nextUp.textContent = "";
   if (P.queue.length) {
-    const nx = P.queue[0], nsc = nx.sc ? SC.get(nx.sc) : null, vol = (P.ctx as PlayCtx | null)?.kind === "vol";
+    const nx = P.queue[0], nsc = nx.sc ? SC.get(nx.sc) : null, vol = flying();
     const sk = btn("pill ghost dk-skip", null, () => skipDisc());
     sk.append(el("span", "", vol ? T("Passer à l'escale suivante · {0}", {0: nsc ? nsc.lieu.split(" · ")[0] : nx.t}) : isRadio() ? T("Artiste suivant · {0}", {0: nx.a}) : T("Disque suivant · {0}", {0: nx.t})), el("i", "", "→"));
     R.nextUp.appendChild(sk);
@@ -259,7 +261,7 @@ function updTrack() {
   if (!R.list) return;
   R.list.querySelectorAll<HTMLElement>(".trk").forEach(li => li.classList.toggle("cur", +(li.dataset.i || -1) === P.i));
   const t = current(), s = P.sides[P.side]; if (R.tt) R.tt.textContent = t ? (s ? s.l + (s.idx.indexOf(t.i) + 1) + " · " : "") + t.t : "";
-  if (R.head) R.head.querySelector(".kick")!.textContent = T("Face {0}", {0: s ? s.l : "A"}) + (isRadio() ? " · " + T("Découverte") : P.queue.length ? " · " + tn(P.queue.length, "{n} escale ensuite", "{n} escales ensuite") : "");
+  if (R.head) R.head.querySelector(".kick")!.textContent = T("Face {0}", {0: s ? s.l : "A"}) + (isRadio() ? " · " + T("Découverte") : P.queue.length ? " · " + (flying() ? tn(P.queue.length, "{n} escale ensuite", "{n} escales ensuite") : tn(P.queue.length, "{n} disque ensuite", "{n} disques ensuite")) : "");
   if (R.sides && s && !R.sides.querySelector(".on")?.textContent?.endsWith(s.l)) renderTracks();
 }
 /* lancement : bras levé pendant le pivot (ARM_SWING_MS), puis il se pose (CUE_DROP_MS), puis le son part (player.ts) */

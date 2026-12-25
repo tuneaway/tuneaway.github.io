@@ -22,6 +22,7 @@ import {checkAlerts, unseenAlerts, markAlertsSeen} from "./alerts";
 import {shelfItems, shelfValue, missing, refreshShelf} from "./shelf";
 import {P} from "../platine/player";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
+import {poster, text, png, shareFile, INK, MUT, COP, MONO} from "../../shared/poster";
 import {ALL_ITEMS, SC as SC_} from "../discovery/curation";
 import {hashStr, rng} from "../../core/util";
 import type {CurItem, Scene} from "../discovery/types";
@@ -134,7 +135,7 @@ function drawCompare(body: HTMLElement) {
     tm = setTimeout(async () => {
       const q = inp.value.trim(), my = ++tok; res.textContent = ""; LAST = {q, list: null, top: 0}; if (q.length < 2) return;
       res.appendChild(el("p", "muted", T("Recherche…")));
-      let list: Album[] = []; try { list = await searchAny(q); } catch (e) { list = []; }
+      let list: Album[] = []; try { list = await searchAny(q); } catch (e) { if (my === tok) res.replaceChildren(el("p", "muted", T("Recherche impossible pour l'instant (réseau ?)."))); return; }
       if (my !== tok) return; if (LAST.q === q && list.length) LAST.list = list; show(list);
     }, SEARCH_DEBOUNCE_MS);
   });
@@ -328,7 +329,7 @@ function shareWishSheet() {
   const root = el("div", "sh-pad");
   root.append(el("div", "kick", T("Wishlist vinyle")), el("h2", "sh-h", T("Partager ma wishlist")),
     el("p", "sh-sub", tn(W.length, "{n} disque", "{n} disques") + T(". L'image se partage partout (Messages, Instagram…) ; le lien s'ouvre dans Tuneaway comme une playlist.")));
-  root.append(btn("big cop", T("Partager l'image"), async () => { const b = await wishPNG(); if (b) await shareBlob(b, "wishlist-tuneaway.png", T("Ma wishlist vinyle sur Tuneaway")); }),
+  root.append(btn("big cop", T("Partager l'image"), async () => { const b = await wishPNG(); if (b) await shareFile(b, "wishlist-tuneaway.png", "image/png", T("Ma wishlist vinyle sur Tuneaway")); }),
     btn("big ghost", T("Partager le lien"), async () => {
       const url = crateLink({name: who ? T("Wishlist vinyle de {0}", {0: who}) : T("Wishlist vinyle"), by: who, items: W.slice(0, 40)});
       try { if (navigator.share) { await navigator.share({title: T("Ma wishlist vinyle"), url}); return; } } catch (e) { if ((e as DOMException)?.name === "AbortError") return; }
@@ -337,32 +338,18 @@ function shareWishSheet() {
   root.appendChild(el("p", "fine", T("Ni ton historique ni tes prix visés ne sont envoyés : seulement les titres, les artistes et les éditions recherchées.")));
   openSheet(root, {closeButton: true});
 }
-/** carte « Wishlist vinyle » (1080 × 1350) dans le style Tuneaway ; sans pochettes (elles ne peuvent pas être dessinées hors de leur site) */
-export function wishPNG(): Promise<Blob | null> {
-  const W = wanted().slice(0, 10), Wd = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = Wd; cv.height = H;
-  const c = cv.getContext("2d"); if (!c) return Promise.resolve(null);
-  c.fillStyle = "#141517"; c.fillRect(0, 0, Wd, H);
-  const g = c.createRadialGradient(Wd * .85, H * .1, 10, Wd * .85, H * .1, Wd); g.addColorStop(0, "rgba(201,138,91,.24)"); g.addColorStop(1, "rgba(201,138,91,0)"); c.fillStyle = g; c.fillRect(0, 0, Wd, H);
-  c.strokeStyle = "#C98A5B"; c.lineWidth = 3; c.strokeRect(48, 48, Wd - 96, H - 96);
-  const sans = '-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif', mono = 'ui-monospace,"SF Mono",Menlo,monospace';
-  c.fillStyle = "#EDE7DD"; c.font = `600 64px ${sans}`; c.fillText("Tuneaway", 110, 180);
-  c.fillStyle = "#C98A5B"; c.font = `500 26px ${mono}`; c.fillText("WISHLIST VINYLE" + (SET.name ? " · " + SET.name.toUpperCase() : ""), 110, 228);
-  const clip = (s: string, max: number, font: string) => { c.font = font; let t = s; while (c.measureText(t).width > max && t.length > 3) t = t.slice(0, -2); return t === s ? s : t.trimEnd() + "…"; };
-  W.forEach((it, i) => {
-    const y = 320 + i * 96, ed = editionOf(it);
-    c.fillStyle = "#C98A5B"; c.font = `600 26px ${mono}`; c.fillText(String(i + 1).padStart(2, "0"), 110, y);
-    c.fillStyle = "#EDE7DD"; c.font = `650 36px ${sans}`; c.fillText(clip(it.t, 700, `650 36px ${sans}`), 180, y);
-    c.fillStyle = "#9A958C"; c.font = `500 26px ${sans}`; c.fillText(clip(it.a + (ed ? " · " + editionLine(ed) : ""), 700, `500 26px ${sans}`), 180, y + 36);
+/** affiche « Wishlist vinyle » (1080 × 1350), aux couleurs de l'app ; sans pochettes (elles ne peuvent pas être dessinées hors de leur site) */
+export async function wishPNG(): Promise<Blob | null> {
+  const all = wanted(), L = all.slice(0, 10), W = 1080, H = 1350, {cv, c} = await poster(W, H, "Tuneaway" + (SET.name ? " · " + SET.name : ""), T("Wishlist vinyle"));
+  const cut = (s: string, n: number) => s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s;
+  L.forEach((it, i) => {
+    const y = 330 + i * 90, ed = editionOf(it);
+    text(c, String(i + 1).padStart(2, "0"), 80, y, 500, 26, COP, {font: MONO});
+    text(c, cut(it.t, 60), 150, y, 800, 36, INK, {max: W - 230}); text(c, cut(it.a + (ed ? " · " + editionLine(ed) : ""), 80), 150, y + 36, 500, 26, MUT, {max: W - 230});
   });
-  if (!W.length) { c.fillStyle = "#9A958C"; c.font = `500 34px ${sans}`; c.fillText(T("Wishlist vide pour l'instant"), 110, 360); }
-  if (wanted().length > 10) { c.fillStyle = "#9A958C"; c.font = `500 26px ${sans}`; c.fillText("+ " + (wanted().length - 10) + " autres disques", 180, 320 + 10 * 96); }
-  c.fillStyle = "#9A958C"; c.font = `500 24px ${mono}`; c.fillText(T("ATLAS MUSICAL · LIEU × ÉPOQUE × GENRE"), 110, H - 100);
-  return new Promise(res => cv.toBlob(res, "image/png"));
-}
-async function shareBlob(blob: Blob, name: string, text: string) {
-  const file = new File([blob], name, {type: blob.type});
-  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text}); return; } } catch (e) { if ((e as DOMException)?.name === "AbortError") return; }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  if (!L.length) text(c, T("Wishlist vide pour l'instant"), 80, 360, 500, 34, MUT, {max: W - 160});
+  if (all.length > L.length) text(c, tn(all.length - L.length, "+ {n} autre disque", "+ {n} autres disques"), 150, 330 + 10 * 90, 500, 26, MUT);
+  text(c, "TUNEAWAY.GITHUB.IO", 80, H - 50, 500, 26, COP, {font: MONO}); return png(cv);
 }
 
 let shelfBusy = false;

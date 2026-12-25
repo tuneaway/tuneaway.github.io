@@ -191,7 +191,7 @@ export function pickForReview() {
   let tm: ReturnType<typeof setTimeout> | undefined, tok = 0;
   inp.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(async () => {
     const q = inp.value.trim(), my = ++tok; res.textContent = ""; if (q.length < 2) return;
-    let L: Album[] = []; try { L = await searchAny(q); } catch (e) { L = []; } if (my !== tok) return;
+    let L: Album[] = []; try { L = await searchAny(q); } catch (e) { if (my === tok) res.appendChild(el("p", "muted", T("Recherche impossible pour l'instant (réseau ?)."))); return; } if (my !== tok) return;
     if (!L.length) { res.appendChild(el("p", "muted", T("Rien trouvé."))); return; }
     L.slice(0, 8).forEach(al => res.appendChild(row(al, al.t, al.a + (al.year ? " · " + al.year : ""), () => reviewEditor(al, null))));
   }, 380); });

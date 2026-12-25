@@ -4,9 +4,10 @@ import type {Album, Track} from "../src/core/types";
 
 /* --- données factices : aucune requête réseau pendant les tests --- */
 const TRACKS: Record<string, Track[]> = {};
+const FRESH: {url: string | null; wait: Promise<void> | null} = vi.hoisted(() => ({url: null, wait: null}));
 vi.mock("../src/services/data", () => ({
   albumTracks: async (al: Album) => (TRACKS[String(al.id)] || []).map(t => ({...t})),
-  refreshTrack: async () => null,
+  refreshTrack: async () => { await FRESH.wait; return FRESH.url; },
   forgetTracks: () => {},
   srcOf: (al: Album) => String(al.id || "").startsWith("dz") ? "deezer" : "apple"
 }));
@@ -45,6 +46,26 @@ async function freshPlayer() {
 
 beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); for (const k in TRACKS) delete TRACKS[k]; });
 afterEach(() => { vi.useRealTimers(); });
+
+describe("extrait expiré (Deezer)", () => {
+  const broken = async () => { TRACKS["1"] = mkTracks(8); TRACKS["2"] = mkTracks(8); const x = await freshPlayer(); await x.pl.load(album("1"), {autoplay: true}); await vi.advanceTimersByTimeAsync(0); x.eng.t = 12; return x; };
+  afterEach(() => { FRESH.url = null; FRESH.wait = null; });
+  it("un lien neuf reprend au même endroit", async () => {
+    const {pl, eng} = await broken(); FRESH.url = "https://audio.test/neuf.mp3";
+    eng.fire("error"); await vi.advanceTimersByTimeAsync(0);
+    expect([pl.P.state, eng.loads, eng.loadAt]).toEqual(["playing", [0, 0], [0, 12]]);
+  });
+  it("en pause : le son ne repart pas tout seul ; « lecture » reprend au même endroit", async () => {
+    const {pl, eng} = await broken(); FRESH.url = "https://audio.test/neuf.mp3"; pl.toggle();
+    eng.fire("error"); await vi.advanceTimersByTimeAsync(0); expect([pl.P.state, eng.loads]).toEqual(["paused", [0]]);
+    pl.toggle(); expect([pl.P.state, eng.loadAt]).toEqual(["playing", [0, 12]]);
+  });
+  it("autre disque choisi pendant l'attente : il n'est pas touché", async () => {
+    const {pl, eng} = await broken(); let ok = () => {}; FRESH.wait = new Promise<void>(r => { ok = r; }); FRESH.url = "https://audio.test/neuf.mp3";
+    eng.fire("error"); await pl.load(album("2")); ok(); await vi.advanceTimersByTimeAsync(0);
+    expect([pl.P.al!.id, pl.P.state, eng.loads]).toEqual(["2", "ready", [0]]);
+  });
+});
 
 describe("lecteur : lancer un disque", () => {
   it("lancement en 3 temps : bras 1 s, diamant 1 s, PUIS la musique", async () => {
