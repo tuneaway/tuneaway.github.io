@@ -10,7 +10,7 @@ try{
  ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.id){m.get(d.id)?.(d);m.delete(d.id);}else if(d.method==="Runtime.exceptionThrown")errs.push((d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text).slice(0,160));};
  const s=(method,params={})=>new Promise(r=>{m.set(++id,r);ws.send(JSON.stringify({id,method,params}));}),ev=async x=>(await s("Runtime.evaluate",{expression:x,awaitPromise:true,returnByValue:true})).result?.result?.value;
  const wait=async(x,ms=20000)=>{const a=Date.now();while(Date.now()-a<ms){if(await ev(x))return true;await W(100);}return false;},open=async()=>{await s("Page.navigate",{url:"http://localhost:4327/"});await W(300);const r=await wait("!!window.__app");if(!cut)await ev("navigator.serviceWorker.register('sw.js').then(()=>1,()=>0)");return r;};   // l'app ne l'installe pas elle-même sur localhost
- await s("Runtime.enable");await s("Page.enable");await s("Emulation.setDeviceMetricsOverride",{width:393,height:852,deviceScaleFactor:1,mobile:true});
+ await s("Runtime.enable");await s("Page.enable");await s("Page.setDownloadBehavior",{behavior:"deny"});await s("Emulation.setDeviceMetricsOverride",{width:393,height:852,deviceScaleFactor:1,mobile:true});
  await open();
  /* une collection comme celle d'un vrai utilisateur */
  await ev(`(()=>{const al=i=>({id:String(1440000000+i),t:"Disque "+i,a:["Fela Kuti","Air","Tatsuro Yamashita"][i%3],cover:null,year:1970+i,src:"apple"});const S=(k,v)=>localStorage.setItem("ph17:"+k,JSON.stringify(v));
