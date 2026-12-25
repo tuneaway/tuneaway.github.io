@@ -45,6 +45,23 @@ describe("logo", () => {
     l = await fresh({logo: 12}); expect(l.currentLogo("")).toBe(LOGO_DEFAULT);
   });
 
+  it("lien « ?logo= » ouvert dans Safari : il remplace le choix d'avant et l'adresse redevient normale ; dans l'app installée, rien n'est touché", async () => {
+    let l = await fresh({logo: "rose-uni"}); history.replaceState(null, "", "/?logo=vert-uni#bac=1");
+    l.adoptLogo(true); expect(l.currentLogo()).toBe("rose-uni"); expect(location.search).toBe("?logo=vert-uni");
+    l.adoptLogo(false); expect(l.currentLogo()).toBe("vert-uni"); expect(location.pathname + location.search + location.hash).toBe("/#bac=1");
+    l = await fresh(); history.replaceState(null, "", "/?logo=faux"); l.adoptLogo(false); expect(localStorage.getItem("ph17:set")).toBeNull(); expect(location.search).toBe("");
+    l.setLogo("bleu-uni"); history.replaceState(null, "", "/index.html"); expect(l.logoLink()).toBe(location.origin + "/?logo=bleu-uni"); history.replaceState(null, "", "/");
+  });
+
+  it("changer l'icône d'un iPhone : l'ancienne n'est supprimée qu'à la toute fin ; export ou compte selon le cas", async () => {
+    await fresh(); document.body.innerHTML = '<div id="scrim"></div><div id="sheet"><div id="sheetin"></div></div><div id="toast"></div>';
+    const p = await import("../src/features/collection/logo-picker"), save = vi.fn(), steps = () => [...document.querySelectorAll("#sheetin li p")].map(x => x.textContent!);
+    p.openIconSwap({save}); expect(steps()).toHaveLength(5); expect(steps()[0]).toMatch(/Exporte/); expect(steps()[3]).toMatch(/Importer/); expect(steps()[4]).toMatch(/supprime l'ancienne/);
+    document.querySelector<HTMLButtonElement>("#sheetin li .pill")!.click(); expect(save).toHaveBeenCalled();
+    p.openIconSwap({account: true, save}); expect(steps()).toHaveLength(4); expect(steps()[2]).toMatch(/connecte-toi/);
+    p.openIconSwap(); expect(steps()).toHaveLength(3);
+  });
+
   it("le réglage : 4 styles, 15 couleurs ; le style est gardé quand on change de couleur ; dans le tuto, il s'ouvre et se referme", async () => {
     const l = await fresh(), p = await import("../src/features/collection/logo-picker");
     const box = p.logoPicker({preview: true}); document.body.append(box);

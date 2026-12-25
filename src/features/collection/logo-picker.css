@@ -15,4 +15,8 @@
 .lgpick{border-bottom:1px solid var(--line)}
 .lgpick .lgset{padding-bottom:14px}
 .lgpick .lgrow,.lgpick .ttlab{margin-left:0;margin-right:0}
+.lgswap .lgprev img{width:96px;height:96px}
+.lgswap .inst-steps li{grid-template-columns:22px minmax(0,1fr);align-items:start}
+.lgswap .inst-steps li>i{line-height:1.6}
+.lgswap .inst-steps .pill{margin-top:12px}
 .lgpick .ttlab:first-child{margin-top:0}

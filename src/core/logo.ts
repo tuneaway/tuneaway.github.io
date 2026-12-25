@@ -27,4 +27,11 @@ export function applyLogo(doc: Document = document) {
   put('link[rel="icon"][type="image/svg+xml"]', logoUrl(id));
   const u = logoUrl(id); doc.querySelectorAll<HTMLImageElement>("img[data-logo]").forEach(im => { im.src = u; });
 }
+/** lien « ?logo=… » ouvert dans le navigateur : la couleur demandée devient le choix, puis l'adresse redevient normale (dans l'app installée, l'adresse reste) */
+export function adoptLogo(installed: boolean) {
+  const u = new URL(location.href), q = u.searchParams.get("logo"); if (installed || q === null) return;
+  if (known(q)) { SET.logo = q; saveSet(); }
+  u.searchParams.delete("logo"); try { history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) { /* */ }
+}
+export const logoLink = () => location.origin + location.pathname.replace(/index\.html$/, "") + "?logo=" + currentLogo();
 export function setLogo(id: string) { if (!known(id)) return; SET.logo = id; saveSet(); applyLogo(); }
