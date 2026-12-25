@@ -10,6 +10,8 @@ import {applyPalette} from "./app/palette";
 applyPalette();   // prototypes de couleurs (?palette=…), avant le premier affichage
 import {applyVinyl} from "./features/platine/vinyl-style";
 applyVinyl(undefined, undefined, true);     // pressage du disque (ph17:vinyl-style)
+import {applyLogo} from "./core/logo";
+applyLogo();     // icône choisie (SET.logo) : liens lus à l'installation
 import {initLang} from "./i18n/i18n";
 import {start} from "./app/app";
 import {guardBoot} from "./app/rescue";
