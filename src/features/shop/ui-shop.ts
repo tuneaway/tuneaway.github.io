@@ -327,8 +327,7 @@ function drawWish(body: HTMLElement) {
 function shareWishSheet() {
   const W = wanted(), who = SET.name || "";
   const root = el("div", "sh-pad");
-  root.append(el("div", "kick", T("Wishlist vinyle")), el("h2", "sh-h", T("Partager ma wishlist")),
-    el("p", "sh-sub", tn(W.length, "{n} disque", "{n} disques") + T(". L'image se partage partout (Messages, Instagram…) ; le lien s'ouvre dans Tuneaway comme une playlist.")));
+  root.append(el("div", "kick", T("Wishlist vinyle")), el("h2", "sh-h", T("Partager ma wishlist")));
   /* l'image est dessinée tout de suite et montrée : l'iPhone n'ouvre le partage que juste après un appui, sans attendre des pochettes */
   const im = new Image(); im.className = "wishimg"; im.alt = T("Wishlist vinyle"); let blob: Blob | null = null;
   const go = btn("big cop", T("Partager l'image"), async () => { if (blob) await shareFile(blob, "wishlist-tuneaway.jpg", "image/jpeg", T("Ma wishlist vinyle sur Tuneaway")); }) as HTMLButtonElement; go.disabled = true;
