@@ -99,6 +99,8 @@ export const SHOP: Dict = {
   "Prévenir si remis en vente": ["Notify me if back on sale", "Avisar si vuelve a la venta", "Benachrichtigen, wenn wieder im Verkauf", "Avvisami se torna in vendita", "再販されたら知らせる"],
   "Prix : Data provided by Discogs.": ["Prices: " + DPD + ".", "Precios: " + DPD + ".", "Preise: " + DPD + ".", "Prezzi: " + DPD + ".", "価格：" + DPD + "."],
   "Je prépare l'image avec tes pochettes…": ["Preparing the image with your covers…", "Preparo la imagen con tus portadas…", "Das Bild mit deinen Covern wird vorbereitet…", "Preparo l'immagine con le tue copertine…", "ジャケット入りの画像を準備中…"],
+  "Je cherche encore {n} pochette…": ["Still looking for {n} cover…", "Sigo buscando {n} portada…", "Ich suche noch {n} Cover…", "Cerco ancora {n} copertina…", "あと{n}枚のジャケットを探しています…"],
+  "Je cherche encore {n} pochettes…": ["Still looking for {n} covers…", "Sigo buscando {n} portadas…", "Ich suche noch {n} Cover…", "Cerco ancora {n} copertine…", "あと{n}枚のジャケットを探しています…"],
   "{n} pochette n'a pas pu charger.": ["{n} cover couldn't load.", "{n} portada no se pudo cargar.", "{n} Cover konnte nicht geladen werden.", "{n} copertina non si è caricata.", "{n}枚のジャケットを読み込めませんでした。"],
   "{n} pochettes n'ont pas pu charger.": ["{n} covers couldn't load.", "{n} portadas no se pudieron cargar.", "{n} Cover konnten nicht geladen werden.", "{n} copertine non si sono caricate.", "{n}枚のジャケットを読み込めませんでした。"],
   "Image impossible à préparer pour l'instant.": ["The image can't be prepared right now.", "No se puede preparar la imagen ahora.", "Das Bild lässt sich gerade nicht vorbereiten.", "Impossibile preparare l'immagine per ora.", "今は画像を準備できません。"],

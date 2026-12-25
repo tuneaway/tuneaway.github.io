@@ -11,7 +11,7 @@
    ===================================================================== */
 import "./shop.css";
 import {el, btn, svgBtn, link, ICON, cover, toast, eur, sec, openSheet, closeSheet, infoNote, emptyState} from "../../core/dom";
-import {searchAlbumsAny, resolveItem, dzFind, deezerFirst} from "../../services/data";
+import {searchAlbumsAny, resolveItem, dzFind, deezerFirst, appleCover, appleArtistCover, bareTitle} from "../../services/data";
 import {amazonTag, amazonUrl, shopAff} from "../money/money";
 import {mbAlbum} from "../../services/liner";
 import {versions, price, priceCached, release, classify, byBarcode, searchEditions, sellUrl, CAT, SHOPS, SHOP_KIND, SHOP_SUB, type ClassedEdition, type Cat, type ShopKind, type Price, type BarcodeHit} from "../../services/discogs";
@@ -298,7 +298,7 @@ function drawWish(body: HTMLElement) {
   const share = btn("big ghost wshare", null, () => shareWishSheet()); share.innerHTML = ICON.share + "<span>" + T("Partager ma wishlist") + "</span>"; body.appendChild(share);
   W.forEach(it => {
     const al = it as unknown as Album, ed = editionOf(it), hit = it.hit, last = it.last;
-    const r = el("div", "wrow" + (hit && !hit.seen ? " alert" : "")), c = myCover(al), d = row2(al.t, al.a + (ed ? " · " + editionLine(ed) : ""));
+    const r = el("div", "wrow" + (hit && !hit.seen ? " alert" : "")), c = myCover(al, W.indexOf(it) < WISH_MAX), d = row2(al.t, al.a + (ed ? " · " + editionLine(ed) : ""));
     const ti = el("input", "tgt"); ti.type = "number"; ti.inputMode = "decimal"; ti.step = "0.5"; ti.min = "0"; ti.placeholder = T("Prix visé €"); ti.setAttribute("aria-label", T("Prix visé"));
     if (it.target) ti.value = String(it.target);
     ti.addEventListener("change", () => setTarget(al, parseFloat(ti.value)));
@@ -332,39 +332,53 @@ function shareWishSheet() {
   /* l'image est dessinée tout de suite et montrée : l'iPhone n'ouvre le partage que juste après un appui, sans attendre des pochettes */
   const im = new Image(); im.className = "wishimg"; im.alt = T("Wishlist vinyle"); let blob: Blob | null = null;
   const go = btn("big cop", T("Partager l'image"), async () => { if (blob) await shareFile(blob, "wishlist-tuneaway.jpg", "image/jpeg", T("Ma wishlist vinyle sur Tuneaway")); }) as HTMLButtonElement; go.disabled = true;
-  const wait = el("p", "sh-sub"), again = btn("big cop", T("Réessayer"), () => prepare());
-  /* jamais une image incomplète sans le dire : une pochette manque → c'est écrit, et on peut réessayer */
-  const retry = () => { go.className = "big ghost"; go.before(again); };
-  const prepare = () => { go.disabled = true; go.className = "big cop"; blob = null; im.remove(); again.remove(); wait.textContent = T("Je prépare l'image avec tes pochettes…"); go.before(wait);
-  void wishPNG().then(({blob: b, miss}) => {
-    blob = b; if (miss || !b) { wait.textContent = b ? tn(miss, "{n} pochette n'a pas pu charger.", "{n} pochettes n'ont pas pu charger.") : T("Image impossible à préparer pour l'instant."); retry(); } else wait.remove();
-    if (!b) return; const u = URL.createObjectURL(b); im.src = u; setTimeout(() => URL.revokeObjectURL(u), 120000); (again.isConnected ? again : go).before(im); go.disabled = false; }, () => { wait.textContent = T("Image impossible à préparer pour l'instant."); retry(); }); };
-  root.append(go,
+  const wait = el("p", "sh-sub", T("Je prépare l'image avec tes pochettes…"));
+  /* une pochette manque → l'appli réessaie seule, sans bouton (choix de Tao) ; si elle ne vient vraiment pas, c'est écrit */
+  const prepare = async (left = 5): Promise<void> => {
+    const {blob: b, miss} = await wishPNG().catch(() => ({blob: null, miss: 1}));
+    if (b) { blob = b; const u = URL.createObjectURL(b); im.src = u; setTimeout(() => URL.revokeObjectURL(u), 120000); go.before(im); go.disabled = false; }
+    if (b && !miss) return wait.remove();
+    wait.textContent = blob && left ? tn(miss, "Je cherche encore {n} pochette…", "Je cherche encore {n} pochettes…") : blob ? tn(miss, "{n} pochette n'a pas pu charger.", "{n} pochettes n'ont pas pu charger.") : T("Image impossible à préparer pour l'instant.");
+    if (left) { await new Promise(r => setTimeout(r, 2500 + 1500 * (5 - left))); if (root.isConnected) return prepare(left - 1); }
+  };
+  root.append(wait, go,
     btn("big ghost", T("Partager le lien"), async () => {
       const url = crateLink({name: who ? T("Wishlist vinyle de {0}", {0: who}) : T("Wishlist vinyle"), by: who, items: W.slice(0, 40)});
       try { if (navigator.share) { await navigator.share({title: T("Ma wishlist vinyle"), url}); return; } } catch (e) { if ((e as DOMException)?.name === "AbortError") return; }
       try { await navigator.clipboard.writeText(url); toast(T("Lien copié")); } catch (e) { prompt(T("Copie ce lien :"), url); }
     }));
-  prepare();
+  void prepare();
   root.appendChild(el("p", "fine", T("Ni ton historique ni tes prix visés ne sont envoyés : seulement les titres, les artistes et les éditions recherchées.")));
   openSheet(root, {closeButton: true});
 }
 /* ---------- disques sans pochette affichable (scan, Discogs) : celle du même disque chez Deezer ou Apple, trois recherches à la fois ---------- */
 const COVERS = new Map<string, Promise<string | null>>(), lanes: Promise<unknown>[] = [Promise.resolve(), Promise.resolve(), Promise.resolve()]; let lane = 0;
+/** pochette déjà retrouvée sur ce téléphone (gardée 90 jours, copie effaçable) */
+const coverKept = (k: string): string | null => { try { const c = JSON.parse(localStorage.getItem("ph17cov:" + k) || "null"); return c && Date.now() - c.at < 90 * 864e5 && drawable(c.v) ? c.v as string : null; } catch (e) { return null; } };
+/** la première réponse utile ; null seulement quand personne n'a rien */
+export const firstOf = (L: Promise<string | null>[]) => new Promise<string | null>(res => { let n = L.length; L.forEach(p => p.catch(() => null).then(v => { if (v) res(v); else if (!--n) res(null); })); });
 export function findCover(al: Pick<Album, "a" | "t">): Promise<string | null> {
   const k = akey(al as Album), had = COVERS.get(k); if (had) return had;
   const n = lane++ % lanes.length, p = lanes[n].then(async () => {
     /* Deezer d'abord : il répond aussitôt (Apple n'accepte qu'une demande toutes les 3,5 s) */
-    const d = await (dzFind(al.a + " " + al.t, 12, "album") as unknown as Promise<{albums: Album[]}>).catch(() => ({albums: [] as Album[]}));
-    const x = d.albums.find(z => z.cover && akey(z) === akey(al as Album)) || await (deezerFirst(() => resolveItem({a: al.a, t: al.t} as CurItem)) as Promise<Album | null>).catch(() => null);
-    if (!x || !x.cover) { COVERS.delete(k); return null; } return x.cover;
+    const bare = (z: Pick<Album, "a" | "t">) => akey({a: z.a, t: bareTitle(z.t)} as Album), dz = async (t: string) => {
+      const d = await (dzFind(al.a + " " + t, 12, "album") as unknown as Promise<{albums: Album[]}>).catch(() => ({albums: [] as Album[]})), L = d.albums.filter(z => z.cover);
+      return (L.find(z => akey(z) === k) || L.find(z => bare(z) === bare(al)))?.cover || null;
+    };
+    const keep = coverKept(k); if (keep) return keep;
+    /* pas chez Deezer : Apple et l'archive libre des pochettes (MusicBrainz) sont interrogés EN MÊME TEMPS, le premier qui répond gagne (chacun refuse souvent, au hasard) */
+    const caa = () => mbAlbum(al).then(async m => { const c = m && "https://coverartarchive.org/release-group/" + m.rg + "/front-500"; return c && await loadPic(c, 8000) ? c : null; });
+    const u = await dz(al.t) || (bareTitle(al.t) !== al.t ? await dz(bareTitle(al.t)) : null) || await (appleArtistCover(al.a, al.t) as Promise<string | null>).catch(() => null) || await firstOf([appleCover(al.a, al.t) as Promise<string | null>, caa()])
+      || (await (deezerFirst(() => resolveItem({a: al.a, t: al.t} as CurItem)) as Promise<Album | null>).catch(() => null))?.cover;
+    if (u) try { localStorage.setItem("ph17cov:" + k, JSON.stringify({at: Date.now(), v: u})); } catch (e) { /* mémoire pleine : on cherchera encore */ } else COVERS.delete(k);
+    return u || null;
   });
   lanes[n] = p; COVERS.set(k, p); return p;
 }
 /** la pochette d'un de mes vinyles ; absente ou refusée par Discogs → retrouvée, affichée et gardée */
-function myCover(al: Album) {
+function myCover(al: Album, share = false) {
   const c = cover(al), seek = () => void findCover(al).then(u => { if (!u) return; setCover(al, u); const n = cover({...al, cover: u}); c.className = n.className; c.style.background = ""; c.replaceChildren(...n.childNodes); });
-  if (!al.cover) seek(); else if (!drawable(al.cover)) c.querySelector("img")?.addEventListener("error", seek);
+  if (!al.cover) seek(); else if (!drawable(al.cover)) { c.querySelector("img")?.addEventListener("error", seek); if (share) void findCover(al); }   // image à partager : cherchée d'avance
   return c;
 }
 /** pochette d'un disque de la wishlist : la sienne, sinon (scan, Discogs) celle du même disque chez Apple ou Deezer */
@@ -372,7 +386,7 @@ async function wishPic(it: Wanted, z?: number) {
   /* chaque pochette a plusieurs chances : la sienne, la même dans une autre taille, puis celle du même disque retrouvée chez Deezer ou Apple */
   const tryAll = async (u?: string | null) => await loadPic(drawable(u, z), 5000) || await loadPic(drawable(u, 500), 5000) || await loadPic(drawable(u, 300), 5000);
   const im = await tryAll(it.cover); if (im) return im;
-  const u = await Promise.race([findCover(it), new Promise<null>(r => setTimeout(() => r(null), 9000))]); return u === it.cover ? null : tryAll(u);
+  const u = await Promise.race([findCover(it), new Promise<null>(r => setTimeout(() => r(null), 15000))]); return u === it.cover ? null : tryAll(u);
 }
 export const WISH_MAX = 9;
 /** la grille de l'affiche : 1 disque en grand, 2 par ligne pour 2 ou 4, sinon 3 par ligne ; la hauteur suit */

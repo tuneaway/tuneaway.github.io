@@ -9,6 +9,7 @@
 const CONFIG = {source: typeof location !== "undefined" && new URLSearchParams(location.search).has("mock") ? "mock" : "itunes", cacheDays: 7, timeoutMs: 6000};
 import {rng, hashStr, wait, norm, ukey} from "../core/util";
 import {t as T} from "../i18n/i18n";
+import {fetchT} from "./net";
 
 const PAIRS = [["#c8553d","#f2b36b"],["#2f6f73","#9fd6c4"],["#6a4c93","#f28fad"],["#1d3557","#a8c7e7"],["#b8860b","#f6e27a"],
   ["#3b6e3b","#d4e79e"],["#0f4c5c","#e36414"],["#9a031e","#fb8b24"],["#5f0f40","#e9b44c"],["#264653","#e9c46a"],["#7b2d26","#f0d9b5"],["#2b2d42","#ef8354"]];
@@ -347,6 +348,8 @@ export async function dzRelated(name) {
 export const srcOf = al => String(al && al.id || "").startsWith("dz") ? "deezer" : "apple";
 const big = u => u ? String(u).replace(/\/100x100bb\./, "/600x600bb.") : null;
 const tkey = s => ukey(String(s || "").replace(/\s*[([].*?[)\]]/g, ""));
+/** « Lovers Logic (2019 Remaster) » → « Lovers Logic » : la mention entre parenthèses empêche souvent de trouver le disque */
+export const bareTitle = s => String(s || "").replace(/\s*[([].*?[)\]]/g, "").trim() || String(s || "");
 const artistOk = (found, want) => {
   const f = ukey(found), w = ukey(want); if (!f || !w) return false;
   const parts = String(want || "").split(/\s+|&| and | et /).map(ukey).filter(x => x.length >= 3);
@@ -367,6 +370,40 @@ async function itunesAlbumSearch(term, country, prio, tag) {
   const url = "https://itunes.apple.com/search?term=" + encodeURIComponent(term) + "&media=music&entity=album&limit=15&country=" + country;
   const d = await limited(() => getJSON(url), prio, tag || "alb");
   return Array.isArray(d && d.results) ? d.results.filter(r => r.collectionId && r.collectionName) : [];
+}
+/** identifiants Apple d'un artiste, par Wikidata : seulement si son nom (ou un de ses autres noms) est exactement celui-là */
+const APID = new Map();
+function appleArtistIds(a) {
+  const A = ukey(a); if (APID.has(A)) return APID.get(A);
+  const wd = async q => { const r = await fetchT("https://www.wikidata.org/w/api.php?format=json&origin=*&" + q, {}, 8000); if (!r.ok) throw new Error("wikidata " + r.status); return r.json(); };
+  const p = (async () => {
+    const s = await wd("action=query&list=search&srlimit=5&srsearch=" + encodeURIComponent('"' + String(a).replace(/"/g, "") + '" haswbstatement:P2850')), ids = ((s.query && s.query.search) || []).map(x => x.title).filter(x => /^Q\d+$/.test(x));
+    if (!ids.length) return [];
+    const g = await wd("action=wbgetentities&props=claims|labels|aliases&languages=en|fr|ja|mul&ids=" + ids.join("|")), L = ids.map(q => g.entities && g.entities[q]).filter(Boolean);
+    return L.filter(x => [...Object.values(x.labels || {}), ...Object.values(x.aliases || {}).flat()].some(n => ukey(n.value) === A))
+      .map(x => { const c = ((x.claims || {}).P2850 || [])[0]; return c && c.mainsnak && c.mainsnak.datavalue && String(c.mainsnak.datavalue.value); }).filter(x => /^\d+$/.test(x || "")).slice(0, 2);
+  })();
+  APID.set(A, p); p.catch(() => APID.delete(A)); return p;
+}
+/** pochette d'un disque parmi les albums de l'artiste chez Apple (consultation directe : elle répond même quand la RECHERCHE d'Apple refuse, 403) */
+export async function appleArtistCover(a, t) {
+  if (offline()) return null; const W = tkey(t); if (!W) return null;
+  for (const id of await appleArtistIds(a)) for (const cc of ["US", "JP"]) {
+    const r = await fetchT("https://itunes.apple.com/lookup?id=" + id + "&entity=album&limit=200&country=" + cc, {}, 8000).catch(() => null), d = r && r.ok ? await r.json().catch(() => null) : null;
+    const res = (d && Array.isArray(d.results) ? d.results : []).filter(x => x.collectionName && x.artworkUrl100);
+    const hit = res.find(x => tkey(x.collectionName) === W) || res.find(x => (tkey(x.collectionName) || "").startsWith(W)); if (hit) return big(hit.artworkUrl100);
+  }
+  return null;
+}
+/** pochette d'un disque dans les catalogues Apple américain puis japonais : ils ont des albums absents en France et chez Deezer.
+ *  Essayé même si Apple France refuse (403) ; même artiste, et même titre (ou une réédition : le titre commence pareil). */
+export async function appleCover(a, t) {
+  if (offline()) return null; const A = ukey(a), W = tkey(t); if (!A || !W) return null;
+  for (const cc of ["US", "JP", "US"]) {   // Apple refuse parfois une demande sur deux, au hasard : on insiste
+    const res = (await itunesAlbumSearch(a + " " + bareTitle(t), cc, -1, "cov").catch(() => [])).filter(r => { const f = ukey(r.artistName); return f && r.artworkUrl100 && (f.includes(A) || A.includes(f)); });
+    const hit = res.find(r => tkey(r.collectionName) === W) || res.find(r => (tkey(r.collectionName) || "").startsWith(W)); if (hit) return big(hit.artworkUrl100);
+  }
+  return null;
 }
 async function dzAlbumSearch(a, t) {
   const q = 'artist:"' + String(a).replace(/"/g, "") + '" album:"' + String(t).replace(/"/g, "") + '"';

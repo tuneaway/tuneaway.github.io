@@ -34,7 +34,7 @@ export function clip(c: CanvasRenderingContext2D, s: string, x: number, y: numbe
 }
 /** la même pochette, dans une taille que l'app ne demande nulle part ailleurs : la copie gardée par le téléphone pour l'affichage
  *  ne peut pas être dessinée dans une image (Apple et Deezer l'autorisent, mais seulement si on le demande au chargement) */
-export const drawable = (u?: string | null, z = 480) => !u ? null : /mzstatic\.com\//.test(u) ? u.replace(/\/\d+x\d+bb\./, `/${z}x${z}bb.`) : /dzcdn\.net\//.test(u) ? u.replace(/\/\d+x\d+-/, `/${z}x${z}-`) : null;
+export const drawable = (u?: string | null, z = 480) => !u ? null : /mzstatic\.com\//.test(u) ? u.replace(/\/\d+x\d+bb\./, `/${z}x${z}bb.`) : /dzcdn\.net\//.test(u) ? u.replace(/\/\d+x\d+-/, `/${z}x${z}-`) : /^https:\/\/coverartarchive\.org\//.test(u) ? u : null;
 /** une pochette prête à dessiner ; null si elle n'arrive pas (réseau, refus).
  *  Téléchargée d'abord, puis affichée depuis le téléphone : Safari refuse parfois d'enregistrer un dessin fait avec une image venue d'un autre site,
  *  même autorisée, quand elle est passée par le service worker. */

@@ -123,3 +123,14 @@ describe("réseau en panne : jamais retenu comme « introuvable »", () => {
     net.mockRestore(); expect(itunesDown()).toBe(false); expect(localStorage.getItem("vb8:itdown")).toBeNull();
   });
 });
+describe("pochette absente de Deezer : albums de l'artiste chez Apple", () => {
+  const net = (names: Record<string, string>) => vi.stubGlobal("fetch", async (u: string) => {
+    const ids = Object.keys(names), body = u.includes("list=search") ? {query: {search: ids.map(title => ({title}))}}
+      : u.includes("wbgetentities") ? {entities: Object.fromEntries(ids.map((q, i) => [q, {labels: {en: {value: names[q]}}, claims: {P2850: [{mainsnak: {datavalue: {value: String(100 + i)}}}]}}]))}
+      : {results: [{wrapperType: "artist"}, {collectionName: "Esperanto (Live)", artworkUrl100: "https://is1-ssl.mzstatic.com/live/100x100bb.jpg"}, {collectionName: "Autre", artworkUrl100: "https://is1-ssl.mzstatic.com/autre/100x100bb.jpg"}]};
+    return new Response(JSON.stringify(body), {status: 200});
+  });
+  const find = async (a: string, t: string) => (await data() as unknown as {appleArtistCover(a: string, t: string): Promise<string | null>}).appleArtistCover(a, t);
+  it("trouvée par l'artiste, même quand la recherche d'Apple refuse", async () => { net({Q1: "Ryuichi Sakamoto"}); expect(await find("Ryuichi Sakamoto", "Esperanto")).toBe("https://is1-ssl.mzstatic.com/live/600x600bb.jpg"); });
+  it("jamais celle d'un autre artiste, ni d'un autre disque", async () => { net({Q2: "Billie Piper"}); expect(await find("Piper", "Esperanto")).toBe(null); net({Q1: "Ryuichi Sakamoto"}); expect(await find("Ryuichi Sakamoto", "Neo Geo")).toBe(null); });
+});

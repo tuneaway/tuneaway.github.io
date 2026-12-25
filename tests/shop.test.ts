@@ -5,6 +5,7 @@ import path from "node:path";
 /* --- Discogs et MusicBrainz simulés : on compte les appels et on contrôle les réponses --- */
 const net = vi.hoisted(() => ({calls: [] as {url: string; at: number}[], master: 42 as number | null, mbFail: false}));
 vi.mock("../src/services/data", () => ({
+  bareTitle: (s: string) => s.replace(/\s*\(.*?\)/g, ""), appleArtistCover: async () => { throw new Error("wikidata 429"); }, appleCover: async (_a: string, t: string) => t === "Esperanto" ? "https://is1-ssl.mzstatic.com/esp/600x600bb.jpg" : null,
   dzFind: async (q: string) => ({artists: [], tracks: [], albums: /kind of blue/i.test(q) ? [{id: "dz9", t: "Autre chose", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/non.jpg"}, {id: "dz1", t: "Kind of Blue", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/oui.jpg"}] : []}), deezerFirst: (f: () => unknown) => f(),
   resolveItem: async () => null,
   jsonp: async (url: string) => {
@@ -473,5 +474,14 @@ describe("disque sans pochette (Discogs, scan)", () => {
   it("la pochette du même disque est retrouvée, jamais celle d'un autre", async () => {
     const {findCover} = await import("../src/features/shop/ui-shop");
     expect(await findCover({t: "Kind Of Blue", a: "Miles Davis"})).toBe("https://cdn-images.dzcdn.net/oui.jpg");
+    expect(await findCover({t: "Kind Of Blue (2009 Remaster)", a: "Miles Davis"})).toBe("https://cdn-images.dzcdn.net/oui.jpg");
+  });
+  it("absente de Deezer : prise dans les autres catalogues Apple", async () => {
+    const {findCover} = await import("../src/features/shop/ui-shop");
+    expect(await findCover({t: "Esperanto", a: "Ryuichi Sakamoto"})).toBe("https://is1-ssl.mzstatic.com/esp/600x600bb.jpg");
+  });
+  it("plusieurs sources à la fois : la première qui a la pochette gagne, une panne n'arrête pas les autres", async () => {
+    const {firstOf} = await import("../src/features/shop/ui-shop"), late = Promise.resolve().then(() => null).then(() => "b");
+    expect(await firstOf([Promise.reject(new Error("403")), Promise.resolve(null), late])).toBe("b"); expect(await firstOf([Promise.reject(new Error("403")), Promise.resolve(null)])).toBe(null);
   });
 });
