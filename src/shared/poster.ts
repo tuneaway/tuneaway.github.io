@@ -28,6 +28,18 @@ export async function poster(w: number, h: number, kick: string, title: string) 
 export function text(c: CanvasRenderingContext2D, s: string, x: number, y: number, weight: number, size: number, color: string, o: {font?: string; max?: number} = {}) {
   let z = size; do { c.font = `${weight} ${z}px ${o.font || DISP}`; z -= 2; } while (o.max && z > 20 && c.measureText(s).width > o.max); c.fillStyle = color; c.fillText(s, x, y); return c.measureText(s).width;
 }
+/** texte coupé avec « … » pour tenir dans max, à taille fixe */
+export function clip(c: CanvasRenderingContext2D, s: string, x: number, y: number, weight: number, size: number, color: string, max: number, font = DISP) {
+  c.font = `${weight} ${size}px ${font}`; c.fillStyle = color; let z = s; while (z && c.measureText(z === s ? z : z + "…").width > max) z = z.slice(0, -1).trimEnd(); c.fillText(z === s ? z : z + "…", x, y);
+}
+/** la même pochette, dans une taille que l'app ne demande nulle part ailleurs : la copie gardée par le téléphone pour l'affichage
+ *  ne peut pas être dessinée dans une image (Apple et Deezer l'autorisent, mais seulement si on le demande au chargement) */
+export const drawable = (u?: string | null, z = 480) => !u ? null : /mzstatic\.com\//.test(u) ? u.replace(/\/\d+x\d+bb\./, `/${z}x${z}bb.`) : /dzcdn\.net\//.test(u) ? u.replace(/\/\d+x\d+-/, `/${z}x${z}-`) : null;
+/** une pochette prête à dessiner ; null si elle n'arrive pas (réseau, refus) */
+export const loadPic = (u: string | null, ms = 7000) => new Promise<HTMLImageElement | null>(res => {
+  if (!u) { res(null); return; } const im = new Image(), t = setTimeout(() => res(null), ms), end = (x: HTMLImageElement | null) => { clearTimeout(t); res(x); };
+  im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer"; im.onload = () => end(im); im.onerror = () => end(null); im.src = u;
+});
 export const png = (cv: HTMLCanvasElement) => new Promise<Blob | null>(res => cv.toBlob(res, "image/png"));
 /** partage un fichier (feuille de partage du téléphone) ; sinon le télécharge */
 export async function shareFile(blob: Blob, name: string, type: string, txt: string) {

@@ -184,3 +184,5 @@ button.ed-row:active{background:var(--card)}
 .qrow::-webkit-scrollbar{display:none}
 .qrow .acard{flex:none;width:136px;scroll-snap-align:start;border:0}
 .qrow .acard .am{padding:8px 0 0}
+/* aperçu de l'image à partager (wishlist) */
+.wishimg{display:block;max-width:100%;max-height:46vh;margin:16px auto 14px}

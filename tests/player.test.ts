@@ -4,9 +4,9 @@ import type {Album, Track} from "../src/core/types";
 
 /* --- données factices : aucune requête réseau pendant les tests --- */
 const TRACKS: Record<string, Track[]> = {};
-const FRESH: {url: string | null; wait: Promise<void> | null} = vi.hoisted(() => ({url: null, wait: null}));
+const FRESH: {url: string | null; wait: Promise<void> | null; down: boolean} = vi.hoisted(() => ({url: null, wait: null, down: false}));
 vi.mock("../src/services/data", () => ({
-  albumTracks: async (al: Album) => (TRACKS[String(al.id)] || []).map(t => ({...t})),
+  albumTracks: async (al: Album) => { if (FRESH.down) throw new Error("réseau"); return (TRACKS[String(al.id)] || []).map(t => ({...t})); },
   refreshTrack: async () => { await FRESH.wait; return FRESH.url; },
   forgetTracks: () => {},
   srcOf: (al: Album) => String(al.id || "").startsWith("dz") ? "deezer" : "apple"
@@ -65,6 +65,36 @@ describe("extrait expiré (Deezer)", () => {
     eng.fire("error"); await pl.load(album("2")); ok(); await vi.advanceTimersByTimeAsync(0);
     expect([pl.P.al!.id, pl.P.state, eng.loads]).toEqual(["2", "ready", [0]]);
   });
+});
+
+describe("réseau coupé puis revenu (retour de Tao, 25/12)", () => {
+  let line = true;
+  beforeEach(() => { line = true; vi.spyOn(navigator, "onLine", "get").mockImplementation(() => line); }); afterEach(() => { FRESH.down = false; FRESH.url = null; vi.restoreAllMocks(); });
+  const cut = () => { line = false; FRESH.down = true; }, back = async (pl: {BACK_MS: number}) => { line = true; FRESH.down = false; window.dispatchEvent(new Event("online")); await vi.advanceTimersByTimeAsync(pl.BACK_MS); };
+  const start = async () => { TRACKS["1"] = mkTracks(8); TRACKS["2"] = mkTracks(8); const x = await freshPlayer(); await x.pl.load(album("1"), {autoplay: true}); await vi.advanceTimersByTimeAsync(0); x.eng.t = 12; return x; };
+  it("disque choisi sans réseau : c'est dit, et « lecture » le recharge une fois le réseau revenu", async () => {
+    const {pl, eng} = await start(); cut(); await pl.load(album("2")); expect([pl.P.state, pl.P.tracks.length]).toEqual(["ready", 0]); expect(pl.P.msg).toMatch(/Plus de réseau/);
+    line = true; FRESH.down = false; pl.toggle(); await vi.advanceTimersByTimeAsync(pl.ARM_DROP_MS); expect([pl.P.al!.id, pl.P.state, eng.playing]).toEqual(["2", "playing", true]);
+  });
+  it("sans appuyer sur lecture : les pistes arrivent au retour du réseau, la musique attend l'appui ; demandée, elle part seule", async () => {
+    const {pl} = await start(); cut(); await pl.load(album("2")); await back(pl); expect([pl.P.state, pl.P.tracks.length]).toEqual(["ready", 8]);
+    cut(); await pl.load(album("1"), {autoplay: true}); await back(pl); await vi.advanceTimersByTimeAsync(pl.ARM_DROP_MS); expect([pl.P.al!.id, pl.P.state]).toEqual(["1", "playing"]);
+  });
+  it("en pleine lecture : pause au même endroit, le disque ne défile pas, la musique reprend seule", async () => {
+    const {pl, eng} = await start(); cut(); eng.fire("error"); await vi.advanceTimersByTimeAsync(20000); expect([pl.P.state, pl.P.i, pl.P.pendingSeek, eng.loads]).toEqual(["paused", 0, 12, [0]]);
+    await back(pl); expect([pl.P.state, eng.loads, eng.loadAt]).toEqual(["playing", [0, 0], [0, 12]]);
+  });
+  it("mise en pause par la personne : rien ne repart tout seul, « lecture » recharge au même endroit", async () => {
+    const {pl, eng} = await start(); pl.toggle(); cut(); await back(pl); expect(pl.P.state).toBe("paused"); pl.toggle(); expect([pl.P.state, eng.loadAt]).toEqual(["playing", [0, 12]]);
+  });
+  it("longtemps après, la musique ne repart pas toute seule", async () => {
+    const {pl, eng} = await start(); cut(); eng.fire("error"); await vi.advanceTimersByTimeAsync(pl.RESUME_MS + 1); await back(pl); expect(pl.P.state).toBe("paused");
+  });
+  it("le son attend la suite trop longtemps : relance, puis pause ; deux pistes muettes d'affilée n'avalent pas le disque", async () => {
+    const {pl, eng} = await start(); eng.silent = true; eng.fire("waiting"); await vi.advanceTimersByTimeAsync(pl.STALL_MS); expect(eng.retries).toBe(1); await vi.advanceTimersByTimeAsync(pl.STALL_MS); expect([pl.P.state, pl.P.pendingSeek]).toEqual(["paused", 12]);
+    pl.toggle(); eng.fire("error"); await vi.advanceTimersByTimeAsync(0); expect(pl.P.i).toBe(1); eng.fire("error"); await vi.advanceTimersByTimeAsync(0); expect([pl.P.state, pl.P.i]).toEqual(["paused", 1]);
+  });
+  it("piste absente d'un disque vraiment introuvable : le message d'avant reste", async () => { const {pl} = await freshPlayer(); await pl.load(album("9")); expect(pl.P.msg).toMatch(/introuvable/); });
 });
 
 describe("lecteur : lancer un disque", () => {

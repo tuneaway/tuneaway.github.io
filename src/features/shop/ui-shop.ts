@@ -22,7 +22,7 @@ import {checkAlerts, unseenAlerts, markAlertsSeen} from "./alerts";
 import {shelfItems, shelfValue, missing, refreshShelf} from "./shelf";
 import {P} from "../platine/player";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
-import {poster, text, png, shareFile, INK, MUT, COP, MONO} from "../../shared/poster";
+import {poster, text, clip, png, shareFile, drawable, loadPic, INK, MUT, COP, MONO} from "../../shared/poster";
 import {ALL_ITEMS, SC as SC_} from "../discovery/curation";
 import {hashStr, rng} from "../../core/util";
 import type {CurItem, Scene} from "../discovery/types";
@@ -329,7 +329,12 @@ function shareWishSheet() {
   const root = el("div", "sh-pad");
   root.append(el("div", "kick", T("Wishlist vinyle")), el("h2", "sh-h", T("Partager ma wishlist")),
     el("p", "sh-sub", tn(W.length, "{n} disque", "{n} disques") + T(". L'image se partage partout (Messages, Instagram…) ; le lien s'ouvre dans Tuneaway comme une playlist.")));
-  root.append(btn("big cop", T("Partager l'image"), async () => { const b = await wishPNG(); if (b) await shareFile(b, "wishlist-tuneaway.png", "image/png", T("Ma wishlist vinyle sur Tuneaway")); }),
+  /* l'image est dessinée tout de suite et montrée : l'iPhone n'ouvre le partage que juste après un appui, sans attendre des pochettes */
+  const im = new Image(); im.className = "wishimg"; im.alt = T("Wishlist vinyle"); let blob: Blob | null = null;
+  const go = btn("big cop", T("Partager l'image"), async () => { if (blob) await shareFile(blob, "wishlist-tuneaway.png", "image/png", T("Ma wishlist vinyle sur Tuneaway")); }) as HTMLButtonElement; go.disabled = true;
+  const wait = el("p", "sh-sub", T("Je prépare l'image avec tes pochettes…"));
+  void wishPNG().then(b => { blob = b; wait.remove(); if (!b) return; const u = URL.createObjectURL(b); im.onload = () => URL.revokeObjectURL(u); im.src = u; go.before(im); go.disabled = false; }, () => { wait.textContent = T("Image impossible à préparer pour l'instant."); });
+  root.append(wait, go,
     btn("big ghost", T("Partager le lien"), async () => {
       const url = crateLink({name: who ? T("Wishlist vinyle de {0}", {0: who}) : T("Wishlist vinyle"), by: who, items: W.slice(0, 40)});
       try { if (navigator.share) { await navigator.share({title: T("Ma wishlist vinyle"), url}); return; } } catch (e) { if ((e as DOMException)?.name === "AbortError") return; }
@@ -338,18 +343,31 @@ function shareWishSheet() {
   root.appendChild(el("p", "fine", T("Ni ton historique ni tes prix visés ne sont envoyés : seulement les titres, les artistes et les éditions recherchées.")));
   openSheet(root, {closeButton: true});
 }
-/** affiche « Wishlist vinyle » (1080 × 1350), aux couleurs de l'app ; sans pochettes (elles ne peuvent pas être dessinées hors de leur site) */
+/** pochette d'un disque de la wishlist : la sienne, sinon (scan, Discogs) celle du même disque chez Apple ou Deezer */
+async function wishPic(it: Wanted, z?: number) {
+  const im = await loadPic(drawable(it.cover, z)); if (im) return im;
+  const f = await Promise.race([resolveItem({a: it.a, t: it.t} as CurItem) as Promise<Album | null>, new Promise<null>(r => setTimeout(() => r(null), 7000))]).catch(() => null);
+  return f && f.cover !== it.cover ? loadPic(drawable(f.cover, z)) : null;
+}
+export const WISH_MAX = 9;
+/** la grille de l'affiche : 1 disque en grand, 2 par ligne pour 2 ou 4, sinon 3 par ligne ; la hauteur suit */
+export function wishGrid(n: number) {
+  const W = 1080, M = 80, gap = 36, cols = n <= 1 ? 1 : n === 2 || n === 4 ? 2 : 3, rows = Math.max(1, Math.ceil(Math.min(n, WISH_MAX) / cols)), size = Math.floor((W - 2 * M - gap * (cols - 1)) / cols), row = size + 142;
+  return {W, M, gap, cols, size, row, H: 320 + rows * row + (n > WISH_MAX ? 60 : 0) + 70};
+}
+/** affiche « Wishlist vinyle », aux couleurs de l'app : les pochettes, puis titre, artiste et édition cherchée */
 export async function wishPNG(): Promise<Blob | null> {
-  const all = wanted(), L = all.slice(0, 10), W = 1080, H = 1350, {cv, c} = await poster(W, H, "Tuneaway" + (SET.name ? " · " + SET.name : ""), T("Wishlist vinyle"));
-  const cut = (s: string, n: number) => s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s;
+  const all = wanted(), L = all.slice(0, WISH_MAX), G = wishGrid(all.length), pics = await Promise.all(L.map(it => wishPic(it, L.length === 1 ? 920 : undefined)));
+  const {cv, c} = await poster(G.W, G.H, "Tuneaway" + (SET.name ? " · " + SET.name : ""), T("Wishlist vinyle"));
   L.forEach((it, i) => {
-    const y = 330 + i * 90, ed = editionOf(it);
-    text(c, String(i + 1).padStart(2, "0"), 80, y, 500, 26, COP, {font: MONO});
-    text(c, cut(it.t, 60), 150, y, 800, 36, INK, {max: W - 230}); text(c, cut(it.a + (ed ? " · " + editionLine(ed) : ""), 80), 150, y + 36, 500, 26, MUT, {max: W - 230});
+    const x = G.M + (i % G.cols) * (G.size + G.gap), y = 320 + Math.floor(i / G.cols) * G.row, z = G.size, im = pics[i], ed = editionOf(it);
+    if (im) { const k = Math.min(im.naturalWidth, im.naturalHeight); c.drawImage(im, (im.naturalWidth - k) / 2, (im.naturalHeight - k) / 2, k, k, x, y, z, z); }
+    else { c.fillStyle = "#26262B"; c.fillRect(x, y, z, z); c.fillStyle = COP; c.beginPath(); c.arc(x + z / 2, y + z / 2, z * .3, 0, 7); c.fill(); c.fillStyle = "#26262B"; c.beginPath(); c.arc(x + z / 2, y + z / 2, z * .05, 0, 7); c.fill(); }
+    clip(c, it.t, x, y + z + 42, 800, 32, INK, z); clip(c, it.a, x, y + z + 78, 600, 26, INK, z); if (ed) clip(c, editionLine(ed), x, y + z + 110, 500, 21, MUT, z, MONO);
   });
-  if (!L.length) text(c, T("Wishlist vide pour l'instant"), 80, 360, 500, 34, MUT, {max: W - 160});
-  if (all.length > L.length) text(c, tn(all.length - L.length, "+ {n} autre disque", "+ {n} autres disques"), 150, 330 + 10 * 90, 500, 26, MUT);
-  text(c, "TUNEAWAY.GITHUB.IO", 80, H - 50, 500, 26, COP, {font: MONO}); return png(cv);
+  if (!L.length) text(c, T("Wishlist vide pour l'instant"), 80, 400, 500, 34, MUT, {max: G.W - 160});
+  if (all.length > L.length) text(c, tn(all.length - L.length, "+ {n} autre disque", "+ {n} autres disques"), 80, G.H - 104, 700, 30, INK);
+  text(c, "TUNEAWAY.GITHUB.IO", 80, G.H - 46, 500, 26, COP, {font: MONO}); return png(cv);
 }
 
 let shelfBusy = false;

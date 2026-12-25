@@ -18,7 +18,7 @@ import {SC} from "../discovery/curation";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
 import {turntable, armAngle} from "./turntable";
-import {DECK, pickSpeed, settle, setPower, syncDeck} from "./controls";
+import {DECK, settle, setPower, syncDeck} from "./controls";
 import {lookFor, ttModel} from "./models";
 import {linerSheet} from "./liner-sheet";
 import {pickForReview} from "../community/ui-community";
@@ -191,8 +191,6 @@ function render() {
   const foot = el("div", "dk-foot");
   const cr = btn("tog" + (SET.crackle ? " on" : ""), T("Craquement"), () => { SET.crackle = !SET.crackle; saveSet(); setCrackle(SET.crackle); cr.classList.toggle("on", SET.crackle); if (R.deck) syncDeck(R.deck); });
   R.crk = cr; foot.append(cr, btn("tog", T("Notes de pochette"), () => linerSheet(al)), btn("tog", T("Playlist"), () => crateSheet(al)), btn("tog", T("Shop"), () => NAV.shop(al)), btn("tog", T("Mon avis"), () => pickForReview()));
-  /* platine sans boutons : 33/45 se choisit ici */
-  if (ttModel(SET) === "ref") { const sp = btn("tog", T("{0} tours", {0: 45}), () => { pickSpeed(DECK.speed === 45 ? 33 : 45); show(); }), show = () => { sp.classList.toggle("on", DECK.speed === 45); sp.setAttribute("aria-pressed", String(DECK.speed === 45)); }; show(); foot.prepend(sp); }
   V.appendChild(foot);
   /* ce disque chez moi : sans passer par le Shop (qui reste l'endroit pour préciser l'édition) */
   const mine = el("div", "dk-foot dk-mine");

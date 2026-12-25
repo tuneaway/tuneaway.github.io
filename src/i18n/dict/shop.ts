@@ -98,6 +98,8 @@ export const SHOP: Dict = {
   "✓ Prévenir si remis en vente": ["✓ Notify me if back on sale", "✓ Avisar si vuelve a la venta", "✓ Benachrichtigen, wenn wieder im Verkauf", "✓ Avvisami se torna in vendita", "✓ 再販されたら知らせる"],
   "Prévenir si remis en vente": ["Notify me if back on sale", "Avisar si vuelve a la venta", "Benachrichtigen, wenn wieder im Verkauf", "Avvisami se torna in vendita", "再販されたら知らせる"],
   "Prix : Data provided by Discogs.": ["Prices: " + DPD + ".", "Precios: " + DPD + ".", "Preise: " + DPD + ".", "Prezzi: " + DPD + ".", "価格：" + DPD + "."],
+  "Je prépare l'image avec tes pochettes…": ["Preparing the image with your covers…", "Preparo la imagen con tus portadas…", "Das Bild mit deinen Covern wird vorbereitet…", "Preparo l'immagine con le tue copertine…", "ジャケット入りの画像を準備中…"],
+  "Image impossible à préparer pour l'instant.": ["The image can't be prepared right now.", "No se puede preparar la imagen ahora.", "Das Bild lässt sich gerade nicht vorbereiten.", "Impossibile preparare l'immagine per ora.", "今は画像を準備できません。"],
   "+ {n} autre disque": ["+ {n} more record", "+ {n} disco más", "+ {n} weitere Platte", "+ {n} altro disco", "ほか{n}枚"],
   "+ {n} autres disques": ["+ {n} more records", "+ {n} discos más", "+ {n} weitere Platten", "+ {n} altri dischi", "ほか{n}枚"],
   "Wishlist vinyle": ["Vinyl wishlist", "Lista de deseos de vinilos", "Vinyl-Wunschliste", "Wishlist vinile", "ほしい物リスト（レコード）"],
