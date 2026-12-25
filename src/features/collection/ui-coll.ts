@@ -35,6 +35,7 @@ import {drawAccount} from "../account/ui-account";
 import {drawDiscogs, initDiscogs} from "./ui-discogs";
 import {recentRow, historySheet, logRow} from "./history";
 import {recapCard} from "./ui-recap";
+import {tastesBar} from "../tastes/ui-tastes";
 import {poster, text, png, shareFile, INK, MUT, COP, MONO} from "../../shared/poster";
 
 type Tab = "bib" | "pass" | "crates" | "set";
@@ -102,7 +103,7 @@ function profileCard() {
   const next = el("div", "pnext");
   next.append(el("span", "", g.grade.next ? T("Encore {0} XP pour « {1} »", {0: g.grade.need.toLocaleString(locale()), 1: T(g.grade.next)}) : T("Grade maximal atteint")),
     btn("lnk xphow", T("Comment gagner ›"), () => xpSheet()));
-  c.appendChild(next);
+  c.append(next, tastesBar());
   return c;
 }
 /** grades et XP ; gradesFirst = ouverte depuis « Infos » : la liste des grades en haut */
