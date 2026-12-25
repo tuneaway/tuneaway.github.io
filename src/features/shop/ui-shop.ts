@@ -332,14 +332,20 @@ function shareWishSheet() {
   /* l'image est dessinée tout de suite et montrée : l'iPhone n'ouvre le partage que juste après un appui, sans attendre des pochettes */
   const im = new Image(); im.className = "wishimg"; im.alt = T("Wishlist vinyle"); let blob: Blob | null = null;
   const go = btn("big cop", T("Partager l'image"), async () => { if (blob) await shareFile(blob, "wishlist-tuneaway.jpg", "image/jpeg", T("Ma wishlist vinyle sur Tuneaway")); }) as HTMLButtonElement; go.disabled = true;
-  const wait = el("p", "sh-sub", T("Je prépare l'image avec tes pochettes…"));
-  void wishPNG().then(b => { blob = b; wait.remove(); if (!b) return; const u = URL.createObjectURL(b); im.src = u; setTimeout(() => URL.revokeObjectURL(u), 120000); go.before(im); go.disabled = false; }, () => { wait.textContent = T("Image impossible à préparer pour l'instant."); });
-  root.append(wait, go,
+  const wait = el("p", "sh-sub"), again = btn("big cop", T("Réessayer"), () => prepare());
+  /* jamais une image incomplète sans le dire : une pochette manque → c'est écrit, et on peut réessayer */
+  const retry = () => { go.className = "big ghost"; go.before(again); };
+  const prepare = () => { go.disabled = true; go.className = "big cop"; blob = null; im.remove(); again.remove(); wait.textContent = T("Je prépare l'image avec tes pochettes…"); go.before(wait);
+  void wishPNG().then(({blob: b, miss}) => {
+    blob = b; if (miss || !b) { wait.textContent = b ? tn(miss, "{n} pochette n'a pas pu charger.", "{n} pochettes n'ont pas pu charger.") : T("Image impossible à préparer pour l'instant."); retry(); } else wait.remove();
+    if (!b) return; const u = URL.createObjectURL(b); im.src = u; setTimeout(() => URL.revokeObjectURL(u), 120000); (again.isConnected ? again : go).before(im); go.disabled = false; }, () => { wait.textContent = T("Image impossible à préparer pour l'instant."); retry(); }); };
+  root.append(go,
     btn("big ghost", T("Partager le lien"), async () => {
       const url = crateLink({name: who ? T("Wishlist vinyle de {0}", {0: who}) : T("Wishlist vinyle"), by: who, items: W.slice(0, 40)});
       try { if (navigator.share) { await navigator.share({title: T("Ma wishlist vinyle"), url}); return; } } catch (e) { if ((e as DOMException)?.name === "AbortError") return; }
       try { await navigator.clipboard.writeText(url); toast(T("Lien copié")); } catch (e) { prompt(T("Copie ce lien :"), url); }
     }));
+  prepare();
   root.appendChild(el("p", "fine", T("Ni ton historique ni tes prix visés ne sont envoyés : seulement les titres, les artistes et les éditions recherchées.")));
   openSheet(root, {closeButton: true});
 }
@@ -363,8 +369,10 @@ function myCover(al: Album) {
 }
 /** pochette d'un disque de la wishlist : la sienne, sinon (scan, Discogs) celle du même disque chez Apple ou Deezer */
 async function wishPic(it: Wanted, z?: number) {
-  const im = await loadPic(drawable(it.cover, z)); if (im) return im;
-  return loadPic(drawable(await Promise.race([findCover(it), new Promise<null>(r => setTimeout(() => r(null), 9000))]), z));
+  /* chaque pochette a plusieurs chances : la sienne, la même dans une autre taille, puis celle du même disque retrouvée chez Deezer ou Apple */
+  const tryAll = async (u?: string | null) => await loadPic(drawable(u, z), 5000) || await loadPic(drawable(u, 500), 5000) || await loadPic(drawable(u, 300), 5000);
+  const im = await tryAll(it.cover); if (im) return im;
+  const u = await Promise.race([findCover(it), new Promise<null>(r => setTimeout(() => r(null), 9000))]); return u === it.cover ? null : tryAll(u);
 }
 export const WISH_MAX = 9;
 /** la grille de l'affiche : 1 disque en grand, 2 par ligne pour 2 ou 4, sinon 3 par ligne ; la hauteur suit */
@@ -372,8 +380,8 @@ export function wishGrid(n: number) {
   const W = 1080, M = 80, gap = 36, cols = n <= 1 ? 1 : n === 2 || n === 4 ? 2 : 3, rows = Math.max(1, Math.ceil(Math.min(n, WISH_MAX) / cols)), size = Math.floor((W - 2 * M - gap * (cols - 1)) / cols), row = size + 142;
   return {W, M, gap, cols, size, row, H: 320 + rows * row + (n > WISH_MAX ? 60 : 0) + 70};
 }
-/** affiche « Wishlist vinyle », aux couleurs de l'app : les pochettes, puis titre, artiste et édition cherchée */
-export async function wishPNG(): Promise<Blob | null> {
+/** affiche « Wishlist vinyle », aux couleurs de l'app : les pochettes, puis titre, artiste et édition cherchée ; miss = pochettes qui n'ont pas pu venir */
+export async function wishPNG(): Promise<{blob: Blob | null; miss: number}> {
   const all = wanted(), L = all.slice(0, WISH_MAX), G = wishGrid(all.length), pics = await Promise.all(L.map(it => wishPic(it, L.length === 1 ? 920 : undefined)));
   const {cv, c} = await poster(G.W, G.H, "Tuneaway" + (SET.name ? " · " + SET.name : ""), T("Wishlist vinyle"));
   L.forEach((it, i) => {
@@ -384,7 +392,7 @@ export async function wishPNG(): Promise<Blob | null> {
   });
   if (!L.length) text(c, T("Wishlist vide pour l'instant"), 80, 400, 500, 34, MUT, {max: G.W - 160});
   if (all.length > L.length) text(c, tn(all.length - L.length, "+ {n} autre disque", "+ {n} autres disques"), 80, G.H - 104, 700, 30, INK);
-  text(c, "TUNEAWAY.GITHUB.IO", 80, G.H - 46, 500, 26, COP, {font: MONO}); return jpg(cv);
+  text(c, "TUNEAWAY.GITHUB.IO", 80, G.H - 46, 500, 26, COP, {font: MONO}); return {blob: await jpg(cv), miss: pics.filter(p => !p).length};
 }
 
 let shelfBusy = false;
