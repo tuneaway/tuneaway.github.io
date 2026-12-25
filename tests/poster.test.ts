@@ -11,4 +11,8 @@ describe("image de la wishlist", () => {
     expect([1, 2, 3, 4, 5, 9, 40].map(n => wishGrid(n).cols)).toEqual([1, 2, 3, 2, 3, 3, 3]);
     for (let n = 1; n < 30; n++) { const g = wishGrid(n); expect(2 * g.M + g.cols * g.size + (g.cols - 1) * g.gap).toBeLessThanOrEqual(g.W); expect(g.H).toBeGreaterThan(g.size + 400); }
   });
+  it("pochette retrouvée : gardée sur le bon disque, le reste (prix visé, édition) ne bouge pas", async () => {
+    const st = await import("../src/core/store"), al = {id: "dg1", t: "Kind Of Blue", a: "Miles Davis", cover: null}; st.toggleWanted(al); st.toggleWanted({id: "2", t: "Autre", a: "X", cover: null}); st.setTarget(al, 25); st.setCover(al, "https://cdn-images.dzcdn.net/a.jpg");
+    const w = JSON.parse(localStorage.getItem("ph17:want")!) as {t: string; cover: string | null; target: number}[]; expect(w.find(x => x.t === "Kind Of Blue")).toMatchObject({cover: "https://cdn-images.dzcdn.net/a.jpg", target: 25}); expect(w.find(x => x.t === "Autre")!.cover).toBe(null);
+  });
 });

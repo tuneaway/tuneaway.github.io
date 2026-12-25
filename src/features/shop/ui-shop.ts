@@ -11,18 +11,18 @@
    ===================================================================== */
 import "./shop.css";
 import {el, btn, svgBtn, link, ICON, cover, toast, eur, sec, openSheet, closeSheet, infoNote, emptyState} from "../../core/dom";
-import {searchAlbumsAny, resolveItem} from "../../services/data";
+import {searchAlbumsAny, resolveItem, dzFind, deezerFirst} from "../../services/data";
 import {amazonTag, amazonUrl, shopAff} from "../money/money";
 import {mbAlbum} from "../../services/liner";
 import {versions, price, priceCached, release, classify, byBarcode, searchEditions, sellUrl, CAT, SHOPS, SHOP_KIND, SHOP_SUB, type ClassedEdition, type Cat, type ShopKind, type Price, type BarcodeHit} from "../../services/discogs";
 import {eanOk, digits, startCamera, type CameraScan, type CamError} from "./scanner";
 import {isOwned, toggleOwned, isWanted, toggleWanted, wanted, owned, setTarget, onChange, akey, SET, saveSet, side, hearts, viewed, markViewed, recent,
-  ownedEntry, wantedEntry, editionOf, setOwnedEdition, setWantedEdition, patchWanted, crateLink, type VinylEdition, type Wanted} from "../../core/store";
+  ownedEntry, wantedEntry, editionOf, setOwnedEdition, setWantedEdition, patchWanted, setCover, crateLink, type VinylEdition, type Wanted} from "../../core/store";
 import {checkAlerts, unseenAlerts, markAlertsSeen} from "./alerts";
 import {shelfItems, shelfValue, missing, refreshShelf} from "./shelf";
 import {P} from "../platine/player";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
-import {poster, text, clip, png, shareFile, drawable, loadPic, INK, MUT, COP, MONO} from "../../shared/poster";
+import {poster, text, clip, jpg, shareFile, drawable, loadPic, INK, MUT, COP, MONO} from "../../shared/poster";
 import {ALL_ITEMS, SC as SC_} from "../discovery/curation";
 import {hashStr, rng} from "../../core/util";
 import type {CurItem, Scene} from "../discovery/types";
@@ -298,7 +298,7 @@ function drawWish(body: HTMLElement) {
   const share = btn("big ghost wshare", null, () => shareWishSheet()); share.innerHTML = ICON.share + "<span>" + T("Partager ma wishlist") + "</span>"; body.appendChild(share);
   W.forEach(it => {
     const al = it as unknown as Album, ed = editionOf(it), hit = it.hit, last = it.last;
-    const r = el("div", "wrow" + (hit && !hit.seen ? " alert" : "")), c = cover(al), d = row2(al.t, al.a + (ed ? " · " + editionLine(ed) : ""));
+    const r = el("div", "wrow" + (hit && !hit.seen ? " alert" : "")), c = myCover(al), d = row2(al.t, al.a + (ed ? " · " + editionLine(ed) : ""));
     const ti = el("input", "tgt"); ti.type = "number"; ti.inputMode = "decimal"; ti.step = "0.5"; ti.min = "0"; ti.placeholder = T("Prix visé €"); ti.setAttribute("aria-label", T("Prix visé"));
     if (it.target) ti.value = String(it.target);
     ti.addEventListener("change", () => setTarget(al, parseFloat(ti.value)));
@@ -331,9 +331,9 @@ function shareWishSheet() {
     el("p", "sh-sub", tn(W.length, "{n} disque", "{n} disques") + T(". L'image se partage partout (Messages, Instagram…) ; le lien s'ouvre dans Tuneaway comme une playlist.")));
   /* l'image est dessinée tout de suite et montrée : l'iPhone n'ouvre le partage que juste après un appui, sans attendre des pochettes */
   const im = new Image(); im.className = "wishimg"; im.alt = T("Wishlist vinyle"); let blob: Blob | null = null;
-  const go = btn("big cop", T("Partager l'image"), async () => { if (blob) await shareFile(blob, "wishlist-tuneaway.png", "image/png", T("Ma wishlist vinyle sur Tuneaway")); }) as HTMLButtonElement; go.disabled = true;
+  const go = btn("big cop", T("Partager l'image"), async () => { if (blob) await shareFile(blob, "wishlist-tuneaway.jpg", "image/jpeg", T("Ma wishlist vinyle sur Tuneaway")); }) as HTMLButtonElement; go.disabled = true;
   const wait = el("p", "sh-sub", T("Je prépare l'image avec tes pochettes…"));
-  void wishPNG().then(b => { blob = b; wait.remove(); if (!b) return; const u = URL.createObjectURL(b); im.onload = () => URL.revokeObjectURL(u); im.src = u; go.before(im); go.disabled = false; }, () => { wait.textContent = T("Image impossible à préparer pour l'instant."); });
+  void wishPNG().then(b => { blob = b; wait.remove(); if (!b) return; const u = URL.createObjectURL(b); im.src = u; setTimeout(() => URL.revokeObjectURL(u), 120000); go.before(im); go.disabled = false; }, () => { wait.textContent = T("Image impossible à préparer pour l'instant."); });
   root.append(wait, go,
     btn("big ghost", T("Partager le lien"), async () => {
       const url = crateLink({name: who ? T("Wishlist vinyle de {0}", {0: who}) : T("Wishlist vinyle"), by: who, items: W.slice(0, 40)});
@@ -343,11 +343,28 @@ function shareWishSheet() {
   root.appendChild(el("p", "fine", T("Ni ton historique ni tes prix visés ne sont envoyés : seulement les titres, les artistes et les éditions recherchées.")));
   openSheet(root, {closeButton: true});
 }
+/* ---------- disques sans pochette affichable (scan, Discogs) : celle du même disque chez Deezer ou Apple, trois recherches à la fois ---------- */
+const COVERS = new Map<string, Promise<string | null>>(), lanes: Promise<unknown>[] = [Promise.resolve(), Promise.resolve(), Promise.resolve()]; let lane = 0;
+export function findCover(al: Pick<Album, "a" | "t">): Promise<string | null> {
+  const k = akey(al as Album), had = COVERS.get(k); if (had) return had;
+  const n = lane++ % lanes.length, p = lanes[n].then(async () => {
+    /* Deezer d'abord : il répond aussitôt (Apple n'accepte qu'une demande toutes les 3,5 s) */
+    const d = await (dzFind(al.a + " " + al.t, 12, "album") as unknown as Promise<{albums: Album[]}>).catch(() => ({albums: [] as Album[]}));
+    const x = d.albums.find(z => z.cover && akey(z) === akey(al as Album)) || await (deezerFirst(() => resolveItem({a: al.a, t: al.t} as CurItem)) as Promise<Album | null>).catch(() => null);
+    if (!x || !x.cover) { COVERS.delete(k); return null; } return x.cover;
+  });
+  lanes[n] = p; COVERS.set(k, p); return p;
+}
+/** la pochette d'un de mes vinyles ; absente ou refusée par Discogs → retrouvée, affichée et gardée */
+function myCover(al: Album) {
+  const c = cover(al), seek = () => void findCover(al).then(u => { if (!u) return; setCover(al, u); const n = cover({...al, cover: u}); c.className = n.className; c.style.background = ""; c.replaceChildren(...n.childNodes); });
+  if (!al.cover) seek(); else if (!drawable(al.cover)) c.querySelector("img")?.addEventListener("error", seek);
+  return c;
+}
 /** pochette d'un disque de la wishlist : la sienne, sinon (scan, Discogs) celle du même disque chez Apple ou Deezer */
 async function wishPic(it: Wanted, z?: number) {
   const im = await loadPic(drawable(it.cover, z)); if (im) return im;
-  const f = await Promise.race([resolveItem({a: it.a, t: it.t} as CurItem) as Promise<Album | null>, new Promise<null>(r => setTimeout(() => r(null), 7000))]).catch(() => null);
-  return f && f.cover !== it.cover ? loadPic(drawable(f.cover, z)) : null;
+  return loadPic(drawable(await Promise.race([findCover(it), new Promise<null>(r => setTimeout(() => r(null), 9000))]), z));
 }
 export const WISH_MAX = 9;
 /** la grille de l'affiche : 1 disque en grand, 2 par ligne pour 2 ou 4, sinon 3 par ligne ; la hauteur suit */
@@ -367,7 +384,7 @@ export async function wishPNG(): Promise<Blob | null> {
   });
   if (!L.length) text(c, T("Wishlist vide pour l'instant"), 80, 400, 500, 34, MUT, {max: G.W - 160});
   if (all.length > L.length) text(c, tn(all.length - L.length, "+ {n} autre disque", "+ {n} autres disques"), 80, G.H - 104, 700, 30, INK);
-  text(c, "TUNEAWAY.GITHUB.IO", 80, G.H - 46, 500, 26, COP, {font: MONO}); return png(cv);
+  text(c, "TUNEAWAY.GITHUB.IO", 80, G.H - 46, 500, 26, COP, {font: MONO}); return jpg(cv);
 }
 
 let shelfBusy = false;
@@ -411,7 +428,7 @@ function drawColl(body: HTMLElement) {
   const list = el("div", "olist");
   O.forEach(it => {
     const al = it as unknown as Album, ed = editionOf(it);
-    const r = btn("lrow", null, () => showShop(al)); r.append(cover(al), row2(al.t, al.a + " · " + (ed ? editionLine(ed) : T("édition non précisée")))); list.appendChild(playRow(r, al));
+    const r = btn("lrow", null, () => showShop(al)); r.append(myCover(al), row2(al.t, al.a + " · " + (ed ? editionLine(ed) : T("édition non précisée")))); list.appendChild(playRow(r, al));
   });
   body.appendChild(list);
 }

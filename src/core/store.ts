@@ -244,6 +244,8 @@ export function mergeVinyl(own: Owned[], want: Wanted[]): {own: number; want: nu
   sv("own", OW); sv("want", WA); emit("vinyl");
   return {own: o, want: w};
 }
+/** pochette retrouvée pour un disque qui n'en avait pas d'affichable (scan, Discogs) : gardée, sans rien changer d'autre */
+export function setCover(al: Pick<Album, "a" | "t">, cover: string) { const k = akey(al as Album); [...OW, ...WA].forEach(x => { if (akey(x) === k) x.cover = cover; }); sv("own", OW); sv("want", WA); }
 /** met à jour les infos d'alerte d'un disque de la wishlist (prévenir si remis en vente, dernier prix vu, alerte) */
 export function patchWanted(al: Pick<Album, "a" | "t">, patch: Partial<Pick<Wanted, "restock" | "last" | "hit">>, quiet = false) {
   const it = WA.find(x => akey(x) === akey(al)); if (!it) return;

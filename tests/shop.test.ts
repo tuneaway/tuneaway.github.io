@@ -5,6 +5,7 @@ import path from "node:path";
 /* --- Discogs et MusicBrainz simulés : on compte les appels et on contrôle les réponses --- */
 const net = vi.hoisted(() => ({calls: [] as {url: string; at: number}[], master: 42 as number | null, mbFail: false}));
 vi.mock("../src/services/data", () => ({
+  dzFind: async (q: string) => ({artists: [], tracks: [], albums: /kind of blue/i.test(q) ? [{id: "dz9", t: "Autre chose", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/non.jpg"}, {id: "dz1", t: "Kind of Blue", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/oui.jpg"}] : []}), deezerFirst: (f: () => unknown) => f(),
   resolveItem: async () => null,
   jsonp: async (url: string) => {
     net.calls.push({url, at: Date.now()});
@@ -466,5 +467,11 @@ describe("Ma collection : coût de rachat et top 3", () => {
     (V.querySelector(".wshare") as HTMLButtonElement).click();
     expect([...document.querySelectorAll<HTMLButtonElement>("#sheet .big")].map(b => b.textContent)).toEqual(["Partager l'image", "Partager le lien"]);
     expect(document.querySelector("#sheet .fine")!.textContent).toMatch(/Ni ton historique ni tes prix visés/);
+  });
+});
+describe("disque sans pochette (Discogs, scan)", () => {
+  it("la pochette du même disque est retrouvée, jamais celle d'un autre", async () => {
+    const {findCover} = await import("../src/features/shop/ui-shop");
+    expect(await findCover({t: "Kind Of Blue", a: "Miles Davis"})).toBe("https://cdn-images.dzcdn.net/oui.jpg");
   });
 });
