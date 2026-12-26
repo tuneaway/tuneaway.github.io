@@ -55,3 +55,22 @@ describe("liste des albums entiers", () => {
     vi.stubGlobal("location", {hostname: "tuneaway.github.io", pathname: "/"}); expect(hasFull(al)).toBe(false); expect(videoOf(al, "Doralice")).toBeNull(); vi.unstubAllGlobals();
   });
 });
+
+describe("la vidéo part à l'instant de l'appui (iPhone)", () => {
+  const make = async () => {
+    const log: string[] = []; let on: {onReady(): void; onStateChange(e: {data: number}): void; onAutoplayBlocked(): void} | null = null; const v = {t: 0};
+    (window as unknown as {YT: unknown}).YT = {Player: class { constructor(_n: unknown, o: {events: typeof on}) { on = o.events; queueMicrotask(() => on!.onReady()); }
+      loadVideoById(o: {startSeconds: number}) { log.push("load " + o.startSeconds); } cueVideoById() { log.push("cue"); } playVideo() { log.push("play"); } pauseVideo() { log.push("pause"); } seekTo(t: number) { log.push("seek " + t); v.t = t; }
+      mute() { log.push("mute"); } unMute() { log.push("unMute"); } getCurrentTime() { return v.t; } getDuration() { return 168; } }};
+    vi.resetModules(); const e = (await import("../src/features/platine/youtube")).createYoutubeEngine(), ev = Object.fromEntries(["ended", "meta", "paused", "resumed", "playing", "waiting", "time", "error", "blocked"].map(k => [k, vi.fn()])); e.bind(ev as unknown as EngineEvents);
+    const x = tr(); e.load(x, 0); await new Promise(r => setTimeout(r, 5)); return {e, ev, log, x, v, state: (s: number) => on!.onStateChange({data: s}), refuse: () => on!.onAutoplayBlocked()};
+  };
+  it("son coupé pendant que le bras se pose, puis remise au début avec le son", async () => {
+    const {e, ev, log, x, v, state} = await make(); expect(log).toEqual(["cue"]); log.length = 0;
+    e.load(x, 0); e.early!(); expect(log).toEqual(["mute", "play"]);                       // tout de suite, sans attendre
+    state(1); v.t = 1.9; expect(ev.playing).not.toHaveBeenCalled(); expect(e.t).toBe(0);
+    log.length = 0; e.load(x, 0); void e.play(); expect(log).toEqual(["seek 0", "unMute"]); expect(ev.playing).toHaveBeenCalledTimes(1); e.pause();
+  });
+  it("annulé avant la fin du geste : la vidéo s'arrête, rien n'est annoncé", async () => { const {e, ev, log, state} = await make(); e.early!(); state(1); log.length = 0; e.pause(); expect(log).toEqual(["pause"]); expect(ev.playing).not.toHaveBeenCalled(); });
+  it("refusée par le téléphone : on le dit", async () => { const {e, ev, refuse} = await make(); void e.play(); refuse(); expect(ev.blocked).toHaveBeenCalled(); });
+});

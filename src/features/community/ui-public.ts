@@ -5,10 +5,10 @@
    ===================================================================== */
 import {appealLink} from "../legal/legal";
 import {el, btn, ICON, openSheet, closeSheet, toast, emptyState} from "../../core/dom";
-import {SET, profile, setReviewPub, myReviews, type Review} from "../../core/store";
+import {SET, profile, saveProfile, setReviewPub, myReviews, type Review} from "../../core/store";
 import {accountUser} from "../account/account";
 import {t as T, tk, tn} from "../../i18n/i18n";
-import {feed, getProfile, reviewsOf, myProfile, knownProfile, saveMyProfile, setMyPhoto, syncPhoto, publish, unpublish, report, block, unblock, myBlocks,
+import {feed, getProfile, reviewsOf, myProfile, knownProfile, saveMyProfile, setMyPhoto, matchPhoto, photoSettled, photoTodo, publish, unpublish, report, block, unblock, myBlocks,
   isAdmin, modQueue, modSetHidden, modDelete, avatarUrl, asReview, pseudoError, myId, itemKey, PAGE, PSEUDO_MAX,
   clearLikes, type PubReview, type PubProfile, type Reason, type ModItem} from "./public";
 import {reviewCard, myBy} from "./ui-community";
@@ -40,7 +40,9 @@ interface Feed { items: PubReview[]; more: boolean; at: number; uid: string | nu
 let F: Feed | null = null;
 export const invalidateFeed = () => { F = null; };
 /** photo changée dans la Collection : la Communauté suit (rien n'est publié si je n'y ai pas de profil) */
-export async function pushPhoto(jpeg: string | null) { try { if (await syncPhoto(jpeg)) { invalidateFeed(); redraw(); } } catch (e) { toast(T("Ta photo n'a pas pu changer dans la Communauté. Réessaie dans un moment.")); } }
+export async function pushPhoto(jpeg: string | null) { photoTodo(); try { if (await matchPhoto(jpeg)) { invalidateFeed(); redraw(); } } catch (e) { toast(T("Ta photo n'a pas pu changer dans la Communauté. Réessaie dans un moment.")); } }
+/** à l'ouverture de la Communauté : un envoi raté est refait, sans rien dire */
+export function checkPhoto() { void matchPhoto(profile().photo).then(ok => { if (ok) { invalidateFeed(); redraw(); } }).catch(() => {}); }
 let redraw: () => void = () => {};
 
 export function publicFeed(box: HTMLElement, again: () => void) {
@@ -181,7 +183,7 @@ export function profileSetup(then?: (p: PubProfile) => void) {
     try {
       const g = myBy();
       let p = await saveMyProfile({pseudo: inp.value, grade: g.grade, grade_i: g.gi, variety: g.v});
-      if (photo !== undefined) { try { p = await setMyPhoto(photo); } catch (e) { toast(err(e)); } }
+      if (photo !== undefined) { try { p = await setMyPhoto(photo); if (photo) saveProfile({photo}); photoSettled(profile().photo); } catch (e) { toast(err(e)); } } else photoSettled(profile().photo);
       invalidateFeed(); closeSheet(); toast(had ? T("Profil public enregistré") : T("Profil public créé"));
       if (then) setTimeout(() => then(p), 320); else redraw();
     } catch (e) { msg.textContent = err(e); }

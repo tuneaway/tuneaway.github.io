@@ -19,6 +19,8 @@ export interface EngineEvents {
   waiting(): void;
   error(): void;
   time(): void;
+  /** le navigateur a refusé de lancer la vidéo : il faut un nouvel appui */
+  blocked?(): void;
   /** vidéo indisponible : le moteur est passé à l'extrait du même morceau (was : la lecture était demandée) */
   swapped?(was: boolean): void;
 }
@@ -46,6 +48,8 @@ export interface Engine {
   fit?(tr: Track, at: number): number;
   /** cette piste peut-elle être écoutée ? (par défaut : elle a un extrait) */
   can?(tr: Track | null | undefined): boolean;
+  /** vidéo : démarre à l'instant de l'appui, SON COUPÉ, pendant que le bras se pose ; play() remet au début et rend le son (l'iPhone refuse un départ plus tardif) */
+  early?(): void;
   /** prépare la piste sans la lancer */
   cue?(tr: Track, at: number): void;
 }

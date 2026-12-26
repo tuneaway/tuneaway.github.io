@@ -170,10 +170,29 @@ export async function setMyPhoto(jpeg: string | null): Promise<PubProfile> {
   return saveMyProfile({photo_v: null});
 }
 
-/** photo changée dans « Modifier mon profil » : la même dans la Communauté, seulement si j'y ai déjà un profil public */
-export async function syncPhoto(jpeg: string | null): Promise<boolean> {
-  if (!myId() || !(await myProfile(true))) return false;
-  await setMyPhoto(jpeg); return true;
+/* La photo du téléphone et celle de la Communauté doivent rester la même, même si l'envoi a échoué (réseau, appli fermée trop vite, pas connecté).
+   « ph17auth:photo » (jamais exporté) = la dernière photo du téléphone réglée avec la Communauté, ou « todo » si un envoi reste à finir. */
+const SENT = "ph17auth:photo";
+const tagOf = (id: string, d: string | null) => { let h = 5381; const s = d || ""; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return id + ":" + s.length + ":" + h; };
+const noted = () => { try { return localStorage.getItem(SENT) || ""; } catch (e) { return ""; } };
+const note = (v: string) => { try { localStorage.setItem(SENT, v); } catch (e) { /* mémoire pleine : on recomparera */ } };
+/** la photo du téléphone est réglée (envoyée, ou volontairement pas montrée) */
+export const photoSettled = (local: string | null) => { const id = myId(); if (id) note(tagOf(id, local)); };
+/** photo changée à l'instant : à envoyer, maintenant ou à la prochaine visite de la Communauté */
+export const photoTodo = () => { const id = myId(); if (id) note("todo:" + id); };
+let matching = false;
+/** compare et renvoie la photo si besoin ; vrai = la photo publique vient de changer */
+export async function matchPhoto(local: string | null): Promise<boolean> {
+  const id = myId(); if (!id || matching) return false;
+  const was = noted(), todo = was === "todo:" + id; if (was === tagOf(id, local)) return false;
+  matching = true;
+  try {
+    const p = await myProfile(true); if (!p) return false;
+    /* jamais retirée toute seule (téléphone neuf sans photo), ni montrée à qui n'en montrait pas */
+    const send = todo || (!!local && !!p.photo_v);
+    if (send) await setMyPhoto(local);
+    photoSettled(local); return send;
+  } finally { matching = false; }
 }
 
 /* ---------- publier mes avis ---------- */

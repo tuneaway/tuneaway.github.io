@@ -169,7 +169,8 @@ export function drop(auto?: boolean) {
   if (P.i < 0) { const s = P.sides.findIndex((_x, k) => firstPlayable(k) >= 0); if (s < 0) return; P.side = s; P.i = firstPlayable(s); }
   if (auto) { startTrack(P.i, P.pendingSeek); return; }
   clearTimeout(startT); setState("starting", "");
-  const i = P.i, al = P.al; engine.cue?.(P.tracks[i], fit(P.tracks[i], P.pendingSeek || 0));   // la vidéo se prépare pendant que le bras se pose
+  const i = P.i, al = P.al; engine.cue?.(P.tracks[i], fit(P.tracks[i], P.pendingSeek || 0));
+  if (engine.patient && watched()) engine.early?.();   // la vidéo part à l'instant de l'appui, son coupé, pendant que le bras se pose
   startT = setTimeout(() => { if (P.al === al && P.state === "starting") startTrack(i, P.pendingSeek); }, ARM_DROP_MS);
 }
 function startTrack(i: number, at: number | null) {
@@ -187,12 +188,14 @@ function begun() { if (!P.started && P.al) { P.started = true; logPlay(P.al, {y:
 /* ---------- vidéo YouTube ----------
    Elle part quand elle veut (pub, réseau, appui demandé par l'iPhone) : le disque tourne, mais « lecture » n'est annoncée qu'à son vrai départ. */
 export const VIDEO_HINT_MS = 5000;
-let waiting = false, hintT: ReturnType<typeof setTimeout> | undefined;
+let waiting = false, stuck = false, hintT: ReturnType<typeof setTimeout> | undefined;
 function awaitVideo() {
-  waiting = true; clearTimeout(hintT); const tr = current();
+  waiting = true; stuck = false; clearTimeout(hintT); const tr = current();
   setState("starting", ""); void engine.play();
-  hintT = setTimeout(() => { if (waiting && current() === tr && P.state === "starting") setState("starting", T("Rien ne part ? Touche ▶ dans la vidéo.")); }, VIDEO_HINT_MS);
+  hintT = setTimeout(() => { if (waiting && current() === tr && P.state === "starting") { stuck = true; setState("starting", T("Rien ne part ? Touche lecture.")); } }, VIDEO_HINT_MS);
 }
+/** rien n'est parti : la touche lecture relance au lieu de mettre en pause */
+export const videoStuck = () => waiting && stuck && P.state === "starting";
 /** la vidéo joue vraiment : lancée par nos boutons, ou par un appui dans la vidéo */
 function videoOn() {
   if (!engine.patient) return; if (!watched()) { hideVideo(); engine.pause(); return; }   // partie trop tard, alors qu'on a quitté la Platine
@@ -236,8 +239,9 @@ export function toggle() {
   cutAt = 0;
   if (P.state !== "loading" && !P.tracks.length) { unlock(); reloads = 0; reload(true); return; }     // les pistes n'ont pas pu arriver : on les redemande
   if (P.state === "loading") { wanted = !wanted; if (wanted) unlock(); setState("loading", ""); return; }
+  if (videoStuck()) { awaitVideo(); return; }
   if (waiting && P.state === "starting") { waiting = false; clearTimeout(hintT); engine.pause(); setState("paused", ""); return; }
-  if (P.state === "starting" || P.state === "flip") { clearTimeout(startT); turning = chained = false; setState("ready", ""); return; }
+  if (P.state === "starting" || P.state === "flip") { if (engine.patient) engine.pause(); clearTimeout(startT); turning = chained = false; setState("ready", ""); return; }
   if (P.state === "playing") { engine.pause(); setState("paused"); save(); return; }
   if (P.state === "end") { P.side = 0; P.i = firstPlayable(0); drop(); return; }
   if (P.state === "ready") { drop(); return; }
@@ -337,6 +341,7 @@ const events = {
     /* iOS ignore parfois un déplacement demandé trop tôt : on vérifie au vrai départ du son */
     if (confirmSeek != null) { if (engine.t < confirmSeek - 1.5) engine.seek(confirmSeek); confirmSeek = null; }
   },
+  blocked() { if (P.state !== "starting" && P.state !== "playing") return; waiting = false; clearTimeout(hintT); setState("paused", T("Touche lecture pour lancer le son.")); },
   swapped(was: boolean) {
     waiting = false; clearTimeout(hintT); P.pendingSeek = null; confirmSeek = null;
     if (was) { begun(); setState("playing", ""); watch(); } emit("track", current()); emit("error", T("Vidéo indisponible : extrait Apple Music."));

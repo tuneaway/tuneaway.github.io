@@ -172,7 +172,7 @@ export const PLATINE: Dict = {
   /* extrait Apple Music ou morceau entier YouTube (26/12/2026) */
   "Apple Music ne répond pas pour l'instant. Touche lecture dans un moment.": ["Apple Music isn't responding right now. Tap play in a moment.", "Apple Music no responde por ahora. Toca reproducir dentro de un momento.", "Apple Music antwortet gerade nicht. Tippe gleich noch einmal auf Wiedergabe.", "Apple Music non risponde per ora. Tocca riproduci tra un momento.", "Apple Musicが現在応答しません。少し待ってから再生をタップしてください。"],
   "Position dans le morceau": ["Position in the song", "Posición en la canción", "Position im Titel", "Posizione nel brano", "曲の再生位置"],
-  "Rien ne part ? Touche ▶ dans la vidéo.": ["Nothing playing? Tap ▶ in the video.", "¿No empieza? Toca ▶ en el vídeo.", "Startet nichts? Tippe auf ▶ im Video.", "Non parte? Tocca ▶ nel video.", "始まらない場合は、動画の▶をタップ。"],
+  "Rien ne part ? Touche lecture.": ["Nothing playing? Tap play.", "¿No empieza? Toca reproducir.", "Startet nichts? Tippe auf Wiedergabe.", "Non parte? Tocca play.", "始まらない場合は再生をタップしてください。"],
   "Vidéo indisponible : extrait Apple Music.": ["Video unavailable: Apple Music preview.", "Vídeo no disponible: fragmento de Apple Music.", "Video nicht verfügbar: Hörprobe von Apple Music.", "Video non disponibile: anteprima Apple Music.", "動画を再生できません：Apple Musicの試聴です。"],
   "En entier": ["In full", "Completa", "Ganz", "Per intero", "フル再生"],
   "YouTube · avec pubs": ["YouTube · with ads", "YouTube · con anuncios", "YouTube · mit Werbung", "YouTube · con pubblicità", "YouTube · 広告あり"],

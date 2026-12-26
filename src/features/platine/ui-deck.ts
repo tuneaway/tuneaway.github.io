@@ -8,8 +8,8 @@ import {videoBox} from "./youtube";
 import {hasFull} from "../../data/youtube";
 import {appleAff} from "../money/money";
 import "./platine.css";
-import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState, openSheet, closeSheet} from "../../core/dom";
-import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, setCrackle, setSkate, canPlay, onVideo, hideVideo, setListen, engineInfo, current, isRadio, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
+import {el, btn, svgBtn, link, ICON, cover, bigCover, toast, fmtTime, emptyState, openSheet, closeSheet} from "../../core/dom";
+import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, setCrackle, setSkate, canPlay, onVideo, hideVideo, videoStuck, setListen, engineInfo, current, isRadio, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
 import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
@@ -89,7 +89,7 @@ let V: HTMLElement | null = null, R: Refs = {};
 /** un vol (mode Avion) : on parle d'escales ; sinon (playlist, bac) de disques */
 const flying = () => (P.ctx as PlayCtx | null)?.kind === "vol";
 export function mountDeck(view: HTMLElement) {
-  V = view; view.appendChild(videoBox());   // la vidéo reste à sa place : la déplacer la rechargerait
+  V = view; videoBox().addEventListener("click", () => { if (videoBox().classList.contains("off")) toggle(); }); view.appendChild(videoBox());   // la vidéo reste à sa place : la déplacer la rechargerait
   /* une fiche recouvrirait la vidéo : pause, puis reprise quand elle se referme */
   let held = false;
   new MutationObserver(() => { const up = document.body.classList.contains("sheeted"); if (up && stage.seen() && hideVideo()) held = true; else if (!up && held) { held = false; if (stage.seen() && onVideo() && P.state === "paused") toggle(); } }).observe(document.body, {attributes: true, attributeFilter: ["class"]});
@@ -142,12 +142,17 @@ function sleeve(al: Album) {
 }
 
 /* ---------- extrait ou morceau entier ---------- */
-const showVideo = () => { const b = videoBox(), on = !!P.al && onVideo(); if (b.hidden === on) b.hidden = !on; V?.classList.toggle("hasvideo", on); };
+const showVideo = () => {
+  const b = videoBox(), on = !!P.al && onVideo(); if (b.hidden === on) b.hidden = !on; V?.classList.toggle("hasvideo", on);
+  /* à l'arrêt : la pochette à la place du lecteur (le lecteur n'est pas affiché, rien n'est posé dessus) ; dès qu'il joue, on le voit */
+  b.classList.toggle("off", P.state !== "playing" && P.state !== "starting");
+  const u = on && P.al!.cover ? 'url("' + (bigCover(P.al!.cover) || "").replace(/["\\\n]/g, "") + '")' : ""; if (b.dataset.c !== u) { b.dataset.c = u; b.style.backgroundImage = u; }
+};
 /** d'où vient le son, avec son lien : la page Apple Music de l'extrait, ou la vidéo sur YouTube */
 function source() {
   if (!R.badge || !R.src || !P.al) return; const t = current(), yt = onVideo() && t?.yt;
-  R.badge.textContent = sourceBadge(P.al, engineInfo().full); R.src.textContent = (yt ? "YouTube" : T("Écouter sur Apple Music")) + " ↗";
-  R.src.href = yt ? "https://www.youtube.com/watch?v=" + encodeURIComponent(yt) : appleAff(appleUrl(P.al, t));
+  R.badge.textContent = sourceBadge(P.al, engineInfo().full); R.src.textContent = T("Écouter sur Apple Music") + " ↗";
+  R.src.hidden = !!yt; if (!yt) R.src.href = appleAff(appleUrl(P.al, t));   // « YouTube » est déjà écrit sur le bouton du choix
 }
 function listenChoice() {
   const d = el("div", "dk-listen"), full = SET.listen === "youtube"; d.setAttribute("role", "group"); d.setAttribute("aria-label", T("Écoute"));
@@ -348,13 +353,13 @@ function cue(deck: HTMLElement, s: string) {
 function updState() {
   if (!V) return;
   const s = P.state, deck = R.deck;
-  document.body.classList.toggle("playing", s === "playing");
+  document.body.classList.toggle("playing", s === "playing"); showVideo();
   if (!deck || !R.pp || !R.msg) return;
   if (s !== "paused") { clearTimeout(airT); air = null; }
   if (s === "playing" || s === "starting" || s === "flip") setPower(true);          // lancer un disque rallume la platine
   cue(deck, s);
   deck.classList.toggle("spin", s === "playing" || s === "starting" || air === "spin" || air === "down"); syncDeck(deck); deck.classList.toggle("armdown", s === "playing" || s === "paused" || s === "starting");
-  R.pp.innerHTML = s === "playing" || s === "starting" || s === "flip" ? ICON.pause : ICON.play;
+  R.pp.innerHTML = s === "playing" || (s === "starting" && !videoStuck()) || s === "flip" ? ICON.pause : ICON.play;
   R.pp.classList.toggle("resume", (s === "paused" && P.pendingSeek != null) || (s === "ready" && hasPreview(P)));
   R.msg.textContent = air === "spin" ? (["dj", "mix", "retro"].includes(ttModel(SET)) ? T("Bras levé : touche CUE pour le reposer au même endroit") : T("Bras levé : touche le petit levier pour le reposer au même endroit")) : deckMessage(P);
   if (R.ctx) R.ctx.textContent = contextLine(P);

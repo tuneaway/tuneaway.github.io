@@ -342,6 +342,8 @@ html[data-text="xl"] .dk-radio .tog{flex:1 1 100%}
 /* ---------- écoute en entier : la vidéo YouTube, à la plus petite taille permise (200 × 200), sans rien par-dessus ---------- */
 .dk-video{float:left;width:200px;height:200px;margin:22px 14px 0 20px;background:#000}
 .dk-video[hidden]{display:none}
+.dk-video.off{cursor:pointer;background-size:cover;background-position:center}
+.dk-video.off>*{visibility:hidden}
 .dk-video>*{display:block;width:100%;height:100%;border:0}
 /* elle prend la place de la pochette, à côté du titre ; la pochette (notes du disque) devient petite */
 #v-deck.hasvideo .dk-now{flex-direction:column;align-items:flex-start;gap:12px;min-height:200px;margin-left:0}

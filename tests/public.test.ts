@@ -146,12 +146,24 @@ describe("Communauté publique : le service", () => {
     expect(S.pseudoError("ab")).toMatch(/3/); expect(S.pseudoError("<b>Tao</b>")).toMatch(/interdit/); expect(S.pseudoError("Tao")).toBe("");
   });
 
-  it("photo changée dans la Collection : le profil public suit ; sans profil public ou sans compte, rien n'est envoyé", async () => {
-    let S = await svc(); acc.user = null; calls = []; expect(await S.syncPhoto("data:image/jpeg;base64,/9j/4AAQ")).toBe(false); expect(calls).toHaveLength(0);
-    acc.user = {id: ME, email: ""}; route = () => [200, []]; expect(await S.syncPhoto("data:image/jpeg;base64,/9j/4AAQ")).toBe(false); expect(calls.every(c => c.method === "GET")).toBe(true);
-    S = await svc(); route = c => c.url.includes("/storage/") ? [200, {}] : [200, [prof(ME, "Tao", {photo_v: 5})]]; calls = [];
-    expect(await S.syncPhoto("data:image/jpeg;base64,/9j/4AAQ")).toBe(true); expect(calls.map(c => c.method)).toEqual(["GET", "POST", "PATCH"]);
-    calls = []; expect(await S.syncPhoto(null)).toBe(true); expect((calls.at(-1)!.body as {photo_v: null}).photo_v).toBeNull();
+  it("photo du téléphone et de la Communauté : toujours la même, un envoi raté est refait", async () => {
+    const PH = "data:image/jpeg;base64,/9j/4AAQ", PH2 = "data:image/jpeg;base64,/9j/4AAR"; localStorage.removeItem("ph17auth:photo");
+    let S = await svc(); acc.user = null; calls = []; expect(await S.matchPhoto(PH)).toBe(false); expect(calls).toHaveLength(0);
+    acc.user = {id: ME, email: ""}; route = () => [200, []]; expect(await S.matchPhoto(PH)).toBe(false); expect(calls.every(c => c.method === "GET")).toBe(true);   // pas de profil public
+    /* photo publique ancienne, autre photo sur le téléphone : envoyée toute seule, une seule fois */
+    S = await svc(); route = c => c.url.includes("/storage/") ? [200, {}] : [200, [prof(ME, "Tao", {photo_v: 1})]]; calls = [];
+    expect(await S.matchPhoto(PH)).toBe(true); expect(calls.map(c => c.method)).toEqual(["GET", "POST", "PATCH"]);
+    calls = []; expect(await S.matchPhoto(PH)).toBe(false); expect(calls).toHaveLength(0);
+    /* envoi raté : refait à la prochaine visite */
+    S.photoTodo(); route = c => c.url.includes("/storage/") ? [500, {message: "panne"}] : [200, [prof(ME, "Tao", {photo_v: 1})]]; await expect(S.matchPhoto(PH2)).rejects.toThrow();
+    route = c => c.url.includes("/storage/") ? [200, {}] : [200, [prof(ME, "Tao", {photo_v: 1})]]; expect(await S.matchPhoto(PH2)).toBe(true);
+    /* retirée exprès : retirée aussi en ligne */
+    S.photoTodo(); calls = []; expect(await S.matchPhoto(null)).toBe(true); expect((calls.at(-1)!.body as {photo_v: null}).photo_v).toBeNull();
+  });
+  it("photo : jamais retirée par un téléphone neuf, jamais montrée à qui n'en montre pas", async () => {
+    localStorage.removeItem("ph17auth:photo"); acc.user = {id: ME, email: ""}; let S = await svc();
+    route = () => [200, [prof(ME, "Tao", {photo_v: 1})]]; calls = []; expect(await S.matchPhoto(null)).toBe(false); expect(calls.every(c => c.method === "GET")).toBe(true);
+    localStorage.removeItem("ph17auth:photo"); S = await svc(); route = () => [200, [prof(ME, "Tao")]]; calls = []; expect(await S.matchPhoto("data:image/jpeg;base64,/9j/4AAQ")).toBe(false); expect(calls.every(c => c.method === "GET")).toBe(true);
   });
 
   it("modération : RPC réservées (la base vérifie), admin lu une fois", async () => {
