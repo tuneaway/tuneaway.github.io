@@ -192,7 +192,7 @@ let waiting = false, stuck = false, hintT: ReturnType<typeof setTimeout> | undef
 function awaitVideo() {
   waiting = true; stuck = false; clearTimeout(hintT); const tr = current();
   setState("starting", ""); void engine.play();
-  hintT = setTimeout(() => { if (waiting && current() === tr && P.state === "starting") { stuck = true; setState("starting", T("Rien ne part ? Touche lecture.")); } }, VIDEO_HINT_MS);
+  hintT = setTimeout(() => { if (waiting && current() === tr && P.state === "starting") { stuck = true; setState("starting", T("Pub YouTube en cours ? Sinon, touche lecture.")); } }, VIDEO_HINT_MS);
 }
 /** rien n'est parti : la touche lecture relance au lieu de mettre en pause */
 export const videoStuck = () => waiting && stuck && P.state === "starting";
