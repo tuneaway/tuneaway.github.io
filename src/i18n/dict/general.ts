@@ -19,6 +19,7 @@ export const GENERAL: Dict = {
   "Albums": ["Albums", "Álbumes", "Alben", "Album", "アルバム"],
   "Recherche": ["Search", "Búsqueda", "Suche", "Ricerca", "検索"],
   "Titres": ["Songs", "Canciones", "Titel", "Brani", "曲"],
+  "Partout · Apple Music ne répond pas, nouvel essai…": ["Everywhere · Apple Music isn't answering, trying again…", "En todas partes · Apple Music no responde, nuevo intento…", "Überall · Apple Music antwortet nicht, neuer Versuch…", "Ovunque · Apple Music non risponde, nuovo tentativo…", "すべて · Apple Musicが応答しません。再試行中…"],
   "Partout · recherche en ligne indisponible (réseau ?)": ["Everywhere · online search unavailable (network?)", "En todas partes · búsqueda en línea no disponible (¿red?)", "Überall · Online-Suche nicht verfügbar (Netzwerk?)", "Ovunque · ricerca online non disponibile (rete?)", "すべて · オンライン検索を利用できません（ネットワーク？）"],
   "Jazz & improvisation": ["Jazz & improvisation", "Jazz e improvisación", "Jazz & Improvisation", "Jazz e improvvisazione", "ジャズ & 即興"],
   "Soul, funk & disco": ["Soul, funk & disco", "Soul, funk y disco", "Soul, Funk & Disco", "Soul, funk e disco", "ソウル、ファンク & ディスコ"],

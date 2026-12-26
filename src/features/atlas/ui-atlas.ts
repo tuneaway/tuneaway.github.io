@@ -440,7 +440,7 @@ function searchSheet() {
     clearTimeout(wtimer); web.textContent = ""; const tok = ++wtok;
     if (ukey(q).length < 2) return;
     web.appendChild(el("p", "gs-sec gs-wait", T("Partout · recherche…")));
-    wtimer = setTimeout(() => {
+    const search = (left: number) => {
       find(q).then(d => {
         if (tok !== wtok) return; web.textContent = "";
         const known = new Set(hits.artists.map(a => ukey(a.n)));
@@ -450,8 +450,13 @@ function searchSheet() {
         if (arts.length) { head(web, tk("Artistes")); arts.forEach(a => web.appendChild(row("art", a.n, T("Artiste"), () => artistPage(a.n, {am: a.am}), undefined, a.pic))); }
         if (d.albums.length) { head(web, tk("Albums")); d.albums.forEach(al => web.appendChild(row("alb", al.t, al.a, () => albumSheet(al, {ctx: {kind: "search", label: T("Recherche")}}), undefined, al.cover))); }
         if (d.tracks.length) { head(web, tk("Titres")); d.tracks.forEach(x => web.appendChild(row("trk", x.t, x.a + " · " + x.al.t, () => albumSheet({...x.al, why: x.t}, {ctx: {kind: "search", label: T("Recherche")}}), undefined, x.al.cover))); }
-      }, () => { if (tok === wtok) { web.textContent = ""; web.appendChild(el("p", "gs-sec", T("Partout · recherche en ligne indisponible (réseau ?)"))); } });
-    }, 600);
+      }, () => {
+        if (tok !== wtok) return; web.textContent = ""; const again = left > 0 && navigator.onLine !== false && inp.isConnected;
+        web.appendChild(el("p", "gs-sec", again ? T("Partout · Apple Music ne répond pas, nouvel essai…") : T("Partout · recherche en ligne indisponible (réseau ?)")));
+        if (again) wtimer = setTimeout(() => search(left - 1), 5000);
+      });
+    };
+    wtimer = setTimeout(() => search(4), 600);
   };
   inp.addEventListener("input", () => { country = null; lastQ = inp.value; draw(); });
   inp.value = lastQ;

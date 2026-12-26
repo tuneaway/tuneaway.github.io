@@ -27,6 +27,13 @@ describe("bac préparé", () => {
     vi.stubGlobal("fetch", vi.fn(async (u: string) => u.startsWith("bac/") ? {ok: true, status: 200, json: async () => ({[art.am!]: [row(123, "Un")]})} : {ok: true, status: 200, json: async () => ({results: [123, 777].map(id => ({wrapperType: "collection", collectionType: "Album", collectionId: id, collectionName: id === 123 ? "Un" : "Tout neuf", artistName: art.n, trackCount: 10, releaseDate: "2026-12-20"}))})}));
     const d = await load() as Data & {freshArtist(a: object, h: Album[]): Promise<Album[]>}, a = {n: art.n, am: art.am, dec: []}, had = await d.loadArtist(a); expect((await d.freshArtist(a, had)).map(x => x.t)).toEqual(["Un", "Tout neuf"]);
   });
+  it("recherche : Apple refuse (403) → les disques préparés, pas une page vide ; et la recherche suivante redemande à Apple", async () => {
+    let apple = 0, ok = false; vi.stubGlobal("fetch", vi.fn(async (u: string) => { if (u.startsWith("bac/")) return {ok: true, status: 200, json: async () => ({[art.am!]: [row(123, "Un"), row(456, "Deux")]})}; apple++; return ok ? {ok: true, status: 200, json: async () => ({results: []})} : {ok: false, status: 403}; }));
+    vi.spyOn(document.head, "appendChild").mockImplementation(((s: HTMLScriptElement) => { setTimeout(() => s.onerror && (s.onerror as () => void)(), 0); return s; }) as never);
+    const d = await load() as Data & {findAny(q: string, n?: number, only?: string, tag?: string): Promise<{albums: Album[]}>};
+    expect(art.n.length).toBeGreaterThan(2); expect((await d.findAny(art.n)).albums.map(x => x.t)).toEqual(["Un", "Deux"]); expect((await d.findAny(art.n + " deux", 6, "album")).albums.map(x => x.t)).toEqual(["Deux"]);
+    const n = apple; ok = true; expect((await d.findAny(art.n)).albums).toEqual([]); expect(apple).toBeGreaterThan(n); vi.restoreAllMocks();
+  }, 15000);
   it("les disques « Multi-interprètes » ne sont pas ceux de l'artiste", async () => {
     const r = (collectionId: number, collectionName: string, artistName: string) => ({wrapperType: "collection", collectionType: "Album", collectionId, collectionName, artistName, trackCount: 12, releaseDate: "1990-01-01"});
     expect((await load()).albumsOf([r(1, "Mélange", "Multi-interprètes"), r(2, "Mix", "Various Artists"), r(3, "Seul", "Anri")], "FR").map(x => x.t)).toEqual(["Seul"]);

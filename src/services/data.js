@@ -78,12 +78,14 @@ async function viaFetch(url, ms) {
   try { const r = await fetch(url, {mode: "cors", signal: ac ? ac.signal : undefined}); if (!r.ok) throw new Error("http " + r.status); return await r.json(); } finally { clearTimeout(to); }
 }
 /** une question à Apple ; il refuse parfois une demande au hasard : 3 essais espacés, chacun compté dans la limite */
-async function ask(path, prio = 0, tag = "") {
-  if (itunesDown()) throw new Error(net.err || "apple");
+async function ask(path, prio = 0, tag = "", asked = false) {
+  /* asked = la personne vient de taper une recherche : essayé même pendant la pause qui suit un refus */
+  const paused = () => offline() || !asked && itunesDown();
+  if (paused()) throw new Error(net.err || "apple");
   const url = "https://itunes.apple.com/" + path; let last;
   for (let k = 0; k < 3; k++) {
     try { const d = await limited(() => k < 2 ? viaFetch(url, k ? 6000 : 4000) : jsonp(url), prio, tag); net.err = ""; down.n = 0; down.until = 0; return d; }
-    catch (e) { last = e; if (e && e.message === STALE) throw e; net.err = String(e && e.message || e); if (offline() || itunesDown()) break; if (k < 2) await sleep(k ? 1500 : 500); }
+    catch (e) { last = e; if (e && e.message === STALE) throw e; net.err = String(e && e.message || e); if (paused()) break; if (k < 2) await sleep(k ? 1500 : 500); }
   }
   markDown(); throw last;
 }
@@ -138,23 +140,36 @@ export function findAny(q, limit = 6, only = "", tag = "find") {
   const key = (only === "album" ? "album|" : only === "artist" ? "artist|" : "") + limit + "|" + k, hit = FIND.get(key); if (hit && Date.now() - hit.at < 600e3) return hit.p;
   if (tag) drop(tag);
   const p = (async () => {
-    if (only === "album") return {artists: [], tracks: [], albums: rows(await ask("search?term=" + enc(k) + "&media=music&entity=album&limit=" + Math.max(limit, 15) + "&country=FR", NOW - 1, tag)).map(r => albumOf(r, "FR")).filter(Boolean).slice(0, limit)};
-    const L = rows(await ask("search?term=" + enc(k) + "&media=music&entity=song&limit=60&country=FR", NOW - 1, tag)).filter(r => r.trackId && r.artistId), arts = new Map(), albums = new Map(), tracks = new Map();
+    if (only === "album") return {artists: [], tracks: [], albums: rows(await ask("search?term=" + enc(k) + "&media=music&entity=album&limit=" + Math.max(limit, 15) + "&country=FR", NOW - 1, tag, true)).map(r => albumOf(r, "FR")).filter(Boolean).slice(0, limit)};
+    const L = rows(await ask("search?term=" + enc(k) + "&media=music&entity=song&limit=60&country=FR", NOW - 1, tag, true)).filter(r => r.trackId && r.artistId), arts = new Map(), albums = new Map(), tracks = new Map();
     for (const r of L) {
       const a = arts.get(r.artistId); if (a) a.hits++; else arts.set(r.artistId, {n: String(r.artistName).slice(0, 80), am: +r.artistId, pic: safeUrl(big(r.artworkUrl100)), hits: 1});
       const al = albumOf(r, "FR"); if (al && !albums.has(akey0(al))) albums.set(akey0(al), al);
       const t = trackOf(r, "FR"), tk = ukey(shortT(t.t)) + "|" + ukey(t.a); if (t.al && !tracks.has(tk)) tracks.set(tk, t);
     }
     let artists = [...arts.values()]; const want = ukey(k);
-    if (only === "artist" && !artists.some(a => ukey(a.n) === want)) artists = rows(await ask("search?term=" + enc(k) + "&media=music&entity=musicArtist&limit=8&country=FR", NOW - 1, tag).catch(() => null)).filter(r => r.artistId && r.artistName).map(r => arts.get(r.artistId) || {n: String(r.artistName).slice(0, 80), am: +r.artistId, pic: null, hits: 0}).concat(artists);
+    if (only === "artist" && !artists.some(a => ukey(a.n) === want)) artists = rows(await ask("search?term=" + enc(k) + "&media=music&entity=musicArtist&limit=8&country=FR", NOW - 1, tag, true).catch(() => null)).filter(r => r.artistId && r.artistName).map(r => arts.get(r.artistId) || {n: String(r.artistName).slice(0, 80), am: +r.artistId, pic: null, hits: 0}).concat(artists);
     const near = a => ukey(a.n) === want ? 0 : ukey(a.n).startsWith(want) ? 1 : 2; artists.sort((x, y) => near(x) - near(y) || y.hits - x.hits);
     const seen = new Set(); artists = artists.filter(a => !seen.has(a.am) && seen.add(a.am));
     /* un disque dont le titre est celui qu'on tape passe devant ; les singles après les albums */
     const rank = al => (ukey(al.t).startsWith(want) ? 0 : 2) + (al.fmt === "single" ? 1 : 0);
     return {artists: artists.slice(0, limit), albums: [...albums.values()].sort((x, y) => rank(x) - rank(y)).slice(0, limit), tracks: [...tracks.values()].slice(0, limit)};
-  })();
+  })().catch(async e => {
+    /* Apple refuse : les disques préparés plutôt qu'une page vide (jamais gardé : la prochaine recherche redemande à Apple) */
+    FIND.delete(key); if (e && e.message === STALE) throw e;
+    const d = await readyFind(k, limit); if (!d) throw e; return only === "album" ? {...d, artists: []} : d;
+  });
   FIND.set(key, {at: Date.now(), p}); p.catch(() => FIND.delete(key));
   return p;
+}
+/** « daft punk » ou « daft punk discovery » dans les listes préparées (public/bac/) ; null si rien */
+export async function readyFind(q, limit = 6) {
+  const want = ukey(q); if (want.length < 3) return null; const seen = new Set(), hits = [];
+  const see = (n, am) => { const u = ukey(n), id = u + "|" + (am || ""); if (u.length < 3 || seen.has(id)) return; /* le même artiste peut être dans une scène (nom) ET dans l'Atlas (numéro) */ const r = u === want ? 0 : u.startsWith(want) ? 1 : want.startsWith(u) ? 2 : -1; if (r >= 0) { seen.add(id); hits.push({n, u, am: am ? +am : null, r, rest: r === 2 ? want.slice(u.length) : ""}); } };
+  ARTISTS.forEach(a => see(a.n)); WORLD_ARTISTS.forEach(L => L.forEach(a => a.am && see(a.n, a.am)));
+  hits.sort((x, y) => x.r - y.r || y.n.length - x.n.length); const albums = [], artists = [], done = new Set();
+  for (const h of hits.slice(0, 6)) { if (done.has(h.u)) continue; const L = (await readyDisco(h) || []).filter(al => !h.rest || ukey(al.t).startsWith(h.rest)); if (!L.length) continue; done.add(h.u); albums.push(...L); if (h.am && !h.rest) artists.push({n: h.n, am: h.am, pic: null, hits: 1}); if (h.r !== 1) break; }
+  return albums.length ? {artists, albums: albums.slice(0, limit), tracks: []} : null;
 }
 const akey0 = al => ukey(al.a) + "|" + ukey(al.t);
 
