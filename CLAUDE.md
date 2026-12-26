@@ -175,3 +175,5 @@ Prompt « 5 évolutions » (03/12/2026) : lot 1 (Écouter en entier, pressages, 
 - **Shop** : recherche dans Comparer / Wishlist / Collection ; `list-import.ts` (pur) + `ui-import.ts` ; `otherFormats` → « Sorti seulement en CD » (cache `ph17df:`) ; affiche wishlist = tous les disques (`wishGrid`).
 - Fiches avec un champ de recherche : `openSheet(…, {find: true})` (ancrée en haut) + `focusField` ; `--kb` = hauteur du clavier.
 - `syncGrade` : le grade du profil public monte avec la personne, ne redescend jamais.
+- **Top 25 mondial sur le globe vu de loin** (26/12, demande de Tao) : `data/vedettes.ts` = top 10 officiel IFPI 2023, puis 15 genres choisis d'après les auditeurs Spotify de leurs artistes (aucun classement officiel au-delà de 10 : ne pas dire le contraire). Pas de genre « coup de cœur » dedans.
+- **Apparence propre à chaque version** (26/12) : /next/ partage la mémoire du site principal ; logo et couleur de l'appli y sont rangés à part (`lookKey` dans `core/store.ts` : `logoNext`, `accentNext`). Une version jamais personnalisée s'ouvre toujours en orange.
