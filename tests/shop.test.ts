@@ -72,6 +72,26 @@ describe("recherche du Shop gardée", () => {
   });
 });
 
+describe("recherche dans la wishlist et la collection", () => {
+  it("chaque onglet a sa recherche, même vide ; taper filtre les siens et propose d'en ajouter d'un geste", async () => {
+    const {shop, st, V} = await freshShop(); shop.showShop(null);
+    for (const tab of ["Wishlist", "Collection"]) { [...V.querySelectorAll<HTMLButtonElement>("button")].find(b => b.textContent!.startsWith(tab))!.click(); expect(V.querySelector(".search input")).not.toBeNull(); expect(V.textContent).toContain("Importer une liste"); }
+    st.toggleOwned({id: "k", t: "Kind of Blue", a: "Miles Davis", cover: null} as never); st.toggleOwned({id: "d", t: "Discovery", a: "Daft Punk", cover: null} as never);
+    const inp = V.querySelector<HTMLInputElement>(".search input")!; inp.value = "for you"; inp.dispatchEvent(new Event("input")); await vi.advanceTimersByTimeAsync(1500);
+    expect(V.textContent).not.toContain("Discovery");
+    V.querySelector<HTMLButtonElement>(".addb")!.click(); expect(st.owned().map(x => x.t)).toContain("For You"); expect(st.wanted()).toHaveLength(0);
+  });
+});
+
+describe("jamais sorti en vinyle", () => {
+  it("formats comptés sans confondre ; « seulement en CD »", async () => {
+    const D = await import("../src/services/discogs"), {noVinylText} = await import("../src/features/shop/ui-shop");
+    expect(D.countFormats([["CD"], ["CD"], ["Cassette"]])).toEqual([["CD", 2], ["Cassette", 1]]);
+    expect(D.countFormats([["CD", "Vinyl"]]).some(x => x[0] === "Vinyl")).toBe(true);
+    expect(noVinylText([["CD", 3]])).toBe("Sorti seulement en CD"); expect(noVinylText([["CD", 3], ["File", 1]])).toBe("Sorti seulement en CD · numérique");
+  });
+});
+
 describe("moteur Discogs", () => {
   it("range les éditions : originaux (2 ans), rééditions, collector, live ; repère les pressages japonais", async () => {
     vi.resetModules();

@@ -166,3 +166,12 @@ Prompt « 5 évolutions » (03/12/2026) : lot 1 (Écouter en entier, pressages, 
 - `src/features/account/captcha.ts` : Cloudflare Turnstile, clé du site publique `TURNSTILE_KEY` (0x4AAAAAAGijUUklsevKJi53, noms d'hôte taoclogne-oss.github.io + tuneaway.github.io à déclarer chez Cloudflare) ; clé de test 1x00000000000000000000AA hors github.io ; script chargé seulement à l'ouverture du formulaire ; « interaction-only ».
 - Jeton passé à `signUp(…, captchaToken)` / `signIn(…, captchaToken)` ; erreur captcha_failed → message clair. La clé SECRÈTE est seulement dans Supabase (Authentification › Protection contre les attaques), jamais dans le code.
 - Ordre impératif : code publié sur le site principal AVANT d'allumer le captcha dans Supabase.
+
+### 26/12 : tous les genres à égalité, page artiste, import, grade public
+- **Plus aucun genre mis en avant « par choix perso »** (décision de Tao) : Défi, Bac et recherche traitent les 10 scènes comme les autres (`SCENE_FAM` dans `data/vedettes.ts` leur donne une famille). De loin, le globe montre `VEDETTES` = les plus connus (popularité mesurée + un par continent) ; le reste apparaît en zoomant. `globe.ts` n'est PAS touché : `globeLists()` choisit seulement ce qu'on lui donne (`focusOn` = la bonne liste).
+- Le défi du jour et le disque du jour tirent encore dans les 10 scènes : seules leurs dates sont vérifiées.
+- « Tous les genres » (Bac, Découverte) : `makeMixStream` tourne sur TOUS les genres, un disque par genre, 3 cherchés en même temps. Bac ouvert pour la première fois = tous les genres.
+- **Page artiste** `features/artist/ui-artist.ts` (Atlas, Platine, Shop) + `services/artist-info.ts` : Deezer → Wikidata P2722 → Wikipédia, donc jamais un homonyme ; cache `ph17wa:`.
+- **Shop** : recherche dans Comparer / Wishlist / Collection ; `list-import.ts` (pur) + `ui-import.ts` ; `otherFormats` → « Sorti seulement en CD » (cache `ph17df:`) ; affiche wishlist = tous les disques (`wishGrid`).
+- Fiches avec un champ de recherche : `openSheet(…, {find: true})` (ancrée en haut) + `focusField` ; `--kb` = hauteur du clavier.
+- `syncGrade` : le grade du profil public monte avec la personne, ne redescend jamais.
