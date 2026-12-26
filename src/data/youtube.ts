@@ -6,6 +6,9 @@
    ===================================================================== */
 import {ukey} from "../core/util";
 
+/** l'écoute entière n'existe que dans la version d'essai (/next/) et sur l'ordinateur, tant que Tao ne l'a pas validée pour le site principal (26/12) */
+export const fullOn = (loc: {pathname: string; hostname: string} | null = typeof location === "undefined" ? null : location) => !!loc && (/\/next\//.test(loc.pathname) || /^(localhost|127\.0\.0\.1)$/.test(loc.hostname));
+
 export interface FullAlbum { a: string; t: string; y: number; sc?: string; v: Record<string, string> }
 export const FULL_ALBUMS: FullAlbum[] = [
   /* liste officielle « Getz/Gilberto » (chaîne vérifiée Stan Getz, Universal Music / Verve), relevée le 26/12/2026 */
@@ -18,6 +21,6 @@ const key = (a: unknown, t: unknown) => ukey(a) + "|" + bare(t);
 const MAP = new Map(FULL_ALBUMS.map(x => [key(x.a, x.t), new Map(Object.entries(x.v).map(([t, id]) => [bare(t), id]))]));
 
 /** ce disque a-t-il des vidéos ? */
-export const hasFull = (al: {a?: unknown; t?: unknown} | null | undefined) => !!al && MAP.has(key(al.a, al.t));
+export const hasFull = (al: {a?: unknown; t?: unknown} | null | undefined) => fullOn() && !!al && MAP.has(key(al.a, al.t));
 /** la vidéo d'un morceau (null : pas de vidéo, on reste sur l'extrait) */
-export const videoOf = (al: {a?: unknown; t?: unknown}, title: string): string | null => MAP.get(key(al.a, al.t))?.get(bare(title)) || null;
+export const videoOf = (al: {a?: unknown; t?: unknown}, title: string): string | null => !fullOn() ? null : MAP.get(key(al.a, al.t))?.get(bare(title)) || null;

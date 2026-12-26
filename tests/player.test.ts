@@ -457,3 +457,20 @@ describe("un disque en remplace un autre : le son attend le bras (retour de Tao,
     TRACKS["1"] = mkTracks(4); const {pl} = await freshPlayer(); await pl.load(album("1"), {at: {i: 0, n: "Piste 3 (Remastered)"}}); expect(pl.P.i).toBe(2);
   });
 });
+
+describe("se placer dans le morceau (demande de Tao, 26/12)", () => {
+  const start = async () => { TRACKS["1"] = mkTracks(8); const x = await freshPlayer(); await go(x.pl, album("1")); await vi.advanceTimersByTimeAsync(0); return x; };
+  it("en lecture et en pause : tout de suite, sans recharger", async () => {
+    const {pl, eng} = await start(); const n = eng.loads.length;
+    pl.seekFrac(.5); expect(eng.t).toBe(120); expect(pl.P.state).toBe("playing");
+    pl.toggle(); pl.seekFrac(.25); expect(eng.t).toBe(60); expect(pl.P.state).toBe("paused"); expect(eng.loads.length).toBe(n);
+  });
+  it("jamais au-delà de la fin", async () => { const {pl, eng} = await start(); pl.seekFrac(3); expect(eng.t).toBe(239.5); pl.seekFrac(-1); expect(eng.t).toBe(0); });
+  it("avant la première lecture : le disque partira de là", async () => {
+    TRACKS["1"] = mkTracks(8); const {pl, eng} = await freshPlayer(); await pl.load(album("1")); await vi.advanceTimersByTimeAsync(0); expect(pl.P.state).toBe("ready");
+    pl.seekFrac(.5); expect(pl.time().t).toBe(120); pl.toggle(); await vi.advanceTimersByTimeAsync(pl.ARM_DROP_MS); expect(eng.loadAt.at(-1)).toBe(120); expect(pl.P.state).toBe("playing");
+  });
+  it("pendant que le bras se pose : pris en compte aussi", async () => {
+    TRACKS["1"] = mkTracks(8); const {pl, eng} = await freshPlayer(); await pl.load(album("1")); pl.toggle(); pl.seekFrac(.1); await vi.advanceTimersByTimeAsync(pl.ARM_DROP_MS); expect(eng.loadAt.at(-1)).toBe(24);
+  });
+});

@@ -9,6 +9,7 @@
 import "./legal.css";
 import {el, btn, link, openSheet} from "../../core/dom";
 import {t as T, tk, nb} from "../../i18n/i18n";
+import {fullOn} from "../../data/youtube";
 import {anyAffiliate, supportUrl} from "../money/money";
 
 /** version des textes acceptés à l'inscription (gardée dans le compte) */
@@ -17,7 +18,8 @@ export const LEGAL_VERSION = "2026-12-26";
 export const CONTACT = "tuneaway.app@gmail.com";
 
 export type LegalPage = "mentions" | "privacy" | "terms";
-type Block = [string, string];
+/** titre, texte, et la phrase à ajouter là où l'écoute entière YouTube existe */
+type Block = [string, string, string?];
 
 const TABS: [LegalPage, string][] = [["mentions", tk("Mentions légales")], ["privacy", tk("Confidentialité")], ["terms", tk("Conditions")]];
 
@@ -26,10 +28,10 @@ const PAGES: Record<LegalPage, Block[]> = {
     [tk("Éditeur"), tk("Tuneaway est un projet personnel et gratuit, édité par un particulier, à titre non professionnel. Comme la loi le permet (LCEN, article 6), l'éditeur garde l'anonymat : ses coordonnées ont été communiquées à l'hébergeur.")],
     [tk("Hébergement du site"), tk("GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.")],
     [tk("Comptes et Communauté"), tk("Les comptes, les copies de données et la Communauté sont gérés avec Supabase, Inc. Les données sont stockées dans l'Union européenne.")],
-    [tk("Musique, pochettes et marques"), tk("Les extraits, pochettes, noms d'artistes et marques appartiennent à leurs titulaires. Les extraits de 30 s et les pochettes sont fournis par Apple Music. Les morceaux entiers sont lus par le lecteur officiel de YouTube. Les sources de chaque information sont détaillées dans Réglages › Sources & mentions.")],
+    [tk("Musique, pochettes et marques"), tk("Les extraits, pochettes, noms d'artistes et marques appartiennent à leurs titulaires. Les extraits de 30 s et les pochettes sont fournis par Apple Music. Les sources de chaque information sont détaillées dans Réglages › Sources & mentions."), tk("Les morceaux entiers sont lus par le lecteur officiel de YouTube.")],
   ],
   privacy: [
-    [tk("En bref"), tk("Tuneaway n'affiche pas de publicité, ne piste personne et ne revend rien. Sans compte, tes données ne quittent pas ton téléphone. Seul YouTube, si tu choisis les morceaux entiers, a ses propres pubs et cookies.")],
+    [tk("En bref"), tk("Tuneaway n'affiche pas de publicité, ne piste personne et ne revend rien. Sans compte, tes données ne quittent pas ton téléphone."), tk("Seul YouTube, si tu choisis les morceaux entiers, a ses propres pubs et cookies.")],
     [tk("Sans compte"), tk("Ta collection, tes bacs, tes coups de cœur, ton passeport et tes réglages restent dans la mémoire de ton téléphone. Tuneaway n'en reçoit aucune copie.")],
     [tk("Avec un compte"), tk("On garde ton e-mail, ton mot de passe (chiffré, jamais lisible) et une copie de tes données pour les retrouver sur tous tes appareils. C'est nécessaire au service que tu demandes en créant un compte.")],
     [tk("Communauté"), tk("Ton pseudo, ta photo et les avis que tu publies sont visibles par tout le monde. Un signalement est anonyme pour la personne signalée ; la modération le voit.")],
@@ -70,8 +72,9 @@ export function openLegal(page: LegalPage = "mentions") {
     seg.querySelectorAll<HTMLButtonElement>("button").forEach(b => { const on = b.dataset.p === cur; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); });
     body.textContent = "";
     const add = (h: string, p: string) => { const s = el("section", "legal-sec"); s.append(el("h3", "", h), el("p", "", p)); body.appendChild(s); };
-    PAGES[cur].forEach(([h, p]) => {
-      add(T(h), nb(T(p)));
+    PAGES[cur].forEach(([h, p, yt]) => {
+      if (h === YT && !fullOn()) return;
+      add(T(h), nb(T(p) + (yt && fullOn() ? " " + T(yt) : "")));
       if (h === YT) { const d = el("p", "legal-links"); d.append(link("", T("Conditions de YouTube") + " ↗", "https://www.youtube.com/t/terms"), " · ", link("", T("Confidentialité de Google") + " ↗", "https://policies.google.com/privacy")); body.lastElementChild!.appendChild(d); }
     });
     /* dons et affiliation : annoncés seulement quand ils sont allumés (money/config.ts) */

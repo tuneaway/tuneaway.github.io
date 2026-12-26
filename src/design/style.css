@@ -192,6 +192,7 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 .sh-h{font:800 var(--fs-xl)/1.05 var(--disp);letter-spacing:var(--track-tight);margin-top:4px}
 .sh-sub{color:var(--mut);font:500 var(--fs-meta)/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
 #toast{position:fixed;left:50%;top:calc(var(--st) + 12px);transform:translate(-50%,calc(-100% - var(--st) - 24px));visibility:hidden;max-width:calc(100% - 32px);padding:10px 16px;border-radius:0;background:var(--ink);color:var(--bg);font-size:var(--fs-sm);font-weight:650;transition:transform .38s var(--ease),visibility 0s .38s;z-index:60;text-align:center}
+#toast.low{top:auto;bottom:calc(var(--sb) + 76px)}
 #toast.on{transform:translate(-50%,0);visibility:visible;transition:transform .38s var(--ease)}
 
 .phono img{display:block}

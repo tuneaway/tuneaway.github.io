@@ -20,7 +20,7 @@ import {worldById, familyOf} from "../../data/mondial";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
 import {setCrackle, unlock} from "../platine/player";
 import {listenWays} from "../platine/ui-deck";
-import {FULL_ALBUMS} from "../../data/youtube";
+import {FULL_ALBUMS, fullOn} from "../../data/youtube";
 import {finishPicker} from "../platine/finish-panel";
 import {accentPicker} from "../../app/accent";
 import {logoPicker, openIconSwap} from "./logo-picker";
@@ -388,8 +388,8 @@ function drawSet(b: HTMLElement) {
   b.appendChild(file);
   /* écoute & mentions (v18) */
   b.appendChild(sec("", T("Écoute")));
-  listenWays(b);
-  FULL_ALBUMS.forEach(x => row(T("À écouter en entier"), x.t + " · " + x.a, btn("pill", T("Écouter"), async () => { unlock(); const al = await resolveItem(x); if (al) NAV.play(al, {autoplay: true}); else toast(T("Apple Music ne répond pas pour l'instant. Touche lecture dans un moment.")); })));
+  if (fullOn()) listenWays(b);
+  if (fullOn()) FULL_ALBUMS.forEach(x => row(T("À écouter en entier"), x.t + " · " + x.a, btn("pill", T("Écouter"), async () => { unlock(); const al = await resolveItem(x); if (al) NAV.play(al, {autoplay: true}); else toast(T("Apple Music ne répond pas pour l'instant. Touche lecture dans un moment.")); })));
   b.appendChild(infoNote(T("Extraits de 30 s fournis par Apple Music."), T("Apple autorise 30 secondes par morceau, sans compte.")));
   const out = el("div", "diag");
   const dg = btn("pill", T("Tester la connexion"), async () => { dg.disabled = true; out.textContent = T("Test…"); const r = await probeNet(); out.textContent = ""; r.forEach(([k, v, ok]) => out.appendChild(el("p", ok ? "ok" : "ko", (ok ? "✓ " : "✗ ") + k + " : " + v))); dg.disabled = false; });

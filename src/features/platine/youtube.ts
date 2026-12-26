@@ -3,6 +3,7 @@
    Règles (YouTube et Tao) : la vidéo reste toujours visible, 200 × 200 au moins, sans rien par-dessus ; jamais de son seul,
    d'extraction ni de lecture cachée. Quitter la Platine, ouvrir une fiche ou verrouiller le téléphone met donc en pause (player.ts : hideVideo).
    · Rien n'est demandé à YouTube tant que la personne n'a pas choisi « En entier » (script chargé à la première vidéo seulement).
+   · Le lecteur est réduit à la taille minimale permise (200 × 200), à la place de la pochette ; nos boutons et notre barre de temps le commandent.
    · Les pubs sont celles de YouTube : on ne les cache pas et on ne les saute pas.
    · iPhone : la toute première lecture peut demander un appui DANS la vidéo.
    ===================================================================== */
@@ -43,7 +44,7 @@ export function createYoutubeEngine(): Engine {
   };
   const player = () => making || (making = loadApi().then(YT => new Promise<YTPlayer>((ok, ko) => {
     const slot = videoBox().firstElementChild as HTMLElement, t = setTimeout(() => ko(new Error("youtube")), API_MS);
-    const x: YTPlayer = new YT.Player(slot, {width: "100%", height: "100%", playerVars: {playsinline: 1, rel: 0, origin: location.origin},
+    const x: YTPlayer = new YT.Player(slot, {width: "100%", height: "100%", playerVars: {playsinline: 1, controls: 0, fs: 0, iv_load_policy: 3, rel: 0, origin: location.origin},
       events: {onReady: () => { clearTimeout(t); p = x; ok(x); }, onStateChange: (e: {data: number}) => changed(e.data), onError: () => { if (want && onId === want.id) ev?.error(); }}});
   })).catch(e => { making = null; throw e; }));
   /** met le lecteur d'accord avec ce qui est voulu */
@@ -61,7 +62,7 @@ export function createYoutubeEngine(): Engine {
     play() { go = true; if (p && onId) sync(); },
     retry() { go = true; sync(); },
     pause() { go = false; if (p && onId && state !== 0 && state !== 5) p.pauseVideo(); }   /* même si YouTube la dit déjà en pause : une lecture demandée juste avant peut encore partir */,
-    seek(t) { if (p && ran) p.seekTo(Math.max(0, t), true); else if (want) { want.at = Math.max(0, t); } },
+    seek(t) { if (p && ran) p.seekTo(Math.max(0, t), true); else if (want) { want.at = Math.max(0, t); onId = ""; if (p) sync(); } },
     get t() { return p && ran ? p.getCurrentTime() || 0 : want ? want.at : 0; },
     get d() { const x = p && ran ? p.getDuration() : 0; return x > 0 ? x : want ? want.ms / 1000 : 0; },
     isLoaded(tr) { return !!tr && !!want && want.id === tr.yt; },

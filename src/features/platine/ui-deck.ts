@@ -172,6 +172,18 @@ export function listenWays(root: HTMLElement, done?: () => void) {
   }); }; draw(); root.appendChild(box);
 }
 
+/** barre de temps : appuyer ou glisser pour se placer dans le morceau ; le son saute au lâcher */
+let dragging = false;
+function scrub(tr: HTMLElement) {
+  tr.tabIndex = 0; tr.setAttribute("role", "slider"); tr.setAttribute("aria-label", T("Position dans le morceau")); tr.setAttribute("aria-valuemin", "0"); tr.setAttribute("aria-valuemax", "100");
+  let f = 0; const at = (e: PointerEvent) => { const r = tr.getBoundingClientRect(); f = Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1))); if (R.bar) R.bar.style.width = (f * 100).toFixed(2) + "%"; if (R.t1) R.t1.textContent = fmtTime(f * (time().d || 30)); };
+  const end = (go: boolean) => { if (!dragging) return; dragging = false; tr.classList.remove("drag"); if (go) seekFrac(f); else updTime(); };
+  tr.addEventListener("pointerdown", e => { if (e.button) return; dragging = true; tr.classList.add("drag"); try { tr.setPointerCapture(e.pointerId); } catch (x) { /* */ } at(e); });
+  tr.addEventListener("pointermove", e => { if (dragging) at(e); });
+  tr.addEventListener("pointerup", e => { if (dragging) { at(e); end(true); } }); tr.addEventListener("pointercancel", () => end(false));
+  tr.addEventListener("keydown", e => { const k = e.key === "ArrowRight" ? 5 : e.key === "ArrowLeft" ? -5 : 0; if (!k) return; e.preventDefault(); e.stopPropagation(); const {t, d} = time(); seekFrac(Math.max(0, t + k) / (d || 30)); });
+}
+
 let lastId: string | null | undefined = null;
 function render() {
   if (!V) return; closeListen(); const vb = videoBox(); [...V.childNodes].forEach(x => { if (x !== vb) x.remove(); }); R = {}; showVideo();
@@ -188,9 +200,9 @@ function render() {
   }
   const sc = al.sc ? SC.get(al.sc) : null;
   V.style.setProperty("--a", (sc && sc.acc) || "var(--cop)");
-  R.head = header(T("Face {0}", {0: sideL(P)})); V.insertBefore(R.head, V.contains(vb) ? vb : null);
+  R.head = header(T("Face {0}", {0: sideL(P)})); V.insertBefore(R.head, vb);
   const plate = el("div", "dk-stage"); R.deck = turntable(al, lookFor(SET), {model: ttModel(SET), onStartStop: startStop, onPower: power, onCue: cueLever, onSkate: setSkate, onPrev: () => prev(), onNext: () => next(), onFace: otherSide, onCrackle: () => R.crk?.click()}); plate.appendChild(R.deck);
-  V.appendChild(plate);
+  V.insertBefore(plate, vb);
 
   /* pochette + titre */
   const now = el("div", "dk-now");
@@ -203,7 +215,7 @@ function render() {
 
   /* progression + commandes */
   const prog = el("div", "dk-prog"), tr = el("div", "tr"); R.bar = el("i"); tr.appendChild(R.bar);
-  tr.addEventListener("click", e => { const r = tr.getBoundingClientRect(); seekFrac(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))); });
+  scrub(tr);
   const tm = el("div", "tm"); R.t1 = el("span", "", "0:00"); R.t2 = el("span", "", "0:30"); R.tt = el("span", "tt", ""); tm.append(R.t1, R.tt, R.t2); prog.append(tr, tm); V.appendChild(prog);
   /* une seule ligne, sous le pouce : ❤ coup de cœur · ⏮ · ⏯ · ⏭ · 🔖 mettre de côté */
   const ctl = el("div", "dk-ctl"); R.pp = svgBtn("pp", ICON.play, T("Lecture / pause"), () => toggle());
@@ -350,8 +362,8 @@ function updState() {
 }
 function updTime() {
   updSleep();
-  if (!R.bar || !R.t1 || !R.t2) return; const {t, d} = time(); const f = Math.max(0, Math.min(1, d ? t / d : 0));
-  R.bar.style.width = (f * 100).toFixed(2) + "%"; R.t1.textContent = fmtTime(t); R.t2.textContent = fmtTime(d || 30);
+  if (!R.bar || !R.t1 || !R.t2 || dragging) return; const {t, d} = time(); const f = Math.max(0, Math.min(1, d ? t / d : 0));
+  R.bar.style.width = (f * 100).toFixed(2) + "%"; R.t1.textContent = fmtTime(t); R.t2.textContent = fmtTime(d || 30); R.bar.parentElement!.setAttribute("aria-valuenow", String(Math.round(f * 100))); R.bar.parentElement!.setAttribute("aria-valuetext", fmtTime(t));
   if (!P.sides[P.side] || !R.deck) return;
   const down = P.state === "playing" || P.state === "paused" || P.state === "starting";
   /* posé sur le bras seul : sur la platine entière, ses 200 éléments étaient recalculés 4 fois par seconde (micro-saccades) */

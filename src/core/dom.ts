@@ -81,7 +81,7 @@ export function phono(cls?: string) {
 
 /* ---------- toast ---------- */
 let tt: ReturnType<typeof setTimeout> | undefined;
-export function toast(msg: string) { const e = document.getElementById("toast"); if (!e) return; e.textContent = msg; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2800); }
+export function toast(msg: string) { const e = document.getElementById("toast"); if (!e) return; e.textContent = msg; const v = document.querySelector("#v-deck.on.hasvideo .dk-video"); e.classList.toggle("low", !!v && v.getBoundingClientRect().top < 130);   /* jamais sur la vidéo */ e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2800); }
 
 /* ---------- pochettes ---------- */
 const PAIRS = [["#c8553d", "#f2b36b"], ["#2f6f73", "#9fd6c4"], ["#6a4c93", "#f28fad"], ["#1d3557", "#a8c7e7"], ["#b8860b", "#f6e27a"], ["#3b6e3b", "#d4e79e"], ["#0f4c5c", "#e36414"], ["#9a031e", "#fb8b24"], ["#5f0f40", "#e9b44c"], ["#264653", "#e9c46a"]];

@@ -163,10 +163,13 @@
 .srclink{position:relative}.srclink::after{content:"";position:absolute;inset:-12px -8px -6px}
 .srclink{font-size:var(--fs-sm);font-weight:650;color:var(--cop2);text-decoration:none}
 .dk-ctx{margin:10px 20px 0;font:500 var(--fs-meta) var(--mono);color:var(--cop2);min-height:14px;letter-spacing:.08em;text-transform:uppercase}
-.dk-prog{margin:12px 20px 0}
-.dk-prog .tr{position:relative;height:18px;cursor:pointer}
-.dk-prog .tr::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;border-radius:0;background:var(--line)}
-.dk-prog .tr i{position:absolute;left:0;top:8px;height:2px;width:0;border-radius:0;background:var(--cop)}
+.dk-prog{margin:3px 20px 0}
+.dk-prog .tr{position:relative;height:40px;cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.dk-prog .tr::before{content:"";position:absolute;left:0;right:0;top:18px;height:4px;border-radius:0;background:var(--line)}
+.dk-prog .tr i{position:absolute;left:0;top:18px;height:4px;width:0;border-radius:0;background:var(--cop)}
+/* la poignée à attraper */
+.dk-prog .tr i::after{content:"";position:absolute;right:-8px;top:-6px;width:16px;height:16px;background:var(--cop)}
+.dk-prog .tr.drag i::after{transform:scale(1.35)}
 .dk-prog .tm{display:flex;justify-content:space-between;gap:10px;font:500 var(--fs-xs) var(--mono);color:var(--mut)}
 .dk-prog .tt{flex:1;text-align:center;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dk-ctl{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4.2vw,22px);margin-top:8px}
@@ -336,12 +339,19 @@ html[data-text="xl"] .dk-radio .tog{flex:1 1 100%}
   #v-deck:has(.dk-now)>.dk-now{margin-top:16px}
   #v-deck:has(.dk-now)>.dk-video{margin-top:16px}
 }
-/* ---------- écoute en entier : la vidéo YouTube, toujours visible (elle reste en haut quand on fait défiler), jamais rien par-dessus ---------- */
-.dk-video{position:sticky;top:var(--st);z-index:6;box-shadow:0 calc(-1 * var(--st)) 0 #09090B;width:100%;aspect-ratio:16/9;min-height:200px;margin:0 0 6px;background:#000}
+/* ---------- écoute en entier : la vidéo YouTube, à la plus petite taille permise (200 × 200), sans rien par-dessus ---------- */
+.dk-video{float:left;width:200px;height:200px;margin:22px 14px 0 20px;background:#000}
 .dk-video[hidden]{display:none}
 .dk-video>*{display:block;width:100%;height:100%;border:0}
-/* messages : jamais sur la vidéo, donc en bas de l’écran */
-body:has(#v-deck.on.hasvideo) #toast{top:auto;bottom:calc(var(--sb) + 76px)}
+/* elle prend la place de la pochette, à côté du titre ; la pochette (notes du disque) devient petite */
+#v-deck.hasvideo .dk-now{flex-direction:column;align-items:flex-start;gap:12px;min-height:200px;margin-left:0}
+#v-deck.hasvideo .dk-now~*{clear:left}
+#v-deck.hasvideo .dk-meta{flex:none;width:100%}
+#v-deck.hasvideo .dk-meta h2{font-size:var(--fs-lg);line-height:1.15;overflow-wrap:anywhere}
+#v-deck.hasvideo .dk-meta p{white-space:normal}
+#v-deck.hasvideo .lbtn{display:none}
+#v-deck.hasvideo .dk-sleeve,#v-deck.hasvideo .dk-sleeve .cov{width:52px}
+@media (min-width:1000px){#v-deck.hasvideo>.dk-video{grid-row:2;justify-self:start;margin-left:20px}#v-deck.hasvideo>.dk-now{grid-row:2;margin-left:234px}}
 .dk-listen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 20px 0}
 .dk-way,.lw-b{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:56px;padding:10px 14px;background:var(--card2);color:var(--ink);text-align:left}
 .dk-way b,.lw-b b{font-size:var(--fs-md);font-weight:700}

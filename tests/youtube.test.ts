@@ -1,7 +1,7 @@
 /* Écoute en entier avec YouTube : le bon moteur pour chaque morceau, le repli sur l'extrait, la liste des vidéos */
 import {describe, it, expect, vi, beforeEach} from "vitest";
 import {createDualEngine} from "../src/features/platine/youtube";
-import {FULL_ALBUMS, hasFull, videoOf} from "../src/data/youtube";
+import {FULL_ALBUMS, fullOn, hasFull, videoOf} from "../src/data/youtube";
 import type {Engine, EngineEvents} from "../src/features/platine/engine";
 import type {Track} from "../src/core/types";
 
@@ -43,10 +43,15 @@ describe("deux moteurs", () => {
 });
 
 describe("liste des albums entiers", () => {
+  it("seulement dans la version d'essai, pas sur le site principal", () => {
+    expect(fullOn({hostname: "tuneaway.github.io", pathname: "/next/"})).toBe(true); expect(fullOn({hostname: "tuneaway.github.io", pathname: "/"})).toBe(false); expect(fullOn(null)).toBe(false);
+  });
   it("numéros de vidéo bien formés, sans doublon", () => { for (const x of FULL_ALBUMS) { const v = Object.values(x.v); expect(new Set(v).size).toBe(v.length); v.forEach(id => expect(id).toMatch(/^[\w-]{11}$/)); } });
   it("retrouve les 8 morceaux avec les titres d'Apple", () => {
+    vi.stubGlobal("location", {hostname: "tuneaway.github.io", pathname: "/next/"});
     const al = {a: "Stan Getz & João Gilberto", t: "Getz/Gilberto"}; expect(hasFull(al)).toBe(true);
     for (const t of ["The Girl from Ipanema", "Doralice", "Para Machuchar Meu Coração", "Desafinado", "Corcovado (Quiet Nights of Quiet Stars)", "Só Danço Samba (feat. Antônio Carlos Jobim)", "O Grande Amor (feat. Antônio Carlos Jobim)", "Vivo Sónhando"]) expect(videoOf(al, t), t).toMatch(/^[\w-]{11}$/);
     expect(videoOf(al, "Wave")).toBeNull(); expect(hasFull({a: "Stan Getz", t: "Focus"})).toBe(false);
+    vi.stubGlobal("location", {hostname: "tuneaway.github.io", pathname: "/"}); expect(hasFull(al)).toBe(false); expect(videoOf(al, "Doralice")).toBeNull(); vi.unstubAllGlobals();
   });
 });

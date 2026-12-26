@@ -169,8 +169,8 @@ export function drop(auto?: boolean) {
   if (P.i < 0) { const s = P.sides.findIndex((_x, k) => firstPlayable(k) >= 0); if (s < 0) return; P.side = s; P.i = firstPlayable(s); }
   if (auto) { startTrack(P.i, P.pendingSeek); return; }
   clearTimeout(startT); setState("starting", "");
-  const i = P.i, at = P.pendingSeek, al = P.al;
-  startT = setTimeout(() => { if (P.al === al && P.state === "starting") startTrack(i, at); }, ARM_DROP_MS);
+  const i = P.i, al = P.al; engine.cue?.(P.tracks[i], fit(P.tracks[i], P.pendingSeek || 0));   // la vidéo se prépare pendant que le bras se pose
+  startT = setTimeout(() => { if (P.al === al && P.state === "starting") startTrack(i, P.pendingSeek); }, ARM_DROP_MS);
 }
 function startTrack(i: number, at: number | null) {
   const tr = P.tracks[i]; if (!tr) return;
@@ -190,7 +190,7 @@ export const VIDEO_HINT_MS = 5000;
 let waiting = false, hintT: ReturnType<typeof setTimeout> | undefined;
 function awaitVideo() {
   waiting = true; clearTimeout(hintT); const tr = current();
-  setState("starting", T("La vidéo se charge…")); void engine.play();
+  setState("starting", ""); void engine.play();
   hintT = setTimeout(() => { if (waiting && current() === tr && P.state === "starting") setState("starting", T("Rien ne part ? Touche ▶ dans la vidéo.")); }, VIDEO_HINT_MS);
 }
 /** la vidéo joue vraiment : lancée par nos boutons, ou par un appui dans la vidéo */
@@ -301,10 +301,18 @@ function turnTo(s: number) {
   }, armOver ? ARM_OUT_MS : 0);
 }
 export function goSide(s: number) { if (s === P.side && (P.state === "playing" || P.state === "flip")) return; if (firstPlayable(s) < 0) return; unlock(); turnTo(s); }
-export function seekFrac(f: number) { engine.seek(f * engine.d); }
+/** se placer dans le morceau (0 = début, 1 = fin) : tout de suite s'il est chargé, sinon il partira de là */
+export function seekFrac(f: number) {
+  if (!P.al || !P.tracks.length || P.state === "loading" || P.state === "flip") return;
+  if (P.i < 0) { P.i = firstPlayable(P.side); if (P.i < 0) return; emit("track", current()); }
+  const d = engine.d || 30, t = Math.max(0, Math.min(f * d, d - .5));
+  if ((P.state === "playing" || P.state === "paused") && engine.isLoaded(current()) && !needsReload && P.pendingSeek == null) { confirmSeek = null; engine.seek(t); }
+  else { P.pendingSeek = t; if (P.state === "end") { needsReload = true; setState("paused", ""); } }
+  save(); emit("time", {...time(), t});
+}
 export function skip(sec: number) { engine.seek(engine.t + sec); }
 /** position affichée : tant que la piste n'est pas rechargée (app rouverte, en pause), c'est la position mémorisée */
-export const time = () => (P.pendingSeek != null && !engine.isLoaded(current())) ? {t: P.pendingSeek, d: engine.d} : {t: engine.t, d: engine.d};
+export const time = () => (P.pendingSeek != null && (!engine.isLoaded(current()) || P.state !== "playing")) ? {t: P.pendingSeek, d: engine.d} : {t: engine.t, d: engine.d};
 
 /* ---------- événements du moteur ---------- */
 /** pistes muettes d'affilée : à la deuxième, c'est le réseau, pas le disque (sinon il défilait jusqu'au bout, sans un son) */
