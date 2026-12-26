@@ -120,7 +120,7 @@ async function sitelinks(qid: string, langs: string[]): Promise<Record<string, s
 }
 /** coupe un texte à la fin d'une phrase, sans dépasser `max` caractères (à 60 près) */
 export function trimText(ex: unknown, max: number) {
-  const sents = String(ex || "").replace(/\s+/g, " ").match(/[^.!?。！？]+(?:[.!?]+(?=\s|$)|[。！？]+|$)/g) || []; let out = "";
+  const sents = String(ex || "").replace(/\s+/g, " ").match(/(?:[^.!?。！？]|[.!?]+(?![.!?\s]|$))+(?:[.!?]+(?=\s|$)|[。！？]+|$)/g) || []; let out = "";
   for (const t0 of sents) { const t = t0.trim(); if (!t) continue; if (out && out.length + t.length > max) break; out += (out && !/[。！？]$/.test(out) ? " " : "") + t; }
   return out.length > max + 60 ? out.slice(0, max).replace(/\s+\S*$/, "") + "…" : out;
 }

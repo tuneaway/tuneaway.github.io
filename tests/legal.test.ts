@@ -18,7 +18,7 @@ describe("pages légales", () => {
     lg.drawLegal((title, _sub, control) => { rows.push(title); box.appendChild(control); });
     expect(rows).toEqual(["Mentions légales", "Confidentialité", "Conditions d'utilisation"]);
     (box.querySelectorAll("button")[1] as HTMLButtonElement).click();
-    expect(txt(sheet())).toContain("Pas de publicité, pas de pistage");
+    expect(txt(sheet())).toContain("Tuneaway n'affiche pas de publicité");
     expect(sheet().querySelector(".seg .on")?.textContent).toBe("Confidentialité");
   });
 

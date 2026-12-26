@@ -3,7 +3,7 @@ import type {Album} from "../src/core/types";
 
 /* --- catalogue factice : chaque disque de la Sélection est « trouvé », aucun appel réseau --- */
 const mockState = vi.hoisted(() => ({disco: false}));
-vi.mock("../src/services/data", () => ({
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
   resolveItem: async (it: {a: string; t: string; y: number}) => ({id: "x" + it.a + it.t, t: it.t, a: it.a, year: it.y, src: "apple"}),
   resolvedSync: () => false,
   /* discographie factice pour un artiste City Pop de la liste : une époque City Pop, une époque tardive, une date inconnue */
@@ -12,12 +12,12 @@ vi.mock("../src/services/data", () => ({
        {id: "t3", t: "Sonorite", a: "Tatsuro Yamashita", year: 2005}, {id: "t4", t: "Sans date", a: "Tatsuro Yamashita", year: null}]
     : mockState.disco && a.n === "Kenji Ozawa" ? [{id: "k1", t: "Eclectic", a: "Kenji Ozawa", year: 1996}]
     : a.n === "Orhan Gencebay" ? [{id: "o1", t: "Batsın Bu Dünya", a: "Orhan Gencebay", year: 1975}, {id: "o2", t: "Plus tard", a: "Orhan Gencebay", year: 2012}] : [],
-  dzRelated: async () => [],
+
   srcOf: () => "apple",
   itunesDown: () => false
 }));
 
-vi.mock("../src/data/mondial-artistes", () => ({WORLD_ARTISTS: new Map([["arabesk", [{n: "Orhan Gencebay", dz: 101, am: null, dec: [1970, 1980]}]]])}));
+vi.mock("../src/data/mondial-artistes", () => ({WORLD_ARTISTS: new Map([["arabesk", [{n: "Orhan Gencebay", dz: 101, am: 101, dec: [1970, 1980]}]]])}));
 
 /* discover.js et curation.js sont encore en JavaScript (migration écran par écran) : on décrit ici ce qu'on en utilise */
 type Stream = {next: (n?: number) => Promise<Album[]>; done: boolean};

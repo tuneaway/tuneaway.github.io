@@ -5,7 +5,8 @@
 import {appleAff} from "../money/money";
 import {el, link, cover, openSheet} from "../../core/dom";
 import {credits, historyText} from "../../services/liner";
-import {sourceLabel} from "./player";
+import {current, P} from "./player";
+import {appleUrl} from "../../services/data";
 import {SC} from "../discovery/curation";
 import type {Album} from "../../core/types";
 import {t as T, langNote} from "../../i18n/i18n";
@@ -37,7 +38,7 @@ export function linerSheet(al: Album) {
     else cp.textContent = T("Pas de crédits détaillés pour ce pressage dans MusicBrainz.");
     sl.appendChild(link("chip", T("Crédits : MusicBrainz · CC0"), c.url || ("https://musicbrainz.org/release-group/" + c.mb.rg)));
   }).catch(() => { cp.textContent = T("MusicBrainz ne répond pas pour l'instant. Réessaie dans un moment."); });
-  if (al.url) sl.appendChild(link("chip", (sourceLabel(al) === "Deezer" ? "Deezer" : "Apple Music") + " ↗", appleAff(al.url)));
+  sl.appendChild(link("chip", "Apple Music ↗", appleAff(appleUrl(al, P.al === al ? current() : null))));
   openSheet(root, {tall: true, closeButton: true});
   return root;
 }

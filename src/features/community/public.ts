@@ -162,11 +162,18 @@ export async function setMyPhoto(jpeg: string | null): Promise<PubProfile> {
     const blob = dataBlob(jpeg);
     if (blob.size > 300 * 1024) throw new PubError(T("Photo trop lourde (300 Ko au plus)."), "big");
     await call(path, {method: "POST", auth: true, raw: blob, headers: {"Content-Type": "image/jpeg", "x-upsert": "true", "cache-control": "3600"}});
-    const v = ((knownProfile() || {photo_v: 0}).photo_v || 0) + 1;
+    /* l'heure comme numéro de version : toujours nouveau, même après avoir retiré puis remis une photo (sinon l'ancienne image, gardée une heure par le téléphone, restait affichée) */
+    const v = Math.max(Math.floor(Date.now() / 1000), ((knownProfile() || {photo_v: 0}).photo_v || 0) + 1);
     return saveMyProfile({photo_v: v});
   }
   try { await call(path, {method: "DELETE", auth: true}); } catch (e) { /* déjà absente */ }
   return saveMyProfile({photo_v: null});
+}
+
+/** photo changée dans « Modifier mon profil » : la même dans la Communauté, seulement si j'y ai déjà un profil public */
+export async function syncPhoto(jpeg: string | null): Promise<boolean> {
+  if (!myId() || !(await myProfile(true))) return false;
+  await setMyPhoto(jpeg); return true;
 }
 
 /* ---------- publier mes avis ---------- */

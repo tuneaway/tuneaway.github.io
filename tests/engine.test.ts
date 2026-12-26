@@ -16,7 +16,7 @@ class FakeAudio extends EventTarget {
 }
 
 const TRACKS: Track[] = Array.from({length: 6}, (_, i) => ({i, n: i + 1, disc: 1, t: "Piste " + (i + 1), ms: 240000, src: "https://audio.test/" + i + ".m4a", id: "t" + i}));
-vi.mock("../src/services/data", () => ({
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
   albumTracks: async () => TRACKS.map(t => ({...t})), refreshTrack: async () => null, forgetTracks: () => {}, srcOf: () => "apple"
 }));
 const AL: Album = {id: "1", t: "For You", a: "Tatsuro Yamashita"};

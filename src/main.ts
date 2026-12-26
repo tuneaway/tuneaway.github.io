@@ -1,7 +1,7 @@
 /* =====================================================================
    Tuneaway · point d'entrée.
    Écrans : Atlas · Bac · Platine · Shop · Collection
-   Sources : Apple (extraits 30 s) · secours Deezer · MusicBrainz · Wikipédia · Discogs · NASA
+   Sources : Apple (extraits 30 s) · YouTube (morceaux entiers, au choix) · MusicBrainz · Wikipédia · Discogs · NASA
    ===================================================================== */
 import {MOVING} from "./app/move-in";   // EN PREMIER : arrivée depuis l'ancienne adresse (données du téléphone), avant toute lecture
 import "./design/tokens.css";

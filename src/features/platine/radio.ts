@@ -1,6 +1,6 @@
 /* =====================================================================
    MODE DÉCOUVERTE (dans le code : « radio », son premier nom) : un morceau par ARTISTE, puis un autre artiste, sans fin.
-   Pour découvrir vite : le morceau plaît → « Plus de … » (ses albums) ou « Tout l'album ». Morceau le plus écouté quand Deezer le dit, sinon au hasard.
+   Pour découvrir vite : le morceau plaît → « Plus de … » (ses albums) ou « Tout l'album ». Un des premiers morceaux du disque, au hasard.
    Un genre → uniquement ce genre (flux strict du Bac) ; « monde » → les dix scènes mélangées.
    L'état tient dans le contexte d'écoute (kind « radio ») : il survit donc à la fermeture de l'app.
    MINUTEUR : à l'heure dite, la musique s'arrête à la fin du morceau en cours (jamais en plein milieu).
@@ -10,7 +10,7 @@ import {makeStream, makeMixStream, knownArtist, sceneById, type Stream} from "..
 import {el, btn, openSheet, closeSheet, toast} from "../../core/dom";
 import {akey} from "../../core/store";
 import {ukey} from "../../core/util";
-import {albumTracks, deezerFirst} from "../../services/data";
+import {albumTracks} from "../../services/data";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl} from "../../i18n/i18n";
@@ -49,7 +49,7 @@ async function refill() {
   busy = true; const k = keyOf(s); let ok = true;
   try {
     while (P.queue.length < AHEAD) {
-      const got = await deezerFirst(() => pull(s, P.queue.length ? 2 : 1)) as Album[], now = stationOf(); if (!now || keyOf(now) !== k) break;
+      const got = await pull(s, 1), now = stationOf(); if (!now || keyOf(now) !== k) break;
       if (!got.length) { ok = false; break; }
       enqueue(got); if (P.queue[0]) void albumTracks(P.queue[0]).catch(() => {}); if (P.state === "end") skipDisc();          // la musique attendait la suite
     }
@@ -62,7 +62,7 @@ export async function startRadio(s: Station, keep?: Album | null) {
   const name = s.sc === WORLD_FM ? null : sceneById(s.sc)?.nom || "", ctx = {kind: "radio", st: s, ...(name === null ? lbl(tk("Découverte · Monde entier")) : lbl(tk("Découverte · {0}"), {0: name}))};
   if (keep && P.al === keep) { P.ctx = ctx; enqueue([], true); toast(T("Un nouvel artiste arrive après ce morceau")); void refill(); return; }
   toast(T("Je cherche un premier artiste…"));
-  const first = (await deezerFirst(() => pull(s, 1)) as Album[])[0]; if (!first) { toast(T("Rien à passer pour l'instant (réseau ?). Réessaie dans un moment.")); return; }
+  const first = (await pull(s, 1))[0]; if (!first) { toast(T("Rien à passer pour l'instant (réseau ?). Réessaie dans un moment.")); return; }
   NAV.play(first, {autoplay: true, queue: [], ctx}); void refill();
 }
 export function stopRadio() { if (!isRadio()) return; P.ctx = null; enqueue([], true); toast(T("Découverte arrêtée : le disque continue normalement")); }

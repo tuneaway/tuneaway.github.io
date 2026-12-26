@@ -11,11 +11,11 @@
    ===================================================================== */
 import "./shop.css";
 import {el, btn, svgBtn, link, ICON, cover, toast, eur, sec, openSheet, closeSheet, infoNote, emptyState} from "../../core/dom";
-import {searchAlbumsAny, resolveItem, dzFind, deezerFirst, appleCover, appleArtistCover, bareTitle} from "../../services/data";
+import {searchAlbumsAny, resolveItem, findAny, appleCover, appleArtistCover, bareTitle} from "../../services/data";
 import {amazonTag, amazonUrl, shopAff} from "../money/money";
 import {mbAlbum} from "../../services/liner";
 import {versions, price, priceCached, release, classify, byBarcode, searchEditions, otherFormats, pressedCached, sellUrl, CAT, SHOPS, SHOP_KIND, SHOP_SUB, type ClassedEdition, type Cat, type ShopKind, type Price, type BarcodeHit} from "../../services/discogs";
-import {eanOk, digits, startCamera, type CameraScan, type CamError} from "./scanner";
+import {eanOk, digits, startCamera, type CameraScan, type CamError, releaseCamera} from "./scanner";
 import {isOwned, toggleOwned, isWanted, toggleWanted, wanted, owned, setTarget, onChange, akey, SET, saveSet, side, hearts, viewed, markViewed, recent,
   ownedEntry, wantedEntry, editionOf, setOwnedEdition, setWantedEdition, patchWanted, setCover, crateLink, type VinylEdition, type Wanted} from "../../core/store";
 import {checkAlerts, unseenAlerts, markAlertsSeen} from "./alerts";
@@ -31,7 +31,7 @@ import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, fmtNum} from "../../i18n/i18n";
 import {dgsLink, dgsAdd} from "../../services/discogs-user";
 import {importSheet} from "./ui-import";
-import {namedArtists, type DzFound} from "../artist/find";
+import {namedArtists, type WebFound} from "../artist/find";
 
 const MOCK = typeof location !== "undefined" && new URLSearchParams(location.search).has("mock");
 const searchAny = searchAlbumsAny as unknown as (q: string) => Promise<Album[]>;
@@ -104,7 +104,7 @@ function renderShop() {
   const body = el("div", "shbody"); view.appendChild(body);
   const counts: Record<string, number> = {wish: wanted().length, coll: owned().length};
   const draw = () => {
-    bar.textContent = ""; const cur = tabNow();
+    bar.textContent = ""; const cur = tabNow(); if (cur !== "scan") releaseCamera();
     TABS.forEach(([id, name]) => {
       const b = btn("shtab" + (id === cur ? " on" : ""), null, () => { SET.shopTab = id; saveSet(); draw(); });
       b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(id === cur));
@@ -118,8 +118,8 @@ function renderShop() {
   draw();
 }
 /** dernière recherche : gardée quand on ouvre un disque ou un autre onglet (avant, il fallait tout retaper) */
-let LAST: {q: string; list: Album[] | null; top: number; web?: DzFound | null} = {q: "", list: null, top: 0};
-const findAll = (q: string) => (dzFind as unknown as (q: string) => Promise<DzFound>)(q);
+let LAST: {q: string; list: Album[] | null; top: number; web?: WebFound | null} = {q: "", list: null, top: 0};
+const findAll = (q: string) => (findAny as unknown as (q: string) => Promise<WebFound>)(q);
 function drawCompare(body: HTMLElement) {
   body.appendChild(infoNote(T("Prix Discogs en direct : le plus bas, hors frais de port."), T("Prix Discogs en direct (plus bas prix, en euros, hors frais de port). Les autres enseignes ne publient pas leurs prix : Tuneaway ouvre leur recherche.")));
   const s = el("label", "search"); s.innerHTML = ICON.search;
@@ -129,11 +129,11 @@ function drawCompare(body: HTMLElement) {
   const res = el("div", "shopres"); body.appendChild(res);
   /* comme dans la recherche de l'Atlas : les artistes, les albums, puis les titres (toucher un titre = le vinyle de son album) */
   const keepTop = () => { LAST.top = V ? V.scrollTop : 0; };
-  const show = (list: Album[] | null, web: DzFound | null) => {
+  const show = (list: Album[] | null, web: WebFound | null) => {
     res.textContent = ""; const arts = web ? namedArtists(web.artists, LAST.q).slice(0, 4) : [], songs = web ? web.tracks : [];
     if (!arts.length && !songs.length && !(list && list.length)) { res.appendChild(el("p", "muted", list ? T("Rien trouvé.") : T("Recherche…"))); return; }
     if (arts.length) res.appendChild(sec("", T("Artistes")));
-    arts.forEach(a => { const r = btn("lrow art", null, () => NAV.artist(a.n, {dz: a.dz, shop: true})); if (a.pic) { const im = el("img", "art-pic") as HTMLImageElement; im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.src = a.pic; r.appendChild(im); } else r.appendChild(cover({t: a.n, a: a.n} as Album)); r.appendChild(row2(a.n, a.fans ? tn(a.fans, "{n} fan", "{n} fans") : T("Artiste"))); res.appendChild(r); });
+    arts.forEach(a => { const r = btn("lrow art", null, () => NAV.artist(a.n, {am: a.am, shop: true})); if (a.pic) { const im = el("img", "art-pic") as HTMLImageElement; im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.src = a.pic; r.appendChild(im); } else r.appendChild(cover({t: a.n, a: a.n} as Album)); r.appendChild(row2(a.n, T("Artiste"))); res.appendChild(r); });
     if (list && list.length) { res.appendChild(sec("", T("Albums"))); list.slice(0, 12).forEach(al => { const r = btn("lrow", null, () => { keepTop(); showShop(al); }); r.append(cover(al), row2(al.t, al.a + (al.year ? " · " + al.year : ""))); res.appendChild(playRow(r, al)); }); }
     else if (!list) res.appendChild(el("p", "muted", T("Recherche…")));
     if (songs.length) { res.appendChild(sec("", T("Titres"))); songs.forEach(x => { const r = btn("lrow", null, () => { keepTop(); showShop(x.al); }); r.append(cover(x.al), row2(x.t, x.a + " · " + x.al.t)); res.appendChild(r); }); }
@@ -144,9 +144,9 @@ function drawCompare(body: HTMLElement) {
     tm = setTimeout(async () => {
       const q = inp.value.trim(), my = ++tok; res.textContent = ""; LAST = {q, list: null, top: 0}; if (q.length < 2) return;
       res.appendChild(el("p", "muted", T("Recherche…")));
-      let web: DzFound | null = null, list: Album[] | null = null;
+      let web: WebFound | null = null, list: Album[] | null = null;
       const w = findAll(q).then(d => { web = d; if (my !== tok) return; if (LAST.q === q) LAST.web = d; if (d.artists.length || d.tracks.length) show(list, d); }, () => {});
-      try { list = await searchAny(q); } catch (e) { await w; if (my !== tok) return; list = web ? (web as DzFound).albums : null; if (!list) { res.replaceChildren(el("p", "muted", T("Recherche impossible pour l'instant (réseau ?)."))); return; } }
+      try { list = await searchAny(q); } catch (e) { await w; if (my !== tok) return; list = web ? (web as WebFound).albums : null; if (!list) { res.replaceChildren(el("p", "muted", T("Recherche impossible pour l'instant (réseau ?)."))); return; } }
       if (my !== tok) return; if (LAST.q === q && list.length) LAST.list = list; show(list, web);
     }, SEARCH_DEBOUNCE_MS);
   });
@@ -396,7 +396,7 @@ function shareWishSheet() {
   root.appendChild(el("p", "fine", T("Ni ton historique ni tes prix visés ne sont envoyés : seulement les titres, les artistes et les éditions recherchées.")));
   openSheet(root, {closeButton: true});
 }
-/* ---------- disques sans pochette affichable (scan, Discogs) : celle du même disque chez Deezer ou Apple, trois recherches à la fois ---------- */
+/* ---------- disques sans pochette affichable (scan, Discogs) : celle du même disque chez Apple, trois recherches à la fois ---------- */
 const COVERS = new Map<string, Promise<string | null>>(), lanes: Promise<unknown>[] = [Promise.resolve(), Promise.resolve(), Promise.resolve()]; let lane = 0;
 /** pochette déjà retrouvée sur ce téléphone (gardée 90 jours, copie effaçable) */
 const coverKept = (k: string): string | null => { try { const c = JSON.parse(localStorage.getItem("ph17cov:" + k) || "null"); return c && Date.now() - c.at < 90 * 864e5 && drawable(c.v) ? c.v as string : null; } catch (e) { return null; } };
@@ -405,16 +405,15 @@ export const firstOf = (L: Promise<string | null>[]) => new Promise<string | nul
 export function findCover(al: Pick<Album, "a" | "t">): Promise<string | null> {
   const k = akey(al as Album), had = COVERS.get(k); if (had) return had;
   const n = lane++ % lanes.length, p = lanes[n].then(async () => {
-    /* Deezer d'abord : il répond aussitôt (Apple n'accepte qu'une demande toutes les 3,5 s) */
-    const bare = (z: Pick<Album, "a" | "t">) => akey({a: z.a, t: bareTitle(z.t)} as Album), dz = async (t: string) => {
-      const d = await (dzFind(al.a + " " + t, 12, "album") as unknown as Promise<{albums: Album[]}>).catch(() => ({albums: [] as Album[]})), L = d.albums.filter(z => z.cover);
+    const bare = (z: Pick<Album, "a" | "t">) => akey({a: z.a, t: bareTitle(z.t)} as Album), same = async (t: string) => {
+      const d = await (findAny(al.a + " " + t, 12, "album", "") as unknown as Promise<{albums: Album[]}>).catch(() => ({albums: [] as Album[]})), L = d.albums.filter(z => z.cover);
       return (L.find(z => akey(z) === k) || L.find(z => bare(z) === bare(al)))?.cover || null;
     };
     const keep = coverKept(k); if (keep) return keep;
-    /* pas chez Deezer : Apple et l'archive libre des pochettes (MusicBrainz) sont interrogés EN MÊME TEMPS, le premier qui répond gagne (chacun refuse souvent, au hasard) */
+    /* pas trouvée ainsi : les autres catalogues d'Apple et l'archive libre des pochettes (MusicBrainz) EN MÊME TEMPS, le premier qui répond gagne */
     const caa = () => mbAlbum(al).then(async m => { const c = m && "https://coverartarchive.org/release-group/" + m.rg + "/front-500"; return c && await loadPic(c, 8000) ? c : null; });
-    const u = await dz(al.t) || (bareTitle(al.t) !== al.t ? await dz(bareTitle(al.t)) : null) || await (appleArtistCover(al.a, al.t) as Promise<string | null>).catch(() => null) || await firstOf([appleCover(al.a, al.t) as Promise<string | null>, caa()])
-      || (await (deezerFirst(() => resolveItem({a: al.a, t: al.t} as CurItem)) as Promise<Album | null>).catch(() => null))?.cover;
+    const u = await same(al.t) || (bareTitle(al.t) !== al.t ? await same(bareTitle(al.t)) : null) || await (appleArtistCover(al.a, al.t) as Promise<string | null>).catch(() => null) || await firstOf([appleCover(al.a, al.t) as Promise<string | null>, caa()])
+      || (await (resolveItem({a: al.a, t: al.t} as CurItem) as Promise<Album | null>).catch(() => null))?.cover;
     if (u) try { localStorage.setItem("ph17cov:" + k, JSON.stringify({at: Date.now(), v: u})); } catch (e) { /* mémoire pleine : on cherchera encore */ } else COVERS.delete(k);
     return u || null;
   });
@@ -426,9 +425,9 @@ function myCover(al: Album, share = false) {
   if (!al.cover) seek(); else if (!drawable(al.cover)) { c.querySelector("img")?.addEventListener("error", seek); if (share) void findCover(al); }   // image à partager : cherchée d'avance
   return c;
 }
-/** pochette d'un disque de la wishlist : la sienne, sinon (scan, Discogs) celle du même disque chez Apple ou Deezer */
+/** pochette d'un disque de la wishlist : la sienne, sinon (scan, Discogs) celle du même disque chez Apple */
 async function wishPic(it: Wanted, z?: number) {
-  /* chaque pochette a plusieurs chances : la sienne, la même dans une autre taille, puis celle du même disque retrouvée chez Deezer ou Apple */
+  /* chaque pochette a plusieurs chances : la sienne, la même dans une autre taille, puis celle du même disque retrouvée chez Apple */
   const tryAll = async (u?: string | null) => await loadPic(drawable(u, z), 5000) || await loadPic(drawable(u, 500), 5000) || await loadPic(drawable(u, 300), 5000);
   const im = await tryAll(it.cover); if (im) return im;
   const u = await Promise.race([findCover(it), new Promise<null>(r => setTimeout(() => r(null), 15000))]); return u === it.cover ? null : tryAll(u);
@@ -505,7 +504,7 @@ function collRows(body: HTMLElement, q: string) {
 
 /* ---------- écouter un disque depuis le Shop ---------- */
 const SHOP_CTX = () => ({ctx: {kind: "shop", ...lbl(tk("Shop"))}});
-/** le même disque dans le catalogue d'écoute (Apple / Deezer) ; null = pas trouvé (jamais un autre album du même artiste) */
+/** le même disque dans le catalogue d'écoute (Apple) ; null = pas trouvé (jamais un autre album du même artiste) */
 async function findSound(al: Pick<Album, "a" | "t">): Promise<Album | null> {
   try { const res = await searchAny(al.a + " " + al.t); return res.find(x => akey(x) === akey(al)) || null; } catch (e) { return null; }
 }

@@ -2,7 +2,8 @@
 import {el, btn, svgBtn, link, ICON, cover, openSheet, closeSheet, toast} from "../core/dom";
 import {isSide, toggleSide, crates, newCrate, toggleInCrate, akey, onChange} from "../core/store";
 import {historyText} from "../services/liner";
-import {sourceLabel} from "../features/platine/player";
+import {appleUrl} from "../services/data";
+import {appleAff} from "../features/money/money";
 import * as CUR from "../features/discovery/curation";
 import {NAV, type PlayOpts} from "../app/nav";
 import type {Album} from "../core/types";
@@ -82,6 +83,6 @@ export function albumSheet(al: Album, ctx?: PlayOpts) {
     else p.textContent = sc ? sc.histoire[0] : T("Pas d'article trouvé pour ce disque.");
   }).catch(() => { p.textContent = ""; });
   root.appendChild(reviewsBlock(al));   // avis (les miens et ceux reçus de proches)
-  if (al.url) root.appendChild(link("srcbtn", (sourceLabel(al) === "Deezer" ? T("Ouvrir dans Deezer") : T("Écouter en entier sur Apple Music")) + " ↗", al.url));
+  root.appendChild(link("srcbtn", T("Écouter sur Apple Music") + " ↗", appleAff(appleUrl(al))));
   openSheet(root, {closeButton: true});
 }

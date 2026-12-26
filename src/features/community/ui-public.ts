@@ -8,7 +8,7 @@ import {el, btn, ICON, openSheet, closeSheet, toast, emptyState} from "../../cor
 import {SET, profile, setReviewPub, myReviews, type Review} from "../../core/store";
 import {accountUser} from "../account/account";
 import {t as T, tk, tn} from "../../i18n/i18n";
-import {feed, getProfile, reviewsOf, myProfile, knownProfile, saveMyProfile, setMyPhoto, publish, unpublish, report, block, unblock, myBlocks,
+import {feed, getProfile, reviewsOf, myProfile, knownProfile, saveMyProfile, setMyPhoto, syncPhoto, publish, unpublish, report, block, unblock, myBlocks,
   isAdmin, modQueue, modSetHidden, modDelete, avatarUrl, asReview, pseudoError, myId, itemKey, PAGE, PSEUDO_MAX,
   clearLikes, type PubReview, type PubProfile, type Reason, type ModItem} from "./public";
 import {reviewCard, myBy} from "./ui-community";
@@ -39,6 +39,8 @@ const loginWhy = () => T("Lire la Communauté est ouvert à tous. Pour publier, 
 interface Feed { items: PubReview[]; more: boolean; at: number; uid: string | null; err: string | null; busy: boolean }
 let F: Feed | null = null;
 export const invalidateFeed = () => { F = null; };
+/** photo changée dans la Collection : la Communauté suit (rien n'est publié si je n'y ai pas de profil) */
+export async function pushPhoto(jpeg: string | null) { try { if (await syncPhoto(jpeg)) { invalidateFeed(); redraw(); } } catch (e) { toast(T("Ta photo n'a pas pu changer dans la Communauté. Réessaie dans un moment.")); } }
 let redraw: () => void = () => {};
 
 export function publicFeed(box: HTMLElement, again: () => void) {

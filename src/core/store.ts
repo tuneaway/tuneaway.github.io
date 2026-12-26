@@ -44,15 +44,15 @@ const strip = (t: unknown) => String(t || "").replace(/\s*[([][^)\]]*(remaster|e
 export const akey = (al: Pick<Album, "a" | "t">) => ukey(al.a) + "|" + ukey(strip(al.t));
 
 /** version allégée d'un album pour le stockage */
-export type Slim = Pick<Album, "id" | "t" | "a" | "cover" | "year" | "y0" | "url" | "src" | "genre" | "sc" | "c1" | "c2" | "p">;
+export type Slim = Pick<Album, "id" | "t" | "a" | "cover" | "year" | "y0" | "url" | "src" | "genre" | "sc" | "c1" | "c2" | "p"> & {cc?: string | null};
 export function slim(al: Album): Slim;
 export function slim(al: Album | null | undefined): Slim | null | undefined;
 export function slim(al: Album | null | undefined): Slim | null | undefined {
-  return al && ({id: al.id, t: al.t, a: al.a, cover: al.cover || null, year: al.year || null, y0: al.y0 || null, url: al.url || null, src: al.src || null, genre: al.genre || null, sc: al.sc || null, c1: al.c1, c2: al.c2, p: al.p});
+  return al && ({id: al.id, t: al.t, a: al.a, cover: al.cover || null, year: al.year || null, y0: al.y0 || null, url: al.url || null, src: al.src || null, genre: al.genre || null, sc: al.sc || null, c1: al.c1, c2: al.c2, p: al.p, ...(al.cc ? {cc: al.cc} : {})});
 }
 
 /* ---------- réglages ---------- */
-export interface Settings { crackle: boolean; adv: number; dec: number | null; showSeen: boolean; name: string; [k: string]: unknown }
+export interface Settings { /** morceaux : extrait Apple Music ou vidéo YouTube entière (absent : pas encore choisi) */ listen?: "apple" | "youtube"; crackle: boolean; adv: number; dec: number | null; showSeen: boolean; name: string; [k: string]: unknown }
 export const SET: Settings = Object.assign({crackle: true, adv: .35, dec: null, showSeen: false, name: ""}, ld("set", {}));
 export const saveSet = () => sv("set", SET);
 /** la version d'essai (/next/) est à la même adresse que le site principal, donc partage sa mémoire : son apparence (logo, couleur) est rangée à part,
@@ -373,7 +373,7 @@ export function importData(x: unknown): number {
 
 /* ---------- reprise de lecture ---------- */
 /** t = position (s) ; d = durée de la piste (s), absente dans les reprises écrites par la v18 */
-export interface Resume { al: Slim & {dzId?: unknown; appleId?: unknown; cc?: unknown}; i: number; t: number; d?: number; side: number; ctx: unknown; queue: Slim[]; at?: number }
+export interface Resume { al: Slim & {dzId?: unknown; appleId?: unknown}; i: number; n?: string; t: number; d?: number; side: number; ctx: unknown; queue: Slim[]; at?: number }
 export const RESUME_DAYS = 45;
 export const loadResume = (): Resume | null => { const r = ld<Resume | null>("resume", null); return r && Date.now() - (r.at || 0) < RESUME_DAYS * 864e5 ? r : null; };
 export const saveResume = (r: Resume) => sv("resume", {...r, at: Date.now()});

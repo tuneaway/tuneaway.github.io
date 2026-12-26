@@ -95,5 +95,7 @@ export const PUBLIC: Dict = {
   "C'est fait.": ["Done.", "Hecho.", "Erledigt.", "Fatto.", "完了しました。"],
   "Rétablir": ["Restore", "Restablecer", "Wiederherstellen", "Ripristina", "元に戻す"],
   "Garder et effacer les signalements": ["Keep and clear reports", "Mantener y borrar las denuncias", "Behalten und Meldungen löschen", "Mantieni e cancella le segnalazioni", "残して報告を消去"],
-  "Supprimer cet avis pour de bon ?": ["Delete this review for good?", "¿Borrar esta reseña para siempre?", "Diese Rezension endgültig löschen?", "Eliminare questa recensione definitivamente?", "このレビューを完全に削除しますか？"]
+  "Supprimer cet avis pour de bon ?": ["Delete this review for good?", "¿Borrar esta reseña para siempre?", "Diese Rezension endgültig löschen?", "Eliminare questa recensione definitivamente?", "このレビューを完全に削除しますか？"],
+  /* photo de profil (26/12/2026) */
+  "Ta photo n'a pas pu changer dans la Communauté. Réessaie dans un moment.": ["Your photo couldn't be updated in the Community. Try again in a moment.", "No se pudo cambiar tu foto en la Comunidad. Inténtalo de nuevo en un momento.", "Dein Foto konnte in der Community nicht geändert werden. Versuch es gleich noch einmal.", "Non è stato possibile cambiare la tua foto nella Community. Riprova tra un momento.", "コミュニティの写真を変更できませんでした。少し待ってからもう一度お試しください。"],
 };

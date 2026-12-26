@@ -8,13 +8,13 @@ import {el, btn, svgBtn, link, ICON, phono, cover, openSheet, closeSheet, sheetI
 import * as CUR from "../discovery/curation";
 import {createGlobe, type Globe, type FocusOpts} from "./globe";
 import {pinchGlobeOnly} from "./pinch";
-import {resolveItem, albumTracks, loadArtist, dzFind} from "../../services/data";
+import {resolveItem, albumTracks, loadArtist, findAny} from "../../services/data";
 import {WORLD_ARTISTS} from "../../data/artistes";
 import {WORLD, worldById, FAMILIES, familyOf, worldPhoto, activeIn, type WorldGenre} from "../../data/mondial";
 import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
 import {ukey} from "../../core/util";
 import {VEDETTES, VEDETTE_ERA, SCENE_FAM} from "../../data/vedettes";
-import {nameRank, namedArtists, type DzFound} from "../artist/find";
+import {nameRank, namedArtists, type WebFound} from "../artist/find";
 import {artistPage} from "../artist/ui-artist";
 import {makeStream, farScene, flightRoute, flightLabel, worldScene, inArtistEra, dist, knownArtist} from "../discovery/discover";
 import {WORLD_LINKS} from "../../data/artistes";
@@ -61,7 +61,7 @@ export function searchGenres(q: string, fam: string | null = null, max = Infinit
 }
 
 /* ---------- recherche multi-entités dans le catalogue (pure : testée) : genres, pays, artistes, albums de la Sélection ---------- */
-export interface CatArtist { n: string; dz?: number; at: {kind: "scene" | "world"; id: string; nom: string}[] }
+export interface CatArtist { n: string; dz?: number; am?: number; at: {kind: "scene" | "world"; id: string; nom: string}[] }
 export interface CatAlbum { it: CurItem; scene: string; nom: string }
 export interface CatHits { genres: SearchHit[]; countries: {c: string; name: string; n: number}[]; artists: CatArtist[]; albums: CatAlbum[] }
 let ARTIDX: (CatArtist & {k: string})[] | null = null;
@@ -69,14 +69,14 @@ let ARTIDX: (CatArtist & {k: string})[] | null = null;
 function artistIndex() {
   if (ARTIDX) return ARTIDX;
   const m = new Map<string, CatArtist & {k: string}>();
-  const add = (n: string, at: CatArtist["at"][0], dz?: number) => {
+  const add = (n: string, at: CatArtist["at"][0], dz?: number, am?: number | null) => {
     const k = ukey(n); if (!k) return;
     let a = m.get(k); if (!a) { a = {n, k, at: [], ...(dz ? {dz} : {})}; m.set(k, a); }
-    if (!a.dz && dz) a.dz = dz;
+    if (!a.dz && dz) a.dz = dz; if (!a.am && am) a.am = am;
     if (!a.at.some(x => x.id === at.id)) a.at.push(at);
   };
   for (const sc of SCENES10) for (const it of sc.items) add(it.a, {kind: "scene", id: sc.id, nom: sc.nom});
-  for (const [gid, arts] of WORLD_ARTISTS) { const g = worldById.get(gid); if (g) for (const a of arts) add(a.n, {kind: "world", id: gid, nom: g.nom}, a.dz); }
+  for (const [gid, arts] of WORLD_ARTISTS) { const g = worldById.get(gid); if (g) for (const a of arts) add(a.n, {kind: "world", id: gid, nom: g.nom}, a.dz, a.am); }
   const all = [...m.values()]; if (WORLD_ARTISTS.size) ARTIDX = all;   // artistes pas encore arrivés (toute première visite) : on refera la liste
   return all;
 }
@@ -372,8 +372,8 @@ const COMP_T = /best of|greatest|collection|essential|anthology|hits|karaoke/i;
 const link_ = (href: string, txt: string) => link("", txt, href);
 
 /* ---------- recherche : genres, pays, artistes, albums, titres (+ filtre par famille pour les genres) ----------
-   Le catalogue d'abord (tout de suite, hors ligne) ; puis « Partout » : Deezer (artistes, albums, titres en écoute). */
-const find = dzFind as unknown as (q: string) => Promise<DzFound>;
+   Le catalogue d'abord (tout de suite, hors ligne) ; puis « Partout » : Apple Music (artistes, albums, titres en écoute). */
+const find = findAny as unknown as (q: string) => Promise<WebFound>;
 /** dernière recherche : proposée de nouveau, déjà sélectionnée (taper la remplace) ; avant, ouvrir un résultat la faisait perdre */
 let lastQ = "";
 function searchSheet() {
@@ -404,7 +404,7 @@ function searchSheet() {
   };
   const genreRows = (box: HTMLElement, hits: SearchHit[]) => { const frag = document.createDocumentFragment(); hits.forEach(h => frag.appendChild(row("", h.nom, h.sub, () => goGenre(h), h.acc))); box.appendChild(frag); };
   /* toujours la page de l'artiste (avant : un artiste du catalogue envoyait sur le lieu de son genre) */
-  const goArtist = (a: CatArtist) => artistPage(a.n, {dz: a.dz, ja: knownArtist(a.n)?.ja, genres: a.at.map(x => ({id: x.id, nom: x.nom})), retry: openArtist});
+  const goArtist = (a: CatArtist) => artistPage(a.n, {dz: a.dz, am: a.am, ja: knownArtist(a.n)?.ja, genres: a.at.map(x => ({id: x.id, nom: x.nom})), retry: openArtist});
   const goPick = async (it: CurItem, scene: string, nom: string) => {
     const al = await resolve(it, -6);
     if (!al) { toast(T("Pas trouvé en écoute pour l'instant.")); return; }
@@ -435,7 +435,7 @@ function searchSheet() {
     if (!has && !hits.genres.length) res.appendChild(el("p", "empty sm", T("Aucun genre trouvé.")));
     drawWeb(q, hits);
   };
-  /* « Partout » : artistes, albums et titres en écoute (Deezer), 350 ms après la dernière touche */
+  /* « Partout » : artistes, albums et titres en écoute (Apple Music), 600 ms après la dernière touche (une seule demande) */
   const drawWeb = (q: string, hits: CatHits) => {
     clearTimeout(wtimer); web.textContent = ""; const tok = ++wtok;
     if (ukey(q).length < 2) return;
@@ -446,12 +446,12 @@ function searchSheet() {
         const known = new Set(hits.artists.map(a => ukey(a.n)));
         const arts = namedArtists(d.artists, q).filter(a => !known.has(ukey(a.n))), any = arts.length || d.albums.length || d.tracks.length;
         if (!any) return;
-        web.appendChild(el("p", "gs-sec gs-websec", T("Partout · en écoute sur Deezer")));
-        if (arts.length) { head(web, tk("Artistes")); arts.forEach(a => web.appendChild(row("art", a.n, a.fans ? tn(a.fans, "{n} fan", "{n} fans") : T("Artiste"), () => artistPage(a.n, {dz: a.dz}), undefined, a.pic))); }
+        web.appendChild(el("p", "gs-sec gs-websec", T("Partout · en écoute sur Apple Music")));
+        if (arts.length) { head(web, tk("Artistes")); arts.forEach(a => web.appendChild(row("art", a.n, T("Artiste"), () => artistPage(a.n, {am: a.am}), undefined, a.pic))); }
         if (d.albums.length) { head(web, tk("Albums")); d.albums.forEach(al => web.appendChild(row("alb", al.t, al.a, () => albumSheet(al, {ctx: {kind: "search", label: T("Recherche")}}), undefined, al.cover))); }
         if (d.tracks.length) { head(web, tk("Titres")); d.tracks.forEach(x => web.appendChild(row("trk", x.t, x.a + " · " + x.al.t, () => albumSheet({...x.al, why: x.t}, {ctx: {kind: "search", label: T("Recherche")}}), undefined, x.al.cover))); }
       }, () => { if (tok === wtok) { web.textContent = ""; web.appendChild(el("p", "gs-sec", T("Partout · recherche en ligne indisponible (réseau ?)"))); } });
-    }, 350);
+    }, 600);
   };
   inp.addEventListener("input", () => { country = null; lastQ = inp.value; draw(); });
   inp.value = lastQ;
@@ -460,9 +460,9 @@ function searchSheet() {
   focusField(inp);
 }
 /** la page d'un artiste, d'après son nom (Platine, Shop) ; « A & B » introuvable → A */
-export function openArtist(n: string, o: {dz?: number; shop?: boolean} = {}) {
-  const a = knownArtist(n), k = ukey(a?.n || n), c = artistIndex().find(x => x.k === k && (!o.dz || !x.dz || x.dz === o.dz));
-  artistPage(a?.n || n, {dz: o.dz || c?.dz, ja: a?.ja, shop: o.shop, genres: (c?.at || []).map(x => ({id: x.id, nom: x.nom})), retry: m => openArtist(m, {shop: o.shop})});
+export function openArtist(n: string, o: {dz?: number; am?: number; shop?: boolean} = {}) {
+  const a = knownArtist(n), k = ukey(a?.n || n), c = artistIndex().find(x => x.k === k && (!o.dz || !x.dz || x.dz === o.dz) && (!o.am || !x.am || x.am === o.am));
+  artistPage(a?.n || n, {dz: o.dz || c?.dz, am: o.am || c?.am, ja: a?.ja, shop: o.shop, genres: (c?.at || []).map(x => ({id: x.id, nom: x.nom})), retry: m => openArtist(m, {shop: o.shop})});
 }
 
 /* ---------- une scène : histoire, époques, disques ---------- */

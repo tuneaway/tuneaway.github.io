@@ -18,7 +18,9 @@ import {SC, decLabel} from "../discovery/curation";
 import {COUNTRIES} from "../../data/countries";
 import {worldById, familyOf} from "../../data/mondial";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
-import {setCrackle} from "../platine/player";
+import {setCrackle, unlock} from "../platine/player";
+import {listenWays} from "../platine/ui-deck";
+import {FULL_ALBUMS} from "../../data/youtube";
 import {finishPicker} from "../platine/finish-panel";
 import {accentPicker} from "../../app/accent";
 import {logoPicker, openIconSwap} from "./logo-picker";
@@ -153,12 +155,13 @@ function editProfile() {
   const nm = el("input"); nm.value = SET.name || ""; nm.maxLength = 30; nm.placeholder = T("Ton pseudo"); nm.setAttribute("autocomplete", "nickname"); field(T("Pseudo (signe aussi tes playlists partagées)"), nm);
   const stt = el("input"); stt.value = p.status; stt.maxLength = 60; stt.placeholder = T("Ex. En train de digger la City Pop"); field(T("Statut"), stt);
   const bio = el("textarea"); bio.value = p.bio; bio.maxLength = 160; bio.rows = 3; bio.placeholder = T("Quelques mots sur tes goûts"); field("Bio", bio);
-  root.appendChild(el("p", "fine", accountUser() ? T("Avec ton compte, une copie de ton profil est gardée en ligne, pour toi seul. Ton pseudo et ta photo ne sont montrés que si tu partages quelque chose (playlist, passeport).")
+  root.appendChild(el("p", "fine", accountUser() ? T("Avec ton compte, une copie de ton profil est gardée en ligne, pour toi seul. Ton pseudo et ta photo sont visibles si tu publies dans la Communauté ou si tu partages quelque chose (playlist, passeport).")
     : T("Tout reste sur ton téléphone. Ton pseudo et ta photo ne quittent l'appareil que si tu partages quelque chose (playlist, passeport).")));
   root.appendChild(btn("big cop", T("Enregistrer"), () => {
     const ok = saveProfile({name: nm.value, status: stt.value, bio: bio.value, ...(photo !== undefined ? {photo} : {})});
     if (!ok) { toast(T("Pas assez de place pour la photo sur ce téléphone")); return; }
     closeSheet(); toast(T("Profil enregistré")); showColl();
+    if (photo !== undefined && accountUser()) void import("../community/ui-public").then(m => m.pushPhoto(photo as string | null));
   }));
   openSheet(root, {tall: true, closeButton: true});
 }
@@ -385,21 +388,23 @@ function drawSet(b: HTMLElement) {
   b.appendChild(file);
   /* écoute & mentions (v18) */
   b.appendChild(sec("", T("Écoute")));
-  b.appendChild(infoNote(T("Extraits de 30 s (Apple Music, Deezer en secours)."), T("Les extraits durent 30 secondes : c'est ce qu'autorisent Apple Music et Deezer sans compte. L'écoute intégrale arrivera avec MusicKit (abonnement Apple Music + compte développeur Apple). Apple est la source principale ; Deezer prend le relais si Apple ne répond pas sur ton réseau.")));
+  listenWays(b);
+  FULL_ALBUMS.forEach(x => row(T("À écouter en entier"), x.t + " · " + x.a, btn("pill", T("Écouter"), async () => { unlock(); const al = await resolveItem(x); if (al) NAV.play(al, {autoplay: true}); else toast(T("Apple Music ne répond pas pour l'instant. Touche lecture dans un moment.")); })));
+  b.appendChild(infoNote(T("Extraits de 30 s fournis par Apple Music."), T("Apple autorise 30 secondes par morceau, sans compte.")));
   const out = el("div", "diag");
   const dg = btn("pill", T("Tester la connexion"), async () => { dg.disabled = true; out.textContent = T("Test…"); const r = await probeNet(); out.textContent = ""; r.forEach(([k, v, ok]) => out.appendChild(el("p", ok ? "ok" : "ko", (ok ? "✓ " : "✗ ") + k + " : " + v))); dg.disabled = false; });
   b.append(dg, out);
   b.appendChild(sec("", T("Sources & mentions")));
   const M: [string, string][] = [
-    [tk("Écoute"), tk("Extraits Apple Music (iTunes Search API) · secours Deezer. Chaque disque renvoie vers sa page Apple Music.")],
+    [tk("Écoute"), tk("Extraits et pochettes : Apple Music (iTunes Search API). Chaque disque renvoie vers sa page Apple Music.")],
     [tk("Crédits, labels, pressages"), tk("MusicBrainz (données CC0), 1 requête par seconde maximum.")],
     [tk("Histoires des disques et des genres"), tk("Wikipédia, texte sous licence CC BY-SA 4.0, avec lien vers l'article.")],
-    [tk("Genres et artistes de l'Atlas mondial"), tk("Wikidata (CC0), artistes vérifiés sur Deezer.")],
+    [tk("Genres et artistes de l'Atlas mondial"), tk("Wikidata (CC0), artistes vérifiés un par un.")],
     [tk("Éditions et prix vinyle"), tk("Discogs. « This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs. 'Discogs' is a trademark of Zink Media, LLC. »")],
     [tk("Lecture des codes-barres"), tk("ZXing (licence Apache 2.0), sur ton téléphone.")],
     [tk("Images de la Terre"), tk("NASA Visible Earth : The Blue Marble et Earth's City Lights (domaine public). Contours : Natural Earth via world-atlas.")],
     [tk("Photos des scènes"), tk("Unsplash (licence Unsplash).")],
-    [tk("Sélections"), tk("Sélection Tuneaway : albums de référence documentés pour chaque scène, puis accès au catalogue Apple Music / Deezer.")],
+    [tk("Sélections"), tk("Sélection Tuneaway : albums de référence documentés pour chaque scène, puis accès au catalogue Apple Music.")],
     accountReady() ? [tk("Vie privée"), tk("Sans compte, tout reste sur ton téléphone. Avec un compte, ton e-mail, tes réglages et une copie de tes données sont gardés en ligne chez Supabase, pour toi seul. Aucun pistage publicitaire.")]
       : [tk("Vie privée"), tk("Aucun compte, aucun pistage publicitaire. Tout reste sur ton téléphone.")]];
   M.forEach(([k, v]) => { const p = el("div", "mrow"); p.append(el("b", "", T(k)), el("span", "", T(v))); b.appendChild(p); });

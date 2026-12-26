@@ -5,7 +5,7 @@ import type {Album} from "../src/core/types";
 
 const acc = vi.hoisted(() => ({user: null as null | {id: string; email: string}}));
 vi.mock("../src/features/account/account", () => ({accountReady: () => true, accountUser: () => acc.user, accessToken: async () => (acc.user ? "tok-" + acc.user.id : null)}));
-vi.mock("../src/services/data", () => ({resolveItem: async () => null, searchAlbumsAny: async () => [], loadArtist: async () => [], resolvedSync: () => false, dzRelated: async () => [], srcOf: () => "apple", itunesDown: () => false}));
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, resolveItem: async () => null, searchAlbumsAny: async () => [], loadArtist: async () => [], resolvedSync: () => false, srcOf: () => "apple", itunesDown: () => false}));
 vi.mock("../src/features/platine/player", () => ({P: {al: null}, current: () => null}));
 
 const ME = "11111111-1111-1111-1111-111111111111", BEA = "22222222-2222-2222-2222-222222222222";
@@ -140,10 +140,18 @@ describe("Communauté publique : le service", () => {
     const up = calls[0];
     expect(up.url).toBe(URL0 + "/storage/v1/object/avatars/" + ME + ".jpg");
     expect(up.headers["x-upsert"]).toBe("true"); expect(up.headers["Content-Type"]).toBe("image/jpeg");
-    expect(calls[1].method).toBe("PATCH"); expect(calls[1].body).toEqual({photo_v: 1});
+    expect(calls[1].method).toBe("PATCH"); expect((calls[1].body as {photo_v: number}).photo_v).toBeGreaterThan(1.7e9);   // l'heure : toujours nouveau, donc jamais l'ancienne image gardée par le téléphone
     expect(S.avatarUrl(p)).toBe(URL0 + "/storage/v1/object/public/avatars/" + ME + ".jpg?v=1");
     expect(S.avatarUrl({...p, photo_hidden: true})).toBeNull();
     expect(S.pseudoError("ab")).toMatch(/3/); expect(S.pseudoError("<b>Tao</b>")).toMatch(/interdit/); expect(S.pseudoError("Tao")).toBe("");
+  });
+
+  it("photo changée dans la Collection : le profil public suit ; sans profil public ou sans compte, rien n'est envoyé", async () => {
+    let S = await svc(); acc.user = null; calls = []; expect(await S.syncPhoto("data:image/jpeg;base64,/9j/4AAQ")).toBe(false); expect(calls).toHaveLength(0);
+    acc.user = {id: ME, email: ""}; route = () => [200, []]; expect(await S.syncPhoto("data:image/jpeg;base64,/9j/4AAQ")).toBe(false); expect(calls.every(c => c.method === "GET")).toBe(true);
+    S = await svc(); route = c => c.url.includes("/storage/") ? [200, {}] : [200, [prof(ME, "Tao", {photo_v: 5})]]; calls = [];
+    expect(await S.syncPhoto("data:image/jpeg;base64,/9j/4AAQ")).toBe(true); expect(calls.map(c => c.method)).toEqual(["GET", "POST", "PATCH"]);
+    calls = []; expect(await S.syncPhoto(null)).toBe(true); expect((calls.at(-1)!.body as {photo_v: null}).photo_v).toBeNull();
   });
 
   it("modération : RPC réservées (la base vérifie), admin lu une fois", async () => {

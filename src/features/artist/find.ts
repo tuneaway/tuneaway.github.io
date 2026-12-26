@@ -8,9 +8,10 @@ export function nameRank(name: string, k: string): number {
   for (let i = 1; i < words.length; i++) if (words.slice(i).join("").startsWith(k)) return 2;
   return 0;
 }
-export interface FoundArtist { n: string; dz: number; pic: string | null; fans: number }
-export interface DzFound { artists: FoundArtist[]; albums: import("../../core/types").Album[]; tracks: {t: string; a: string; al: import("../../core/types").Album}[] }
-/** Deezer ajoute des artistes « voisins » : on garde ceux dont le nom correspond (sinon le premier, le plus pertinent) ; un homonyme presque inconnu est écarté */
+/** hits = nombre de ses morceaux parmi les réponses */
+export interface FoundArtist { n: string; am: number; pic: string | null; hits: number }
+export interface WebFound { artists: FoundArtist[]; albums: import("../../core/types").Album[]; tracks: {t: string; a: string; al: import("../../core/types").Album}[] }
+/** la recherche ramène aussi des artistes « voisins » : on garde ceux dont le nom correspond (sinon le premier, le plus pertinent) ; un homonyme presque absent des réponses est écarté */
 export function namedArtists(list: FoundArtist[], q: string): FoundArtist[] {
-  const k = ukey(q), named = list.filter(a => nameRank(a.n, k) && !list.some(b => b !== a && ukey(b.n) === ukey(a.n) && a.fans < b.fans / 100)); return named.length ? named : list.slice(0, 1);
+  const k = ukey(q), named = list.filter(a => nameRank(a.n, k) && !list.some(b => b !== a && ukey(b.n) === ukey(a.n) && a.hits < b.hits / 4)); return named.length ? named : list.slice(0, 1);
 }

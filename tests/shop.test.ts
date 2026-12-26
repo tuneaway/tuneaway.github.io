@@ -6,7 +6,8 @@ import path from "node:path";
 const net = vi.hoisted(() => ({calls: [] as {url: string; at: number}[], master: 42 as number | null, mbFail: false}));
 vi.mock("../src/services/data", () => ({
   bareTitle: (s: string) => s.replace(/\s*\(.*?\)/g, ""), appleArtistCover: async () => { throw new Error("wikidata 429"); }, appleCover: async (_a: string, t: string) => t === "Esperanto" ? "https://is1-ssl.mzstatic.com/esp/600x600bb.jpg" : null,
-  dzFind: async (q: string) => ({artists: [], tracks: [], albums: /kind of blue/i.test(q) ? [{id: "dz9", t: "Autre chose", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/non.jpg"}, {id: "dz1", t: "Kind of Blue", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/oui.jpg"}] : []}), deezerFirst: (f: () => unknown) => f(),
+  appleUrl: () => "https://music.apple.com/fr/album/1", artistSongs: async () => [], STALE: "remplacée",
+  findAny: async (q: string) => ({artists: [], tracks: [], albums: /kind of blue/i.test(q) ? [{id: "dz9", t: "Autre chose", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/non.jpg"}, {id: "dz1", t: "Kind of Blue", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/oui.jpg"}] : []}),
   resolveItem: async () => null,
   jsonp: async (url: string) => {
     net.calls.push({url, at: Date.now()});

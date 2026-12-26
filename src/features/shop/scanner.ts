@@ -22,12 +22,23 @@ export interface CameraScan { stop(): void }
 export type CamError = "unsupported" | "denied" | "failed";
 
 /** lance la caméra dans `video` ; appelle onCode(code) dès qu'un code-barres valide est lu (puis s'arrête) */
+/* L'iPhone redemande « autoriser ? » à CHAQUE ouverture de la caméra, et un site ne peut pas retenir la réponse à sa place.
+   On garde donc la caméra ouverte entre deux scans, tant que l'onglet Scanner est à l'écran ; elle s'éteint dès qu'on en sort. */
+let kept: MediaStream | null = null, idleT: ReturnType<typeof setTimeout> | undefined;
+/** sans nouveau scan, elle s'éteint au bout de ce temps (voyant, batterie) */
+export const CAM_IDLE_MS = 120000;
+const alive = (s: MediaStream | null) => !!s && s.getTracks().some(t => t.readyState === "live");
+/** éteint vraiment la caméra (on quitte le Scanner, ou l'app passe derrière) */
+export function releaseCamera() { clearTimeout(idleT); kept?.getTracks().forEach(t => t.stop()); kept = null; }
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.hidden) releaseCamera(); });
 export async function startCamera(video: HTMLVideoElement, onCode: (code: string) => void, onError: (e: CamError) => void): Promise<CameraScan> {
   let stream: MediaStream | null = null, timer: ReturnType<typeof setTimeout> | undefined, stopped = false;
-  const stop = () => { stopped = true; clearTimeout(timer); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; try { video.srcObject = null; } catch (e) { /* */ } };
+  const stop = () => { stopped = true; clearTimeout(timer); stream = null; clearTimeout(idleT); idleT = setTimeout(releaseCamera, CAM_IDLE_MS); try { video.srcObject = null; } catch (e) { /* */ } };
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { onError("unsupported"); return {stop}; }
+  clearTimeout(idleT);
   try {
-    stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: "environment"}, width: {ideal: 1280}, height: {ideal: 720}}});
+    if (!alive(kept)) kept = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: "environment"}, width: {ideal: 1280}, height: {ideal: 720}}});
+    stream = kept;
   } catch (e) { onError((e as DOMException)?.name === "NotAllowedError" ? "denied" : "failed"); return {stop}; }
   if (stopped) { stop(); return {stop}; }
   video.setAttribute("playsinline", ""); video.muted = true; video.srcObject = stream;

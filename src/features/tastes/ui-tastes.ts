@@ -4,7 +4,7 @@
    ===================================================================== */
 import "./tastes.css";
 import {el, btn, svgBtn, ICON, cover, sheetIsOpen, toast} from "../../core/dom";
-import {dzFind} from "../../services/data";
+import {findAny, STALE} from "../../services/data";
 import {sceneById} from "../discovery/discover";
 import {ukey} from "../../core/util";
 import {hearts, owned} from "../../core/store";
@@ -14,9 +14,9 @@ import {hear, hush, hearing, onEnded} from "./sound";
 import {openPortrait} from "./ui-portrait";
 
 type Pick = Omit<Answer, "q" | "at" | "why"> & {sub: string};
-interface Found { artists: {n: string; dz: number; pic: string | null; fans: number}[]; tracks: {t: string; a: string; id: number; al: {t: string; cover?: string | null}}[] }
+interface Found { artists: {n: string; am: number; pic: string | null}[]; tracks: {t: string; a: string; id: number; al: {t: string; cover?: string | null}}[] }
 /** une demande ; ratée (réseau), une seconde un instant après */
-const find = (q: string, only: "artist" | "track") => { const go = () => dzFind(q, 12, only) as unknown as Promise<Found>; return go().catch(() => new Promise<void>(r => setTimeout(r, 900)).then(go)); };
+const find = (q: string, only: "artist" | "track") => { const go = () => findAny(q, 12, only) as unknown as Promise<Found>; return go().catch(e => { if (e && e.message === STALE) throw e; return new Promise<void>(r => setTimeout(r, 900)).then(go); }); };
 /** la recherche de genres vient de l'Atlas (donnée au démarrage) : la Collection n'a pas à charger l'Atlas */
 type GenreSearch = (q: string, fam: string | null, max: number) => {id: string; nom: string; sub: string}[];
 let genres: GenreSearch = () => [];
@@ -31,9 +31,9 @@ export const answerPic = (a: {k: Kind; t: string; a?: string; cover?: string | n
 async function search(k: Kind, q: string): Promise<Pick[]> {
   if (k === "genre") return genres(q, null, 12).map(h => ({k, t: h.nom, g: h.id, sub: h.sub}));
   const d = await find(q, k === "artist" ? "artist" : "track");
-  if (k === "artist") return d.artists.map(a => ({k, t: a.n, dz: a.dz, cover: a.pic, sub: a.fans ? tn(a.fans, "{n} fan", "{n} fans") : T("Artiste")}));
+  if (k === "artist") return d.artists.map(a => ({k, t: a.n, am: a.am, cover: a.pic, sub: T("Artiste")}));
   const seen = new Set<string>();       // le même morceau sort souvent sur plusieurs disques : une seule ligne
-  return d.tracks.filter(x => { const u = ukey(shortTitle(x.t)) + "|" + ukey(x.a); return !seen.has(u) && !!seen.add(u); }).map(x => ({k, t: shortTitle(x.t), a: x.a, dz: x.id, cover: x.al.cover, sub: x.a}));
+  return d.tracks.filter(x => { const u = ukey(shortTitle(x.t)) + "|" + ukey(x.a); return !seen.has(u) && !!seen.add(u); }).map(x => ({k, t: shortTitle(x.t), a: x.a, am: x.id, cover: x.al.cover, sub: x.a}));
 }
 
 let layer: HTMLElement | null = null;
@@ -78,7 +78,7 @@ export function openTastes() {
       const c = el("div", "tq-chips"); L.forEach(n => c.appendChild(btn("dchip", n, () => { inp.value = n; run(); }))); res.append(el("p", "gs-sec", T("Dans tes disques")), c);
     };
     if (q.k === "genre") run(); else mine();
-    inp.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, q.k === "genre" ? 60 : 320); });
+    inp.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, q.k === "genre" ? 60 : 550); });
     inp.addEventListener("keydown", e => { if (e.key === "Enter") { clearTimeout(timer); run(); inp.blur(); } });
   };
 
@@ -87,7 +87,7 @@ export function openTastes() {
     clear(T(q.s)); const {sub, ...a} = p;
     const card = el("div", "tq-card"), m = el("div", "tq-meta"); m.append(el("b", "", p.t), el("span", "", sub));
     if (p.k !== "genre") card.appendChild(answerPic(p)); card.appendChild(m); body.appendChild(card);
-    if (a.dz) { const b = btn("scbtn wide tq-hear", null, () => { if (hearing()) { hush(); draw(false); } else go(); }), draw = (on: boolean) => { b.innerHTML = (on ? ICON.pause : ICON.play) + "<span></span>"; b.querySelector("span")!.textContent = on ? T("Mettre en pause") : T("Écouter l'extrait"); };
+    if (a.am) { const b = btn("scbtn wide tq-hear", null, () => { if (hearing()) { hush(); draw(false); } else go(); }), draw = (on: boolean) => { b.innerHTML = (on ? ICON.pause : ICON.play) + "<span></span>"; b.querySelector("span")!.textContent = on ? T("Mettre en pause") : T("Écouter l'extrait"); };
       const go = () => { draw(true); void hear(a).then(ok => { if (!ok && b.isConnected) { draw(false); toast(T("Pas d'extrait pour ce choix")); } }); }; onEnded(() => { if (b.isConnected) draw(false); }); body.appendChild(b); go(); }
     const why = el("input", "gs-in"); why.maxLength = WHY_MAX; why.placeholder = T("Pourquoi ? (si tu veux)"); why.setAttribute("aria-label", T("Pourquoi ? (si tu veux)")); why.autocomplete = "off"; body.appendChild(why);
     const row = el("div", "tq-two"); row.append(btn("big ghost", T("Changer"), () => ask(q)));

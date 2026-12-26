@@ -6,7 +6,7 @@
    · Lampe : éclaire le diamant, et suit le bras.
    · PITCH −8 à +8 % : vitesse du plateau ; à 0 le voyant s'allume, sinon les points du bord défilent, comme sous un vrai stroboscope.
    · Console : aussi piste précédente / suivante, changer de face, craquement. Rétro : le centreur 45 tours, à l'arrière, règle aussi la vitesse.
-   Ni le pitch ni 33/45 ne touchent au son : les extraits d'Apple et de Deezer sont joués tels quels.
+   Ni le pitch ni 33/45 ne touchent au son : les extraits et les vidéos sont joués tels quels.
    Réglages gardés le temps de la séance, communs à toutes les platines affichées. Dessin à part (.rg-ctl) : le châssis n'est jamais redessiné.
    ===================================================================== */
 import {el, toast} from "../../core/dom";

@@ -14,9 +14,7 @@ export const GENERAL: Dict = {
   "{n} genre": ["{n} genre", "{n} género", "{n} Genre", "{n} genere", "{n}ジャンル"],
   "Rien dans l'Atlas pour l'instant.": ["Nothing in the Atlas yet.", "Nada en el Atlas por ahora.", "Noch nichts im Atlas.", "Ancora niente nell'Atlante.", "アトラスにはまだありません。"],
   "Partout · recherche…": ["Everywhere · searching…", "En todas partes · buscando…", "Überall · Suche läuft …", "Ovunque · ricerca in corso…", "すべて · 検索中…"],
-  "Partout · en écoute sur Deezer": ["Everywhere · to listen on Deezer", "En todas partes · para escuchar en Deezer", "Überall · auf Deezer anhören", "Ovunque · da ascoltare su Deezer", "すべて · Deezerで試聴"],
-  "{n} fan": ["{n} fan", "{n} fan", "{n} Fan", "{n} fan", "ファン{n}人"],
-  "{n} fans": ["{n} fans", "{n} fans", "{n} Fans", "{n} fan", "ファン{n}人"],
+  "Partout · en écoute sur Apple Music": ["Everywhere · to listen on Apple Music", "En todas partes · para escuchar en Apple Music", "Überall · auf Apple Music anhören", "Ovunque · da ascoltare su Apple Music", "すべて · Apple Musicで試聴"],
   "Artiste": ["Artist", "Artista", "Künstler", "Artista", "アーティスト"],
   "Albums": ["Albums", "Álbumes", "Alben", "Album", "アルバム"],
   "Recherche": ["Search", "Búsqueda", "Suche", "Ricerca", "検索"],
@@ -50,7 +48,6 @@ export const GENERAL: Dict = {
   "Ce fichier n'est pas une sauvegarde Tuneaway.": ["This file isn't a Tuneaway backup.", "Este archivo no es una copia de seguridad de Tuneaway.", "Diese Datei ist kein Tuneaway-Backup.", "Questo file non è un backup di Tuneaway.", "このファイルはTuneawayのバックアップではありません。"],
   "La sauvegarde est vide.": ["The backup is empty.", "La copia de seguridad está vacía.", "Das Backup ist leer.", "Il backup è vuoto.", "バックアップが空です。"],
   "Même scène · {0}": ["Same scene · {0}", "Misma escena · {0}", "Gleiche Szene · {0}", "Stessa scena · {0}", "同じシーン · {0}"],
-  "Voisin de {0}": ["Close to {0}", "Cercano a {0}", "Verwandt mit {0}", "Vicino a {0}", "{0}に近い"],
   "Ailleurs · {0} {1}": ["Elsewhere · {0} {1}", "Otro lugar · {0} {1}", "Anderswo · {0} {1}", "Altrove · {0} {1}", "別の場所 · {0} {1}"],
   "Vol · escale {0}": ["Flight · stop {0}", "Vuelo · escala {0}", "Flug · Zwischenstopp {0}", "Volo · scalo {0}", "フライト · 経由地 {0}"],
   "Hors ligne : cette langue n'est pas encore sur ton téléphone.": ["Offline: this language isn't on your phone yet.", "Sin conexión: este idioma aún no está en tu teléfono.", "Offline: Diese Sprache ist noch nicht auf deinem Handy.", "Offline: questa lingua non è ancora sul tuo telefono.", "オフライン：この言語はまだ端末にありません。"],
@@ -68,8 +65,7 @@ export const GENERAL: Dict = {
   "Playlist « {0} » créée": ["Playlist “{0}” created", "Playlist «{0}» creada", "Playlist „{0}“ erstellt", "Playlist «{0}» creata", "プレイリスト「{0}」を作成しました"],
   "Vinyle : éditions et prix": ["Vinyl: editions and prices", "Vinilo: ediciones y precios", "Vinyl: Pressungen und Preise", "Vinile: edizioni e prezzi", "レコード：エディションと価格"],
   "Pas d'article trouvé pour ce disque.": ["No article found for this record.", "No se encontró ningún artículo sobre este disco.", "Kein Artikel zu dieser Platte gefunden.", "Nessun articolo trovato per questo disco.", "このレコードの記事は見つかりませんでした。"],
-  "Ouvrir dans Deezer": ["Open in Deezer", "Abrir en Deezer", "In Deezer öffnen", "Apri in Deezer", "Deezerで開く"],
-  "Écouter en entier sur Apple Music": ["Listen in full on Apple Music", "Escuchar completo en Apple Music", "Auf Apple Music ganz anhören", "Ascolta per intero su Apple Music", "Apple Musicでフルで聴く"],
+  "Écouter sur Apple Music": ["Listen on Apple Music", "Escuchar en Apple Music", "Auf Apple Music anhören", "Ascolta su Apple Music", "Apple Musicで聴く"],
 
   /* ---------- Atlas ---------- */
   "Ailleurs": ["Elsewhere", "Otro lugar", "Anderswo", "Altrove", "別の場所"],
@@ -145,11 +141,12 @@ export const GENERAL: Dict = {
   "Écouter {0} sur la platine": ["Play {0} on the turntable", "Escuchar {0} en el tocadiscos", "{0} auf dem Plattenspieler hören", "Ascolta {0} sul giradischi", "{0}をプレーヤーで聴く"],
   "Relancer sur la platine": ["Play again on the turntable", "Volver a poner en el tocadiscos", "Erneut auf dem Plattenspieler abspielen", "Riascolta sul giradischi", "プレーヤーでもう一度再生"],
   "Retirer des coups de cœur": ["Remove from favourites", "Quitar de favoritos", "Aus Favoriten entfernen", "Togli dai preferiti", "お気に入りから外す"],
-  "Titres les plus écoutés": ["Most played songs", "Canciones más escuchadas", "Meistgehörte Titel", "Brani più ascoltati", "よく聴かれている曲"],
   "Pas d'article trouvé pour cet artiste.": ["No article found for this artist.", "No se ha encontrado ningún artículo sobre este artista.", "Kein Artikel zu diesem Act gefunden.", "Nessun articolo trovato per questo artista.", "このアーティストの記事が見つかりません。"],
   "Lire la suite": ["Read more", "Leer más", "Weiterlesen", "Leggi tutto", "続きを読む"],
   "Atlas · {0} genres": ["Atlas · {0} genres", "Atlas · {0} géneros", "Atlas · {0} Genres", "Atlas · {0} generi", "アトラス · {0}ジャンル"],
   "Découverte libre · tout mélangé": ["Free discovery · all mixed", "Descubrimiento libre · todo mezclado", "Freies Entdecken · alles gemischt", "Scoperta libera · tutto mescolato", "自由に発見 · 全部ミックス"],
   "Un genre précis · {n}": ["One specific genre · {n}", "Un género concreto · {n}", "Ein bestimmtes Genre · {n}", "Un genere preciso · {n}", "ジャンルを選ぶ · {n}"],
   "Ajouté à « Mis de côté »": ["Added to “Saved”", "Añadido a «Guardados»", "Zu „Gemerkt“ hinzugefügt", "Aggiunto a «Messi da parte»", "「キープ」に追加しました"],
+  /* page artiste (26/12/2026) */
+  "Photo": ["Photo", "Foto", "Foto", "Foto", "写真"],
 };

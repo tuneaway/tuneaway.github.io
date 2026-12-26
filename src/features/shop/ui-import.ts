@@ -3,13 +3,13 @@
    Les albums reconnus sont cochés ; un doute reste décoché ; ce qui n'est pas trouvé est écrit. Rien n'est ajouté sans l'accord de la personne.
    ===================================================================== */
 import {el, btn, cover, openSheet, closeSheet, toast, sec} from "../../core/dom";
-import {dzFind, searchAlbumsAny} from "../../services/data";
+import {findAny, searchAlbumsAny} from "../../services/data";
 import {mergeVinyl, slim, type Owned, type Wanted} from "../../core/store";
 import {platform} from "../onboarding/install";
 import type {Album} from "../../core/types";
 import {t as T, tn} from "../../i18n/i18n";
 import {parseList, matchLines, type Found} from "./list-import";
-const find = (q: string) => (dzFind as unknown as (q: string, n: number, only: string) => Promise<{albums: Album[]}>)(q, 10, "album").then(d => d.albums);
+const find = (q: string) => (findAny as unknown as (q: string, n: number, only: string, tag: string) => Promise<{albums: Album[]}>)(q, 15, "album", "").then(d => d.albums);
 export function importSheet(tab: "wish" | "coll") {
   const root = el("div", "sh-pad imp"), ta = el("textarea", "imp-in"), work = el("div"); let open = true;
   root.append(el("div", "kick", tab === "wish" ? T("Wishlist") : T("Collection")), el("h2", "sh-h", T("Importer une liste")));
@@ -25,7 +25,7 @@ export function importSheet(tab: "wish" | "coll") {
   const run = async () => {
     const lines = parseList(ta.value); if (!lines.length) return; ta.blur(); go.disabled = true;
     const p = el("p", "sh-sub", ""); work.replaceChildren(p); let got: Found[] = [];
-    try { got = await matchLines(lines, find, (k, n) => { p.textContent = T("Je cherche… {0}/{1}", {0: k, 1: n}); }, () => open, q => (searchAlbumsAny as unknown as (q: string) => Promise<Album[]>)(q)); }
+    try { got = await matchLines(lines, find, (k, n) => { p.textContent = T("Je cherche… {0}/{1}", {0: k, 1: n}); }, () => open, q => (searchAlbumsAny as unknown as (q: string, cc: string) => Promise<Album[]>)(q, "US")); }
     catch (e) { work.replaceChildren(el("p", "sh-sub", T("Recherche impossible pour l'instant (réseau ?)."))); go.disabled = false; return; }
     if (open) result(got);
   };

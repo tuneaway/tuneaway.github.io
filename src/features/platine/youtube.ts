@@ -1,0 +1,102 @@
+/* =====================================================================
+   ÉCOUTE EN ENTIER AVEC YOUTUBE : lecteur officiel (YouTube IFrame API), rien d'autre.
+   Règles (YouTube et Tao) : la vidéo reste toujours visible, 200 × 200 au moins, sans rien par-dessus ; jamais de son seul,
+   d'extraction ni de lecture cachée. Quitter la Platine, ouvrir une fiche ou verrouiller le téléphone met donc en pause (player.ts : hideVideo).
+   · Rien n'est demandé à YouTube tant que la personne n'a pas choisi « En entier » (script chargé à la première vidéo seulement).
+   · Les pubs sont celles de YouTube : on ne les cache pas et on ne les saute pas.
+   · iPhone : la toute première lecture peut demander un appui DANS la vidéo.
+   ===================================================================== */
+import type {Track} from "../../core/types";
+import type {Engine, EngineEvents} from "./engine";
+
+interface YTPlayer {
+  loadVideoById(o: {videoId: string; startSeconds?: number}): void; cueVideoById(o: {videoId: string; startSeconds?: number}): void;
+  playVideo(): void; pauseVideo(): void; seekTo(t: number, ahead: boolean): void; getCurrentTime(): number; getDuration(): number;
+}
+interface YTApi { Player: new (node: HTMLElement, o: object) => YTPlayer }
+type Win = Window & {YT?: YTApi & {loaded?: number}; onYouTubeIframeAPIReady?: () => void};
+
+/** la boîte de la vidéo : un seul exemplaire, posé une fois dans la Platine et jamais déplacé (déplacer un lecteur le recharge) */
+export const videoBox = (() => { let b: HTMLElement | null = null; return () => { if (!b) { b = document.createElement("div"); b.className = "dk-video"; b.hidden = true; b.appendChild(document.createElement("div")); } return b; }; })();
+
+export const API_MS = 12000;
+let api: Promise<YTApi> | null = null;
+function loadApi(): Promise<YTApi> {
+  return api || (api = new Promise<YTApi>((ok, ko) => {
+    const w = window as Win; if (w.YT && w.YT.Player) { ok(w.YT); return; }
+    const s = document.createElement("script"), fail = () => { clearTimeout(t); s.remove(); api = null; ko(new Error("youtube")); }, t = setTimeout(fail, API_MS);
+    w.onYouTubeIframeAPIReady = () => { clearTimeout(t); ok(w.YT!); };
+    s.src = "https://www.youtube.com/iframe_api"; s.onerror = fail; document.head.appendChild(s);
+  }));
+}
+
+export function createYoutubeEngine(): Engine {
+  let ev: EngineEvents | null = null, p: YTPlayer | null = null, making: Promise<YTPlayer> | null = null;
+  /** want = la vidéo voulue ; on = celle que le lecteur a vraiment ; go = lecture demandée ; ran = elle a déjà démarré */
+  let want: {id: string; at: number; ms: number} | null = null, onId = "", go = false, ran = false, state = -1, tick: ReturnType<typeof setInterval> | undefined;
+  const beat = (on: boolean) => { clearInterval(tick); if (on) tick = setInterval(() => ev?.time(), 250); };
+  const changed = (s: number) => {
+    state = s; beat(s === 1); if (!want || onId !== want.id) return;
+    if (s === 1) { go = true; if (!ran) { ran = true; ev?.meta(); } ev?.resumed(); ev?.playing(); }
+    else if (s === 2) { if (E.d - E.t > 1.5) { go = false; ev?.paused(); } }        // YouTube signale parfois « pause » juste avant « fin »
+    else if (s === 0) { go = false; ev?.ended(); }
+  };
+  const player = () => making || (making = loadApi().then(YT => new Promise<YTPlayer>((ok, ko) => {
+    const slot = videoBox().firstElementChild as HTMLElement, t = setTimeout(() => ko(new Error("youtube")), API_MS);
+    const x: YTPlayer = new YT.Player(slot, {width: "100%", height: "100%", playerVars: {playsinline: 1, rel: 0, origin: location.origin},
+      events: {onReady: () => { clearTimeout(t); p = x; ok(x); }, onStateChange: (e: {data: number}) => changed(e.data), onError: () => { if (want && onId === want.id) ev?.error(); }}});
+  })).catch(e => { making = null; throw e; }));
+  /** met le lecteur d'accord avec ce qui est voulu */
+  const sync = () => {
+    const w = want; if (!w) return;
+    player().then(x => {
+      if (want !== w) return;
+      if (onId !== w.id || !w.ms) { onId = w.id; ran = false; const o = {videoId: w.id, startSeconds: w.at}; if (go) x.loadVideoById(o); else x.cueVideoById(o); return; }
+      if (go) x.playVideo(); else if (state !== 0 && state !== 5) x.pauseVideo();
+    }, () => { if (want === w) ev?.error(); });
+  };
+  const E: Engine = {
+    kind: "youtube", full: true, patient: true,
+    load(tr: Track, at = 0) { want = {id: String(tr.yt || ""), at, ms: tr.ms || 1}; onId = ""; ran = false; go = false; beat(false); queueMicrotask(sync); },
+    play() { go = true; if (p && onId) sync(); },
+    retry() { go = true; sync(); },
+    pause() { go = false; if (p && onId && state !== 0 && state !== 5) p.pauseVideo(); }   /* même si YouTube la dit déjà en pause : une lecture demandée juste avant peut encore partir */,
+    seek(t) { if (p && ran) p.seekTo(Math.max(0, t), true); else if (want) { want.at = Math.max(0, t); } },
+    get t() { return p && ran ? p.getCurrentTime() || 0 : want ? want.at : 0; },
+    get d() { const x = p && ran ? p.getDuration() : 0; return x > 0 ? x : want ? want.ms / 1000 : 0; },
+    isLoaded(tr) { return !!tr && !!want && want.id === tr.yt; },
+    unlock() { /* le geste compte dans la vidéo elle-même */ },
+    bind(e) { ev = e; }
+  };
+  return E;
+}
+
+/** les deux moteurs derrière un seul : la vidéo quand elle existe et qu'on l'a choisie, sinon l'extrait Apple. Vidéo indisponible → extrait du même morceau. */
+export function createDualEngine(preview: Engine, full: Engine, chosen: () => boolean): Engine {
+  let ev: EngineEvents | null = null, cur = preview, last: Track | null = null, on = false; const bad = new Set<string>();
+  const video = (tr: Track | null | undefined) => !!tr && !!tr.yt && !bad.has(tr.yt) && chosen();
+  const pick = (tr: Track) => { const e = video(tr) ? full : preview; if (e !== cur) { cur.pause(); cur = e; } last = tr; return e; };
+  const only = (e: Engine): EngineEvents => {
+    const f = (k: keyof EngineEvents) => () => { if (cur === e) (ev?.[k] as (() => void) | undefined)?.(); };
+    return {ended: f("ended"), meta: f("meta"), paused: f("paused"), resumed: f("resumed"), playing: f("playing"), waiting: f("waiting"), time: f("time"), error: f("error")};
+  };
+  preview.bind(only(preview));
+  full.bind({...only(full), error() {
+    if (cur !== full || !last) return; const tr = last, was = on;
+    if (tr.yt) bad.add(tr.yt); full.pause(); cur = preview;
+    if (!tr.src) { ev?.error(); return; }
+    preview.load(tr, 0); ev?.swapped?.(was); if (was) { const p = preview.play(); if (p && p.catch) p.catch(() => {}); }
+  }});
+  return {
+    get kind() { return cur.kind; }, get full() { return cur.full; }, get patient() { return cur === full; },
+    /** l'extrait ne dure que 30 s : une position prise dans la vidéo n'y existe pas */
+    fit: (tr, at) => video(tr) || at < 28 ? at : 0,
+    can: tr => !!tr && (!!tr.src || video(tr)),
+    cue(tr, at) { if (video(tr)) pick(tr).load(tr, at); else pick(tr); on = false; },
+    load(tr, at) { const e = pick(tr); if (!(e === full && full.isLoaded(tr) && !at)) e.load(tr, at); on = false; },
+    play() { on = true; return cur.play(); }, retry() { on = true; return cur.retry(); }, pause() { on = false; cur.pause(); }, seek(t) { cur.seek(t); },
+    get t() { return cur.t; }, get d() { return cur.d; },
+    isLoaded(tr) { return !!tr && video(tr) === (cur === full) && cur.isLoaded(tr); },
+    unlock() { preview.unlock(); }, bind(e) { ev = e; }
+  };
+}

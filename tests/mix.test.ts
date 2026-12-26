@@ -1,9 +1,9 @@
 import {describe, it, expect, vi} from "vitest";
 /* « Tous les genres » mélange TOUS les genres (demande de Tao, 26/12), pas une dizaine */
-vi.mock("../src/services/data", () => ({
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
   resolveItem: async (it: {a: string; t: string; y: number}) => ({id: "x" + it.t, t: it.t, a: it.a, year: it.y, src: "apple", cover: null}), resolvedSync: () => false,
   loadArtist: async (a: {n: string}) => [1965, 1975, 1985, 1995, 2005, 2015].map(y => ({id: a.n + y, t: "Album " + y, a: a.n, year: y, src: "deezer", cover: null})),
-  dzRelated: async () => [], itunesDown: () => false, srcOf: () => "apple", albumTracks: async () => [], jsonp: async () => ({}), searchAlbumsAny: async () => [], probe: async () => [], quickProbe: async () => true}));
+ itunesDown: () => false, srcOf: () => "apple", albumTracks: async () => [], jsonp: async () => ({}), searchAlbumsAny: async () => [], probe: async () => []}));
 describe("mélange de tous les genres", () => {
   it("chaque disque vient d'un genre différent, bien au-delà des 10 genres à fiche détaillée", async () => {
     const {makeMixStream} = await import("../src/features/discovery/discover"), {SCENES10} = await import("../src/features/discovery/curation") as unknown as {SCENES10: {id: string}[]};

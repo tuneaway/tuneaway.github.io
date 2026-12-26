@@ -1,6 +1,7 @@
 /* =====================================================================
    MOTEURS DE LECTURE (interchangeables).
    · Aujourd'hui : « extrait 30 s » = un simple élément <audio>, SANS aucun traitement du flux.
+   · Écoute en entier : la vidéo YouTube, dans youtube.ts (même interface).
    · Demain (compte développeur Apple) : un moteur MusicKit avec la même interface, branché par setEngine().
      Faces, reprise, écran verrouillé et interface ne bougent pas.
    ===================================================================== */
@@ -18,6 +19,8 @@ export interface EngineEvents {
   waiting(): void;
   error(): void;
   time(): void;
+  /** vidéo indisponible : le moteur est passé à l'extrait du même morceau (was : la lecture était demandée) */
+  swapped?(was: boolean): void;
 }
 export interface Engine {
   readonly kind: string;
@@ -37,6 +40,14 @@ export interface Engine {
   /** iOS : le son doit naître d'un geste de l'utilisateur */
   unlock(): void;
   bind(ev: EngineEvents): void;
+  /** vidéo : elle démarre quand elle veut (pub, appui dans la vidéo) ; on attend son vrai départ au lieu de la relancer */
+  readonly patient?: boolean;
+  /** position de départ possible pour cette piste */
+  fit?(tr: Track, at: number): number;
+  /** cette piste peut-elle être écoutée ? (par défaut : elle a un extrait) */
+  can?(tr: Track | null | undefined): boolean;
+  /** prépare la piste sans la lancer */
+  cue?(tr: Track, at: number): void;
 }
 
 /* ---------- moteur « extrait 30 s » ---------- */

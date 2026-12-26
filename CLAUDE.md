@@ -24,7 +24,7 @@ Répondre **en français, en notes courtes**, sans jargon. Être franc quand une
 
 ## Contraintes absolues
 - Clés localStorage **`ph17:` jamais renommées** (données à conserver). Les caches ont d'autres préfixes (ph17ad2:, ph17dp:…).
-- Audio : extraits 30 s Apple, Deezer en secours (iTunes 403 sur le réseau de Tao) ; afficher « Extrait 30 s » ; pas de traitement du flux, pas d'audio hors ligne, jamais d'audio dans le cache du service worker. Spotify exclu comme source audio ; seul un lien de recherche sortant est permis (bouton « Écouter en entier », accord de Tao le 03/12/2026). Aucun pistage.
+- Audio : extraits 30 s **Apple seulement** depuis le 26/12 (Deezer retiré ; il ne reste qu'un lien sortant dans « Écouter en entier ») ou morceau entier par le lecteur officiel YouTube, au choix de la personne (voir « Apple et YouTube ») ; afficher « Extrait 30 s » ; pas de traitement du flux, pas d'audio hors ligne, jamais d'audio dans le cache du service worker. Spotify exclu comme source audio ; seul un lien de recherche sortant est permis (bouton « Écouter en entier », accord de Tao le 03/12/2026). Aucun pistage.
 - MusicBrainz 1 req/s ; Wikipédia CC BY-SA cité avec lien ; Discogs 25 req/min, « Data provided by Discogs » **en lien vers la page Discogs des données** (helper `withDgsLink` dans ui-shop.ts), **toute donnée Discogs < 6 h** (5 h 30 sur le téléphone + 30 min max dans le relais ; Wishlist : montant masqué au-delà), **jamais de « prix conseillé / recommandé »**.
 - « Sélection Tuneaway » réservé aux 10 scènes signées ; jamais « 100 % humain » ; mot « taxi » banni (mode « Avion »).
 - Catalogue **strict** : un bac de genre = 100 % ce genre ; dans le doute, enlever. Rien d'inventé (pas d'éditions fictives, pas de faux avis ni faux profils).
@@ -54,7 +54,7 @@ Répondre **en français, en notes courtes**, sans jargon. Être franc quand une
 - Mémoire `ph17:onboarding` = {seen, at, install: later|tuto, tour: done|skipped|left}. Jamais d'accueil devant un lien reçu (#bac= / #avis=) ; le globe s'arrête dessous. L'accueil est dans #app sous le toast (z 58) ; la visite au-dessus de tout (z 56, hors #app).
 - Collection › Réglages › « Prise en main » (sous la langue) : tuto d'installation, relancer la visite. Déjà installée : « Revoir le tuto » (`openInstall({again: true})`).
 - **Tuto guidé** (12/12, `guide.ts`) : bouton « Lancer le tuto » dans le tuto d'installation → plein écran, une étape à la fois, cadre orange au bord de l'écran près du bouton du navigateur (les boutons du navigateur sont hors de la page : on ne peut que les montrer), ou ligne de menu imitée ; mêmes textes que `installSteps`, endroits dans `guideSpots` (pas de tuto guidé pour Firefox).
-- **Recherche de l'Atlas** (12/12) : `searchCatalog` (catalogue, hors ligne : artistes vérifiés + Sélection, albums de la Sélection, pays → leurs genres, genres) puis « Partout » = Deezer (`dzFind` dans data.js : artistes dont un mot commence par la recherche, albums, titres ; fiche artiste par identifiant Deezer). Correspondance au début d'un mot (`nameRank`) : « sting » ne trouve pas « Casting ».
+- **Recherche de l'Atlas** (12/12) : `searchCatalog` (catalogue, hors ligne : artistes vérifiés + Sélection, albums de la Sélection, pays → leurs genres, genres) puis « Partout » = Apple Music (`findAny` dans data.js, 0,6 s après la dernière lettre). Correspondance au début d'un mot (`nameRank`) : « sting » ne trouve pas « Casting ».
 
 - **Zoom de l'Atlas** (23/12, `atlas/pinch.ts`, globe.ts inchangé) : pincer zoome le globe seul, même avec un doigt sur un bouton ; page déjà agrandie ailleurs (`.pagezoom`) → geste laissé à Safari. Les autres écrans gardent leur zoom.
 - **Avion** (23/12) : « × » sur une escale avant d'embarquer ; sur la platine, « Passer à l'escale suivante · Ville » (`skipDisc`, aussi « Disque suivant » pour un bac écouté).
@@ -142,7 +142,8 @@ Répondre **en français, en notes courtes**, sans jargon. Être franc quand une
 - Heredoc lancé par l'outil Bash : `\\` y devient `\` (un `\\u00a0` écrit une vraie espace insécable) → échappements avec l'outil Edit ou `String.fromCharCode(92)`. Outil Edit : une chaîne qui finit par une espace la perd (une clé de traduction a été cassée ainsi).
 
 ## Conditions des API (lues le 04/12/2026, avant monétisation)
-- Deezer : non commercial seulement sans accord écrit ; extraits normalement via leur widget ; pas de copie locale → à régler avant tout revenu (accord ou Apple seul).
+- Deezer : retiré de l'appli le 26/12 (question réglée). Les outils de `tools/` s'en servent encore pour vérifier les artistes.
+- YouTube (26/12) : lecteur officiel seulement, toujours visible, 200 × 200 au moins, rien par-dessus, pas de lecture cachée ni d'extraction du son, pubs jamais masquées ; liens vers les conditions de YouTube et la confidentialité de Google (page Confidentialité).
 - Discogs : ne pas faire payer une fonction à base de données Discogs sans accord écrit ; prix, images, collection = non commercial.
 - Apple : extraits pour la promotion, près d'un lien vers le magasin. MusicBrainz : abonnement si commercial. Wikipédia / NASA / Unsplash / ZXing : OK avec mention.
 
@@ -177,3 +178,13 @@ Prompt « 5 évolutions » (03/12/2026) : lot 1 (Écouter en entier, pressages, 
 - `syncGrade` : le grade du profil public monte avec la personne, ne redescend jamais.
 - **Top 25 mondial sur le globe vu de loin** (26/12, demande de Tao) : `data/vedettes.ts` = top 10 officiel IFPI 2023, puis 15 genres choisis d'après les auditeurs Spotify de leurs artistes (aucun classement officiel au-delà de 10 : ne pas dire le contraire). Pas de genre « coup de cœur » dedans.
 - **Apparence propre à chaque version** (26/12) : /next/ partage la mémoire du site principal ; logo et couleur de l'appli y sont rangés à part (`lookKey` dans `core/store.ts` : `logoNext`, `accentNext`). Une version jamais personnalisée s'ouvre toujours en orange.
+
+### 26/12 : Apple et YouTube (demande de Tao), scanner, photo, escale
+- **Apple remplace Deezer partout** (`services/data.js`) : une seule file d'attente, 20 demandes par minute au plus (`PER_MINUTE`), une place toujours gardée pour ce que la personne vient de toucher (`NOW`) ; tout est gardé en mémoire ; panne ≠ introuvable. Lien « Écouter sur Apple Music » avec chaque extrait, « Pas d'extrait pour ce disque. » sinon.
+- Les bacs, la Découverte et l'avion ne prennent que les artistes qui ont un numéro Apple vérifié (3e colonne de `mondial-artistes.ts`). Outils : `tools/apple/` : `numeros.mjs wikidata | noms | apple` (reprend où il s'est arrêté, ~5 h pour tout, genres vides d'abord) puis `ecrire.mjs` ; `selection.mjs` puis `ecrire-selection.mjs` (→ `data/selection-apple.ts`, 142 disques sur 162 chez Apple ; les autres ne sont jamais proposés à l'écoute).
+- Disques gardés avec un ancien numéro Deezer (« dz… ») : retrouvés chez Apple par titre + artiste ; rien n'est effacé.
+- **Écoute entière YouTube** : `data/youtube.ts` (albums et vidéos choisis À LA MAIN, jamais de recherche automatique ; un seul album pour l'instant : Getz/Gilberto), `platine/youtube.ts` (`createYoutubeEngine` + `createDualEngine` = vidéo si choisie et disponible, sinon l'extrait). Choix `SET.listen` (absent = pas encore demandé → fiche au premier disque concerné ; ensuite sous la pochette et Réglages › Écoute). Le script YouTube n'est chargé qu'après ce choix.
+- Moteur « patient » : l'état reste « starting » jusqu'au vrai départ de la vidéo (pub, appui dans la vidéo sur iPhone). `hideVideo()` : pause dès qu'elle ne serait plus visible (onglet, fiche, téléphone verrouillé). La boîte `.dk-video` n'est jamais déplacée dans la page (sinon elle se recharge) ; les messages passent en bas de l'écran quand elle est affichée.
+- **Changement de disque** : le bras se pose AVANT le son, aussi à l'escale suivante ; tout de suite seulement si la Platine n'est pas à l'écran.
+- **Photo de profil** : la changer met aussi à jour la Communauté (`syncPhoto` / `setMyPhoto`, adresse avec la date).
+- **Scanner** : la caméra reste ouverte entre deux scans (`releaseCamera`, 2 min au plus). Une appli web installée sur iPhone redemande l'autorisation à chaque ouverture (défaut WebKit 215884) : impossible à éviter depuis le code.

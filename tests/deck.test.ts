@@ -4,12 +4,12 @@ import type {EngineEvents} from "../src/features/platine/engine";
 
 /* --- aucune requête réseau : catalogue et notes de pochette factices --- */
 const TRACKS: Record<string, Track[]> = {};
-vi.mock("../src/services/data", () => ({
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
   albumTracks: async (al: Album) => (TRACKS[String(al.id)] || []).map(t => ({...t})),
   refreshTrack: async () => null, forgetTracks: () => {},
   srcOf: (al: Album) => String(al.id || "").startsWith("dz") ? "deezer" : "apple",
-  resolveItem: async () => null, resolvedSync: () => false, loadArtist: async () => [], dzRelated: async () => [],
-  itunesDown: () => false, jsonp: async () => ({}), searchAlbumsAny: async () => [], probe: async () => [], quickProbe: async () => true
+  resolveItem: async () => null, resolvedSync: () => false, loadArtist: async () => [],
+  itunesDown: () => false, jsonp: async () => ({}), searchAlbumsAny: async () => [], probe: async () => []
 }));
 vi.mock("../src/services/liner", () => ({
   historyText: async () => ({text: "Un disque majeur de la City Pop.", url: "https://fr.wikipedia.org/wiki/For_You", lang: "fr", title: "For You"}),
@@ -26,7 +26,7 @@ function fakeEngine() {
   let ev: EngineEvents | null = null;
   return {kind: "fake", full: false, loaded: null as Track | null, t: 0, d: 30,
     load(tr: Track) { this.loaded = tr; }, play() { queueMicrotask(() => ev?.playing()); return Promise.resolve(); }, retry() { return this.play(); }, pause() {}, seek(t: number) { this.t = t; },
-    isLoaded(tr?: Track | null) { return !!tr && this.loaded === tr; }, unlock() {}, bind(x: EngineEvents) { ev = x; }, fire(n: keyof EngineEvents) { ev?.[n](); }};
+    isLoaded(tr?: Track | null) { return !!tr && this.loaded === tr; }, unlock() {}, bind(x: EngineEvents) { ev = x; }, fire(n: keyof EngineEvents) { (ev?.[n] as (() => void) | undefined)?.(); }};
 }
 async function freshDeck() {
   vi.resetModules();
@@ -77,7 +77,7 @@ describe("écran Platine", () => {
     const seen: string[] = []; pl.on("advance", (a: Album) => seen.push(a.t));
     sk.click(); await vi.advanceTimersByTimeAsync(20);
     expect(seen).toEqual(["Zombie"]);
-    expect(text(V, ".dk-meta h2")).toBe("Zombie"); expect(pl.P.state).toBe("playing");
+    expect(text(V, ".dk-meta h2")).toBe("Zombie"); expect(pl.P.state).toBe("starting"); vi.advanceTimersByTime(pl.ARM_DROP_MS); expect(pl.P.state).toBe("playing");   // le bras d'abord, le son ensuite
     expect(V.querySelector(".dk-skip")).toBeNull();
     pl.skipDisc(); expect(pl.P.al!.t).toBe("Zombie");                                  // rien après : on ne coupe pas le disque
   });
@@ -137,7 +137,7 @@ describe("écran Platine", () => {
 
   it("pause : le disque s'arrête (sans être remis à zéro) ; lecture : il repart", async () => {
     const {pl, V} = await freshDeck();
-    await pl.load(FOR_YOU, {autoplay: true});
+    await pl.load(FOR_YOU, {autoplay: true}); vi.advanceTimersByTime(pl.ARM_DROP_MS);
     const deck = V.querySelector(".rega")!;
     expect(deck.classList.contains("spin")).toBe(true);
     pl.toggle(); expect(deck.classList.contains("spin")).toBe(false);
@@ -147,7 +147,7 @@ describe("écran Platine", () => {
 
   it("fin de face : bras levé et écarté, disque retourné, bras reposé, face B, sans bouton à toucher", async () => {
     const {pl, eng, V} = await freshDeck();
-    await pl.load(FOR_YOU, {autoplay: true});
+    await pl.load(FOR_YOU, {autoplay: true}); vi.advanceTimersByTime(pl.ARM_DROP_MS);
     eng.fire("ended"); eng.fire("ended"); eng.fire("ended");
     const deck = V.querySelector<HTMLElement>(".rega")!, flip = V.querySelector(".rg-flip")!, disc = V.querySelector(".rg-disc")!;
     const has = (c: string) => deck.classList.contains(c);

@@ -15,17 +15,16 @@ vi.mock("../src/features/atlas/globe", () => ({
       focusWorld: (id: string, o: FocusOpts = {}) => { mockGlobe.calls.push(["focusWorld", [id, o]]); o.done?.(); }};
   }
 }));
-vi.mock("../src/services/data", () => ({
-  deezerFirst: (run: () => unknown) => run(),
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
   resolveItem: async (it: {a: string; t: string; y: number}) => ({id: "x" + it.t, t: it.t, a: it.a, year: it.y, src: "apple", cover: null}),
-  resolvedSync: () => false, loadArtist: async () => [], dzRelated: async () => [], itunesDown: () => false, srcOf: () => "apple",
+  resolvedSync: () => false, loadArtist: async () => [], itunesDown: () => false, srcOf: () => "apple",
   albumTracks: async () => [{i: 0, n: 1, disc: 1, t: "Piste 1", ms: 200000, src: "https://audio.test/p.m4a", id: "t0"}],
-  refreshTrack: async () => null, forgetTracks: () => {}, jsonp: async () => ({}), searchAlbumsAny: async () => [], probe: async () => [], quickProbe: async () => true,
-  /* recherche « partout » (Deezer) simulée : Sting n'est pas dans le catalogue, il vient d'ici */
-  dzFind: async (q: string) => /sting/i.test(q) ? {
-    artists: [{n: "Sting", dz: 1520, pic: null, fans: 1200000}],
-    albums: [{id: "dz11", t: "The Soul Cages", a: "Sting", cover: null, year: null, src: "deezer"}],
-    tracks: [{t: "Englishman in New York", a: "Sting", al: {id: "dz12", t: "...Nothing Like the Sun", a: "Sting", cover: null, year: null, src: "deezer"}}]
+  refreshTrack: async () => null, forgetTracks: () => {}, jsonp: async () => ({}), searchAlbumsAny: async () => [], probe: async () => [],
+  /* recherche « partout » (Apple Music) simulée : Sting n'est pas dans le catalogue, il vient d'ici */
+  findAny: async (q: string) => /sting/i.test(q) ? {
+    artists: [{n: "Sting", am: 1520, pic: null, hits: 9}],
+    albums: [{id: "11", t: "The Soul Cages", a: "Sting", cover: null, year: null, src: "apple"}],
+    tracks: [{t: "Englishman in New York", a: "Sting", al: {id: "12", t: "...Nothing Like the Sun", a: "Sting", cover: null, year: null, src: "apple"}}]
   } : {artists: [], albums: [], tracks: []}
 }));
 vi.mock("../src/services/liner", () => ({historyText: async () => null, credits: async () => null, mbAlbum: async () => null,
@@ -33,7 +32,7 @@ vi.mock("../src/services/liner", () => ({historyText: async () => null, credits:
   genreHistory: async (_id: string, fr: string | null) => fr ? {text: "L'arabesk est un genre musical turc.", url: "https://fr.wikipedia.org/wiki/Arabesk", lang: "fr", title: fr} : null}));
 /* données de test : un genre avec des artistes vérifiés (arabesk), un sans (kizomba) */
 vi.mock("../src/data/mondial-artistes", () => ({WORLD_ARTISTS: new Map([["arabesk", [
-  {n: "Orhan Gencebay", dz: 101, am: null, dec: [1970, 1980]}, {n: "Müslüm Gürses", dz: 102, am: null, dec: [1970, 1980]}]]])}));
+  {n: "Orhan Gencebay", dz: 101, am: 101, dec: [1970, 1980]}, {n: "Müslüm Gürses", dz: 102, am: 102, dec: [1970, 1980]}]]])}));
 vi.mock("../src/data/mondial-liens", () => ({WORLD_LINKS: new Map([["arabesk", {qid: "Q1", fr: "Arabesk", en: "Arabesque (Turkish music)", exact: true}]])}));
 
 const SHELL = `<div id="app"><main id="views"><section class="view" id="v-atlas"></section></main>
@@ -265,15 +264,15 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     expect(atlas.searchCatalog("s")).toMatchObject({artists: [], albums: [], countries: []});   // une lettre : genres seulement
   });
 
-  it("« Sting » : la recherche ne s'arrête pas aux genres — rubrique Artistes (Deezer), puis sa fiche avec ses albums", async () => {
+  it("« Sting » : la recherche ne s'arrête pas aux genres — rubrique Artistes (Apple Music), puis sa fiche avec ses albums", async () => {
     const {V} = await freshAtlas();
     (V.querySelector(".a-find") as HTMLButtonElement).click();
     const s = sheet(), inp = s.querySelector<HTMLInputElement>(".gs-in")!;
     expect(inp.placeholder).toBe("Artiste, titre, album, genre, pays…");
     inp.value = "Sting"; inp.dispatchEvent(new Event("input"));
-    await vi.advanceTimersByTimeAsync(400);
+    await vi.advanceTimersByTimeAsync(650);
     const web = s.querySelector(".gs-web")!;
-    expect([...web.querySelectorAll(".gs-sec")].map(x => x.textContent)).toEqual(["Partout · en écoute sur Deezer", "Artistes", "Albums", "Titres"]);
+    expect([...web.querySelectorAll(".gs-sec")].map(x => x.textContent)).toEqual(["Partout · en écoute sur Apple Music", "Artistes", "Albums", "Titres"]);
     expect(web.querySelector(".gs-row.trk")!.textContent).toContain("Englishman in New York");
     [...web.querySelectorAll<HTMLButtonElement>(".gs-row.art")].find(r => r.textContent!.startsWith("Sting"))!.click();
     expect(text(sheet(), ".art-page h2")).toBe("Sting");

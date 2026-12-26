@@ -15,3 +15,4 @@
 .art-page .wg-albums{margin-top:0}
 .art-page .art-more{margin:12px 20px 0}
 .art-page>.srcbtn{margin-top:18px}
+.art-page .art-credit{display:block;margin:8px 20px 0;font:500 var(--fs-xs) var(--mono);color:var(--ink2,#8A8A93);overflow-wrap:anywhere}

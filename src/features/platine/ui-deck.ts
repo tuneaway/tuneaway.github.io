@@ -3,10 +3,13 @@
    Face A → le disque se retourne tout seul → face B. Pas de bouton « poser le diamant », pas d'aléatoire.
    Glisser la pochette vers le haut = notes de pochette (crédits, histoire, label, année).
    ===================================================================== */
+import {appleUrl} from "../../services/data";
+import {videoBox} from "./youtube";
+import {hasFull} from "../../data/youtube";
 import {appleAff} from "../money/money";
 import "./platine.css";
-import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState} from "../../core/dom";
-import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, sourceLabel, setCrackle, setSkate, engineInfo, current, isRadio, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
+import {el, btn, svgBtn, link, ICON, cover, toast, fmtTime, emptyState, openSheet, closeSheet} from "../../core/dom";
+import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, setCrackle, setSkate, canPlay, onVideo, hideVideo, setListen, engineInfo, current, isRadio, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
 import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
@@ -45,7 +48,7 @@ const sideL = (p: PlayerModel, s = p.side) => p.sides[s] ? p.sides[s].l : "A";
 export function deckMessage(p: PlayerModel): string {
   const s = p.state;
   if (s === "loading") return playWanted() ? T("La musique part dès que le disque est prêt.") : T("Je sors le disque de sa pochette…");
-  if (s === "starting") return T("Le bras se pose…");
+  if (s === "starting") return p.msg || T("Le bras se pose…");
   if (s === "ready") return hasPreview(p) ? T("Touche lecture : le disque tourne, le bras se pose, la musique part.") : p.msg;
   if (s === "end" && (p.ctx as PlayCtx | null)?.kind === "radio") return p.msg;
   if (s === "flip") return p.msg;
@@ -66,7 +69,7 @@ export function contextLine(p: PlayerModel): string {
 /** badge de source : on dit honnêtement « Extrait 30 s » */
 export function sourceBadge(al: Album, full: boolean) {
   if (full) return T("Écoute intégrale");
-  void al;   // la source (Apple Music / Deezer) est déjà dite par le lien juste dessous
+  void al;   // la source (Apple Music) est déjà dite par le lien juste dessous
   return T("Extrait 30 s");
 }
 /** avancée du bras dans la face (0 → 1) */
@@ -77,7 +80,7 @@ export function sideProgress(p: PlayerModel, t: number, d: number) {
 }
 
 /* ---------- écran ---------- */
-interface Refs { crk?: HTMLButtonElement; own?: HTMLButtonElement; want?: HTMLButtonElement; h2?: HTMLElement; by?: HTMLElement;
+interface Refs { src?: HTMLAnchorElement; badge?: HTMLElement; crk?: HTMLButtonElement; own?: HTMLButtonElement; want?: HTMLButtonElement; h2?: HTMLElement; by?: HTMLElement;
   head?: HTMLElement; deck?: HTMLElement; ctx?: HTMLElement;
   bar?: HTMLElement; t1?: HTMLElement; t2?: HTMLElement; tt?: HTMLElement; pp?: HTMLButtonElement; msg?: HTMLElement; heart?: HTMLButtonElement;
   sides?: HTMLElement; list?: HTMLOListElement; nextUp?: HTMLElement; sleep?: HTMLElement;
@@ -86,7 +89,10 @@ let V: HTMLElement | null = null, R: Refs = {};
 /** un vol (mode Avion) : on parle d'escales ; sinon (playlist, bac) de disques */
 const flying = () => (P.ctx as PlayCtx | null)?.kind === "vol";
 export function mountDeck(view: HTMLElement) {
-  V = view;
+  V = view; view.appendChild(videoBox());   // la vidéo reste à sa place : la déplacer la rechargerait
+  /* une fiche recouvrirait la vidéo : pause, puis reprise quand elle se referme */
+  let held = false;
+  new MutationObserver(() => { const up = document.body.classList.contains("sheeted"); if (up && stage.seen() && hideVideo()) held = true; else if (!up && held) { held = false; if (stage.seen() && onVideo() && P.state === "paused") toggle(); } }).observe(document.body, {attributes: true, attributeFilter: ["class"]});
   on("load", () => render()); on("state", () => updState()); on("track", () => { updTrack(); updState(); });
   on("time", () => updTime());
   on("flip", () => { const w = R.deck, d = w?.querySelector(".rg-flip"); if (!w || !d) return; [w, d].forEach(x => x.classList.remove("flipping")); void w.offsetWidth; [w, d].forEach(x => x.classList.add("flipping")); });
@@ -135,9 +141,40 @@ function sleeve(al: Album) {
   return sl;
 }
 
+/* ---------- extrait ou morceau entier ---------- */
+const showVideo = () => { const b = videoBox(), on = !!P.al && onVideo(); if (b.hidden === on) b.hidden = !on; V?.classList.toggle("hasvideo", on); };
+/** d'où vient le son, avec son lien : la page Apple Music de l'extrait, ou la vidéo sur YouTube */
+function source() {
+  if (!R.badge || !R.src || !P.al) return; const t = current(), yt = onVideo() && t?.yt;
+  R.badge.textContent = sourceBadge(P.al, engineInfo().full); R.src.textContent = (yt ? "YouTube" : T("Écouter sur Apple Music")) + " ↗";
+  R.src.href = yt ? "https://www.youtube.com/watch?v=" + encodeURIComponent(yt) : appleAff(appleUrl(P.al, t));
+}
+function listenChoice() {
+  const d = el("div", "dk-listen"), full = SET.listen === "youtube"; d.setAttribute("role", "group"); d.setAttribute("aria-label", T("Écoute"));
+  ([[T("Extrait 30 s"), "Apple Music", "apple", !full], [T("En entier"), T("YouTube · avec pubs"), "youtube", full]] as [string, string, "apple" | "youtube", boolean][]).forEach(([a, b, v, on]) => {
+    const x = btn("dk-way" + (on ? " sel" : ""), null, () => { unlock(); setListen(v); }); x.append(el("b", "", a), el("span", "", b)); x.setAttribute("aria-pressed", String(on)); d.appendChild(x);
+  }); return d;
+}
+/** premier disque qui existe en entier : on laisse choisir (une seule fois ; ensuite, sous la pochette ou dans les Réglages) */
+let asked = false;
+function askListen(al: Album) {
+  if (asked) return; asked = true;
+  setTimeout(() => {
+    if (SET.listen || P.al !== al || !stage.seen() || document.body.classList.contains("sheeted")) { asked = false; return; }
+    const root = el("div", "sh-pad"); root.append(el("div", "kick", al.t), el("h2", "sh-h", T("Comment veux-tu écouter ?")));
+    listenWays(root, () => closeSheet()); openSheet(root, {closeButton: true});
+  }, 500);
+}
+/** les deux façons d'écouter, expliquées (fiche du premier disque, Réglages) */
+export function listenWays(root: HTMLElement, done?: () => void) {
+  const box = el("div", "lw"), draw = () => { box.textContent = ""; ([["youtube", T("Morceaux entiers"), T("Avec YouTube et ses pubs. Pas de pub si tu as YouTube Premium et que YouTube te reconnaît.")], ["apple", T("Extraits de 30 s"), T("Avec Apple Music, sans pub.")]] as ["apple" | "youtube", string, string][]).forEach(([v, a, b]) => {
+    const on = SET.listen === v, x = btn("lw-b" + (on ? " sel" : ""), null, () => { unlock(); setListen(v); draw(); done?.(); }); x.append(el("b", "", a), el("span", "", b)); x.setAttribute("aria-pressed", String(on)); box.appendChild(x);
+  }); }; draw(); root.appendChild(box);
+}
+
 let lastId: string | null | undefined = null;
 function render() {
-  if (!V) return; closeListen(); V.textContent = ""; R = {};
+  if (!V) return; closeListen(); const vb = videoBox(); [...V.childNodes].forEach(x => { if (x !== vb) x.remove(); }); R = {}; showVideo();
   if ((P.al && P.al.id) !== lastId) { lastId = P.al && P.al.id; V.scrollTop = 0; }
   const al = P.al;
   if (!al) {
@@ -151,7 +188,7 @@ function render() {
   }
   const sc = al.sc ? SC.get(al.sc) : null;
   V.style.setProperty("--a", (sc && sc.acc) || "var(--cop)");
-  R.head = header(T("Face {0}", {0: sideL(P)})); V.appendChild(R.head);
+  R.head = header(T("Face {0}", {0: sideL(P)})); V.insertBefore(R.head, V.contains(vb) ? vb : null);
   const plate = el("div", "dk-stage"); R.deck = turntable(al, lookFor(SET), {model: ttModel(SET), onStartStop: startStop, onPower: power, onCue: cueLever, onSkate: setSkate, onPrev: () => prev(), onNext: () => next(), onFace: otherSide, onCrackle: () => R.crk?.click()}); plate.appendChild(R.deck);
   V.appendChild(plate);
 
@@ -159,9 +196,9 @@ function render() {
   const now = el("div", "dk-now");
   const m = el("div", "dk-meta"); R.h2 = el("h2"); R.by = el("p"); m.append(R.h2, R.by); names();
   const srcl = el("div", "srcline");
-  srcl.appendChild(el("span", "badge", sourceBadge(al, engineInfo().full)));
-  if (al.url) srcl.appendChild(link("srclink", (sourceLabel(al) === "Deezer" ? "Deezer" : "Apple Music") + " ↗", appleAff(al.url)));
+  R.badge = el("span", "badge"); R.src = link("srclink", "", "https://music.apple.com/"); srcl.append(R.badge, R.src); source();
   m.append(srcl, listenBtn(al)); now.append(sleeve(al), m); V.appendChild(now);   // (« Mettre de côté » est passé à côté de « Suivant »)
+  if (hasFull(al)) { V.appendChild(listenChoice()); if (!SET.listen) askListen(al); }
   R.ctx = el("p", "dk-ctx", ""); V.appendChild(R.ctx);
 
   /* progression + commandes */
@@ -242,9 +279,9 @@ function renderTracks() {
   R.list.textContent = "";
   const side = P.sides[P.side]; if (!side) { if (!P.tracks.length) R.list.appendChild(el("li", "empty sm", P.state === "loading" ? T("Je sors la liste des pistes…") : (P.msg || ""))); return; }
   side.idx.forEach((i, k) => {
-    const t = P.tracks[i], li = el("li", "trk" + (t.src ? "" : " off") + (i === P.i ? " cur" : "")); li.dataset.i = String(i);
+    const t = P.tracks[i], li = el("li", "trk" + (canPlay(t) ? "" : " off") + (i === P.i ? " cur" : "")); li.dataset.i = String(i);
     li.append(el("i", "", side.l + (k + 1)), el("b", "", t.t), el("span", "", t.ms ? fmtTime(t.ms / 1000) : ""), eqBars());
-    if (t.src) li.addEventListener("click", () => playTrack(i)); R.list!.appendChild(li);
+    if (canPlay(t)) li.addEventListener("click", () => playTrack(i)); R.list!.appendChild(li);
   });
 }
 /** le cœur s'allume si le morceau en cours est un coup de cœur */
@@ -255,7 +292,7 @@ function updHeart() {
   R.heart.setAttribute("aria-label", on ? T("Retirer des coups de cœur") : T("Coup de cœur"));
 }
 function updTrack() {
-  updHeart(); names();
+  updHeart(); names(); source(); showVideo();
   if (!R.list) return;
   R.list.querySelectorAll<HTMLElement>(".trk").forEach(li => li.classList.toggle("cur", +(li.dataset.i || -1) === P.i));
   const t = current(), s = P.sides[P.side]; if (R.tt) R.tt.textContent = t ? (s ? s.l + (s.idx.indexOf(t.i) + 1) + " · " : "") + t.t : "";

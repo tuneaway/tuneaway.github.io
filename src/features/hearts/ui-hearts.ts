@@ -46,7 +46,7 @@ export function drawHearts(box: HTMLElement, limit?: number, list0?: Heart[]) {
 function row(it: Heart) {
   const al = it as unknown as Album;
   const r = el("div", "hrow");
-  const play = () => { NAV.play(al, {ctx: {kind: "heart", ...lbl(tk("Coup de cœur"))}, at: it.tr ? {i: it.tr.i} : undefined}); };
+  const play = () => { NAV.play(al, {ctx: {kind: "heart", ...lbl(tk("Coup de cœur"))}, at: it.tr ? {i: it.tr.i, n: it.tr.t} : undefined}); };
   const main = btn("hmain", null, play); main.setAttribute("aria-label", T("Écouter {0} sur la platine", {0: (it.tr ? it.tr.t : it.t)}));
   const d = el("div"); d.append(el("b", "", it.tr ? it.tr.t : it.t), el("span", "", (it.tr ? it.t + " · " : "") + it.a), el("i", "", when(it.at)));
   main.append(cover(al), d);

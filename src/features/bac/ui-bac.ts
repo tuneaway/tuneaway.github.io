@@ -191,7 +191,7 @@ export function bacGenres(q: string, fam: string | null): BacGenre[] {
   }
   for (const g of WORLD) {
     if (fam && g.fam !== fam) continue;
-    const arts = WORLD_ARTISTS.get(g.id); if (!arts || !arts.length) continue;
+    const arts = WORLD_ARTISTS.get(g.id); if (!arts || !arts.some(a => a.am)) continue;
     const c = countryName(g.pays, COUNTRY_FR[g.pays] || g.pays), n = ukey(g.nom);
     const s = !k ? 1 : n.startsWith(k) ? 3 : n.includes(k) ? 2 : [g.ville, c, COUNTRY_FR[g.pays] || "", ...arts.map(a => a.n)].some(x => ukey(x).includes(k)) ? 1 : 0;
     if (s) out.push({id: g.id, nom: g.nom, sub: (g.ville && g.ville !== c ? g.ville + " · " + c : c) + " · " + g.annees, acc: g.acc, fam: g.fam, s});

@@ -4,7 +4,7 @@
      sans rien demander au réseau. La page, elle, est demandée au réseau (pour voir tout de suite une nouvelle version), mais
      pas plus de 1,5 s : au-delà (métro, réseau faible), la version déjà sur le téléphone s'ouvre ;
    · les pochettes déjà vues sont gardées (cache « ph-img-1 », le même qu'en v18) : ta sélection reste consultable hors ligne ;
-   · les API (Apple, Deezer, MusicBrainz, Wikipédia, Discogs) passent toujours par le réseau.
+   · les API (Apple, YouTube, MusicBrainz, Wikipédia, Discogs) passent toujours par le réseau.
    Sécurité : les caches sont partagés par tout le site (/ et /next/). Ce service worker
    ne supprime donc QUE ses propres anciennes versions (même adresse), jamais celles d'une autre version de l'app.
    La liste des fichiers et le numéro de version ci-dessous sont remplis à la construction (vite.config.ts). */

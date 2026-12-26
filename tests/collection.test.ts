@@ -3,7 +3,7 @@ import {describe, it, expect, beforeEach, vi} from "vitest";
 vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY: ""}));
 import type {Album} from "../src/core/types";
 
-vi.mock("../src/services/data", () => ({resolveItem: async () => null, probe: async () => [], loadArtist: async () => [], resolvedSync: () => false, dzRelated: async () => [], srcOf: () => "apple", itunesDown: () => false}));
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", searchAlbumsAny: async () => [], findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, resolveItem: async () => null, probe: async () => [], loadArtist: async () => [], resolvedSync: () => false, srcOf: () => "apple", itunesDown: () => false}));
 vi.mock("../src/features/platine/player", () => ({setCrackle: () => {}, P: {al: null}}));
 vi.mock("../src/shared/ui-common", () => ({albumSheet: () => {}, typoSleeve: () => document.createElement("div")}));
 

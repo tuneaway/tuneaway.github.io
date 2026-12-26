@@ -2,14 +2,14 @@
 /* =====================================================================
    Tuneaway v17 · découvrir la musique du monde, lieu × époque × genre, disque par disque.
    Écrans : Atlas · Bac · Platine · Shop · Collection
-   Sources : Apple (extraits 30 s) · secours Deezer · MusicBrainz · Wikipédia · Discogs · NASA
+   Sources : Apple (extraits 30 s) · YouTube (écoute entière) · MusicBrainz · Wikipédia · Discogs · NASA
    ===================================================================== */
 import {$, el, btn, svgBtn, ICON, cover, closeSheet, toast} from "../core/dom";
 import {NAV} from "./nav";
 import {initBack} from "./back";
 import {initKeys} from "./keys";
 import {applyText} from "./text-size";
-import {P, on, load, toggle, next, prev, restore, time, current} from "../features/platine/player";
+import {P, on, load, toggle, next, prev, restore, time, current, setEngine, onVideo, hideVideo} from "../features/platine/player";
 import {mountAtlas, startGlobe, stopGlobe, openGenre, atlasGlobe, relabelAtlas, openArtist} from "../features/atlas/ui-atlas";
 import {mountBac, showBac, bacSet, refreshBac} from "../features/bac/ui-bac";
 import {mountDeck, refreshDeck} from "../features/platine/ui-deck";
@@ -17,12 +17,17 @@ import {mountShop, showShop, shopDeep} from "../features/shop/ui-shop";
 import {mountColl, showColl, importCrate} from "../features/collection/ui-coll";
 import {mountCommunity, showCommunity, importReview} from "../features/community/ui-community";
 import {readCrateLink, readReviewLink, SET} from "../core/store";
-import {quickProbe} from "../services/data";
 import {t as T, tk, onLang} from "../i18n/i18n";
 import {listenInstall} from "../features/onboarding/install";
 import {needsWelcome, showWelcome} from "../features/onboarding/welcome";
 import {initAccount} from "../features/account/account";
 import {countVisit} from "../features/stats/visit";
+import {createPreviewEngine} from "../features/platine/engine";
+import {createDualEngine, createYoutubeEngine} from "../features/platine/youtube";
+import {releaseCamera} from "../features/shop/scanner";
+
+/* deux moteurs derrière un seul : extrait Apple Music, ou morceau entier YouTube si la personne l'a choisi */
+setEngine(createDualEngine(createPreviewEngine(), createYoutubeEngine(), () => SET.listen === "youtube"));
 
 let view = "", back = "atlas";
 const VIEWS = ["atlas", "bac", "deck", "shop", "comm", "coll"];
@@ -32,13 +37,13 @@ function go(v) {
   closeSheet();
   if (v === "deck" && view && view !== "deck") back = view;
   NAV.back = back;
-  const was = view; view = v;
+  const was = view; view = v; if (v !== "deck") hideVideo();   // jamais de vidéo qui joue cachée
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   document.body.dataset.view = v;
   if (v === "atlas") startGlobe(); else stopGlobe();
   if (v === "bac") showBac();
-  if (v === "shop" && was !== "shop") showShop();
+  if (v === "shop" && was !== "shop") showShop(); else if (v !== "shop") releaseCamera();
   if (v === "coll") showColl();
   if (v === "comm") showCommunity();
   mini();
@@ -61,7 +66,7 @@ function mini() {
     M.__al = P.al; M.textContent = "";
     const c = cover(P.al); c.classList.add("mv");
     const d = el("div", "mt"); d.append(el("b", "", P.al.t), el("span", "", P.al.a));
-    const pp = svgBtn("mp", ICON.play, T("Lecture / pause"), e => { e.stopPropagation(); toggle(); });
+    const pp = svgBtn("mp", ICON.play, T("Lecture / pause"), e => { e.stopPropagation(); if (onVideo()) go("deck"); toggle(); });
     const bar = el("div", "mbar"); bar.appendChild(el("i"));
     M.append(c, d, pp, bar);
   }
@@ -104,7 +109,6 @@ export function start() {
   initBack({canStep: () => view !== "atlas", step: () => { if (view === "shop" && shopDeep()) showShop(null); else go(view === "deck" && back !== "deck" ? back : "atlas"); }});
   initKeys({has: () => !!P.al, view: () => view, toggle, next, prev});
   mountAtlas($("v-atlas")); mountBac($("v-bac")); mountDeck($("v-deck")); mountShop($("v-shop")); mountCommunity($("v-comm")); mountColl($("v-coll"));
-  quickProbe();
   go("atlas");
   restore().then(ok => { if (ok) mini(); }).catch(() => {});
   /* liens reçus : un bac (#bac=…) ou un avis (#avis=…) */

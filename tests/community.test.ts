@@ -2,7 +2,7 @@ import {describe, it, expect, beforeEach, vi} from "vitest";
 import type {Album} from "../src/core/types";
 
 const net = vi.hoisted(() => ({resolved: null as Album | null}));
-vi.mock("../src/services/data", () => ({resolveItem: async () => net.resolved, albumTracks: async () => [{i: 0, t: "Loveland, Island", src: "x"}, {i: 1, t: "Sparkle", src: "x"}], searchAlbumsAny: async () => [], loadArtist: async () => [], resolvedSync: () => false, dzRelated: async () => [], srcOf: () => "apple", itunesDown: () => false}));
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, resolveItem: async () => net.resolved, albumTracks: async () => [{i: 0, t: "Loveland, Island", src: "x"}, {i: 1, t: "Sparkle", src: "x"}], searchAlbumsAny: async () => [], loadArtist: async () => [], resolvedSync: () => false, srcOf: () => "apple", itunesDown: () => false}));
 /* ici : l'appli sans compte en ligne (config vide) ; la Communauté publique est testée dans public.test.ts */
 vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY: ""}));
 vi.mock("../src/features/platine/player", () => ({P: {al: null}, current: () => null}));

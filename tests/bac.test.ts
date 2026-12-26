@@ -2,11 +2,11 @@ import {describe, it, expect, beforeEach, afterEach, vi} from "vitest";
 import type {Album} from "../src/core/types";
 
 /* --- catalogue factice : chaque disque de la Sélection est trouvé ; « Ailleurs » aussi. Aucun appel réseau --- */
-vi.mock("../src/services/data", () => ({
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
   resolveItem: async (it: {a: string; t: string; y: number}) => ({id: "x" + it.t, t: it.t, a: it.a, year: it.y, src: "apple", cover: null}),
-  resolvedSync: () => false, loadArtist: async () => [], dzRelated: async () => [], itunesDown: () => false,
+  resolvedSync: () => false, loadArtist: async () => [], itunesDown: () => false,
   srcOf: () => "apple", albumTracks: async () => [], refreshTrack: async () => null, forgetTracks: () => {},
-  jsonp: async () => ({}), searchAlbumsAny: async () => [], probe: async () => [], quickProbe: async () => true
+  jsonp: async () => ({}), searchAlbumsAny: async () => [], probe: async () => []
 }));
 vi.mock("../src/services/liner", () => ({historyText: async () => null, credits: async () => null, mbAlbum: async () => null}));
 
@@ -382,7 +382,7 @@ describe("Remplir le bac : tous les genres du monde (06/12)", () => {
     const {bacGenres} = await import("../src/features/bac/ui-bac");
     const {WORLD_ARTISTS} = await import("../src/data/mondial-artistes");
     const all = bacGenres("", null);
-    expect(all.length).toBeGreaterThan(800);
+    expect(all.length).toBeGreaterThan(750);     // les genres dont un artiste au moins est vérifié chez Apple
     const {SCENES10} = await import("../src/features/discovery/curation") as unknown as {SCENES10: {id: string}[]}, ten = new Set(SCENES10.map(s => s.id));
     expect(all.every(g => ten.has(g.id) || (WORLD_ARTISTS.get(g.id) || []).length > 0)).toBe(true);
     expect(SCENES10.every(s => all.some(g => g.id === s.id && g.fam))).toBe(true);     // présents, dans leur famille, comme les autres
@@ -394,7 +394,7 @@ describe("Remplir le bac : tous les genres du monde (06/12)", () => {
     const {bac} = await freshBac();
     (document.querySelector(".bac-title") as HTMLElement).click();
     const rows = document.querySelectorAll<HTMLElement>(".bac-pick .gs-row");
-    expect(rows.length).toBeGreaterThan(800);
+    expect(rows.length).toBeGreaterThan(750);
     const row = [...rows].find(r => r.dataset.id === "chicagoblues")!;
     row.click();
     expect(row.classList.contains("on")).toBe(true);

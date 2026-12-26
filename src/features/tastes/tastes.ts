@@ -51,8 +51,8 @@ export const QUESTIONS: Question[] = [
 const byId = new Map(QUESTIONS.map(q => [q.id, q]));
 export const questionById = (id: string) => byId.get(id);
 
-/** une réponse : t = titre, artiste ou texte ; a = l'artiste (morceau) ; dz = numéro Deezer (extrait) ; g = genre de l'Atlas ; why = « pourquoi » */
-export interface Answer { q: string; at: number; k: Kind; t: string; a?: string; cover?: string | null; dz?: number; g?: string; why?: string }
+/** une réponse : t = titre, artiste ou texte ; a = l'artiste (morceau) ; am = numéro Apple du morceau ou de l'artiste (extrait) ; dz = ancien numéro Deezer (réponses d'avant le 26/12 : gardé, plus utilisé) ; g = genre de l'Atlas ; why = « pourquoi » */
+export interface Answer { q: string; at: number; k: Kind; t: string; a?: string; cover?: string | null; dz?: number; am?: number; g?: string; why?: string }
 interface Mem { list: Answer[] }
 /** relit la mémoire sans jamais planter sur une donnée abîmée */
 export function clean(x: unknown): Mem {
