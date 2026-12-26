@@ -14,6 +14,7 @@ import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, toast} from "../../
 import * as CUR from "../discovery/curation";
 import {makeStream, makeMixStream, sceneById, type Stream} from "../discovery/discover";
 import {SET, saveSet, markSeen, akey} from "../../core/store";
+import {warmTracks} from "../../services/data";
 import {P} from "../platine/player";
 import {keepBtn, albumSheet} from "../../shared/ui-common";
 import {dayCard, dayBadge} from "./ui-day";
@@ -392,7 +393,7 @@ function endChoices(end: HTMLElement) {
 }
 function updInfo() {
   const w = $id("bwhy"), end = $id("bend"); if (!w || !end) return;
-  clearTimeout(B.seenT); end.textContent = "";
+  clearTimeout(B.seenT); clearTimeout(warmT); end.textContent = "";
   const al = front();
   if (!al) {
     w.textContent = B.done ? endText() : T("Je sors le bac…");
@@ -403,6 +404,9 @@ function updInfo() {
   if (B.done && B.i >= last()) { w.textContent = endText(); endChoices(end); }
   /* resté devant assez longtemps = proposé (ne reviendra plus) */
   B.seenT = setTimeout(() => { if (front() === al) markSeen(al); }, SEEN_AFTER_MS);
+  /* ses morceaux se préparent pendant qu'on le regarde : « Sortir le disque » est immédiat */
+  warmT = setTimeout(() => { if (front() === al && V?.offsetParent) warmTracks(al); }, WARM_MS);
 }
+const WARM_MS = 500; let warmT: ReturnType<typeof setTimeout> | undefined;
 export const bacState = B;
 export const bacKey = (al: Album) => akey(al);

@@ -11,7 +11,7 @@ import type {Album, Side, Track} from "../../core/types";
 import {sidesOf} from "./sides";
 import {createPreviewEngine, type Engine} from "./engine";
 import {ukey} from "../../core/util";
-import {videoOf} from "../../data/youtube";
+import {discKey, findVideos, playlistOf} from "../../data/youtube";
 import {t as T} from "../../i18n/i18n";
 
 export {sidesOf};
@@ -34,7 +34,7 @@ export interface PlayerModel {
 }
 export const P: PlayerModel = {al: null, tracks: [], sides: [], side: 0, i: -1, state: "empty", queue: [], ctx: null, msg: "", started: false, pendingSeek: null};
 
-type Ev = "state" | "load" | "track" | "time" | "flip" | "advance" | "error" | "queue";
+type Ev = "full" | "state" | "load" | "track" | "time" | "flip" | "advance" | "error" | "queue";
 const subs: Partial<Record<Ev, Set<(x: any) => void>>> = {};
 export const on = (ev: Ev, fn: (x: any) => void) => { (subs[ev] = subs[ev] || new Set()).add(fn); return () => subs[ev]!.delete(fn); };
 const emit = (ev: Ev, x?: unknown) => (subs[ev] || []).forEach(fn => { try { fn(x); } catch (e) { console.error(e); } });
@@ -140,7 +140,7 @@ export async function load(al: Album, opts: LoadOpts = {}) {
   }
   reloads = 0;
   if (!tr.length) { setState("ready", T("Liste des pistes introuvable pour ce disque.")); emit("load", al); return false; }
-  tr.forEach(t => { t.yt = videoOf(al, t.t); });
+  if (SET.listen === "youtube") { setState("loading", ""); await lookFull(al, tr); if (tok !== loadTok) return false; } else void peekFull(al);
   if (!tr.some(canPlay)) { setState("ready", T("Pas d'extrait pour ce disque.")); emit("load", al); return false; }
   /* disque enregistré du temps de Deezer : l'ordre des pistes peut avoir changé, le morceau est retrouvé par son titre */
   const bare = (s: string) => ukey(s.replace(/\s*[([].*?[)\]]/g, "")), same = opts.at?.n && P.tracks[opts.at.i]?.t !== opts.at.n ? P.tracks.findIndex(t => bare(t.t) === bare(opts.at!.n!)) : -1;
@@ -205,9 +205,44 @@ export function hideVideo(): boolean {
   if (!engine.patient || (P.state !== "playing" && P.state !== "starting" && P.state !== "flip")) return false;
   clearTimeout(startT); waiting = turning = chained = false; engine.pause(); setState("paused", ""); save(); return true;
 }
+/* ---------- ce disque est-il en entier sur YouTube ? ---------- */
+/** list = il est dans la liste officielle ; yes = ses vidéos sont trouvées ; no = pas disponible ; find = on cherche ; down = YouTube ne répond pas */
+export type FullState = "list" | "yes" | "no" | "find" | "down" | undefined;
+const fulls = new Map<string, FullState>();
+export const fullState = (al: Album | null = P.al): FullState => al ? fulls.get(discKey(al)) : undefined;
+const setFull = (al: Album, s: FullState) => { fulls.set(discKey(al), s); if (P.al === al) emit("full", al); };
+/** sans rien demander à YouTube : le disque est-il dans notre liste ? */
+async function peekFull(al: Album) { if (fullState(al) === "yes" || fullState(al) === "no") return; try { const l = await playlistOf(al); if (fullState(al) !== "yes") setFull(al, l ? "list" : "no"); } catch (e) { /* hors ligne : on ne sait pas */ } }
+/** pose les vidéos sur les pistes ; faux = aucune */
+async function lookFull(al: Album, tr: Track[]): Promise<boolean> {
+  if (tr.some(t => t.yt)) return true;
+  if (fullState(al) !== "yes") setFull(al, "find");
+  try {
+    const v = await findVideos(al, tr.map(t => t.t), l => engine.videosIn ? engine.videosIn(l) : Promise.resolve([]));
+    tr.forEach((t, i) => { t.yt = v[i] || null; }); const has = v.some(Boolean); setFull(al, has ? "yes" : "no"); return has;
+  } catch (e) { setFull(al, "down"); return false; }
+}
+/** « En entier » touché : la musique part tout de suite, en vidéo si le disque est sur YouTube, sinon en extrait, et on le dit */
+export async function playFull() {
+  unlock(); if (SET.listen !== "youtube") { SET.listen = "youtube"; saveSet(); }
+  const al = P.al; if (!al) return; if (P.state === "loading" || !P.tracks.length) { if (!wanted) toggle(); return; }
+  if (fullState(al) === "find") return;
+  const tr = P.tracks, tok = loadTok, had = tr.some(t => t.yt), live = () => P.state === "playing" || P.state === "starting" || P.state === "flip", heard = live() && had && engine.patient;
+  if (heard) return;
+  const ok = had || await lookFull(al, tr); if (tok !== loadTok || SET.listen !== "youtube") return;
+  if (!ok) { emit("error", fullState(al) === "down" ? T("YouTube ne répond pas.") : T("Pas disponible sur YouTube")); if (!live()) { if (P.state === "end") P.pendingSeek = null; toggle(); } return; }
+  if (P.i < 0 || !tr[P.i].yt) { const i = tr.findIndex(t => t.yt); P.i = i; P.side = Math.max(0, sideOfTrack(i)); }
+  if (P.state === "flip") { emit("load", al); return; }
+  const was = live(); clearTimeout(startT); engine.pause(); waiting = chained = false; confirmSeek = null; needsReload = false; P.pendingSeek = null; engine.cue?.(tr[P.i], 0);
+  emit("load", al); if (was) startTrack(P.i, 0); else drop();
+}
 /** extrait Apple Music ou morceau entier YouTube : tout de suite, sur le même morceau */
 export function setListen(v: "apple" | "youtube") {
   if (SET.listen === v) return; SET.listen = v; saveSet();
+  if (v === "youtube" && P.al && P.tracks.length && !P.tracks.some(t => t.yt)) { const al = P.al, tok = loadTok; void lookFull(al, P.tracks).then(ok => { if (ok && tok === loadTok && SET.listen === "youtube") switchTo(); }); return; }
+  switchTo();
+}
+function switchTo() {
   const tr = current(); if (!P.al || !tr) { emit("load", P.al); return; }
   const was = P.state === "playing" || P.state === "starting";
   if (P.state === "flip") { emit("load", P.al); return; }

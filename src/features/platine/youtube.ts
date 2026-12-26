@@ -12,6 +12,7 @@ import type {Track} from "../../core/types";
 import type {Engine, EngineEvents} from "./engine";
 
 interface YTPlayer {
+  getPlaylist(): string[] | null; destroy(): void;
   loadVideoById(o: {videoId: string; startSeconds?: number}): void; cueVideoById(o: {videoId: string; startSeconds?: number}): void;
   playVideo(): void; pauseVideo(): void; mute(): void; unMute(): void; seekTo(t: number, ahead: boolean): void; getCurrentTime(): number; getDuration(): number;
 }
@@ -30,6 +31,20 @@ function loadApi(): Promise<YTApi> {
     w.onYouTubeIframeAPIReady = () => { clearTimeout(t); ok(w.YT!); };
     s.src = "https://www.youtube.com/iframe_api"; s.onerror = fail; document.head.appendChild(s);
   }));
+}
+
+/** le contenu d'une liste : un lecteur neuf à chaque fois (un lecteur déjà ouvert répond parfois avec la liste d'avant), qui ne joue rien, puis disparaît */
+export const LIST_MS = 6000;
+async function videosIn(list: string): Promise<string[]> {
+  const YT = await loadApi(), box = document.createElement("div"); box.className = "yt-list"; box.setAttribute("aria-hidden", "true"); box.appendChild(document.createElement("div")); document.body.appendChild(box);
+  let x: YTPlayer | null = null, poll: ReturnType<typeof setInterval> | undefined, t: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await new Promise<string[]>((ok, ko) => {
+      t = setTimeout(() => ko(new Error("youtube")), LIST_MS);
+      x = new YT.Player(box.firstElementChild as HTMLElement, {width: "200", height: "200", playerVars: {playsinline: 1, controls: 0, origin: location.origin, listType: "playlist", list},
+        events: {onError: () => ok([]), onReady: () => { poll = setInterval(() => { const L = x && x.getPlaylist(); if (L && L.length) ok(L.slice()); }, 50); }}});
+    });
+  } finally { clearTimeout(t); clearInterval(poll); try { (x as YTPlayer | null)?.destroy(); } catch (e) { /* déjà parti */ } box.remove(); }
 }
 
 export function createYoutubeEngine(): Engine {
@@ -60,7 +75,7 @@ export function createYoutubeEngine(): Engine {
     if (p) act(p); else player().then(act, () => { if (want === w) { quiet = false; ev?.error(); } });   // lecteur prêt : tout de suite, pendant l'appui
   };
   const E: Engine = {
-    kind: "youtube", full: true, patient: true,
+    kind: "youtube", full: true, patient: true, videosIn,
     load(tr: Track, at = 0) {
       if (want && want.id === tr.yt && onId === want.id && !ran && (quiet || Math.abs(want.at - at) < .05)) { want.at = at; return; }   // déjà prête, ou déjà en route son coupé
       quiet = false; want = {id: String(tr.yt || ""), at, ms: tr.ms || 1}; onId = ""; ran = false; go = false; beat(false); queueMicrotask(sync);
@@ -106,7 +121,7 @@ export function createDualEngine(preview: Engine, full: Engine, chosen: () => bo
     get kind() { return cur.kind; }, get full() { return cur.full; }, get patient() { return cur === full; },
     /** l'extrait ne dure que 30 s : une position prise dans la vidéo n'y existe pas */
     fit: (tr, at) => video(tr) || at < 28 ? at : 0,
-    can: tr => !!tr && (!!tr.src || video(tr)),
+    can: tr => !!tr && (!!tr.src || video(tr)), videosIn: full.videosIn,
     cue(tr, at) { if (video(tr)) pick(tr).load(tr, at); else pick(tr); on = false; },
     load(tr, at) { const e = pick(tr); if (!(e === full && full.isLoaded(tr) && !at)) e.load(tr, at); on = false; },
     early() { if (cur === full) full.early?.(); },

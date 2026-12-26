@@ -3,13 +3,13 @@
    Face A → le disque se retourne tout seul → face B. Pas de bouton « poser le diamant », pas d'aléatoire.
    Glisser la pochette vers le haut = notes de pochette (crédits, histoire, label, année).
    ===================================================================== */
-import {appleUrl, resolveItem} from "../../services/data";
+import {appleUrl} from "../../services/data";
 import {videoBox} from "./youtube";
-import {FULL_ALBUMS, fullOn, hasFull} from "../../data/youtube";
+import {fullOn} from "../../data/youtube";
 import {appleAff} from "../money/money";
 import "./platine.css";
 import {el, btn, svgBtn, link, ICON, cover, bigCover, toast, fmtTime, emptyState, openSheet, closeSheet} from "../../core/dom";
-import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, setCrackle, setSkate, canPlay, onVideo, hideVideo, videoStuck, setListen, engineInfo, current, isRadio, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
+import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, setCrackle, setSkate, canPlay, onVideo, hideVideo, videoStuck, setListen, playFull, fullState, engineInfo, current, isRadio, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
 import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
@@ -80,7 +80,7 @@ export function sideProgress(p: PlayerModel, t: number, d: number) {
 }
 
 /* ---------- écran ---------- */
-interface Refs { src?: HTMLAnchorElement; badge?: HTMLElement; crk?: HTMLButtonElement; own?: HTMLButtonElement; want?: HTMLButtonElement; h2?: HTMLElement; by?: HTMLElement;
+interface Refs { way?: HTMLElement; src?: HTMLAnchorElement; badge?: HTMLElement; crk?: HTMLButtonElement; own?: HTMLButtonElement; want?: HTMLButtonElement; h2?: HTMLElement; by?: HTMLElement;
   head?: HTMLElement; deck?: HTMLElement; ctx?: HTMLElement;
   bar?: HTMLElement; t1?: HTMLElement; t2?: HTMLElement; tt?: HTMLElement; pp?: HTMLButtonElement; msg?: HTMLElement; heart?: HTMLButtonElement;
   sides?: HTMLElement; list?: HTMLOListElement; nextUp?: HTMLElement; sleep?: HTMLElement;
@@ -95,6 +95,7 @@ export function mountDeck(view: HTMLElement) {
   new MutationObserver(() => { const up = document.body.classList.contains("sheeted"); if (up && stage.seen() && hideVideo()) held = true; else if (!up && held) { held = false; if (stage.seen() && onVideo() && P.state === "paused") toggle(); } }).observe(document.body, {attributes: true, attributeFilter: ["class"]});
   on("load", () => render()); on("state", () => updState()); on("track", () => { updTrack(); updState(); });
   on("time", () => updTime());
+  on("full", (al: Album) => { if (R.way && P.al === al) { const w = listenChoice(al); R.way.replaceWith(w); R.way = w; if (fullState(al) === "list" && !SET.listen) askListen(al); } });
   on("flip", () => { const w = R.deck, d = w?.querySelector(".rg-flip"); if (!w || !d) return; [w, d].forEach(x => x.classList.remove("flipping")); void w.offsetWidth; [w, d].forEach(x => x.classList.add("flipping")); });
   stage.seen = () => view.classList.contains("on");
   on("error", (m: string) => toast(m));
@@ -156,18 +157,10 @@ function source() {
 }
 /** extrait ou morceau entier : toujours sous les commandes ; allumé = ce qu'on entend vraiment avec ce disque */
 function listenChoice(al: Album) {
-  const d = el("div", "dk-listen"), has = hasFull(al), full = has && SET.listen === "youtube"; d.setAttribute("role", "group"); d.setAttribute("aria-label", T("Écoute"));
-  ([[T("Extrait 30 s"), "Apple Music", "apple", !full], [T("En entier"), T("YouTube · avec pubs"), "youtube", full]] as [string, string, "apple" | "youtube", boolean][]).forEach(([a, b, v, on]) => {
-    const x = btn("dk-way" + (on ? " sel" : ""), null, () => { if (v === "youtube" && !has) { fullSheet(); return; } unlock(); setListen(v); }); x.append(el("b", "", a), el("span", "", b)); x.setAttribute("aria-pressed", String(on)); d.appendChild(x);
+  const d = el("div", "dk-listen"), s = fullState(al), full = SET.listen === "youtube" && P.al === al && P.tracks.some(t => t.yt); d.setAttribute("role", "group"); d.setAttribute("aria-label", T("Écoute"));
+  ([[T("Extrait 30 s"), "Apple Music", "apple", !full], [T("En entier"), s === "find" ? T("Je cherche sur YouTube…") : s === "no" ? T("Pas disponible sur YouTube") : T("YouTube · avec pubs"), "youtube", full]] as [string, string, "apple" | "youtube", boolean][]).forEach(([a, b, v, on]) => {
+    const x = btn("dk-way" + (on ? " sel" : ""), null, () => { if (v === "youtube") { void playFull(); return; } unlock(); setListen(v); }); x.append(el("b", "", a), el("span", "", b)); x.setAttribute("aria-pressed", String(on)); d.appendChild(x);
   }); return d;
-}
-/** ce disque n'a pas de vidéo : ceux qui en ont une, à lancer tout de suite */
-function fullSheet() {
-  const root = el("div", "sh-pad"); root.append(el("div", "kick", T("En entier")), el("h2", "sh-h", T("Pas encore pour ce disque")), el("p", "sh-sub", T("À écouter en entier")));
-  FULL_ALBUMS.forEach(x => root.appendChild(btn("big cop", x.t + " · " + x.a, async () => {
-    unlock(); const al = await resolveItem(x); if (!al) { toast(T("Apple Music ne répond pas pour l'instant. Touche lecture dans un moment.")); return; }
-    SET.listen = "youtube"; saveSet(); closeSheet(); NAV.play(al, {autoplay: true});
-  }))); openSheet(root, {closeButton: true});
 }
 /** premier disque qui existe en entier : on laisse choisir (une seule fois ; ensuite, sous la pochette ou dans les Réglages) */
 let asked = false;
@@ -176,13 +169,13 @@ function askListen(al: Album) {
   setTimeout(() => {
     if (SET.listen || P.al !== al || !stage.seen() || document.body.classList.contains("sheeted")) { asked = false; return; }
     const root = el("div", "sh-pad"); root.append(el("div", "kick", al.t), el("h2", "sh-h", T("Comment veux-tu écouter ?")));
-    listenWays(root, () => closeSheet()); openSheet(root, {closeButton: true});
+    listenWays(root, v => { closeSheet(); if (v === "youtube") void playFull(); else setListen(v); }); openSheet(root, {closeButton: true});
   }, 500);
 }
 /** les deux façons d'écouter, expliquées (fiche du premier disque, Réglages) */
-export function listenWays(root: HTMLElement, done?: () => void) {
+export function listenWays(root: HTMLElement, pick?: (v: "apple" | "youtube") => void) {
   const box = el("div", "lw"), draw = () => { box.textContent = ""; ([["youtube", T("Morceaux entiers"), T("Avec YouTube et ses pubs. Pas de pub si tu as YouTube Premium et que YouTube te reconnaît.")], ["apple", T("Extraits de 30 s"), T("Avec Apple Music, sans pub.")]] as ["apple" | "youtube", string, string][]).forEach(([v, a, b]) => {
-    const on = SET.listen === v, x = btn("lw-b" + (on ? " sel" : ""), null, () => { unlock(); setListen(v); draw(); done?.(); }); x.append(el("b", "", a), el("span", "", b)); x.setAttribute("aria-pressed", String(on)); box.appendChild(x);
+    const on = SET.listen === v, x = btn("lw-b" + (on ? " sel" : ""), null, () => { unlock(); if (pick) pick(v); else { setListen(v); draw(); } }); x.append(el("b", "", a), el("span", "", b)); x.setAttribute("aria-pressed", String(on)); box.appendChild(x);
   }); }; draw(); root.appendChild(box);
 }
 
@@ -224,7 +217,7 @@ function render() {
   const srcl = el("div", "srcline");
   R.badge = el("span", "badge"); R.src = link("srclink", "", "https://music.apple.com/"); srcl.append(R.badge, R.src); source();
   m.append(srcl, listenBtn(al)); now.append(sleeve(al), m); V.appendChild(now);   // (« Mettre de côté » est passé à côté de « Suivant »)
-  if (hasFull(al) && !SET.listen) askListen(al);
+  if (fullState(al) === "list" && !SET.listen) askListen(al);
   R.ctx = el("p", "dk-ctx", ""); V.appendChild(R.ctx);
 
   /* progression + commandes */
@@ -241,7 +234,7 @@ function render() {
     toast(on ? T("Coup de cœur{0}", {0: (t ? " · " + t.t : "")}) : T("Retiré de tes coups de cœur")); updHeart();
   }) as HTMLButtonElement;
   ctl.append(R.heart, svgBtn("rb", ICON.prev, T("Piste précédente"), () => prev()), R.pp, svgBtn("rb", ICON.next, T("Piste suivante"), () => next()), keepBtn(() => P.al, "rb"));
-  V.appendChild(ctl); if (fullOn()) V.appendChild(listenChoice(al));
+  V.appendChild(ctl); if (fullOn()) V.appendChild(R.way = listenChoice(al));
   R.nextUp = el("div", "dk-nextup"); V.appendChild(R.nextUp); drawNext();
   R.msg = el("p", "dk-msg", ""); V.appendChild(R.msg);
 

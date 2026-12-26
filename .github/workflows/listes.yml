@@ -1,0 +1,77 @@
+# Chaque lundi (demande de Tao, 26/12) : refaire les listes de disques des bacs (public/bac, Apple)
+# et des albums entiers (public/yt, Wikidata + MusicBrainz), puis les mettre en ligne.
+#  · Une source en panne : ses fichiers d'avant restent.
+#  · Une liste qui rétrécit (tools/listes/garde.mjs) ou un seul test rouge : rien n'est envoyé.
+#  · Sur main, seuls bac/ et yt/ peuvent changer ; la racine seulement si elle a déjà ces dossiers.
+# Les tâches programmées ne tournent que depuis la branche main : ce fichier doit y être aussi.
+name: Listes de la semaine
+
+on:
+  schedule:
+    - cron: "17 2 * * 1"
+  workflow_dispatch:
+  # pour le lancer tout de suite : changer la date dans ce fichier et pousser
+  push:
+    branches: [sources]
+    paths: [tools/listes/lancer.txt]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: listes
+  cancel-in-progress: false
+
+jobs:
+  listes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sources
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Demander les nouveautés (les deux sources en même temps)
+        run: |
+          cp -r public "$RUNNER_TEMP/avant"
+          (node tools/apple/bacs.mjs semaine > "$RUNNER_TEMP/bacs.log" 2>&1 || echo "Apple : panne, bacs d'avant gardés" >> "$RUNNER_TEMP/bacs.log") &
+          (node tools/youtube/recolter.mjs || echo "Wikidata : panne"; node tools/youtube/musicbrainz.mjs tout || echo "MusicBrainz : panne") > "$RUNNER_TEMP/yt.log" 2>&1 &
+          wait
+          tail -n 12 "$RUNNER_TEMP/bacs.log" "$RUNNER_TEMP/yt.log"
+          node tools/youtube/ecrire.mjs
+      - name: Garde-fou + tests
+        run: |
+          node tools/listes/garde.mjs "$RUNNER_TEMP/avant" public
+          npm run check
+      - name: Envoyer (sources, puis le site)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/bac public/yt
+          if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
+          git commit -q -m "Listes de la semaine (bacs + albums entiers)"
+          git pull -q --rebase --autostash origin sources
+          git push -q origin HEAD:sources
+          for essai in 1 2 3; do
+            git fetch -q --depth 1 origin main
+            rm -rf "$RUNNER_TEMP/site"; git worktree prune
+            git worktree add -q --detach "$RUNNER_TEMP/site" FETCH_HEAD
+            for d in next/ ""; do
+              [ -d "$RUNNER_TEMP/site/${d}bac" ] || continue
+              rm -rf "$RUNNER_TEMP/site/${d}bac" "$RUNNER_TEMP/site/${d}yt"
+              cp -r public/bac public/yt "$RUNNER_TEMP/site/$d"
+            done
+            cd "$RUNNER_TEMP/site"
+            git add -A
+            if git diff --cached --quiet; then echo "Site déjà à jour."; exit 0; fi
+            OUTSIDE=$(git diff --cached --name-only | grep -vE '^(next/)?(bac|yt)/' || true)
+            if [ -n "$OUTSIDE" ]; then echo "REFUS : autre chose que les listes a changé :"; echo "$OUTSIDE"; exit 1; fi
+            git commit -q -m "Listes de la semaine"
+            if git push -q origin HEAD:main; then echo "Listes en ligne."; exit 0; fi
+            cd "$GITHUB_WORKSPACE"; sleep 20
+          done
+          exit 1

@@ -50,6 +50,8 @@ export interface Engine {
   can?(tr: Track | null | undefined): boolean;
   /** vidéo : démarre à l'instant de l'appui, SON COUPÉ, pendant que le bras se pose ; play() remet au début et rend le son (l'iPhone refuse un départ plus tardif) */
   early?(): void;
+  /** les vidéos d'une liste officielle (vide : liste retirée) ; ne joue rien */
+  videosIn?(list: string): Promise<string[]>;
   /** prépare la piste sans la lancer */
   cue?(tr: Track, at: number): void;
 }

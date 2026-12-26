@@ -355,6 +355,7 @@ html[data-text="xl"] .dk-radio .tog{flex:1 1 100%}
 #v-deck.hasvideo .dk-sleeve,#v-deck.hasvideo .dk-sleeve .cov{width:52px}
 @media (min-width:1000px){#v-deck.hasvideo>.dk-video{grid-row:2;justify-self:start;margin-left:20px}#v-deck.hasvideo>.dk-now{grid-row:2;margin-left:234px}}
 .dk-listen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 20px 0}
+.yt-list{position:fixed;left:0;bottom:0;width:200px;height:200px;z-index:-1;opacity:0;pointer-events:none}
 .dk-way,.lw-b{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:56px;padding:10px 14px;background:var(--card2);color:var(--ink);text-align:left}
 .dk-way b,.lw-b b{font-size:var(--fs-md);font-weight:700}
 .dk-way span,.lw-b span{font-size:var(--fs-sm);line-height:1.4}

@@ -45,3 +45,9 @@ tools/mondial/relecture.txt
 # Atlas « plus » : copies de sécurité locales (06/12)
 tools/mondial-plus/*.avant.*
 tools/mondial-plus/pays-avant.json
+
+# Récoltes de travail (26/12) : refaites par tools/apple/bacs.mjs et tools/youtube/ ; le résultat est dans public/bac et public/yt
+tools/apple/discos.json
+tools/youtube/brut.json
+tools/youtube/mb-brut.json
+tools/youtube/mb.json

@@ -15,15 +15,18 @@ export interface ArtistId { dz?: number | null; am?: number | null; ja?: string 
 /* ---------- Apple : son numéro et quelques morceaux ---------- */
 export interface ArtistTop { t: string; al: Album }
 export interface ArtistCard { am: number | null; top: ArtistTop[] }
-const cards = new Map<string, Promise<ArtistCard>>();
+const cards = new Map<string, Promise<ArtistCard>>(), ams = new Map<string, Promise<number | null>>();
+/** son numéro Apple seulement (les albums n'attendent pas ses morceaux) */
+export function artistAm(n: string, o: ArtistId = {}): Promise<number | null> {
+  if (o.am) return Promise.resolve(o.am);
+  const k = ukey(n), had = ams.get(k); if (had) return had;
+  const p = (async () => { const names = [n, o.ja].filter(Boolean).map(v => ukey(v)), d = await (findAny as unknown as (q: string, l: number, only: string, tag: string) => Promise<{artists: {n: string; am: number}[]}>)(n, 12, "artist", ""); return d.artists.find(a => names.includes(ukey(a.n)))?.am || null; })();
+  ams.set(k, p); p.catch(() => ams.delete(k)); return p;
+}
 export function artistCard(n: string, o: ArtistId = {}): Promise<ArtistCard> {
   const k = o.am ? "#" + o.am : ukey(n), had = cards.get(k); if (had) return had;
   const p = (async (): Promise<ArtistCard> => {
-    let am = o.am || null;
-    if (!am) {
-      const names = [n, o.ja].filter(Boolean).map(v => ukey(v)), d = await (findAny as unknown as (q: string, l: number, only: string, tag: string) => Promise<{artists: {n: string; am: number}[]}>)(n, 12, "artist", "");
-      am = d.artists.find(a => names.includes(ukey(a.n)))?.am || null;
-    }
+    const am = await artistAm(n, o);
     if (!am) return {am: null, top: []};
     const seen = new Set<string>(), L = await (artistSongs(am) as Promise<ArtistTop[]>).catch(() => [] as ArtistTop[]);
     return {am, top: L.filter(x => { const u = ukey(x.t.replace(/\s*[([].*?[)\]]/g, "")); return !seen.has(u) && !!seen.add(u); }).slice(0, 5)};

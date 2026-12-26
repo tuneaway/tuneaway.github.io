@@ -1,7 +1,8 @@
 /* Écoute en entier avec YouTube : le bon moteur pour chaque morceau, le repli sur l'extrait, la liste des vidéos */
-import {describe, it, expect, vi, beforeEach} from "vitest";
+import {describe, it, expect, vi, beforeEach, afterEach} from "vitest";
 import {createDualEngine} from "../src/features/platine/youtube";
-import {FULL_ALBUMS, hasFull, videoOf} from "../src/data/youtube";
+import {readFileSync, readdirSync} from "node:fs";
+import {matchVideos, pickRow, shard, SHARDS, type Row} from "../src/data/youtube";
 import type {Engine, EngineEvents} from "../src/features/platine/engine";
 import type {Track} from "../src/core/types";
 
@@ -42,12 +43,35 @@ describe("deux moteurs", () => {
   it("un morceau sans extrait reste écoutable en vidéo", () => { expect(d.can!(tr({src: null}))).toBe(true); yes = false; expect(d.can!(tr({src: null}))).toBe(false); });
 });
 
-describe("liste des albums entiers", () => {
-  it("numéros de vidéo bien formés, sans doublon", () => { for (const x of FULL_ALBUMS) { const v = Object.values(x.v); expect(new Set(v).size).toBe(v.length); v.forEach(id => expect(id).toMatch(/^[\w-]{11}$/)); } });
-  it("retrouve les 8 morceaux avec les titres d'Apple", () => {
-    const al = {a: "Stan Getz & João Gilberto", t: "Getz/Gilberto"}; expect(hasFull(al)).toBe(true);
-    for (const t of ["The Girl from Ipanema", "Doralice", "Para Machuchar Meu Coração", "Desafinado", "Corcovado (Quiet Nights of Quiet Stars)", "Só Danço Samba (feat. Antônio Carlos Jobim)", "O Grande Amor (feat. Antônio Carlos Jobim)", "Vivo Sónhando"]) expect(videoOf(al, t), t).toMatch(/^[\w-]{11}$/);
-    expect(videoOf(al, "Wave")).toBeNull(); expect(hasFull({a: "Stan Getz", t: "Focus"})).toBe(false);
+describe("n'importe quel disque : est-il en entier sur YouTube ?", () => {
+  const L = "nHf1zK6E2xxHzz8TgKWwelvJ90zzXs1234567", files = (o: Record<string, unknown>) => vi.stubGlobal("fetch", vi.fn(async (u: string) => {
+    if (/^yt\//.test(u)) return {ok: true, status: 200, json: async () => o};
+    const id = decodeURIComponent(u).split("v=")[1], t: Record<string, string> = {aaaaaaaaaaa: "Doralice", bbbbbbbbbbb: "Desafinado (Remastered)", ccccccccccc: ""}; return t[id] ? {ok: true, status: 200, json: async () => ({title: t[id]})} : {ok: false, status: 401, json: async () => ({})};
+  }));
+  beforeEach(() => { localStorage.clear(); vi.resetModules(); }); afterEach(() => vi.unstubAllGlobals());
+  it("l'artiste doit être exactement le bon, l'année départage deux disques du même nom", () => {
+    const rows: Row[] = [[["daftpunk"], "D", 2001], [["mrchildren"], "M", 1994], [["daftpunk"], "D2", 2020]];
+    expect(pickRow(rows, {a: "Daft Punk", y0: 2001})).toBe("OLAK5uy_D"); expect(pickRow(rows, {a: "Mr. Children"})).toBe("OLAK5uy_M"); expect(pickRow(rows, {a: "Daft"})).toBeNull(); expect(pickRow(undefined, {a: "Daft Punk"})).toBeNull();
+    expect(pickRow([[["stangetz", "joaogilberto"], "G", 1964]], {a: "Stan Getz & João Gilberto"})).toBe("OLAK5uy_G"); expect(pickRow([[["beatles"], "B", 0]], {a: "The Beatles"})).toBe("OLAK5uy_B");
+  });
+  it("morceaux retrouvés par leur titre, même dans un autre ordre ou avec des bonus", () => {
+    const v = [{id: "1", t: "Bonus"}, {id: "2", t: "So What"}, {id: "3", t: "Blue in Green (Remastered 2009)"}, {id: "4", t: "All Blues"}];
+    expect(matchVideos(["So What", "Blue In Green", "All Blues (feat. X)", "Autre"], v)).toEqual(["2", "3", "4", null]); expect(matchVideos(["X", "Y", "Z"], v)).toEqual([null, null, null]);
+    expect(matchVideos(["Un", "Deux", "Trois"], [{id: "a", t: "Un"}, {id: "b", t: "二"}, {id: "c", t: "Trois"}])).toEqual(["a", "b", "c"]);
+  });
+  it("trouvé : une vidéo par morceau, celle qui est interdite ailleurs est laissée ; gardé pour la fois suivante", async () => {
+    files({getzgilberto: [[["stangetz"], L, 1964]]}); let m = await import("../src/data/youtube"); const list = vi.fn(async () => ["aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc"]), al = {a: "Stan Getz & João Gilberto", t: "Getz/Gilberto"};
+    expect(await m.findVideos(al, ["Doralice", "Desafinado", "Corcovado"], list)).toEqual(["aaaaaaaaaaa", "bbbbbbbbbbb", null]); expect(list).toHaveBeenCalledWith("OLAK5uy_" + L);
+    vi.resetModules(); m = await import("../src/data/youtube"); await m.findVideos(al, ["Doralice", "Desafinado", "Corcovado"], list); expect(list).toHaveBeenCalledTimes(1);
+  });
+  it("pas dans la liste : rien n'est demandé à YouTube ; panne : une erreur, jamais retenue", async () => {
+    files({}); const m = await import("../src/data/youtube"), list = vi.fn(async () => { throw new Error("youtube"); });
+    expect(await m.findVideos({a: "Stan Getz", t: "Focus"}, ["I'm Late"], list)).toEqual([null]); expect(list).not.toHaveBeenCalled();
+    vi.resetModules(); files({focus: [[["stangetz"], L, 1961]]}); const n = await import("../src/data/youtube"); await expect(n.findVideos({a: "Stan Getz", t: "Focus"}, ["I'm Late"], list)).rejects.toThrow(); expect(Object.keys(localStorage).filter(k => k.startsWith("ytf:"))).toEqual([]);
+  });
+  it("fichiers en ligne : 256, seulement des listes officielles, chaque titre dans le bon fichier", () => {
+    const d = "public/yt/", f = readdirSync(d); expect(f.length).toBe(SHARDS); let n = 0;
+    f.forEach(x => { const o = JSON.parse(readFileSync(d + x, "utf8")) as Record<string, Row[]>; for (const t in o) { n++; if (shard(t) !== parseInt(x, 16) || o[t].some(r => !/^[\w-]{33}$/.test(r[1]) || !r[0].length)) throw new Error(x + " " + t); } }); expect(n).toBeGreaterThan(5000);
   });
 });
 

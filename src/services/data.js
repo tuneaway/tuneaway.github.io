@@ -13,6 +13,8 @@ import {rng, hashStr, wait, ukey} from "../core/util";
 import {t as T} from "../i18n/i18n";
 import {fetchT} from "./net";
 import {SELECTION_APPLE} from "../data/selection-apple";
+import {WORLD_ARTISTS} from "../data/artistes";
+import {ARTISTS} from "../data/artists";
 
 const PAIRS = [["#c8553d","#f2b36b"],["#2f6f73","#9fd6c4"],["#6a4c93","#f28fad"],["#1d3557","#a8c7e7"],["#b8860b","#f6e27a"],
   ["#3b6e3b","#d4e79e"],["#0f4c5c","#e36414"],["#9a031e","#fb8b24"],["#5f0f40","#e9b44c"],["#264653","#e9c46a"],["#7b2d26","#f0d9b5"],["#2b2d42","#ef8354"]];
@@ -170,6 +172,33 @@ function mockArtistAlbums(a) {
   return Array.from({length: 6}, (_, i) => sanitizeAlbum({id: "m" + hashStr(a.n) + "-" + i, t: a.n.split(" ")[0] + " " + ["Sessions", "Live", "Volume 2", "Blue Hour", "Reissue", "Suite"][i], a: a.n,
     cover: null, preview: null, url: null, year: a.dec[Math.floor(r() * a.dec.length)] + Math.floor(r() * 10), genre: null, fmt: i === 5 ? "ep" : "album"}));
 }
+/* ---------- bacs préparés à l'avance (public/bac/<genre>.json, tools/apple/bacs.mjs) ----------
+   Un petit fichier par genre avec tous les disques de ses artistes : un bac se remplit d'un coup, sans rien demander à Apple. */
+const bacs = new Map(), home = new Map();
+/** artiste → un de ses genres (les fichiers d'artistes arrivent après l'ouverture : la liste est refaite tant qu'elle est vide) */
+const genreOf = a => {
+  if (!home.size || !home.world && WORLD_ARTISTS.size) { ARTISTS.forEach(x => home.set("s:" + ukey(x.n), x.g)); WORLD_ARTISTS.forEach((L, id) => L.forEach(x => { if (x.am && !home.has(+x.am)) home.set(+x.am, id); })); home.world = WORLD_ARTISTS.size > 0; }
+  return a.am ? home.get(+a.am) : home.get("s:" + ukey(a.n));
+};
+const bacFile = id => {
+  if (!bacs.has(id)) { const p = fetchT("bac/" + id + ".json", {}, 8000).then(r => { if (r.status === 404) return {}; if (!r.ok) throw new Error("bac " + r.status); return r.json(); }); bacs.set(id, p); p.catch(() => bacs.delete(id)); }
+  return bacs.get(id);
+};
+/** une ligne du fichier → un album (même forme qu'une réponse d'Apple) */
+export const unpack = (r, n) => mk({id: String(r[0]), appleId: r[0], t: r[1], a: r[6] || n, year: r[2] || null, cover: /^https:/.test(r[3]) ? r[3] : r[3] ? "https://is1-ssl.mzstatic.com/image/thumb/" + r[3] + "/600x600bb.jpg" : null,
+  url: "https://music.apple.com/" + (r[4] || "FR").toLowerCase() + "/album/" + r[0], src: "apple", cc: r[4] || null, fmt: r[5] || "album"});
+/** les disques préparés d'un artiste, ou null (pas préparé, ou fichier injoignable : on demandera à Apple) */
+export async function readyDisco(a) {
+  const id = genreOf(a); if (!id) return null;
+  try { const L = (await bacFile(id))[a.am || ukey(a.n)]; return L ? L.map(r => unpack(r, a.n)).filter(Boolean) : null; } catch (e) { return null; }
+}
+/** page artiste : la liste préparée peut dater ; on demande aussi à Apple ce qui est sorti depuis (une question, gardée le temps de la visite). Panne : la liste d'avant, telle quelle. */
+const newest = new Map();
+export function freshArtist(a, had) {
+  if (!a.am || CONFIG.source === "mock") return Promise.resolve(had);
+  if (!newest.has(a.am)) { const p = lookupAlbums(a.am, "FR", -4, a.n); newest.set(a.am, p); p.catch(() => newest.delete(a.am)); }
+  return newest.get(a.am).then(L => { const ids = new Set(had.map(x => x.id)), more = L.filter(x => !ids.has(x.id)); return more.length ? cleanDiscography(had.concat(more)) : had; }, () => had);
+}
 const inflight = new Map();
 export function loadArtist(a, prio = 5) {
   const k = a.n + (a.am ? "#" + a.am : "");
@@ -194,12 +223,15 @@ export function cleanDiscography(list) {
 /* (une liste gardée du temps de Deezer est redemandée à Apple) */
 const discoRead = key => { try { const c = JSON.parse(localStorage.getItem(key) || "null"); if (c && Date.now() - c.at < CONFIG.cacheDays * 864e5 && Array.isArray(c.albums) && !c.albums.some(x => x.src === "deezer")) return c.albums.map(mk).filter(Boolean); } catch (e) { /* */ } return null; };
 const discoWrite = (key, albums) => { try { localStorage.setItem(key, JSON.stringify({at: Date.now(), albums})); } catch (e) { /* plein */ } };
-const lookupAlbums = async (id, cc, prio, tag, ok = () => true) => cleanDiscography(rows(await ask("lookup?id=" + id + "&entity=album&limit=200&country=" + cc, prio, tag))
-  .filter(r => r.wrapperType === "collection" && r.collectionType !== "Compilation" && ok(r)).map(r => albumOf(r, cc, r.artistName)));
+/** les lignes d'Apple → une discographie propre (aussi utilisé par tools/apple/bacs.mjs, qui prépare les bacs à l'avance) */
+export const VARIOUS = /^(various( artists)?|multi-interpr[eè]tes|v\.?\s?a\.?|varios( artistas)?|artisti vari|verschiedene interpreten|ヴァリアス.*|オムニバス)$/i;
+export const albumsOf = (list, cc, ok = () => true) => cleanDiscography(list.filter(r => r.wrapperType === "collection" && !VARIOUS.test(r.artistName || "") && r.collectionType !== "Compilation" && ok(r)).map(r => albumOf(r, cc, r.artistName)));
+const lookupAlbums = async (id, cc, prio, tag, ok) => albumsOf(rows(await ask("lookup?id=" + id + "&entity=album&limit=200&country=" + cc, prio, tag)), cc, ok);
 /** discographie officielle maigre (artiste peu présent en streaming) : on la complète avec les albums de ses morceaux */
 export const THIN_DISCO = 6;
 async function loadArtistNow(a, prio) {
   if (CONFIG.source === "mock") { await wait(150); return mockArtistAlbums(a); }
+  const set = await readyDisco(a); if (set && (set.length || a.am)) return set;
   const ak = "ph17ad2:" + a.n + (a.am ? "#" + a.am : ""), had = discoRead(ak); if (had && had.length) return cleanDiscography(had);
   /* artiste à identité vérifiée (numéro Apple connu) : SA discographie, sans aucune recherche par nom (aucun risque d'homonyme) */
   if (a.am) {
@@ -281,29 +313,31 @@ async function resolveNow(it, prio, tag) {
 
 /* ---------- pistes d'un album ---------- */
 const trMem = new Map();
-export function albumTracks(al) {
+/** prépare les pistes du disque qu'on regarde, sans gêner ce que la personne vient de toucher */
+export const warmTracks = al => { if (!offline() && !itunesDown()) albumTracks(al, -5).catch(() => {}); };
+export function albumTracks(al, prio = NOW - 1) {
   const id = String(al.id || ""), k = "ph17t:" + id;
-  if (trMem.has(k)) return trMem.get(k);
+  if (trMem.has(k)) { if (prio < NOW) bump("trk:" + id, prio); return trMem.get(k); }
   /* (pistes gardées du temps de Deezer : leurs extraits ont expiré, on les redemande à Apple) */
   try { const c = JSON.parse(localStorage.getItem(k) || "null"); if (c && Date.now() - c.at < 7 * 864e5 && c.v && c.v.length && !String(c.v[0].id).startsWith("dzt")) { const p = Promise.resolve(c.v); trMem.set(k, p); return p; } } catch (e) { /* */ }
-  const p = tracksNow(al).then(v => { if (v.length) { try { localStorage.setItem(k, JSON.stringify({at: Date.now(), v})); } catch (e) { /* plein */ } } else trMem.delete(k); return v; }, e => { trMem.delete(k); throw e; });
+  const p = tracksNow(al, prio).then(v => { if (v.length) { try { localStorage.setItem(k, JSON.stringify({at: Date.now(), v})); } catch (e) { /* plein */ } } else trMem.delete(k); return v; }, e => { trMem.delete(k); throw e; });
   trMem.set(k, p); return p;
 }
 const clean = s => String(s || "").slice(0, 120);
-const songs = async (id, cc) => rows(await ask("lookup?id=" + id + "&entity=song&limit=200&country=" + cc, NOW - 1, "trk")).filter(r => r.wrapperType === "track" && r.kind === "song")
+const songs = async (id, cc, prio, tag) => rows(await ask("lookup?id=" + id + "&entity=song&limit=200&country=" + cc, prio, tag)).filter(r => r.wrapperType === "track" && r.kind === "song")
   .sort((x, y) => (x.discNumber || 1) - (y.discNumber || 1) || (x.trackNumber || 0) - (y.trackNumber || 0))
   .map((r, i) => ({i, n: r.trackNumber || i + 1, disc: r.discNumber || 1, t: clean(r.trackName), a: clean(r.artistName), ms: r.trackTimeMillis || 0, src: safeUrl(r.previewUrl), id: String(r.trackId), url: safeUrl(r.trackViewUrl)}));
-async function tracksNow(al) {
+async function tracksNow(al, prio) {
   const id = String(al.id || "");
   if (CONFIG.source === "mock" || id.startsWith("m")) return Array.from({length: 8}, (_, i) => ({i, n: i + 1, disc: 1, t: (al.t || "Piste") + " · " + (i + 1), a: al.a, ms: 180000 + i * 20000, src: null, id: "m" + i}));
   const own = /^\d+$/.test(id) ? id : al.appleId || null, first = al.cc || "FR";
   /* un extrait au moins, sinon le même disque dans un autre catalogue */
   const good = tr => tr.some(t => t.src); let had = [];
-  if (own) for (const cc of [first, first === "FR" ? "US" : "FR"]) { const tr = await songs(own, cc); if (good(tr)) return tr; if (tr.length > had.length) had = tr; }
+  if (own) for (const cc of [first, first === "FR" ? "US" : "FR"]) { const tr = await songs(own, cc, prio, "trk:" + id); if (good(tr)) return tr; if (tr.length > had.length) had = tr; }
   /* disque enregistré du temps de Deezer, venu de Discogs, ou retiré d'Apple : le même titre du même artiste */
   if (al.a && al.t) for (const cc of ["FR", "US"]) {
-    const s = ready({a: al.a, t: al.t}), hit = s ? {collectionId: s.id} : bestTitle((await searchAlbums(al.a + " " + bareTitle(al.t), cc, NOW - 1, "trk")).filter(r => artistOk(r.artistName, al.a)), al.t, r => r.collectionName);
-    if (hit && String(hit.collectionId) !== String(own)) { const tr = await songs(hit.collectionId, s && s.cc || cc); if (good(tr)) return tr; if (tr.length > had.length) had = tr; }
+    const s = ready({a: al.a, t: al.t}), hit = s ? {collectionId: s.id} : bestTitle((await searchAlbums(al.a + " " + bareTitle(al.t), cc, prio, "trk:" + id)).filter(r => artistOk(r.artistName, al.a)), al.t, r => r.collectionName);
+    if (hit && String(hit.collectionId) !== String(own)) { const tr = await songs(hit.collectionId, s && s.cc || cc, prio, "trk:" + id); if (good(tr)) return tr; if (tr.length > had.length) had = tr; }
   }
   return had;
 }

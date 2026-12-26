@@ -5,8 +5,8 @@
    ===================================================================== */
 import "./artist.css";
 import {el, btn, link, cover, openSheet, closeSheet, sec} from "../../core/dom";
-import {loadArtist} from "../../services/data";
-import {artistCard, artistBio} from "../../services/artist-info";
+import {loadArtist, freshArtist, readyDisco} from "../../services/data";
+import {artistCard, artistAm, artistBio} from "../../services/artist-info";
 import {albumSheet} from "../../shared/ui-common";
 import {NAV} from "../../app/nav";
 import {appleAff} from "../money/money";
@@ -49,13 +49,20 @@ export function artistPage(n: string, o: ArtistPage = {}) {
     bio.appendChild(link("src", T("Wikipédia") + langNote(h.lang) + " · CC BY-SA ↗", h.url));
   }, () => { bio.textContent = ""; bio.appendChild(el("p", "muted", T("Wikipédia ne répond pas pour l'instant."))); });
   /* ses albums, du plus récent au plus ancien */
-  void card.then(c => albumsOf({n, ja: o.ja || null, c: "", dec: [], tier: 2, m: [], am: o.am || (c && c.am) || null, anyEra: true}, -4)).then(list => {
-    grid.textContent = "";
+  const drawAlbums = (list: Album[]) => {
+    grid.textContent = ""; discs.querySelector(".art-more")?.remove();
     const L = list.filter(al => !COMP.test(al.t)).sort((a, b) => (Number(b.year) || 0) - (Number(a.year) || 0)), lead = n.split(/\s*(?:&|,|\bfeat\.?|\band\b|\s[x×]\s)\s*/i)[0];
     if (!L.length && !o.dz && !o.am && lead && lead !== n && o.retry) { if (root.isConnected) o.retry(lead); return; }
     if (!L.length) { grid.appendChild(el("p", "muted", T("Pas trouvé en écoute pour l'instant."))); return; }
     const one = (al: Album) => { const b = btn("acard", null, () => open(al, n)), m = el("div", "am"); m.append(el("b", "", al.t), el("span", "", al.year ? String(al.year) : al.a)); b.append(cover(al), m); return b; };
     L.slice(0, ALBUMS_FIRST).forEach(al => grid.appendChild(one(al)));
     if (L.length > ALBUMS_FIRST) { const more = btn("lnk art-more", T("Voir les {n} autres", {n: L.length - ALBUMS_FIRST}), () => { more.remove(); L.slice(ALBUMS_FIRST).forEach(al => grid.appendChild(one(al))); }); discs.appendChild(more); }
-  }).catch(() => { grid.textContent = ""; grid.appendChild(el("p", "muted", T("Pas trouvé en écoute pour l'instant."))); });
+  };
+  void (async () => {
+    /* liste préparée à l'avance : tout de suite, avant toute réponse d'Apple */
+    const ready = await (async () => (readyDisco as unknown as (a: {n: string; am: number | null}) => Promise<Album[] | null>)({n, am: o.am || null}))().catch(() => null); if (ready && ready.length) drawAlbums(ready);
+    const am = await artistAm(n, o).catch(() => null), a = {n, ja: o.ja || null, c: "", dec: [], tier: 2, m: [], am, anyEra: true}, list = ready && ready.length ? ready : await albumsOf(a, -4); if (list !== ready) drawAlbums(list);
+    /* sorti depuis que la liste a été préparée : ajouté dès qu'Apple répond */
+    try { const now = await (freshArtist as unknown as (a: Artist, had: Album[]) => Promise<Album[]>)(a, list); if (now !== list && root.isConnected) drawAlbums(now); } catch (e) { /* la liste déjà affichée reste */ }
+  })().catch(() => { grid.textContent = ""; grid.appendChild(el("p", "muted", T("Pas trouvé en écoute pour l'instant."))); });
 }

@@ -181,6 +181,7 @@ export const PLATINE: Dict = {
   "Avec YouTube et ses pubs. Pas de pub si tu as YouTube Premium et que YouTube te reconnaît.": ["With YouTube and its ads. No ads if you have YouTube Premium and YouTube recognises you.", "Con YouTube y sus anuncios. Sin anuncios si tienes YouTube Premium y YouTube te reconoce.", "Mit YouTube und seiner Werbung. Keine Werbung, wenn du YouTube Premium hast und YouTube dich erkennt.", "Con YouTube e le sue pubblicità. Niente pubblicità se hai YouTube Premium e YouTube ti riconosce.", "YouTubeで再生（広告あり）。YouTube Premiumに加入していて、YouTubeに認識されれば広告なし。"],
   "Extraits de 30 s": ["30 s previews", "Fragmentos de 30 s", "30-s-Hörproben", "Anteprime di 30 s", "30秒の試聴"],
   "Avec Apple Music, sans pub.": ["With Apple Music, no ads.", "Con Apple Music, sin anuncios.", "Mit Apple Music, ohne Werbung.", "Con Apple Music, senza pubblicità.", "Apple Musicで再生、広告なし。"],
-  "À écouter en entier": ["To hear in full", "Para escuchar completo", "Ganz zu hören", "Da ascoltare per intero", "フルで聴けるアルバム"],
-  "Pas encore pour ce disque": ["Not for this record yet", "Todavía no para este disco", "Für diese Platte noch nicht", "Non ancora per questo disco", "このレコードはまだ対応していません"],
+  "Pas disponible sur YouTube": ["Not available on YouTube", "No disponible en YouTube", "Nicht auf YouTube verfügbar", "Non disponibile su YouTube", "YouTubeにはありません"],
+  "Je cherche sur YouTube…": ["Looking on YouTube…", "Buscando en YouTube…", "Ich suche auf YouTube…", "Cerco su YouTube…", "YouTubeで探しています…"],
+  "YouTube ne répond pas.": ["YouTube isn't responding.", "YouTube no responde.", "YouTube antwortet nicht.", "YouTube non risponde.", "YouTubeが応答しません。"],
 };
