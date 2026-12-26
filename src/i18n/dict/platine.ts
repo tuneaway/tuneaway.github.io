@@ -182,4 +182,5 @@ export const PLATINE: Dict = {
   "Extraits de 30 s": ["30 s previews", "Fragmentos de 30 s", "30-s-Hörproben", "Anteprime di 30 s", "30秒の試聴"],
   "Avec Apple Music, sans pub.": ["With Apple Music, no ads.", "Con Apple Music, sin anuncios.", "Mit Apple Music, ohne Werbung.", "Con Apple Music, senza pubblicità.", "Apple Musicで再生、広告なし。"],
   "À écouter en entier": ["To hear in full", "Para escuchar completo", "Ganz zu hören", "Da ascoltare per intero", "フルで聴けるアルバム"],
+  "Pas encore pour ce disque": ["Not for this record yet", "Todavía no para este disco", "Für diese Platte noch nicht", "Non ancora per questo disco", "このレコードはまだ対応していません"],
 };

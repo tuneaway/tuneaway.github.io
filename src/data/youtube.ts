@@ -6,8 +6,8 @@
    ===================================================================== */
 import {ukey} from "../core/util";
 
-/** l'écoute entière n'existe que dans la version d'essai (/next/) et sur l'ordinateur, tant que Tao ne l'a pas validée pour le site principal (26/12) */
-export const fullOn = (loc: {pathname: string; hostname: string} | null = typeof location === "undefined" ? null : location) => !!loc && (/\/next\//.test(loc.pathname) || /^(localhost|127\.0\.0\.1)$/.test(loc.hostname));
+/** interrupteur de l'écoute entière (platine, Réglages, pages légales) : ouverte partout depuis le 26/12 au soir, à la demande de Tao */
+export const fullOn = () => true;
 
 export interface FullAlbum { a: string; t: string; y: number; sc?: string; v: Record<string, string> }
 export const FULL_ALBUMS: FullAlbum[] = [

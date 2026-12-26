@@ -3,9 +3,9 @@
    Face A → le disque se retourne tout seul → face B. Pas de bouton « poser le diamant », pas d'aléatoire.
    Glisser la pochette vers le haut = notes de pochette (crédits, histoire, label, année).
    ===================================================================== */
-import {appleUrl} from "../../services/data";
+import {appleUrl, resolveItem} from "../../services/data";
 import {videoBox} from "./youtube";
-import {hasFull} from "../../data/youtube";
+import {FULL_ALBUMS, fullOn, hasFull} from "../../data/youtube";
 import {appleAff} from "../money/money";
 import "./platine.css";
 import {el, btn, svgBtn, link, ICON, cover, bigCover, toast, fmtTime, emptyState, openSheet, closeSheet} from "../../core/dom";
@@ -154,11 +154,20 @@ function source() {
   R.badge.textContent = sourceBadge(P.al, engineInfo().full); R.src.textContent = T("Écouter sur Apple Music") + " ↗";
   R.src.hidden = !!yt; if (!yt) R.src.href = appleAff(appleUrl(P.al, t));   // « YouTube » est déjà écrit sur le bouton du choix
 }
-function listenChoice() {
-  const d = el("div", "dk-listen"), full = SET.listen === "youtube"; d.setAttribute("role", "group"); d.setAttribute("aria-label", T("Écoute"));
+/** extrait ou morceau entier : toujours sous les commandes ; allumé = ce qu'on entend vraiment avec ce disque */
+function listenChoice(al: Album) {
+  const d = el("div", "dk-listen"), has = hasFull(al), full = has && SET.listen === "youtube"; d.setAttribute("role", "group"); d.setAttribute("aria-label", T("Écoute"));
   ([[T("Extrait 30 s"), "Apple Music", "apple", !full], [T("En entier"), T("YouTube · avec pubs"), "youtube", full]] as [string, string, "apple" | "youtube", boolean][]).forEach(([a, b, v, on]) => {
-    const x = btn("dk-way" + (on ? " sel" : ""), null, () => { unlock(); setListen(v); }); x.append(el("b", "", a), el("span", "", b)); x.setAttribute("aria-pressed", String(on)); d.appendChild(x);
+    const x = btn("dk-way" + (on ? " sel" : ""), null, () => { if (v === "youtube" && !has) { fullSheet(); return; } unlock(); setListen(v); }); x.append(el("b", "", a), el("span", "", b)); x.setAttribute("aria-pressed", String(on)); d.appendChild(x);
   }); return d;
+}
+/** ce disque n'a pas de vidéo : ceux qui en ont une, à lancer tout de suite */
+function fullSheet() {
+  const root = el("div", "sh-pad"); root.append(el("div", "kick", T("En entier")), el("h2", "sh-h", T("Pas encore pour ce disque")), el("p", "sh-sub", T("À écouter en entier")));
+  FULL_ALBUMS.forEach(x => root.appendChild(btn("big cop", x.t + " · " + x.a, async () => {
+    unlock(); const al = await resolveItem(x); if (!al) { toast(T("Apple Music ne répond pas pour l'instant. Touche lecture dans un moment.")); return; }
+    SET.listen = "youtube"; saveSet(); closeSheet(); NAV.play(al, {autoplay: true});
+  }))); openSheet(root, {closeButton: true});
 }
 /** premier disque qui existe en entier : on laisse choisir (une seule fois ; ensuite, sous la pochette ou dans les Réglages) */
 let asked = false;
@@ -215,7 +224,7 @@ function render() {
   const srcl = el("div", "srcline");
   R.badge = el("span", "badge"); R.src = link("srclink", "", "https://music.apple.com/"); srcl.append(R.badge, R.src); source();
   m.append(srcl, listenBtn(al)); now.append(sleeve(al), m); V.appendChild(now);   // (« Mettre de côté » est passé à côté de « Suivant »)
-  if (hasFull(al)) { V.appendChild(listenChoice()); if (!SET.listen) askListen(al); }
+  if (hasFull(al) && !SET.listen) askListen(al);
   R.ctx = el("p", "dk-ctx", ""); V.appendChild(R.ctx);
 
   /* progression + commandes */
@@ -232,7 +241,7 @@ function render() {
     toast(on ? T("Coup de cœur{0}", {0: (t ? " · " + t.t : "")}) : T("Retiré de tes coups de cœur")); updHeart();
   }) as HTMLButtonElement;
   ctl.append(R.heart, svgBtn("rb", ICON.prev, T("Piste précédente"), () => prev()), R.pp, svgBtn("rb", ICON.next, T("Piste suivante"), () => next()), keepBtn(() => P.al, "rb"));
-  V.appendChild(ctl);
+  V.appendChild(ctl); if (fullOn()) V.appendChild(listenChoice(al));
   R.nextUp = el("div", "dk-nextup"); V.appendChild(R.nextUp); drawNext();
   R.msg = el("p", "dk-msg", ""); V.appendChild(R.msg);
 
