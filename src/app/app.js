@@ -20,7 +20,7 @@ import {readCrateLink, readReviewLink, SET} from "../core/store";
 import {t as T, tk, onLang} from "../i18n/i18n";
 import {listenInstall} from "../features/onboarding/install";
 import {needsWelcome, showWelcome} from "../features/onboarding/welcome";
-import {initAccount, onAccount, accountUser} from "../features/account/account";
+import {initAccount, onAccount, accountUser, bindCalm} from "../features/account/account";
 import {readInviteLink, pendingInvite} from "../features/community/follow";
 import {countVisit} from "../features/stats/visit";
 import {createPreviewEngine} from "../features/platine/engine";
@@ -113,6 +113,7 @@ export function start() {
   initKeys({has: () => !!P.al, view: () => view, toggle, next, prev});
   mountAtlas($("v-atlas")); mountBac($("v-bac")); mountDeck($("v-deck")); mountShop($("v-shop")); mountCommunity($("v-comm")); mountColl($("v-coll"));
   go("atlas");
+  try { const v = sessionStorage.getItem("ph17auth:vue"); sessionStorage.removeItem("ph17auth:vue"); if (v && v !== "atlas" && $("v-" + v)) go(v); } catch (e) { /* */ }   // rechargée pour prendre la version du compte : même onglet
   restore().then(ok => { if (ok) mini(); }).catch(() => {});
   /* liens reçus : un bac (#bac=…), un avis (#avis=…), un résultat du défi (#defi=…) ou une invitation (#ami=…) */
   const sharedRev = readReviewLink(location.hash);
@@ -128,6 +129,7 @@ export function start() {
   listenInstall();
   if (needsWelcome() && !sharedRev && !shared && !sharedQuiz && !invited) { stopGlobe(); showWelcome({onClose: () => { if (view === "atlas") startGlobe(); }}); }
   /* compte en ligne (lot 4) : seulement si une session existe ; un lien reçu n'est jamais recouvert */
+  bindCalm(() => !["playing", "starting", "loading", "flip"].includes(P.state) && !$("sheet").classList.contains("on") && !document.querySelector(".quiz,.tour,.welcome,.vol") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ""));
   initAccount({quiet: !!(sharedRev || shared || sharedQuiz || invited)});
   /* invitation acceptée avant d'avoir un compte : reprise une fois connecté, si aucune fiche n'est ouverte */
   if (!invited && pendingInvite()) { let done = false; const resume = () => { if (done || !accountUser()) return; done = true; setTimeout(() => { const p = pendingInvite(); if (p && !$("sheet").classList.contains("on")) invite(p); }, 1500); }; onAccount(resume); resume(); }

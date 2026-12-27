@@ -3,15 +3,16 @@
    · Réglages du compte (table profiles) : langue, pressage du disque, visite guidée (is_first_login, tutorial_seen).
      Changés ici → envoyés aussitôt ; connexion sur un autre appareil → appliqués (ph17:lang mis à jour).
    · Copie de tes données (table backups) : les clés « ph17: » comme « Exporter », sauf réglages et reprise de lecture.
-     Numérotée (rev) : deux appareils ne s'écrasent jamais sans te demander.
+     Le compte est le SEUL endroit de référence (Tao, 27/12) : numérotée (rev) ; si elle a changé ailleurs,
+     les deux versions sont réunies toutes seules (merge.ts), sans question et sans rien perdre.
    · Session hors des clés « ph17: » (ph17auth:…) : elle ne part jamais dans un fichier exporté.
    · La bibliothèque Supabase ne se lance que si tu as un compte (ou envoies le formulaire) : sans compte, aucune requête.
    · Serveur en pause ou hors ligne : l'app marche comme avant, le compte attend.
    ===================================================================== */
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {SUPABASE_URL, SUPABASE_KEY} from "./config";
-import {putRaw, KEY_PREFIX, ONB, saveOnb, onWrite, exportData, hasUserData} from "../../core/store";
-import {joinQuiz, isObj} from "../quiz/join";
+import {putRaw, KEY_PREFIX, ONB, saveOnb, onWrite, exportData} from "../../core/store";
+import {mergeData, baseOf, differs, type Base, type Data} from "./merge";
 import {toast} from "../../core/dom";
 import {t as T, getLang, setLang, onLang, isLang} from "../../i18n/i18n";
 import {loadVinyl, saveVinyl, applyVinyl, cleanVinyl, type VinylStyle} from "../platine/vinyl-style";
@@ -24,11 +25,13 @@ const EMAIL_KEY = "ph17auth:email";
 export const lastEmail = () => { try { return localStorage.getItem(EMAIL_KEY) || ""; } catch (e) { return ""; } };
 const keepEmail = (v: string) => { try { localStorage.setItem(EMAIL_KEY, v.trim()); } catch (e) { /* mémoire pleine ou refusée */ } };
 const SYNC_KEY = "ph17auth:sync", RESTORED = "ph17auth:restored";
+/** empreinte de la dernière version commune ; données pas encore envoyées d'un autre compte ouvert ici avant (rendues à sa prochaine connexion) */
+const BASE_KEY = "ph17auth:base", LEFT_KEY = "ph17auth:left";
 /** propres à l'appareil ou déjà dans les réglages du compte : jamais dans la copie */
 const LOCAL_ONLY = new Set(["lang", "vinyl-style", "onboarding", "resume"]);
 /** dans la copie, mais ne déclenchent pas d'envoi à eux seuls (mémoire anti-répétition du Bac) */
 const QUIET = new Set(["seen"]);
-const DEBOUNCE = 15e3, MAX_WAIT = 120e3, RECHECK = 10 * 60e3;
+const DEBOUNCE = 15e3, MAX_WAIT = 120e3, RECHECK = 60e3;
 
 export const accountReady = () => !!(SUPABASE_URL && SUPABASE_KEY);
 export const hasStoredSession = () => { try { return !!localStorage.getItem(SESSION_KEY); } catch (e) { return false; } };
@@ -45,20 +48,16 @@ function sb(): Promise<SupabaseClient> {
 }
 
 /* ---------- état ---------- */
-export type Status = "idle" | "sync" | "ok" | "wait" | "behind" | "offline" | "conflict" | "error";
-interface Sync { uid: string; rev: number | null; dirty: boolean; at: number; prof: boolean }
+export type Status = "idle" | "sync" | "ok" | "wait" | "behind" | "offline" | "error";
+interface Sync { uid: string; rev: number | null; dirty: boolean; at: number; prof: boolean; /** ce téléphone porte encore les données d'un autre compte */ other?: {uid: string; dirty: boolean} }
 export interface Meta { rev: number; saved_at: string; device: string | null }
-export interface Summary { hearts: number; crates: number; plays: number }
-type Plan = {kind: "none"} | {kind: "push"} | {kind: "restore"; meta: Meta} | {kind: "ask"; meta: Meta};
+type Plan = {kind: "none"} | {kind: "push"} | {kind: "sync"};
 export type AuthResult = {ok: true; fresh: boolean; tutorialSeen: boolean} | {ok: false; why: string};
-/** les fiches qui posent une question (ui-account.ts) */
-export interface AccountUI {
-  conflict(x: {remote: Meta & {sum: Summary}; local: Summary}): Promise<"local" | "remote" | null>;
-  update(x: Meta): Promise<boolean>;
-}
-
 let user: {id: string; email: string} | null = null;
-let S: Sync | null = null, status: Status = "idle", plan: Plan | null = null, ui: AccountUI | null = null;
+let S: Sync | null = null, status: Status = "idle", plan: Plan | null = null;
+/** rien n'est en cours (musique, fiche, défi, saisie) : l'app peut se recharger sans gêner (branché par app.js) */
+let calm = () => true;
+export const bindCalm = (f: () => boolean) => { calm = f; };
 let applying = false, busy = false, tutSent = false, touched = false, wired = false, detachedDone = false, hiddenAt = 0;
 let pushing: Promise<void> | null = null, again = false, tmr: ReturnType<typeof setTimeout> | null = null, firstDirty = 0;
 const subs = new Set<() => void>();
@@ -72,13 +71,19 @@ export async function accessToken(): Promise<string | null> {
   try { const c = await sb(); const {data} = await c.auth.getSession(); return data.session ? data.session.access_token : null; } catch (e) { return null; }
 }
 export const accountState = () => ({status, at: S ? S.at : 0});
-export const bindAccountUI = (x: AccountUI) => { ui = x; };
 /** recharger l'app après une récupération (remplacé dans les tests) */
 export let reloadApp = () => { location.reload(); };
 export const _setReload = (f: () => void) => { reloadApp = f; };
 
 const readSync = (): Sync | null => { try { const s = JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); return s && typeof s.uid === "string" ? s : null; } catch (e) { return null; } };
 const writeSync = (s: Sync | null) => { try { if (s) localStorage.setItem(SYNC_KEY, JSON.stringify(s)); else localStorage.removeItem(SYNC_KEY); } catch (e) { /* */ } };
+
+const readJSON = <T>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+const readBase = (): Base | null => { const b = readJSON<Base>(BASE_KEY); return b && user && b.uid === user.id && b.k && typeof b.k === "object" ? b : null; };
+/** pas la place de la garder : on l'enlève (la prochaine réunion gardera tout, sans retrait) */
+const writeBase = (d: Data) => { try { putRaw(BASE_KEY, JSON.stringify(baseOf(user!.id, d))); } catch (e) { try { localStorage.removeItem(BASE_KEY); } catch (x) { /* */ } } };
+type Left = Record<string, {base: Base | null; data: Data}>;
+const readLeft = (): Left => { const l = readJSON<Left>(LEFT_KEY); return l && typeof l === "object" ? l : {}; };
 
 /* ---------- messages d'erreur lisibles ---------- */
 type Err = {code?: string; status?: number; message?: string; name?: string} | null | undefined;
@@ -103,9 +108,7 @@ export function copyData(): Record<string, unknown> {
   Object.keys(all).forEach(k => { if (!LOCAL_ONLY.has(k.slice(P.length))) out[k] = all[k]; });
   return out;
 }
-const count = (v: unknown) => Array.isArray(v) ? v.length : v && typeof v === "object" ? Object.keys(v as object).length : 0;
-export const summarize = (d: Record<string, unknown>): Summary => ({hearts: count(d[P + "heart"]), crates: count(d[P + "crates"]), plays: count(d[P + "log"])});
-/** d'où vient la copie (affiché seulement à toi, en cas de choix) */
+/** d'où vient la copie */
 export const deviceCode = () => (platform() === "ios" ? "ios" : platform() === "android" ? "android" : "desktop") + (isStandalone() ? "-app" : "-web");
 
 const b64 = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
@@ -171,10 +174,8 @@ async function fetchMeta(): Promise<Meta | null> {
 async function planCopy(): Promise<Plan> {
   const meta = await fetchMeta(), s = S!;
   if (!meta) return Object.keys(copyData()).length ? {kind: "push"} : {kind: "none"};
-  if (s.rev === meta.rev) return s.dirty ? {kind: "push"} : {kind: "none"};
-  /* le compte a une autre version : on la prend sans rien demander seulement si ce téléphone n'a rien à perdre */
-  const safe = (s.rev != null && !s.dirty) || !hasUserData();
-  return safe ? {kind: "restore", meta} : {kind: "ask", meta};
+  if (s.rev === meta.rev && !s.other) { if (!s.dirty && !readBase()) writeBase(copyData()); return s.dirty ? {kind: "push"} : {kind: "none"}; }
+  return {kind: "sync"};
 }
 async function download(): Promise<{data: Record<string, unknown>; meta: Meta} | null> {
   const c = await sb();
@@ -186,13 +187,9 @@ async function download(): Promise<{data: Record<string, unknown>; meta: Meta} |
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) throw new Error("copie illisible");
   return {data: obj as Record<string, unknown>, meta: {rev: row.rev, saved_at: row.saved_at, device: row.device}};
 }
-const QUIZ = P + "quiz";
-/** ce téléphone est-il bien à ce compte ? (jamais les défis d'un autre compte ouvert ici avant) */
-let sameOwner = false;
-/** remplace les données de ce téléphone par la copie (réglages et reprise de lecture gardés), puis recharge l'app */
-function applyCopy(d: Record<string, unknown>, meta: Meta) {
+/** met ce téléphone à la version du compte (réglages de l'appareil et reprise de lecture gardés), puis recharge l'app */
+function applyCopy(d: Data, meta: Meta, dirty: boolean) {
   const mine = (k: string) => k.startsWith(P) && !LOCAL_ONLY.has(k.slice(P.length));
-  const joined = S!.rev != null || sameOwner ? joinQuiz(d[QUIZ], copyData()[QUIZ]) : null; if (joined) d = {...d, [QUIZ]: joined};
   const before: [string, string][] = [];
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && mine(k)) before.push([k, localStorage.getItem(k) || ""]); }
   try {
@@ -204,22 +201,48 @@ function applyCopy(d: Record<string, unknown>, meta: Meta) {
     before.forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (x) { /* */ } });
     throw e;
   }
-  S = {...S!, rev: meta.rev, dirty: !!joined, at: Date.now()}; writeSync(S);   // un défi ajouté repart vers le compte après le rechargement
-  try { sessionStorage.setItem(RESTORED, "1"); } catch (e) { /* */ }
+  settled(meta.rev, dirty);
+  try { sessionStorage.setItem(RESTORED, "1"); const v = document.querySelector("#views .view.on")?.id.slice(2); if (v) sessionStorage.setItem("ph17auth:vue", v); } catch (e) { /* */ }
   reloadApp();
 }
-/** deux versions différentes : c'est toi qui choisis (rien n'est écrasé sans ta réponse) */
-async function conflict(): Promise<"reload" | "done"> {
-  set("conflict");
-  const got = await download();
-  if (!got) { S!.rev = null; writeSync(S); await pushCopy(); return "done"; }
-  const choice = ui ? await ui.conflict({remote: {...got.meta, sum: summarize(got.data)}, local: summarize(copyData())}) : null;
-  if (choice === "remote") { applyCopy(got.data, got.meta); return "reload"; }
-  if (choice === "local") { set("sync"); if (isObj(got.data[QUIZ])) (await import("../quiz/quiz")).addGames(got.data[QUIZ]); await pushCopy(got.meta.rev); return "done"; }
-  return "done";      // plus tard : rien ne bouge, la question reviendra
+const settled = (rev: number, dirty: boolean) => { S = {uid: S!.uid, rev, dirty, at: Date.now(), prof: S!.prof}; writeSync(S); };
+/** écrit dans le compte, seulement s'il en est toujours à la version « base » ; null = un autre appareil est passé avant */
+async function send(data: Data, base: number | null): Promise<number | null> {
+  const c = await sb(), row = {saved_at: new Date().toISOString(), device: deviceCode(), ...await pack(JSON.stringify(data))};
+  const {data: got, error} = base == null
+    ? await c.from("backups").insert({id: user!.id, rev: 1, ...row}).select("rev").maybeSingle()
+    : await c.from("backups").update({rev: base + 1, ...row}).eq("id", user!.id).eq("rev", base).select("rev").maybeSingle();
+  if (error && error.code !== "23505") throw error;
+  return got ? (got as {rev: number}).rev : null;
 }
-/** envoie la copie ; base = version du compte qu'on remplace (refusé si un autre appareil a écrit entre-temps) */
-async function pushCopy(force?: number, quiet = false): Promise<void> {
+/** Le compte a changé ailleurs : ce que ce téléphone apporte y est ajouté, puis ce téléphone prend la version du compte. Jamais de question.
+    auto = tout de suite ; calm = seulement si rien n'est en cours (sinon au prochain retour dans l'app) ; quiet = le compte est à jour, ce téléphone attend */
+async function unite(mode: Mode): Promise<"reload" | "done"> {
+  set("sync");
+  for (let n = 0; n < 4; n++) {
+    const got = await download();
+    if (!got) { S!.rev = null; writeSync(S); await pushCopy(); return "done"; }
+    const here = copyData(), other = S!.other, left = readLeft(), mine = left[user!.id];
+    let all = other ? got.data : mergeData(readBase(), here, got.data);
+    if (mine) all = mergeData(mine.base, mine.data, all);                               // ce qui n'avait pas pu partir la dernière fois
+    let rev = got.meta.rev;
+    if (differs(all, got.data)) { const r = await send(all, rev); if (r == null) continue; rev = r; }
+    if (mine) { delete left[user!.id]; keepLeft(left); }
+    /* données d'un autre compte ouvert ici avant : jamais mélangées ; ce qu'il n'avait pas envoyé est mis à l'abri pour lui */
+    if (other && other.dirty) { const b = readJSON<Base>(BASE_KEY); keepLeft({...left, [other.uid]: {base: b && b.uid === other.uid ? b : null, data: here}}, true); }
+    /* pendant l'envoi, on a pu ajouter un disque ici : il compte aussi */
+    const now = copyData(), end = differs(now, here) ? mergeData(baseOf(user!.id, here), now, all) : all, more = differs(end, all);
+    if (!differs(end, now)) { writeBase({...all, [P + "seen"]: now[P + "seen"]}); settled(rev, more); set("ok"); changed(); return "done"; }
+    if (mode === "auto" || (mode === "calm" && calm())) { writeBase(all); applyCopy(end, {...got.meta, rev}, more); return "reload"; }
+    if (!other) { S!.dirty = more; writeSync(S); }
+    set("behind"); return "done";
+  }
+  set("wait"); return "done";
+}
+/** must = si la place manque, on s'arrête là : rien n'est remplacé */
+function keepLeft(l: Left, must = false) { try { if (Object.keys(l).length) putRaw(LEFT_KEY, JSON.stringify(l)); else localStorage.removeItem(LEFT_KEY); } catch (e) { if (must) throw e; } }
+/** envoie les changements au compte ; s'il a bougé entre-temps, les deux sont réunis */
+async function pushCopy(quiet = false): Promise<void> {
   if (pushing) { again = true; return pushing; }
   const run = async () => {
     if (!user || !S) return;
@@ -227,19 +250,13 @@ async function pushCopy(force?: number, quiet = false): Promise<void> {
     if (!Object.keys(data).length) { S.dirty = false; writeSync(S); set("ok"); return; }
     set("sync");
     try {
-      const c = await sb(), body = await pack(JSON.stringify(data)), base = force ?? S.rev;
-      const row = {saved_at: new Date().toISOString(), device: deviceCode(), ...body};
-      const {data: got, error} = base == null
-        ? await c.from("backups").insert({id: user.id, rev: 1, ...row}).select("rev").maybeSingle()
-        : await c.from("backups").update({rev: base + 1, ...row}).eq("id", user.id).eq("rev", base).select("rev").maybeSingle();
-      if (error && error.code !== "23505") throw error;
-      if (!got) {                                          // un autre appareil est passé avant
-        if (quiet) { set("wait"); return; }
-        const meta = await fetchMeta();
-        if (meta) { pushing = null; await conflict(); return; }
+      const rev = await send(data, S.rev);
+      if (rev == null) {
+        if (await fetchMeta()) { pushing = null; await unite(quiet ? "quiet" : "calm"); return; }
         S.rev = null; writeSync(S); again = true; return;   // la copie a disparu : on la recrée au prochain envoi
       }
-      S.rev = (got as {rev: number}).rev; S.dirty = false; S.at = Date.now(); writeSync(S); set("ok"); changed();
+      writeBase(data); settled(rev, differs(copyData(), data)); if (S.dirty) again = true;
+      set("ok"); changed();
     } catch (e) { set(isOffline(e as Err) ? "offline" : "error"); }
   };
   pushing = run().finally(() => { pushing = null; if (again) { again = false; if (S && S.dirty) schedule(); } });
@@ -255,7 +272,7 @@ function schedule() {
 function flush() {
   if (tmr) { clearTimeout(tmr); tmr = null; }
   firstDirty = 0;
-  if (user && S && S.dirty && status !== "conflict") void pushCopy();
+  if (user && S && S.dirty) void pushCopy();
 }
 function onKey(k: string) {
   if (applying) return;
@@ -277,17 +294,19 @@ function wire() {
   onLang(l => { if (user && S && !applying) void pushProfile({lang: l}); });
   if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") { hiddenAt = Date.now(); flush(); }
-    else if (user && hiddenAt && Date.now() - hiddenAt > RECHECK) { hiddenAt = 0; void refresh("ask"); }
+    else if (user && hiddenAt && Date.now() - hiddenAt > RECHECK) { hiddenAt = 0; void refresh("calm"); }
   });
-  if (typeof window !== "undefined") window.addEventListener("online", () => { if (user && status !== "offline") void refresh("ask"); else if (hasStoredSession()) void initAccount(); });
+  if (typeof window !== "undefined") window.addEventListener("online", () => { if (user && status !== "offline") void refresh("calm"); else if (hasStoredSession()) void initAccount(); });
 }
 
 /* ---------- connexion ---------- */
 async function begin(u: {id: string; email?: string | null}, fresh: boolean): Promise<boolean> {
   user = {id: u.id, email: u.email || ""};
   const old = readSync();
-  S = old && old.uid === u.id ? old : {uid: u.id, rev: null, dirty: false, at: 0, prof: false};
-  sameOwner = !old; writeSync(S); detachedDone = true; tutSent = false; plan = null;
+  /* un autre compte était ouvert ici : ses données ne sont pas à celui-ci */
+  const had = !old || old.uid === u.id ? null : old.other || (old.rev != null ? {uid: old.uid, dirty: old.dirty} : null), other = had && had.uid !== u.id ? had : null;
+  S = old && old.uid === u.id ? old : {uid: u.id, rev: null, dirty: false, at: 0, prof: false, ...(other ? {other} : {})};
+  writeSync(S); detachedDone = true; tutSent = false; plan = null;
   set("sync"); changed();
   let seen = tutDone();
   try {
@@ -321,27 +340,19 @@ export async function signIn(email: string, password: string, captchaToken?: str
     return {ok: true, fresh: false, tutorialSeen: await begin(data.user, false)};
   } catch (e) { return {ok: false, why: why(e as Err)}; }
 }
-/** termine ce que la connexion a préparé : envoyer la copie, la récupérer (l'app se recharge) ou te demander.
-    auto = récupère sans demander si ce téléphone n'a rien à perdre ; ask = demande d'abord ; quiet = ne demande rien (lien reçu à l'ouverture) */
-export type Mode = "auto" | "ask" | "quiet";
+/** termine ce que la connexion a préparé : envoyer, ou réunir avec le compte (l'app se recharge si ce téléphone change) */
+export type Mode = "auto" | "calm" | "quiet";
 export async function settle(mode: Mode = "auto"): Promise<"reload" | "done"> {
   const p = plan; plan = null;
   if (!p || !user || !S) return "done";
   try {
     if (p.kind === "push") { await pushCopy(); return "done"; }
     if (p.kind === "none") { S.at = Date.now(); writeSync(S); set("ok"); changed(); return "done"; }
-    if (p.kind === "restore") {
-      if (mode === "quiet" || (mode === "ask" && !(ui && await ui.update(p.meta)))) { set("behind"); return "done"; }
-      const got = await download();
-      if (!got) { await pushCopy(); return "done"; }
-      applyCopy(got.data, got.meta); return "reload";
-    }
-    if (mode === "quiet") { set("conflict"); return "done"; }
-    return await conflict();
+    return await unite(mode);
   } catch (e) { set(isOffline(e as Err) ? "offline" : "error"); return "done"; }
 }
 /** « Synchroniser » ou retour dans l'app : réglages du compte, puis la copie */
-export async function refresh(mode: Mode = "ask") {
+export async function refresh(mode: Mode = "calm") {
   if (!user || !S || busy) return;
   busy = true;
   try {
@@ -367,7 +378,7 @@ export async function initAccount(o: {quiet?: boolean} = {}): Promise<void> {
     }
     c.auth.onAuthStateChange(ev => { if (ev === "SIGNED_OUT" && user) reset(false); });
     await begin(data.session.user, false);
-    await settle(o.quiet ? "quiet" : touched ? "ask" : "auto");
+    await settle(o.quiet ? "quiet" : touched ? "calm" : "auto");
   } catch (e) { offlineUser(); set("offline"); }
 }
 /** hors ligne au démarrage : on montre quand même ton e-mail (lu dans la session gardée) */
@@ -381,12 +392,12 @@ function offlineUser() {
 function reset(forget: boolean) {
   if (tmr) { clearTimeout(tmr); tmr = null; }
   user = null; S = null; plan = null; firstDirty = 0; detachedDone = false; tutSent = false; status = "idle";
-  if (forget) writeSync(null);
+  if (forget) { writeSync(null); try { localStorage.removeItem(BASE_KEY); } catch (e) { /* */ } }
   changed();
 }
 /** se déconnecter : tes données restent sur ce téléphone */
 export async function signOut(): Promise<void> {
-  if (S && S.dirty && status !== "conflict") { try { await pushCopy(undefined, true); } catch (e) { /* */ } }
+  if (S && S.dirty) { try { await pushCopy(true); } catch (e) { /* */ } }
   try { const c = await sb(); await c.auth.signOut({scope: "local"}); } catch (e) { /* hors ligne : on oublie quand même la session ici */ }
   try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* */ }
   reset(false);
@@ -406,4 +417,4 @@ export async function deleteAccount(): Promise<{ok: true} | {ok: false; why: str
   } catch (e) { return {ok: false, why: why(e as Err)}; }
 }
 /** pour les tests : remettre à zéro */
-export function _resetAccount() { reset(true); cp = null; pushing = null; again = false; busy = false; applying = false; touched = false; hiddenAt = 0; }
+export function _resetAccount() { reset(true); cp = null; pushing = null; again = false; busy = false; applying = false; calm = () => true; touched = false; hiddenAt = 0; }

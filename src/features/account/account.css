@@ -16,17 +16,9 @@
 /* Réglages : l'e-mail peut être long, il se coupe au lieu de pousser le bouton */
 .srow.acc-me b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srow.acc-me>div{min-width:0}
-/* deux versions : deux grands choix au même niveau */
-.acc-opt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin-top:10px;padding:14px 16px;border:1px solid var(--line2);border-radius:0;background:var(--card);color:var(--ink);text-align:left;transition:transform var(--dur-press) var(--ease-out),border-color .2s}
-.acc-opt:active{transform:scale(.98);border-color:var(--cop)}
-.acc-opt b{font-size:var(--fs-md);font-weight:650}
-.acc-opt span{font-size:var(--fs-sm)}
-.acc-opt i{font:500 var(--fs-meta)/1.4 var(--mono);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.acc-choice .big.ghost{margin-top:14px}
 .big.acc-danger{border:1px solid var(--line2);background:transparent;color:var(--ink)}
 /* accueil : le formulaire suit les marges de l'écran */
 .w-acc{margin:10px 20px 0}
-@media (prefers-reduced-motion:reduce){.acc-opt{transition:none}}
 
 /* vérification anti-robot (Turnstile) : n'occupe de place que si elle demande un geste */
 .acc-cap{margin:6px 0 2px}

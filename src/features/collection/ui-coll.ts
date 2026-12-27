@@ -395,7 +395,7 @@ function drawSet(b: HTMLElement) {
   row(T("Mémoire des propositions"), T("Repartir de zéro : tout pourra être reproposé."), clr);
   /* sauvegarde */
   b.appendChild(sec("", T("Sauvegarde")));
-  if (accountUser()) b.appendChild(infoNote(T("Ton compte garde aussi une copie à jour de tes données."), T("Avec ton compte, une copie de tes données (collection, playlists, coups de cœur, passeport, profil…) est gardée en ligne et te suit sur tes appareils. Le fichier exporté reste une sécurité de plus, rien qu'à toi.")));
+  if (accountUser()) b.appendChild(infoNote(T("Tes données sont dans ton compte."), T("Collection, playlists, coups de cœur, passeport, profil : tout est gardé dans ton compte, le même sur tous tes appareils. Le fichier exporté reste une sécurité de plus, rien qu'à toi.")));
   else b.appendChild(infoNote(T("Tes données restent sur ce téléphone : pense à les exporter."), T("Tes données (collection, playlists, coups de cœur, passeport, profil…) vivent sur ce téléphone. Exporte-les de temps en temps : le fichier permet de tout retrouver sur un autre appareil ou après une réinstallation.")));
   row(T("Exporter mes données"), T("Un fichier « .json » à garder (Fichiers, iCloud, mail…)."), btn("pill", T("Exporter"), () => doExport()));
   const file = el("input"); file.type = "file"; file.accept = "application/json,.json"; file.hidden = true;

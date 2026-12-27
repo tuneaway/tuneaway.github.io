@@ -162,7 +162,7 @@ if (!CRATES) { try { CRATES = (raw<{id: string; name: string; items?: Album[]}[]
 const CR = CRATES as Crate[];
 export const crates = () => CR;
 export function saveCrates() { sv("crates", CR); emit("crates"); }
-export function newCrate(name: string, items: Album[] = [], by = "") { const c: Crate = {id: "c" + Date.now().toString(36), name: String(name).slice(0, 40), by: String(by || "").slice(0, 30), items: items.map(x => slim(x))}; CR.unshift(c); saveCrates(); return c; }
+export function newCrate(name: string, items: Album[] = [], by = "") { const c: Crate = {id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: String(name).slice(0, 40), by: String(by || "").slice(0, 30), items: items.map(x => slim(x))}; CR.unshift(c); saveCrates(); return c; }
 export function toggleInCrate(c: Crate, al: Album) { const k = akey(al), i = c.items.findIndex(x => akey(x) === k); if (i >= 0) c.items.splice(i, 1); else c.items.unshift(slim(al)); saveCrates(); return i < 0; }
 
 /* lien de partage d'un bac : tout est dans l'adresse, aucun serveur */

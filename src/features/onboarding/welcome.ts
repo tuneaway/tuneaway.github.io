@@ -60,7 +60,7 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
   /* créer un compte / se connecter : même formulaire que dans Réglages */
   const auth = (mode: "signup" | "login") => {
     head(T("Compte Tuneaway"), mode === "signup" ? T("Créer un compte") : T("Se connecter"));
-    w.appendChild(el("p", "w-sub", nb(T("Tes réglages et une copie de ta collection te suivent sur tous tes appareils."))));
+    w.appendChild(el("p", "w-sub", nb(T("Tout est gardé dans ton compte, le même sur tous tes appareils."))));
     const box = el("div", "w-acc");
     box.appendChild(authForm(mode, {onSwitch: m => { page = m; draw(); }, onDone: r => { tutSeen = r.tutorialSeen; leave(); next(); }}));
     w.appendChild(box);

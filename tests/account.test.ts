@@ -114,49 +114,58 @@ describe("compte : un autre appareil", () => {
     const {setLang} = await import("../src/i18n/i18n"); await setLang("fr");
   });
 
-  it("ce téléphone a déjà ses propres disques : on te demande ; « celle de ce téléphone » remplace la copie du compte", async () => {
+  const names = (d: Record<string, unknown>) => (d["ph17:crates"] as {name: string}[]).map(c => c.name).sort();
+  const onPhone = () => names({"ph17:crates": JSON.parse(localStorage.getItem("ph17:crates")!)});
+
+  it("ce téléphone avait déjà des disques : aucune question, tout est réuni dans le compte", async () => {
     let d = await fresh();
     d.st.newCrate("Copie du compte"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto");
     d = await otherDevice();
-    d.st.newCrate("Ici 1"); d.st.newCrate("Ici 2");
-    await d.acc.signIn(MAIL, PASS);
-    const done = d.acc.settle("auto");
-    await vi.waitFor(() => expect(sheetText()).toContain("Quelle collection garder ?"));
-    expect(sheetText()).toContain("1 playlist"); expect(sheetText()).toContain("2 playlists");
-    [...document.querySelectorAll<HTMLButtonElement>(".acc-opt")].find(b => txt(b).startsWith("Celle de ce téléphone"))!.click();
-    expect(await done).toBe("done");
-    expect(backup()!.rev).toBe(2);
-    expect(((await copyOf(d.acc))["ph17:crates"] as {name: string}[]).map(c => c.name)).toEqual(["Ici 2", "Ici 1"]);
-    expect(d.reloads).toHaveLength(0);
-  });
-
-  it("« celle du compte » remplace les données de ce téléphone (réglages gardés) puis recharge", async () => {
-    let d = await fresh();
-    d.st.newCrate("Du compte"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto");
-    d = await otherDevice();
     d.st.newCrate("Ici"); d.st.saveOnb({seen: true, at: 1});
-    await d.acc.signIn(MAIL, PASS);
-    const done = d.acc.settle("auto");
-    await vi.waitFor(() => expect(document.querySelectorAll(".acc-opt")).toHaveLength(2));
-    [...document.querySelectorAll<HTMLButtonElement>(".acc-opt")].find(b => txt(b).startsWith("Celle du compte"))!.click();
-    expect(await done).toBe("reload");
-    expect((JSON.parse(localStorage.getItem("ph17:crates")!) as {name: string}[]).map(c => c.name)).toEqual(["Du compte"]);
+    await d.acc.signIn(MAIL, PASS); expect(await d.acc.settle("auto")).toBe("reload");
+    expect(sheetText()).toBe(""); expect(d.reloads).toHaveLength(1);
+    expect(names(await copyOf(d.acc))).toEqual(["Copie du compte", "Ici"]); expect(onPhone()).toEqual(["Copie du compte", "Ici"]);
     expect(JSON.parse(localStorage.getItem("ph17:onboarding")!)).toMatchObject({seen: true});       // propre à l'appareil : gardé
+    d = await fresh(); await d.acc.initAccount(); expect(d.reloads).toHaveLength(0); expect(backup()!.rev).toBe(2);     // stable : rien ne repart
   });
 
-  it("deux appareils connectés en même temps : un envoi refusé ne remplace rien, la question attend ta réponse", async () => {
+  it("deux appareils en même temps : l'envoi réunit les deux ; un disque retiré ici ne revient pas", async () => {
     const d = await fresh();
-    d.st.newCrate("A"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto");
-    Object.assign(backup()!, {rev: 2, format: "json", data: JSON.stringify({"ph17:crates": [{id: "x", name: "B", by: "", items: []}]})});   // l'autre appareil est passé
+    d.st.newCrate("A"); d.st.newCrate("Retirée"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto");
+    const was = await copyOf(d.acc);
+    Object.assign(backup()!, {rev: 2, format: "json", data: JSON.stringify({...was, "ph17:crates": [{id: "x", name: "B", by: "", items: []}, ...(was["ph17:crates"] as object[])]})});   // l'autre appareil est passé
     vi.useFakeTimers();
-    d.st.newCrate("A2");
+    d.st.crates().splice(d.st.crates().findIndex(c => c.name === "Retirée"), 1); d.st.saveCrates(); d.st.newCrate("A2");
     await vi.advanceTimersByTimeAsync(16000);
     vi.useRealTimers();
-    await vi.waitFor(() => expect(sheetText()).toContain("Quelle collection garder ?"));
-    button(document.getElementById("sheetin")!, "Plus tard").click();
-    await vi.waitFor(() => expect(d.acc.accountState().status).toBe("conflict"));
-    expect(backup()!.rev).toBe(2);                                                                   // rien n'a été écrasé
-    expect(JSON.parse(backup()!.data)["ph17:crates"][0].name).toBe("B");
+    await vi.waitFor(() => expect(backup()!.rev).toBe(3));
+    expect(names(await copyOf(d.acc))).toEqual(["A", "A2", "B"]); await vi.waitFor(() => expect(d.reloads).toHaveLength(1)); expect(onPhone()).toEqual(["A", "A2", "B"]); expect(sheetText()).toBe("");
+  });
+
+  it("musique, fiche ou défi en cours : le compte est à jour, l'app ne se recharge pas sous les doigts", async () => {
+    const d = await fresh(); d.st.newCrate("A"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto");
+    Object.assign(backup()!, {rev: 2, format: "json", data: JSON.stringify({"ph17:crates": [{id: "x", name: "B", by: "", items: []}, ...d.st.crates()]})});
+    let free = false; d.acc.bindCalm(() => free); d.st.newCrate("A2"); await d.acc.refresh("calm");
+    expect(d.reloads).toHaveLength(0); expect(d.acc.accountState().status).toBe("behind"); expect(names(await copyOf(d.acc))).toEqual(["A", "A2", "B"]); expect(onPhone()).toEqual(["A", "A2"]);
+    d.st.newCrate("A3"); free = true; await d.acc.refresh("calm");
+    expect(d.reloads).toHaveLength(1); expect(onPhone()).toEqual(["A", "A2", "A3", "B"]); expect(names(await copyOf(d.acc))).toEqual(["A", "A2", "A3", "B"]);
+  });
+
+  it("un autre compte sur le même téléphone : rien n'est mélangé, et ce qui n'était pas envoyé l'attend", async () => {
+    let d = await fresh(); d.st.newCrate("De deux"); await d.acc.signUp("deux@exemple.fr", PASS); await d.acc.settle("auto"); await d.acc.signOut();
+    d = await otherDevice(); d.st.newCrate("De un"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto"); await d.acc.signOut();
+    d.st.newCrate("Hors compte"); d = await fresh(); await d.acc.signIn("deux@exemple.fr", PASS); expect(await d.acc.settle("auto")).toBe("reload");
+    expect(onPhone()).toEqual(["De deux"]); expect(names(await copyOf(d.acc, "u1"))).toEqual(["De deux"]); expect(names(await copyOf(d.acc, "u2"))).toEqual(["De un"]);
+    d = await fresh(); await d.acc.initAccount(); await d.acc.signOut(); await d.acc.signIn(MAIL, PASS); await d.acc.settle("auto");
+    expect(onPhone()).toEqual(["De un", "Hors compte"]); expect(names(await copyOf(d.acc, "u2"))).toEqual(["De un", "Hors compte"]); expect(names(await copyOf(d.acc, "u1"))).toEqual(["De deux"]);
+    expect(localStorage.getItem("ph17auth:left")).toBeNull();
+  });
+
+  it("réseau coupé au milieu : rien n'est remplacé, ça reprend plus tard", async () => {
+    let d = await fresh(); d.st.newCrate("A"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto");
+    Object.assign(backup()!, {rev: 2, format: "json", data: JSON.stringify({"ph17:crates": []})}); d.st.newCrate("A2");
+    db.down = true; await d.acc.refresh("calm"); expect(onPhone()).toEqual(["A", "A2"]); expect(d.acc.accountState().status).toBe("offline");
+    db.down = false; d = await fresh(); await d.acc.initAccount(); expect(onPhone()).toEqual(["A2"]); expect(names(await copyOf(d.acc))).toEqual(["A2"]);   // A retirée ailleurs, A2 ajoutée ici
   });
 
   it("au démarrage : la copie plus récente d'un autre appareil revient sans rien demander si rien n'a changé ici", async () => {
@@ -173,35 +182,20 @@ describe("compte : un autre appareil", () => {
     const DAY = "2026-12-27", OLD = "2026-12-26", mem = () => JSON.parse(localStorage.getItem("ph17:quiz") || "null") as {days: Record<string, {s: number}>};
     const remote = (days: object, rev = 2) => Object.assign(backup()!, {rev, format: "json", data: JSON.stringify({"ph17:crates": [{id: "n", name: "Compte", by: "", items: []}], "ph17:quiz": {days, best: {sel: 0, world: 900}, n: 1}})});
     const start = async () => { const d = await fresh(); d.st.newCrate("Ici"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto"); return d; };
-    const pick = async (d: Awaited<ReturnType<typeof fresh>>, label: string) => { const done = d.acc.refresh("ask"); await vi.waitFor(() => expect(document.querySelectorAll(".acc-opt")).toHaveLength(2)); [...document.querySelectorAll<HTMLButtonElement>(".acc-opt")].find(b => txt(b).startsWith(label))!.click(); await done; };
 
-    it("« celle de ce téléphone » : le défi du compte est ajouté ici et dans le compte (le cas de Tao)", async () => {
+    it("joué sur les deux appareils des jours différents : les deux jours sont là (le cas de Tao)", async () => {
       const d = await start(), q = await import("../src/features/quiz/quiz"); q.saveGame("day", [100, 100], OLD); remote({[DAY]: {s: 485, r: [485]}});
-      await pick(d, "Celle de ce téléphone");
-      expect(q.quizMem().days[DAY].s).toBe(485); expect(q.quizMem().days[OLD].s).toBe(200); expect(q.quizMem().best.world).toBe(900);
+      await d.acc.refresh("calm"); expect(d.reloads).toHaveLength(1);
+      expect(mem().days[DAY].s).toBe(485); expect(mem().days[OLD].s).toBe(200);
       expect(Object.keys(((await copyOf(d.acc))["ph17:quiz"] as {days: object}).days).sort()).toEqual([OLD, DAY]); expect(backup()!.rev).toBe(3);
     });
-    it("« celle du compte » : le défi joué ici reste, et repart vers le compte après le rechargement", async () => {
-      let d = await start(); (await import("../src/features/quiz/quiz")).saveGame("day", [485], DAY); remote({[OLD]: {s: 200, r: [200]}});
-      await pick(d, "Celle du compte"); expect(d.reloads).toHaveLength(1);
-      expect(mem().days[DAY].s).toBe(485); expect(mem().days[OLD].s).toBe(200);
-      sessionStorage.clear(); d = await fresh(); await d.acc.initAccount(); expect(d.reloads).toHaveLength(0);
-      expect(Object.keys(((await copyOf(d.acc))["ph17:quiz"] as {days: object}).days).sort()).toEqual([OLD, DAY]); expect(d.acc.accountState().status).toBe("ok");
-    });
     it("copie plus récente prise sans rien demander : le défi joué ici reste aussi", async () => {
-      let d = await start(); (await import("../src/features/quiz/quiz")).saveGame("day", [485], DAY); await d.acc.refresh("ask"); remote({}, 9);
+      let d = await start(); (await import("../src/features/quiz/quiz")).saveGame("day", [485], DAY); await d.acc.refresh("calm"); remote({}, 9);
       d = await fresh(); await d.acc.initAccount(); expect(d.reloads).toHaveLength(1); expect(mem().days[DAY].s).toBe(485);
     });
     it("même jour joué deux fois : le score déjà envoyé au classement l'emporte, sinon celui de la version gardée", async () => {
       const {joinQuiz} = await import("../src/features/quiz/join"), k = (s: number, sent?: string) => ({days: {[DAY]: {s, ...(sent ? {sent} : {})}}});
       expect(joinQuiz(k(1), k(2))).toBeNull(); expect(joinQuiz(k(1), k(2, "u1"))!.days![DAY]).toMatchObject({s: 2}); expect(joinQuiz(k(1, "u1"), k(2, "u1"))).toBeNull(); expect(joinQuiz(k(1), null)).toBeNull();
-    });
-    it("un autre compte ouvert ici avant : ses défis ne passent jamais dans le compte suivant", async () => {
-      let d = await start(); await d.acc.signOut(); await d.acc.signUp("deux@exemple.fr", PASS); await d.acc.settle("auto"); await d.acc.signOut();
-      (await import("../src/features/quiz/quiz")).saveGame("day", [485], DAY); localStorage.setItem("ph17auth:sync", JSON.stringify({uid: "autre", rev: 4, dirty: true, at: 0, prof: false}));
-      remote({}); d = await fresh(); await d.acc.signIn(MAIL, PASS); const done = d.acc.settle("auto");
-      await vi.waitFor(() => expect(document.querySelectorAll(".acc-opt")).toHaveLength(2)); [...document.querySelectorAll<HTMLButtonElement>(".acc-opt")].find(b => txt(b).startsWith("Celle du compte"))!.click(); await done;
-      expect(mem().days[DAY]).toBeUndefined();
     });
   });
 
@@ -304,7 +298,7 @@ describe("compte : les écrans", () => {
     expect(form.isConnected).toBe(false);                                                            // formulaire retiré : l'iPhone propose d'enregistrer
     expect(acc.accountUser()?.email).toBe(MAIL);
     box = document.createElement("div"); ui.drawAccount(box);
-    expect(txt(box)).toContain(MAIL); expect(txt(box)).toContain("Copie de tes données");
+    expect(txt(box)).toContain(MAIL); expect(txt(box)).toContain("Tes données");
     button(box, "Supprimer").click();
     expect(sheetText()).toContain("Supprimer ton compte ?");
     button(document.getElementById("sheetin")!, "Supprimer définitivement").click();
