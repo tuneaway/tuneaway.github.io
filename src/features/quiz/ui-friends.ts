@@ -2,13 +2,14 @@
    DÉFI ENTRE AMIS : suivre quelqu'un, classement du jour (demandes : community/follow.ts). Chargé à la demande.
    ===================================================================== */
 import {el, btn, openSheet, closeSheet, toast, emptyState, ICON} from "../../core/dom";
-import {fmtDate, fmtNum, t as T} from "../../i18n/i18n";
+import {fmtDate, fmtNum, t as T, tn} from "../../i18n/i18n";
 import {accountUser} from "../account/account";
 import {getProfile, myProfile, myId, type PubProfile} from "../community/public";
 import {invalidateFeed, needLogin, openProfile, profileSetup, pubAvatar} from "../community/ui-public";
-import {acceptInvite, board, findPeople, following, friendsReady, inviteReady, join, joined, keepInvite, leave, myInvite, readInviteLink, sendToday, setFollow, type BoardRow, type Invite} from "../community/follow";
+import {knowFriend, sawFriends} from "../community/friend-news";
+import {acceptFriend, askFriend, dropRequest, friendRequests, requestsReady, acceptInvite, board, findPeople, following, friendsReady, inviteReady, join, joined, keepInvite, leave, myInvite, readInviteLink, sendToday, setFollow, type BoardRow, type Invite} from "../community/follow";
 import {dayItems} from "./quiz";
-import {openResult} from "./ui-quiz";
+import {openQuiz, openResult} from "./ui-quiz";
 
 const err = (e: unknown): string => e instanceof Error && e.message ? e.message : T("Ça n'a pas marché. Réessaie.");
 /** compte, puis pseudo public ; vrai = prêt (sinon la fiche qu'il faut est ouverte, et then() suit une fois le pseudo choisi) */
@@ -22,6 +23,7 @@ async function ready(then: () => void): Promise<boolean> {
 export async function followButton(uid: string, box: HTMLElement, o: {cls?: string; p?: PubProfile; done?: () => void} = {}) {
   if (uid === myId() || !await friendsReady()) return;
   const p = o.p || await getProfile(uid); if (!p) return;
+  if (await requestsReady()) return friendButton(uid, p, box, o);
   let on = accountUser() ? (await following()).has(uid) : false, busy = false; const cls = o.cls || "big";
   const b = btn(cls, null, () => void flip()), draw = () => { b.className = cls + (on ? " ghost" : " cop"); const full = on ? T("Ne plus suivre {0}", {0: p.pseudo}) : T("Suivre {0}", {0: p.pseudo}); b.textContent = cls === "pill" ? (on ? T("Ne plus suivre") : T("Suivre")) : full; b.setAttribute("aria-label", full); };
   const flip = async () => {
@@ -32,11 +34,35 @@ export async function followButton(uid: string, box: HTMLElement, o: {cls?: stri
   draw(); box.appendChild(b);
 }
 
+/** ajouter en ami → demande envoyée → amis ; une demande reçue s'accepte d'ici aussi */
+async function friendButton(uid: string, p: PubProfile, box: HTMLElement, o: {cls?: string; done?: () => void}) {
+  type State = "none" | "sent" | "got" | "friend"; const cls = o.cls || "big";
+  const where = async (): Promise<State> => { if (!accountUser()) return "none"; if ((await following()).has(uid)) return "friend"; const r = await friendRequests(); return r.got.includes(uid) ? "got" : r.sent.has(uid) ? "sent" : "none"; };
+  let st = await where(), busy = false;
+  const b = btn(cls, null, () => void press()), draw = () => { b.className = cls + (st === "none" || st === "got" ? " cop" : " ghost"); b.textContent = st === "none" ? T("Ajouter en ami") : st === "got" ? T("Accepter") : st === "sent" ? T("Demande envoyée") : T("Retirer"); b.setAttribute("aria-label", b.textContent + " · " + p.pseudo); };
+  const press = async () => {
+    if (busy) return; busy = true;
+    try {
+      if (await ready(() => void press())) {
+        st = await where(); let now = false;
+        if (st === "none") now = await askFriend(uid);
+        else if (st === "got") { await acceptFriend(uid); now = true; }
+        else if (st === "sent") { if (confirm(T("Annuler ta demande à {0} ?", {0: p.pseudo}))) await dropRequest(uid, true); }
+        else if (confirm(T("Retirer {0} de tes amis ?", {0: p.pseudo}))) await setFollow(uid, false);
+        if (now) { knowFriend(uid); toast(T("{0} et toi êtes amis", {0: p.pseudo})); }
+        st = await where(); invalidateFeed(); draw(); o.done?.();
+      }
+    } catch (e) { toast(err(e)); }
+    busy = false;
+  };
+  draw(); box.appendChild(b);
+}
+
 /* ---------- la fiche « Amis » : inviter, classement du jour, chercher ---------- */
 export async function openFriends() {
   let inv = false;
   try { if (!await ready(() => void openFriends())) return; inv = await inviteReady(); } catch (e) { toast(err(e)); return; }
-  const root = el("div", "sh-pad qz-fr"), list = el("div"), on = joined();
+  const root = el("div", "sh-pad qz-fr"), list = el("div"), asks = el("div"), on = joined();
   root.append(el("div", "kick", fmtDate(new Date(), {weekday: "long", day: "numeric", month: "long"})), el("h2", "sh-h", T("Amis")));
   if (!on) root.appendChild(el("p", "sh-sub", T("Tes amis voient ton score du défi du jour, et tu vois le leur.")));
   if (inv) {
@@ -46,8 +72,10 @@ export async function openFriends() {
     b.innerHTML = ICON.friends; b.appendChild(el("span", "", T("Inviter un ami"))); root.appendChild(b);
   }
   if (!on) root.appendChild(btn("big " + (inv ? "ghost" : "cop") + " qz-join", T("Rejoindre le classement"), async () => { try { await join(); } catch (e) { toast(err(e)); } void openFriends(); }));
+  root.appendChild(asks); void drawAsks(asks, () => void openFriends());
   const again = () => { list.textContent = ""; list.appendChild(el("p", "cm-wait", T("Chargement…"))); void sendToday().catch(() => {}).then(() => board()).then(L => {
     list.textContent = ""; L.filter(r => on || !r.me).forEach((r, i) => list.appendChild(line(r, i)));
+    void friendRequests().then(r => sawFriends(L.filter(x => !x.me).map(x => x.p.id), r.got.length)).catch(() => {});
     if (!L.some(r => !r.me)) list.appendChild(emptyState({icon: ICON.friends, text: T("Pas encore d'amis")}));
   }).catch(e => { list.textContent = ""; list.appendChild(el("p", "muted", err(e))); }); };
   root.appendChild(list);
@@ -61,6 +89,23 @@ export async function openFriends() {
   }).catch(e => { if (my === tok) { found.textContent = ""; found.appendChild(el("p", "muted", err(e))); } }); }, 350); });
   if (on) root.appendChild(btn("big ghost qz-leave", T("Quitter le classement"), async () => { if (!confirm(T("Quitter le classement ? Tes scores en ligne seront effacés."))) return; try { await leave(); closeSheet(); toast(T("C'est fait.")); } catch (e) { toast(err(e)); } }));
   openSheet(root, {tall: true, closeButton: true}); again();
+}
+/** les demandes reçues : accepter ou refuser */
+async function drawAsks(box: HTMLElement, again: () => void) {
+  try {
+    const got = (await friendRequests(true)).got; if (!got.length) return;
+    const P = (await Promise.all(got.slice(0, 30).map(id => getProfile(id)))).filter((p): p is PubProfile => !!p); if (!P.length) return;
+    box.appendChild(el("div", "kick qz-lab", tn(P.length, "{n} demande d'ami", "{n} demandes d'ami")));
+    P.forEach(p => {
+      const n = el("div", "qz-rq"), who = btn("qz-frp", null, () => openProfile(p.id)); who.append(pubAvatar(p), el("b", "", p.pseudo)); let busy = false;
+      const act = (yes: boolean) => async () => {
+        if (busy) return; busy = true;
+        try { if (yes) { await acceptFriend(p.id); knowFriend(p.id); await join().catch(() => {}); invalidateFeed(); toast(T("{0} et toi êtes amis", {0: p.pseudo})); } else await dropRequest(p.id, false); again(); } catch (e) { toast(err(e)); }
+        busy = false;
+      };
+      const two = el("div", "qz-rq2"); two.append(btn("pill cop", T("Accepter"), act(true)), btn("pill ghost", T("Refuser"), act(false))); n.append(who, two); box.appendChild(n);
+    });
+  } catch (e) { /* la liste des amis s'affiche quand même */ }
 }
 async function shareInvite(url: string) {
   const text = T("Deviens mon ami sur Tuneaway :");
@@ -80,7 +125,7 @@ export async function openInvite(i: Invite) {
     if (busy) return; busy = true;
     try {
       keepInvite(i);                                                                                // pas encore de compte : l'invitation attend
-      if (await ready(() => void openInvite(i))) { await acceptInvite(i); keepInvite(null); await join().catch(() => {}); invalidateFeed(); toast(T("{0} et toi êtes amis", {0: who.pseudo})); void openFriends(); }
+      if (await ready(() => void openInvite(i))) { await acceptInvite(i); knowFriend(i.id); keepInvite(null); await join().catch(() => {}); invalidateFeed(); toast(T("{0} et toi êtes amis", {0: who.pseudo})); void openFriends(); }
     } catch (e) { keepInvite(null); toast(err(e)); }
     busy = false;
   };
@@ -90,9 +135,9 @@ export async function openInvite(i: Invite) {
 }
 function line(r: BoardRow, i: number) {
   const s = r.s, b = btn("qz-frow" + (r.me ? " me" : ""), null, () => {
-    if (!s) { if (!r.me) openProfile(r.p.id); return; }
+    if (!s) { if (r.me) { closeSheet(); openQuiz("day"); } else openProfile(r.p.id); return; }
     closeSheet(); openResult({mode: "day", day: s.day, by: r.p.pseudo, uid: r.me ? null : r.p.id, pts: s.rounds, items: dayItems(s.day, s.picks, s.sig)}, r.me, () => void openFriends());
   });
-  b.append(el("span", "qz-rk", s ? String(i + 1) : "–"), pubAvatar(r.p), el("b", "", r.p.pseudo + (r.me ? T(" (toi)") : "")), el("i", s ? "" : "no", s ? fmtNum(r.total) : T("Pas encore joué")));
+  b.append(el("span", "qz-rk", s ? String(i + 1) : "–"), pubAvatar(r.p), el("b", "", r.p.pseudo + (r.me ? T(" (toi)") : "")), el("i", s ? "" : r.me ? "go" : "no", s ? fmtNum(r.total) : r.me ? T("Jouer") : T("Pas encore joué")));
   return b;
 }

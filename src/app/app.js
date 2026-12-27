@@ -20,6 +20,7 @@ import {readCrateLink, readReviewLink, SET} from "../core/store";
 import {t as T, tk, onLang} from "../i18n/i18n";
 import {listenInstall} from "../features/onboarding/install";
 import {needsWelcome, showWelcome} from "../features/onboarding/welcome";
+import {checkNews} from "../features/community/friend-news";
 import {initAccount, onAccount, accountUser, bindCalm} from "../features/account/account";
 import {readInviteLink, pendingInvite} from "../features/community/follow";
 import {countVisit} from "../features/stats/visit";
@@ -133,6 +134,9 @@ export function start() {
   initAccount({quiet: !!(sharedRev || shared || sharedQuiz || invited)});
   /* invitation acceptée avant d'avoir un compte : reprise une fois connecté, si aucune fiche n'est ouverte */
   if (!invited && pendingInvite()) { let done = false; const resume = () => { if (done || !accountUser()) return; done = true; setTimeout(() => { const p = pendingInvite(); if (p && !$("sheet").classList.contains("on")) invite(p); }, 1500); }; onAccount(resume); resume(); }
+  /* demandes d'ami et amis arrivés par mon lien : à l'ouverture, au retour dans l'appli, à la connexion */
+  setTimeout(() => void checkNews(), 3000); onAccount(() => { if (!accountUser()) void checkNews(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) void checkNews(); });
   /* compteur de visites anonyme (point 11) : « +1 aujourd'hui », une fois par jour, après le démarrage */
   setTimeout(() => { try { countVisit(); } catch (e) { /* */ } }, 4000);
   window.addEventListener("hashchange", () => { const am = readInviteLink(location.hash); if (am) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } closeSheet(); invite(am); return; } const qz = readQuizLink(location.hash); if (qz) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } closeSheet(); openResult(qz); return; } const rv = readReviewLink(location.hash); if (rv) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importReview(rv); return; } const d = readCrateLink(location.hash); if (d) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importCrate(d); } });

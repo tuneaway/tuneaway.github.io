@@ -94,6 +94,22 @@ export const PUBLIC: Dict = {
   "Supprimer cet avis pour de bon ?": ["Delete this review for good?", "¿Borrar esta reseña para siempre?", "Diese Rezension endgültig löschen?", "Eliminare questa recensione definitivamente?", "このレビューを完全に削除しますか？"],
   /* photo de profil (26/12/2026) */
   "Ta photo n'a pas pu changer dans la Communauté. Réessaie dans un moment.": ["Your photo couldn't be updated in the Community. Try again in a moment.", "No se pudo cambiar tu foto en la Comunidad. Inténtalo de nuevo en un momento.", "Dein Foto konnte in der Community nicht geändert werden. Versuch es gleich noch einmal.", "Non è stato possibile cambiare la tua foto nella Community. Riprova tra un momento.", "コミュニティの写真を変更できませんでした。少し待ってからもう一度お試しください。"],
+  /* demandes d'ami (27/12/2026) */
+  "Limite atteinte : 50 demandes en attente.": ["Limit reached: 50 pending requests.", "Límite alcanzado: 50 solicitudes pendientes.", "Limit erreicht: 50 offene Anfragen.", "Limite raggiunto: 50 richieste in attesa.", "上限です：申請中は50件まで。"],
+  "Ajouter en ami": ["Add friend", "Añadir amigo", "Freund hinzufügen", "Aggiungi amico", "友だちに追加"],
+  "Demande envoyée": ["Request sent", "Solicitud enviada", "Anfrage gesendet", "Richiesta inviata", "申請済み"],
+  "Accepter": ["Accept", "Aceptar", "Annehmen", "Accetta", "承認"],
+  "Refuser": ["Decline", "Rechazar", "Ablehnen", "Rifiuta", "拒否"],
+  "Annuler ta demande à {0} ?": ["Cancel your request to {0}?", "¿Cancelar tu solicitud a {0}?", "Anfrage an {0} zurückziehen?", "Annullare la richiesta a {0}?", "{0}への申請を取り消しますか？"],
+  "Retirer {0} de tes amis ?": ["Remove {0} from your friends?", "¿Quitar a {0} de tus amigos?", "{0} aus deinen Freunden entfernen?", "Togliere {0} dagli amici?", "{0}を友だちから外しますか？"],
+  "{n} demande d'ami": ["{n} friend request", "{n} solicitud de amistad", "{n} Freundschaftsanfrage", "{n} richiesta di amicizia", "友だち申請 {n}件"],
+  "{n} demandes d'ami": ["{n} friend requests", "{n} solicitudes de amistad", "{n} Freundschaftsanfragen", "{n} richieste di amicizia", "友だち申請 {n}件"],
+  "{0} te demande en ami": ["{0} wants to be your friend", "{0} quiere ser tu amigo", "{0} möchte dein Freund sein", "{0} vuole diventare tuo amico", "{0}から友だち申請"],
+  "{n} nouveauté": ["{n} new item", "{n} novedad", "{n} Neuigkeit", "{n} novità", "新着{n}件"],
+  "{n} nouveautés": ["{n} new items", "{n} novedades", "{n} Neuigkeiten", "{n} novità", "新着{n}件"],
+  "{n} nouveauté dans tes amis": ["{n} update from your friends", "{n} novedad en tus amigos", "{n} Neuigkeit bei deinen Freunden", "{n} novità tra i tuoi amici", "友だちの新着{n}件"],
+  "{n} nouveautés dans tes amis": ["{n} updates from your friends", "{n} novedades en tus amigos", "{n} Neuigkeiten bei deinen Freunden", "{n} novità tra i tuoi amici", "友だちの新着{n}件"],
+  "Jouer": ["Play", "Jugar", "Spielen", "Gioca", "遊ぶ"],
   /* amis par lien, collection visible (27/12/2026) */
   "Amis": ["Friends", "Amigos", "Freunde", "Amici", "友だち"],
   "Inviter un ami": ["Invite a friend", "Invitar a un amigo", "Freund einladen", "Invita un amico", "友だちを招待"],

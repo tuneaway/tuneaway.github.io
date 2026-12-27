@@ -9,7 +9,8 @@ import {t as T} from "../../i18n/i18n";
 
 const q = (v: string) => encodeURIComponent(v);
 const ready = new Map<string, boolean>(); let code: {uid: string; code: string} | null = null, mine: {uid: string; ids: Set<string>} | null = null;
-export const _resetFollow = () => { ready.clear(); code = null; mine = null; };
+let reqs: {uid: string; got: string[]; sent: Set<string>} | null = null;
+export const _resetFollow = () => { ready.clear(); code = null; mine = null; reqs = null; };
 
 /** une table existe ? (demandé une fois ; pas de réseau = on redemandera) */
 export async function tableReady(table: string, col: string): Promise<boolean> {
@@ -66,6 +67,29 @@ export async function setFollow(id: string, on: boolean): Promise<void> {
     ids.delete(id);
   }
 }
+/* ---------- demandes d'ami (tools/supabase/amis-demandes.sql) : table absente → on garde « Suivre » ---------- */
+export const requestsReady = () => tableReady("pub_requests", "asker");
+/** got = reçues (à accepter ou refuser), sent = envoyées */
+export async function friendRequests(force = false): Promise<{got: string[]; sent: Set<string>}> {
+  const uid = myId(); if (!uid || !await requestsReady()) return {got: [], sent: new Set()};
+  if (!force && reqs && reqs.uid === uid) return reqs;
+  const rows = await call<{asker: string; asked: string}[]>("/rest/v1/pub_requests?select=asker,asked&order=created_at.desc&limit=100", {auth: true}) || [];
+  reqs = {uid, got: rows.filter(r => r.asked === uid).map(r => r.asker), sent: new Set(rows.filter(r => r.asker === uid).map(r => r.asked))}; return reqs;
+}
+const linked = async (id: string) => { (await following()).add(id); if (reqs) { reqs.got = reqs.got.filter(i => i !== id); reqs.sent.delete(id); } };
+/** vrai = amis tout de suite (l'autre m'avait déjà demandé) ; faux = demande envoyée */
+export async function askFriend(id: string): Promise<boolean> {
+  const r = await call<string>("/rest/v1/rpc/pub_ask_friend", {method: "POST", auth: true, body: {p_id: id}});
+  if (r === "friends") { await linked(id); return true; }
+  (await friendRequests()).sent.add(id); return false;
+}
+export async function acceptFriend(id: string): Promise<void> { await call("/rest/v1/rpc/pub_accept_friend", {method: "POST", auth: true, body: {p_id: id}}); await linked(id); }
+/** refuser une demande reçue, ou annuler la mienne */
+export async function dropRequest(id: string, sent: boolean): Promise<void> {
+  const uid = myId(); if (!uid) return; const [a, b] = sent ? [uid, id] : [id, uid];
+  await call("/rest/v1/pub_requests?asker=eq." + q(a) + "&asked=eq." + q(b), {method: "DELETE", auth: true});
+  if (reqs) { if (sent) reqs.sent.delete(id); else reqs.got = reqs.got.filter(i => i !== id); }
+}
 /** cherche un pseudo (n'importe où dans le nom) ; les signes spéciaux de la base sont retirés */
 export async function findPeople(txt: string): Promise<PubProfile[]> {
   const s = txt.replace(/[%_*\\,()"]/g, " ").trim().slice(0, 24); if (s.length < 2) return [];
@@ -100,7 +124,9 @@ export async function board(day = dayKey()): Promise<BoardRow[]> {
   const [ps, ss] = await Promise.all([
     call<PubProfile[]>("/rest/v1/pub_profiles?select=" + PROF + "&id=" + list, {auth: true}),
     call<Score[]>("/rest/v1/pub_quiz?select=user_id,day,rounds,picks,sig&day=eq." + day + "&user_id=" + list, {auth: true})]);
-  const by = new Map((ss || []).map(s => [s.user_id, s])), mine = by.get(uid);
+  const by = new Map((ss || []).map(s => [s.user_id, s])), mine = by.get(uid), g = quizMem().days[day];
+  /* joué ici mais absent en ligne (envoi perdu) : il repart, et il s'affiche tout de suite */
+  if (!mine && g && joined()) { delete g.sent; void sendToday(day).catch(() => { /* repartira à la prochaine ouverture */ }); by.set(uid, {user_id: uid, day, rounds: g.r, picks: picksOf(day), sig: daySig(day)}); }
   /* joué sur un autre appareil : le défi est fait ici aussi */
   if (mine && !quizMem().days[day] && mine.sig === daySig(day)) addGames({days: {[day]: {s: mine.rounds.reduce((a, b) => a + b, 0), r: mine.rounds, i: mine.picks, sent: uid}}});
   return rank((ps || []).map(p => { const s = by.get(p.id) || null; return {p, s, total: s ? s.rounds.reduce((a, b) => a + b, 0) : 0, me: p.id === uid}; }));

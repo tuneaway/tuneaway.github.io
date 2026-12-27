@@ -5,6 +5,7 @@
 .write svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* « Écrire un avis » et « Amis » côte à côte */
 .cm-two{display:flex;gap:8px;margin:0 20px 12px}
+.cm-nb{min-width:20px;height:20px;padding:0 5px;background:var(--cop);color:var(--on-cop);font:700 var(--fs-meta)/20px var(--mono);font-style:normal;text-align:center}.cm-nb[hidden]{display:none}
 .cm-two .big{width:auto;margin:0;padding:0 16px;min-width:0}.cm-two .write{flex:1}.cm-two .big.ghost{flex:none}
 .cm-avb{flex:none;display:block;padding:0;background:none;border:0;color:inherit}
 /* profil : onglets Collection / Avis */

@@ -290,6 +290,35 @@ describe("suivre et classement du défi", () => {
   });
 });
 
+describe("demandes d'ami et nouvelles", () => {
+  const LEA = "33333333-3333-4333-8333-333333333333"; type N = {f: string[]; r: {asker: string; asked: string}[]};
+  const world = (w: N) => (c: Call): [number, unknown] => c.url.includes("/rpc/pub_ask_friend") ? [200, "asked"] : c.url.includes("/rpc/") || c.method === "DELETE" ? [204, undefined]
+    : c.url.includes("pub_requests") ? [200, w.r] : c.url.includes("pub_follows") ? [200, w.f.map(followed => ({followed}))] : c.url.includes("pub_profiles") ? [200, [prof(BEA, "Bea"), prof(LEA, "Léa")].filter(p => c.url.includes(p.id))] : [200, []];
+  const page = () => { document.body.innerHTML = '<div id="toast"></div><nav id="tabs"><button data-v="comm"></button></nav>'; };
+  it("demander, accepter, refuser : la bonne personne à chaque fois", async () => {
+    acc.user = {id: ME, email: ""}; const F = await import("../src/features/community/follow"); route = world({f: [], r: [{asker: BEA, asked: ME}, {asker: ME, asked: LEA}]});
+    const r = await F.friendRequests(); expect(r.got).toEqual([BEA]); expect([...r.sent]).toEqual([LEA]);
+    expect(await F.askFriend(LEA)).toBe(false); expect(calls.at(-1)!.body).toEqual({p_id: LEA}); expect((await F.following()).has(LEA)).toBe(false);
+    await F.dropRequest(LEA, true); expect(calls.at(-1)!.url).toContain("asker=eq." + ME + "&asked=eq." + LEA); await F.acceptFriend(BEA); expect((await F.following()).has(BEA)).toBe(true); expect((await F.friendRequests()).got).toEqual([]);
+    await F.dropRequest(BEA, false); expect(calls.at(-1)!.url).toContain("asker=eq." + BEA + "&asked=eq." + ME);
+  });
+  it("mon lien accepté : annoncé une seule fois, compté jusqu'à l'ouverture de « Amis » ; les amis déjà là ne sont pas des nouvelles", async () => {
+    page(); acc.user = {id: ME, email: ""}; const N = await import("../src/features/community/friend-news"), w: N = {f: [BEA], r: []}; route = world(w); const dot = () => document.querySelector(".tabdot")?.textContent, said = () => document.getElementById("toast")!.textContent;
+    await N.checkNews(true); expect(dot()).toBeUndefined(); expect(said()).toBe("");
+    w.f = [LEA, BEA]; await N.checkNews(true); expect(dot()).toBe("1"); expect(said()).toBe("Léa et toi êtes amis");
+    document.getElementById("toast")!.textContent = ""; await N.checkNews(true); expect(said()).toBe(""); expect(dot()).toBe("1");
+    N.sawFriends([LEA, BEA], 0); expect(dot()).toBeUndefined(); await N.checkNews(true); expect(dot()).toBeUndefined();
+    w.r = [{asker: BEA, asked: ME}]; w.f = [LEA]; await N.checkNews(true); expect(dot()).toBe("1"); expect(said()).toBe("Bea te demande en ami");
+    acc.user = null; await N.checkNews(); expect(dot()).toBeUndefined();
+  });
+  it("un score joué ici mais absent en ligne repart, et s'affiche tout de suite", async () => {
+    acc.user = {id: ME, email: ""}; const {F, Q} = await (async () => ({F: await import("../src/features/community/follow"), Q: await import("../src/features/quiz/quiz")}))(), day = Q.dayKey();
+    Q.saveGame("day", [80, 120, 107, 160, 18], day, [0, 1, 0, 0, 2]); Q.setQuizPub(ME); (Q.quizMem().days[day] as {sent?: string}).sent = ME;
+    route = c => c.url.includes("pub_profiles") ? [200, [prof(ME, "Tao")]] : c.method === "POST" ? [201, undefined] : [200, []];
+    const L = await F.board(); expect(L[0].total).toBe(485); await vi.waitFor(() => expect(calls.filter(c => c.method === "POST" && c.url.includes("pub_quiz"))).toHaveLength(1));
+  });
+});
+
 describe("ami par lien et collection visible", () => {
   const CODE = "0123456789abcdef0123456789abcdef";
   it("lien : créé une fois, relu tel quel ; un lien abîmé est ignoré ; une invitation attend le compte 7 jours", async () => {

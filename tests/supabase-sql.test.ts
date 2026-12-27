@@ -226,3 +226,37 @@ describe("Communauté publique : règles de la base (communaute.sql)", () => {
     await fails(db.query("insert into public.dgs_pending (n) values ('court')"));
   });
 });
+
+describe("Demandes d'ami (amis-demandes.sql)", () => {
+  const ask = async (u: string | null, id: string) => (await as<{r: string}>(u, "select public.pub_ask_friend($1) as r", [id]))[0].r, accept = (u: string | null, id: string) => as(u, "select public.pub_accept_friend($1)", [id]);
+  const links = async () => (await db.query("select 1 from public.pub_follows")).rows.length, reqs = async () => (await db.query("select 1 from public.pub_requests")).rows.length;
+  const P: string[] = [1, 2, 3].map(i => "00000000-0000-0000-0000-0000000000f" + i);
+  beforeAll(async () => {
+    await db.exec(SQL("amis-demandes.sql")); await db.exec(SQL("amis-demandes.sql"));
+    for (const [i, u] of P.entries()) { await db.query("insert into auth.users (id, email) values ($1, $2)", [u, "p" + i + "@test.fr"]); await as(u, "insert into public.pub_profiles (pseudo) values ($1)", ["Ami" + i]); }
+    await db.exec("delete from public.pub_follows");
+  });
+  it("une demande ne relie personne ; seul celui qui la reçoit peut accepter ; les autres ne la voient pas", async () => {
+    const [X, Y, Z] = P; expect(await ask(X, Y)).toBe("asked"); expect(await ask(X, Y)).toBe("asked"); expect(await reqs()).toBe(1); expect(await links()).toBe(0);
+    for (const u of [X, Y]) expect((await as(u, "select * from public.pub_requests")).length).toBe(1); expect((await as(Z, "select * from public.pub_requests")).length).toBe(0); await fails(as(null, "select * from public.pub_requests"), /permission/i);
+    await fails(accept(X, Y), /introuvable/); await fails(accept(Z, X), /introuvable/); await fails(accept(null, X), /permission/i); await fails(ask(null, X), /permission/i); await fails(ask(X, X), /impossible/); expect(await links()).toBe(0);
+    await fails(as(X, "insert into public.pub_requests (asker, asked) values ($1, $2)", [Z, X]), /permission/i);
+    expect((await as(Z, "delete from public.pub_requests returning asker")).length).toBe(0);
+    await accept(Y, X); expect(await links()).toBe(2); expect(await reqs()).toBe(0);
+  });
+  it("refuser ou annuler efface ; deux demandes croisées = amis ; le lien d'invitation relie toujours tout de suite", async () => {
+    const [X, , Z] = P; await ask(X, Z); expect((await as(Z, "delete from public.pub_requests where asker = $1 and asked = $2 returning asker", [X, Z])).length).toBe(1); expect(await links()).toBe(2);
+    await ask(X, Z); expect(await ask(Z, X)).toBe("friends"); expect(await links()).toBe(4); expect(await reqs()).toBe(0);
+    await as(X, "select public.pub_remove_friend($1)", [Z]); expect(await links()).toBe(2); await ask(X, Z);
+    await as(X, "insert into public.pub_invites default values"); const c = (await as<{code: string}>(X, "select code from public.pub_invites"))[0].code; await as(Z, "select public.pub_add_friend($1, $2)", [X, c]); expect(await links()).toBe(4); expect(await reqs()).toBe(0);
+    await as(X, "select public.pub_remove_friend($1)", [Z]);
+  });
+  it("une appli pas à jour qui « suit » quelqu'un envoie une demande : personne ne voit mes scores sans mon accord", async () => {
+    const [X, , Z] = P; await as(Z, "insert into public.pub_follows (follower, followed) values ($1, $2)", [Z, X]); expect(await links()).toBe(2); expect(await reqs()).toBe(1);
+    await as(X, "insert into public.pub_follows (followed) values ($1)", [Z]); expect(await links()).toBe(4); expect(await reqs()).toBe(0); await as(X, "select public.pub_remove_friend($1)", [Z]);
+  });
+  it("bloquer efface la demande et empêche d'en refaire une", async () => {
+    const [X, , Z] = P; await ask(Z, X); await as(X, "insert into public.pub_blocks (blocked) values ($1)", [Z]); expect(await reqs()).toBe(0);
+    await fails(ask(Z, X), /impossible/); await fails(ask(X, Z), /impossible/); await fails(as(Z, "insert into public.pub_follows (followed) values ($1)", [X]), /impossible/); expect(await links()).toBe(2);
+  });
+});

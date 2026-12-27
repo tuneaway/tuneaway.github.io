@@ -42,6 +42,7 @@ export function pubWhy(code: string, status: number, msg: string): string {
   if (code === "P0001" && /20 avis/.test(m)) return T("Limite atteinte : 20 avis publiés par jour.");
   if (code === "P0001" && /invitation/.test(m)) return T("Ce lien ne marche plus : demande-lui d'en renvoyer un.");
   if (code === "P0001" && /abonnements/.test(m)) return T("Limite atteinte : 300 abonnements.");
+  if (code === "P0001" && /demandes/.test(m)) return T("Limite atteinte : 50 demandes en attente.");
   if (code === "P0001" && /signalement/.test(m)) return T("Limite atteinte : trop de signalements aujourd'hui.");
   if (code === "23514" || code === "22001") return T("Ce texte n'est pas accepté (longueur ou caractères).");
   if (status === 401 || code === "PGRST301" || /jwt/.test(m)) return T("Ta session a expiré : reconnecte-toi.");
