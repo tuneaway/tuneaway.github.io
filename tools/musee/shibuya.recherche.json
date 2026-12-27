@@ -1,0 +1,103 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "avant": [
+   "cat:Parco (department store)",
+   "cat:Shibuya in the 1980s",
+   "cat:Tower Records Shibuya",
+   "cat:Haruomi Hosono",
+   "cat:Serge Gainsbourg",
+   "cat:Burt Bacharach",
+   "cat:Shibuya 109",
+   "cat:Yasuharu Konishi",
+   "cat:Ventilators",
+   "cat:Hachiko",
+   "cat:Shibuya Station in the 1980s",
+   "cat:Seibu Department Store Shibuya"
+  ],
+  "flippers": [
+   "cat:Flipper's Guitar",
+   "cat:Kenji Ozawa",
+   "cat:Keigo Oyamada",
+   "cat:Pizzicato Five",
+   "cat:Emperor Showa funeral",
+   "cat:The Style Council",
+   "cat:Orange Juice (band)",
+   "cat:Aztec Camera",
+   "cat:Primal Scream",
+   "cat:HMV Shibuya",
+   "cat:Center-gai",
+   "cat:Akai S900",
+   "cat:Ferry Aid"
+  ],
+  "disquaires": [
+   "cat:Record stores in Shibuya",
+   "cat:Udagawacho, Shibuya",
+   "cat:Dance Music Record",
+   "cat:Recofan",
+   "cat:HMV Records Shibuya",
+   "cat:Kahimi Karie",
+   "cat:Shibuya in the 1990s",
+   "cat:Akai MPC",
+   "cat:E-mu SP-1200",
+   "cat:Scha Dara Parr",
+   "cat:United Future Organization",
+   "cat:Kyoto Jazz Massive",
+   "cat:Shibuya Center-gai",
+   "cat:A Bathing Ape"
+  ],
+  "export": [
+   "cat:Cornelius (musician)",
+   "cat:Maki Nomiya",
+   "cat:Fantastic Plastic Machine",
+   "cat:Towa Tei",
+   "cat:Momus (musician)",
+   "cat:Deee-Lite",
+   "cat:Matador Records",
+   "cat:Buffalo Daughter",
+   "cat:Cibo Matto",
+   "cat:Takako Minekawa",
+   "cat:Austin Powers",
+   "cat:Bertrand Burgalat",
+   "cat:Yann Tomita",
+   "cat:Stereolab"
+  ],
+  "apres": [
+   "cat:Capsule (band)",
+   "cat:Yasutaka Nakata",
+   "cat:Clammbon",
+   "cat:Sofia Coppola",
+   "cat:Paris Match (band)",
+   "cat:Hi-Posi",
+   "cat:Shibuya in 2005",
+   "cat:Cymbals (band)",
+   "cat:Paul Smith (fashion designer)",
+   "cat:Harajuku fashion",
+   "cat:Ikuko Harada",
+   "cat:Round Table",
+   "cat:Tokyo Jihen",
+   "cat:Perfume (band)",
+   "cat:Akihabara"
+  ],
+  "aujourdhui": [
+   "cat:Shibuya Crossing",
+   "cat:Shibuya Scramble Square",
+   "cat:Shibuya Parco",
+   "cat:Cornelius in concert",
+   "cat:Cornelius (musician) in concert",
+   "cat:Negicco",
+   "cat:Kenji Ozawa in concert",
+   "cat:Vinyl records in Japan",
+   "cat:Shibuya at night",
+   "cat:2020 Summer Olympics opening ceremony",
+   "cat:Kero Kero Bonito",
+   "cat:Clairo",
+   "cat:Tower Records Japan",
+   "cat:Shibuya Stream"
+  ]
+ }
+}

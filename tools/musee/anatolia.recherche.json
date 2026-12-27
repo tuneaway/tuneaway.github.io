@@ -1,0 +1,101 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "ashik": [
+   "cat:Aşık Veysel",
+   "cat:Mustafa Kemal Atatürk",
+   "cat:Bağlama",
+   "cat:Ruhi Su",
+   "cat:Neşet Ertaş",
+   "cat:Village Institutes",
+   "cat:Béla Bartók",
+   "cat:Istanbul in the 1950s",
+   "cat:Karacaoğlan",
+   "cat:Yaşar Kemal",
+   "cat:Sivas",
+   "cat:Ankara Radio",
+   "cat:Pir Sultan Abdal",
+   "cat:Erkin Koray"
+  ],
+  "concours": [
+   "cat:Cem Karaca",
+   "cat:Erkin Koray",
+   "cat:Barış Manço",
+   "cat:Moğollar",
+   "cat:Istanbul in the 1960s",
+   "cat:Hürriyet",
+   "cat:Tülay German",
+   "cat:Tülay German & François Rabbath",
+   "cat:Beyoğlu in the 1960s",
+   "cat:İstiklal Avenue",
+   "cat:Ajda Pekkan",
+   "cat:Gecekondu"
+  ],
+  "anadolupop": [
+   "cat:Moğollar in concert",
+   "cat:Cahit Berkay",
+   "cat:Selda Bağcan",
+   "cat:Fikret Kızılok",
+   "cat:Edip Akbayram",
+   "cat:3 Hürel",
+   "cat:Istanbul in the 1970s",
+   "cat:Bosphorus Bridge",
+   "cat:Cappadocia",
+   "cat:Deniz Gezmiş",
+   "cat:Kurtalan Ekspres",
+   "cat:Yaylı tambur",
+   "cat:Ersen ve Dadaşlar"
+  ],
+  "tension": [
+   "cat:Orhan Gencebay",
+   "cat:Arabesk",
+   "cat:Minibuses in Turkey",
+   "cat:Bülent Ecevit",
+   "cat:Taksim Square massacre",
+   "cat:1977 Taksim Square",
+   "cat:Dolmuş",
+   "cat:Electric bağlama",
+   "cat:Zeki Müren",
+   "cat:Selda",
+   "cat:Barış Manço House",
+   "cat:Cassette tapes",
+   "cat:Süleyman Demirel",
+   "cat:Turkish cinema"
+  ],
+  "silence": [
+   "cat:1980 Turkish coup d'état",
+   "cat:Kenan Evren",
+   "cat:Nâzım Hikmet",
+   "cat:Barış Manço Museum",
+   "cat:Turgut Özal",
+   "cat:Barış Manço in Japan",
+   "cat:Ahmet Kaya",
+   "cat:Sezen Aksu",
+   "cat:Tarkan (singer)",
+   "cat:Cem Karaca grave",
+   "cat:Zülfü Livaneli",
+   "cat:Cem Karaca in 1987"
+  ],
+  "aujourdhui": [
+   "cat:Altın Gün",
+   "cat:BaBa ZuLa",
+   "cat:Gaye Su Akyol",
+   "cat:Selda Bağcan in concert",
+   "cat:Erkin Koray in concert",
+   "cat:Derya Yıldırım",
+   "cat:Khruangbin",
+   "cat:Lalalar",
+   "cat:Kadıköy",
+   "cat:Mor ve Ötesi",
+   "cat:Replikas",
+   "cat:Dr. Dre",
+   "cat:Umut Adan",
+   "cat:Gezi Park protests",
+   "cat:Duman (band)"
+  ]
+ }
+}

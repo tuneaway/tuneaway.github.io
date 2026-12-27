@@ -1,0 +1,4 @@
+/* écrit par tools/musee/images.mjs, vérifié sur Wikimedia Commons le 2026-12-27 : ne pas modifier à la main */
+import type {Picture} from "../types";
+export const COVER: Picture = {status: "ok", src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/EMILIO_BEAUCHY%2C_Caf%C3%A9_cantante%2C_hacia_1885%2C_copia_a_la_alb%C3%BAmina.jpg/960px-EMILIO_BEAUCHY%2C_Caf%C3%A9_cantante%2C_hacia_1885%2C_copia_a_la_alb%C3%BAmina.jpg", small: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/EMILIO_BEAUCHY%2C_Caf%C3%A9_cantante%2C_hacia_1885%2C_copia_a_la_alb%C3%BAmina.jpg/500px-EMILIO_BEAUCHY%2C_Caf%C3%A9_cantante%2C_hacia_1885%2C_copia_a_la_alb%C3%BAmina.jpg", w: 960, h: 750,
+    page: "https://commons.wikimedia.org/wiki/File:EMILIO_BEAUCHY,_Caf%C3%A9_cantante,_hacia_1885,_copia_a_la_alb%C3%BAmina.jpg", author: "CARLOS TEIXIDOR CADENAS", licence: "CC BY-SA 4.0"};

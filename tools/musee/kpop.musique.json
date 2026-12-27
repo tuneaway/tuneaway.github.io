@@ -1,0 +1,22 @@
+{
+ "trot": [
+  {"file":"Old Arirang.wav","title":"Arirang","by":"Commission coréenne du droit d'auteur","lufs":-13.3}
+ ],
+ "folk": [
+  {"file":"Pierce Mu - 04 - -04- Nightingales.ogg","title":"Nightingales","by":"Pierce Murphy","lufs":-16}
+ ],
+ "taiji": [
+  {"file":"Nctrnm - 02 - Bubble.ogg","title":"Bubble","by":"Nctrnm","lufs":-18.3},
+  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6}
+ ],
+ "hallyu": [
+  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8}
+ ],
+ "gangnam": [
+  {"file":"Infraction - Dance (Upbeat Creative Future Pop).ogg","title":"Dance","by":"Infraction","lufs":-9.7}
+ ],
+ "aujourdhui": [
+  {"file":"Mise - 02 - Alive Doing It Right Instrumental.ogg","title":"Alive (Doing It Right)","by":"Mise Darling","lufs":-14.4},
+  {"file":"Mise - 04 - Its Not Me Instrumental.ogg","title":"It's Not Me!","by":"Mise Darling","lufs":-20.8}
+ ]
+}

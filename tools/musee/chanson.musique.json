@@ -1,0 +1,27 @@
+{
+ "cafconc": [
+  {"file":"Je te Veux.ogg","title":"Je te veux (Erik Satie)","by":"Yvonne George","wrote":1902,"lufs":-15.6}
+ ],
+ "radio": [
+  {"file":"Kevin MacLeod - Parisian.ogg","title":"Parisian","by":"Kevin MacLeod","lufs":-17}
+ ],
+ "rivegauche": [
+  {"file":"Kevin MacLeod - Parisian.ogg","title":"Parisian","by":"Kevin MacLeod","lufs":-17},
+  {"file":"Kevin MacLeod - As I Figure.ogg","title":"As I Figure","by":"Kevin MacLeod","lufs":-18.6}
+ ],
+ "yeye": [
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2},
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6}
+ ],
+ "annees70": [
+  {"file":"Kevin MacLeod - 08 - Slow Burn.ogg","title":"Slow Burn","by":"Kevin MacLeod","lufs":-11.1},
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12}
+ ],
+ "variete": [
+  {"file":"Dancefloor is Lava - 05 - Souvenir de La Boum avec Sophie Marceau.ogg","title":"Souvenir de La Boum","by":"Dancefloor is Lava","lufs":-10.2}
+ ],
+ "aujourdhui": [
+  {"file":"Monplaisir - 02 - Sunset Pink Clouds.ogg","title":"Sunset Pink Clouds","by":"Monplaisir","lufs":-8.9},
+  {"file":"Purrple Cat - Alley Cat.ogg","title":"Alley Cat","by":"Purrple Cat","lufs":-12.7}
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "cote": [
+  {"file":"Cumbia Panameña.ogg","title":"Cumbia panaméenne","by":"José Augusto Broce","lufs":-18}
+ ],
+ "bigband": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+ ],
+ "medellin": [
+  {"file":"Rebajada Campanera.ogg","title":"Rebajada campanera","by":"ProtoplasmaKid","lufs":-19.7},
+  {"file":"Cumbia Panameña.ogg","title":"Cumbia panaméenne","by":"José Augusto Broce","lufs":-18}
+ ],
+ "voyage": [
+  {"file":"Rebajada Campanera.ogg","title":"Rebajada campanera","by":"ProtoplasmaKid","lufs":-19.7},
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
+ ],
+ "villera": [
+  {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8},
+  {"file":"Rebajada Campanera.ogg","title":"Rebajada campanera","by":"ProtoplasmaKid","lufs":-19.7}
+ ],
+ "aujourdhui": [
+  {"file":"Cumbia en el tianguis de los muertitos.wav","title":"Cumbia au marché des morts","by":"KONTRA.PKC","lufs":-17.5},
+  {"file":"El zombi flash - 01 - Resiste.ogg","title":"Resiste!","by":"el zombi flash","lufs":-12.8}
+ ]
+}

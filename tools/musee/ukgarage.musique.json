@@ -1,0 +1,25 @@
+{
+ "basse": [
+  {"file":"CrookedCop.ogg","title":"Crooked Cop","by":"The Seed","lufs":-16.8},
+  {"file":"Frederic Lardon - 30 - Kaotik ice cream truck reggae.ogg","title":"Kaotik Ice Cream Truck Reggae","by":"Frederic Lardon","lufs":-16.8}
+ ],
+ "jungle": [
+  {"file":"Andrew Codeman - 01 - Woken up from a cold.ogg","title":"Woken Up from a Cold","by":"Andrew Codeman","lufs":-9.7},
+  {"file":"Andrew Codeman - 06 - Sunset.ogg","title":"Sunset","by":"Andrew Codeman","lufs":-18.6}
+ ],
+ "twostep": [
+  {"file":"Pierlo - 04 - Everybody Dance All Night Luv Garage Edit feat Alexia Dees.ogg","title":"Everybody Dance (All Night Luv Garage Edit)","by":"Pierlo","lufs":-9.6}
+ ],
+ "grime": [
+  {"file":"Moon Veil - 03 - Slow Moving.ogg","title":"Slow Moving","by":"Moon Veil","lufs":-13.6},
+  {"file":"Moon Veil - 04 - Scorpio.ogg","title":"Scorpio","by":"Moon Veil","lufs":-13.9}
+ ],
+ "retour": [
+  {"file":"MokkaMusic - Infinity Spin (Deep Future Garage).ogg","title":"Infinity Spin","by":"MokkaMusic","lufs":-12.6},
+  {"file":"Nctrnm - 02 - Bubble.ogg","title":"Bubble","by":"Nctrnm","lufs":-18.3}
+ ],
+ "aujourdhui": [
+  {"file":"KAZUUKO - Cherish (Future Garage Music).ogg","title":"Cherish","by":"KAZUUKO","lufs":-11.6},
+  {"file":"Andrew Codeman - 06 - Sunset.ogg","title":"Sunset","by":"Andrew Codeman","lufs":-18.6}
+ ]
+}

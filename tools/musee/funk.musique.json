@@ -1,0 +1,26 @@
+{
+ "one": [
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8},
+  {"file":"Kevin MacLeod - 04 - DD Groove.ogg","title":"DD Groove","by":"Kevin MacLeod","lufs":-13.7}
+ ],
+ "famille": [
+  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
+ ],
+ "vaisseau": [
+  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8},
+  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5}
+ ],
+ "machines": [
+  {"file":"Epsilon not - 05 - space funk systems 199X.ogg","title":"space funk systems 199X","by":"epsilon not","lufs":-11.2},
+  {"file":"Infraction - Sax Beat (Funk Retro Upbeat).opus","title":"Sax Beat","by":"Infraction","lufs":-8.7}
+ ],
+ "echantillon": [
+  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6},
+  {"file":"Jesse Spillane - 01 - Super Bubbly.ogg","title":"Super Bubbly","by":"Jesse Spillane","lufs":-13.5}
+ ],
+ "aujourdhui": [
+  {"file":"Infraction - Sax Beat (Funk Retro Upbeat).opus","title":"Sax Beat","by":"Infraction","lufs":-8.7},
+  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8}
+ ]
+}

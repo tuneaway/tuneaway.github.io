@@ -1,0 +1,23 @@
+{
+ "naples": [
+  {"file":"Torna-a-surriento-Enrico-Caruso.ogg","title":"Torna a Surriento","by":"Enrico Caruso","year":1904,"lufs":-22.7},
+  {"file":"Funiculì Funiculà Daddi 3569e.ogg","title":"Funiculì, funiculà","by":"Francesco Daddi","year":1906,"lufs":-18.3}
+ ],
+ "sanremo": [
+  {"file":"Bushwick Tarantella (MacLeod, Kevin) (ISRC USUAN1300002).oga","title":"Bushwick Tarantella","by":"Kevin MacLeod","lufs":-14.5},
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5}
+ ],
+ "cinema": [
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6}
+ ],
+ "cantautori": [
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17}
+ ],
+ "disco": [
+  {"file":"Stringed Disco (MacLeod, Kevin) (ISRC USUAN1100059).oga","title":"Stringed Disco","by":"Kevin MacLeod","lufs":-10.6},
+  {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4}
+ ],
+ "aujourdhui": [
+  {"file":"Monplaisir - 02 - Sunset Pink Clouds.ogg","title":"Sunset Pink Clouds","by":"Monplaisir","lufs":-8.9}
+ ]
+}

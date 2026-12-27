@@ -1,0 +1,94 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "zero": [
+   "cat:Karlheinz Stockhausen",
+   "cat:Berlin Wall in the 1960s",
+   "cat:Trümmerfrau",
+   "cat:Beat-Club",
+   "cat:Studio für Elektronische Musik (Köln)",
+   "cat:Darmstädter Ferienkurse",
+   "cat:Star-Club",
+   "cat:The Monks",
+   "Köln 1945 ruins",
+   "Vietnam-Kongress Berlin 1968"
+  ],
+  "communes": [
+   "cat:Protests of 1968 in Germany",
+   "cat:Amon Düül II",
+   "cat:Kommune 1",
+   "cat:Rudi Dutschke",
+   "cat:Can (band)",
+   "cat:Irmin Schmidt",
+   "cat:Holger Czukay",
+   "cat:Internationale Essener Songtage",
+   "cat:Malcolm Mooney",
+   "cat:Renate Knaup",
+   "cat:Zodiak Free Arts Lab"
+  ],
+  "motorik": [
+   "cat:Damo Suzuki",
+   "cat:Neu! (band)",
+   "cat:Michael Rother",
+   "cat:Klaus Dinger",
+   "cat:Conny Plank",
+   "cat:Jaki Liebezeit",
+   "cat:Faust (band)",
+   "cat:Cluster (band)",
+   "cat:Hans-Joachim Roedelius",
+   "cat:Schloss Nörvenich",
+   "cat:Ash Ra Tempel",
+   "cat:Guru Guru",
+   "cat:Popol Vuh (band)",
+   "cat:Forst (Weserbergland)"
+  ],
+  "autobahn": [
+   "cat:Kraftwerk",
+   "cat:Autobahns in Germany in the 1970s",
+   "cat:Volkswagen Beetle",
+   "cat:Tangerine Dream",
+   "cat:Klaus Schulze",
+   "cat:Kling Klang Studio",
+   "cat:Harmonia (band)",
+   "cat:Edgar Froese",
+   "cat:Manuel Göttsching",
+   "cat:Minimoog",
+   "cat:EMS Synthi A",
+   "cat:Christopher Franke"
+  ],
+  "berlin": [
+   "cat:David Bowie in 1978",
+   "cat:Hansa Tonstudio",
+   "cat:Brian Eno",
+   "cat:Iggy Pop",
+   "cat:Einstürzende Neubauten",
+   "cat:SO36",
+   "cat:Hauptstraße 155 (Berlin)",
+   "cat:D.A.F.",
+   "cat:Nina Hagen",
+   "cat:Berlin Wall in the 1980s",
+   "cat:Fall of the Berlin Wall",
+   "cat:Malaria! (band)",
+   "cat:Nick Cave"
+  ],
+  "aujourdhui": [
+   "cat:Kraftwerk in concert",
+   "cat:Stereolab",
+   "cat:Tortoise (band)",
+   "cat:Michael Rother in concert",
+   "cat:Tresor (club)",
+   "cat:Faust (band) in concert",
+   "cat:Camera (band)",
+   "cat:Irmin Schmidt in 2010",
+   "cat:Damo Suzuki in concert",
+   "cat:Beak (band)",
+   "cat:King Gizzard & the Lizard Wizard",
+   "cat:Kraftwerk in 2013",
+   "cat:Portishead"
+  ]
+ }
+}

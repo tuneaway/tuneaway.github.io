@@ -53,6 +53,13 @@ export const totalMinutes = (t: GenreText) => minutesOf(Object.values(t.chapters
 /** les archives d'un chapitre, dans l'ordre du récit */
 export const picsOf = (c: ChapterText) => c.story.map(b => (b as Extract<Block, {pic?: string}>).pic).filter((x): x is string => !!x);
 export type {Card};
+/** « Au même moment » : au plus `max` genres dont un chapitre raconte la même époque, un par coin du monde d'abord ; d'un chapitre à l'autre, on ne montre pas toujours les mêmes */
+export const neighbours = (id: string, i: number, cards: Pick<Card, "id" | "zone" | "spans">[], max = 3) => {
+  const k = cards.findIndex(c => c.id === id), me = cards[k], era = ([from, to]: Card["spans"][number]) => ({from, to}); if (!me) return [];
+  const turn = [...cards.slice(k + 1), ...cards.slice(0, k)], from = (i * 5) % Math.max(1, turn.length), fit = [...turn.slice(from), ...turn.slice(0, from)].map(c => ({c: c as Card, n: sameTime(era(me.spans[i]), c.spans.map(era))})).filter(x => x.n >= 0), out: typeof fit = [];
+  for (const x of fit) if (out.length < max && x.c.zone !== me.zone && !out.some(o => o.c.zone === x.c.zone)) out.push(x);
+  for (const x of fit) if (out.length < max && !out.includes(x)) out.push(x); return out;
+};
 /** le chapitre d'un autre genre qui raconte la même époque (part commune des deux périodes), ou -1. Un chapitre très long ne « colle » à rien : on ne le propose pas partout. */
 export const sameTime = (here: {from: number; to?: number}, others: {from: number; to?: number}[], now = new Date().getFullYear()) => {
   const end = (c: {to?: number}) => (c.to ?? now) + 1; let best = -1, top = .15;

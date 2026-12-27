@@ -1,0 +1,24 @@
+{
+ "zero": [
+  {"file":"Himalayan Atmosphere (MacLeod, Kevin) (ISRC USUAN1100204).oga","title":"Himalayan Atmosphere","by":"Kevin MacLeod","lufs":-22.6}
+ ],
+ "communes": [
+  {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7},
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
+ ],
+ "motorik": [
+  {"file":"Monplaisir - 01 - Sur Tout Le Trajet.ogg","title":"Sur tout le trajet","by":"Monplaisir","lufs":-15.8}
+ ],
+ "autobahn": [
+  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5},
+  {"file":"Anenon - 06 - Kosmiche Slop.ogg","title":"Kosmiche Slop","by":"Anenon","lufs":-11.4}
+ ],
+ "berlin": [
+  {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3},
+  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6}
+ ],
+ "aujourdhui": [
+  {"file":"Monplaisir - 03 - Sur Tout Le Retour.ogg","title":"Sur tout le retour","by":"Monplaisir","lufs":-24.1},
+  {"file":"Anenon - 06 - Kosmiche Slop.ogg","title":"Kosmiche Slop","by":"Anenon","lufs":-11.4}
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "wild": [
+  {"file":"Rockabilly labo (exploration)-en wav.wav","title":"Rockabilly labo","by":"Claude Reid","lufs":-14.8},
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2}
+ ],
+ "pub": [
+  {"file":"Jon Worthy and the Bends - 09 - So Alive.ogg","title":"So Alive","by":"Jon Worthy and the Bends","lufs":-11.5}
+ ],
+ "melbourne": [
+  {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4},
+  {"file":"Airglow - 06 - Lisa.ogg","title":"Lisa","by":"Airglow","lufs":-9.3}
+ ],
+ "voix": [
+  {"file":"Kevin MacLeod - Windswept.ogg","title":"Windswept","by":"Kevin MacLeod","lufs":-16.3}
+ ],
+ "garage": [
+  {"file":"Mild Wild - Alright Okay.ogg","title":"Alright Okay","by":"Mild Wild","lufs":-19.9}
+ ],
+ "aujourdhui": [
+  {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7},
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
+ ]
+}

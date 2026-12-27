@@ -1,0 +1,23 @@
+{
+ "samba": [
+  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1}
+ ],
+ "chambre": [
+  {"file":"609562 migfus20 background-music.ogg","title":"Bossa nova","by":"Migfus20","lufs":-15.2}
+ ],
+ "ipanema": [
+  {"file":"Bossa nova - tempo 80 à 160.ogg","title":"Bossa nova, accompagnement","by":"Thierry613","lufs":-14.7},
+  {"file":"609562 migfus20 background-music.ogg","title":"Bossa nova","by":"Migfus20","lufs":-15.2}
+ ],
+ "dictature": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+ ],
+ "retour": [
+  {"file":"Bossa nova - tempo 80 à 160.ogg","title":"Bossa nova, accompagnement","by":"Thierry613","lufs":-14.7},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+ ],
+ "aujourdhui": [
+  {"file":"609562 migfus20 background-music.ogg","title":"Bossa nova","by":"Migfus20","lufs":-15.2},
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3}
+ ]
+}

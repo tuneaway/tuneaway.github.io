@@ -1,0 +1,4 @@
+/* écrit par tools/musee/images.mjs, vérifié sur Wikimedia Commons le 2026-12-27 : ne pas modifier à la main */
+import type {Picture} from "../types";
+export const COVER: Picture = {status: "ok", src: "https://upload.wikimedia.org/wikipedia/commons/7/7b/111230_KBS_%EA%B0%80%EC%9A%94_%EB%8C%80%EC%B6%95%EC%A0%9C_%EC%86%8C%EB%85%80%EC%8B%9C%EB%8C%80.jpg", small: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/111230_KBS_%EA%B0%80%EC%9A%94_%EB%8C%80%EC%B6%95%EC%A0%9C_%EC%86%8C%EB%85%80%EC%8B%9C%EB%8C%80.jpg/500px-111230_KBS_%EA%B0%80%EC%9A%94_%EB%8C%80%EC%B6%95%EC%A0%9C_%EC%86%8C%EB%85%80%EC%8B%9C%EB%8C%80.jpg", w: 960, h: 640,
+    page: "https://commons.wikimedia.org/wiki/File:111230_KBS_%EA%B0%80%EC%9A%94_%EB%8C%80%EC%B6%95%EC%A0%9C_%EC%86%8C%EB%85%80%EC%8B%9C%EB%8C%80.jpg", author: "COMMON MULTIPLE", licence: "CC BY 4.0"};

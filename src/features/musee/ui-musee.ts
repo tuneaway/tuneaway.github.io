@@ -6,9 +6,9 @@
 import "./musee.css";
 import {el, btn, svgBtn, ICON, toast, sheetIsOpen} from "../../core/dom";
 import {t as T, tn, nb, getLang} from "../../i18n/i18n";
-import {CARDS} from "../../data/musee";
-import type {Card} from "../../data/musee/types";
-import {museeMem, roomMem, sameTime, markAt, markLine, markRead, picsOf, markSeen, readCount, resumeAt, totalMinutes} from "./musee";
+import {CARDS, ZONES} from "../../data/musee";
+import type {Card, Zone} from "../../data/musee/types";
+import {museeMem, roomMem, neighbours, markAt, markLine, markRead, picsOf, markSeen, readCount, resumeAt, totalMinutes} from "./musee";
 import {art, caption, find, lightbox, picture, watchIn, type Shown} from "./cadre";
 import {hush, listenBtn, onExtract} from "./ecoute";
 import {hold, scene, silence} from "./ambiance";
@@ -52,14 +52,17 @@ export function openMusee() {
   };
   const period = (c: Card) => `${c.from} → ${T("Aujourd'hui")}`;
   const progress = (n: number, all: number) => { const d = el("span", "mu-prog"), i = el("i"); i.style.transform = `scaleX(${all ? n / all : 0})`; d.appendChild(i); return d; };
+  /* les parcours commencés en premier (rangés une fois, à l'ouverture : rien ne bouge ensuite sous les doigts) ; le coin du monde choisi et l'endroit du mur sont gardés au retour */
+  const begun = (c: Card) => { const n = readCount(museeMem(), [])(c.id); return n > 0 && n < c.chapters ? 0 : 1; }, ORDER = [...CARDS].sort((a, b) => begun(a) - begun(b)); let zone: Zone | "" = "", at = 0;
   const hall = () => {
-    back = close; const m = museeMem(), list = el("div", "mu-hall");
-    CARDS.forEach(c => {
-      const n = Math.min(c.chapters, readCount(m, [])(c.id)), b = btn("mu-card", null, () => void enter(c, b)), wall = el("span", "mu-stage"), fr = el("span", "mu-frame"), tx = el("span", "mu-ct"); fr.appendChild(picture(c.cover, "ondes", {now: true, alt: ""})); wall.appendChild(fr);
+    back = close; const m = museeMem(), list = el("div", "mu-hall"), chips = el("div", "mu-chips mu-zones"), y = at;
+    chips.setAttribute("role", "group"); chips.setAttribute("aria-label", T("Coin du monde")); (["", ...Object.keys(ZONES)] as (Zone | "")[]).forEach(z => { const b = btn("chip" + (z === zone ? " on" : ""), z ? T(ZONES[z]) : T("Tout"), () => { if (z === zone) return; zone = z; at = 0; hall(); body.querySelector<HTMLElement>(".mu-zones .on")?.focus({preventScroll: true}); }); b.setAttribute("aria-pressed", String(z === zone)); chips.appendChild(b); });
+    ORDER.filter(c => !zone || c.zone === zone).forEach((c, i) => {
+      const n = Math.min(c.chapters, readCount(m, [])(c.id)), b = btn("mu-card", null, () => { at = body.scrollTop; void enter(c, b); }), wall = el("span", "mu-stage"), fr = el("span", "mu-frame"), tx = el("span", "mu-ct"); fr.appendChild(picture(c.cover, "ondes", {now: i < 3, small: true, alt: ""})); wall.appendChild(fr);
       tx.append(el("span", "mu-when", period(c)), el("b", "mu-name", T(c.name)), el("span", "mu-prom", nb(T(c.promise))), el("span", "mu-meta", [tn(c.minutes, "{n} minute", "{n} minutes"), T("{0} chapitres", {0: c.chapters}), T("{0} archives", {0: c.archives})].join(" · ")), progress(n, c.chapters), el("span", "mu-st", n === 0 ? T("Pas encore visité") : n >= c.chapters ? T("Parcours terminé") : T("{0} chapitres lus sur {1}", {0: n, 1: c.chapters})));
       b.append(wall, tx); list.appendChild(b);
     });
-    screen("hall", [svgBtn("ib mu-x", ICON.x, T("Fermer le musée"), close), tt("", T("Musée"))], [list], []);
+    screen("hall", [svgBtn("ib mu-x", ICON.x, T("Fermer le musée"), close), tt("", T("Musée"))], [chips, list], []); body.scrollTop = y; const on = chips.querySelector<HTMLElement>(".on"); if (on) chips.scrollLeft = on.offsetLeft - 20;
   };
 
   /* ---------- la page d'un genre : comprendre où on est, puis choisir comment visiter ---------- */
@@ -78,14 +81,14 @@ export function openMusee() {
 
     const walk = btn("mu-door mu-wdoor", null, doors.walk), mos = el("span", "mu-mos"); g.archives.filter((_, i) => i % Math.max(1, Math.floor(g.archives.length / 6)) === 1).slice(0, 6).forEach(a => mos.appendChild(art(s, a, {mute: true, small: true})));
     const wt = el("span", "mu-ct"); wt.append(el("b", "mu-h3", T("Promenade libre")), el("span", "mu-meta", T("{0} archives", {0: all.length}) + (seen ? " · " + T("{0} regardées", {0: seen}) : ""))); walk.append(mos, wt);
-    const parts: Node[] = [intro, tour, walk, crate(c)]; if (r.all) parts.splice(3, 0, bonus(doors.quiz, roomMem(m, g.id).best, g.quiz.length));
+    const parts: Node[] = [intro, tour, walk, ...crate(c)]; if (r.all) parts.splice(3, 0, bonus(doors.quiz, roomMem(m, g.id).best, g.quiz.length));
     screen("genre", [backBtn(T("Tous les genres"), hall), tt("", T(c.name))], parts, []);
   };
   let home2: {s: Shown; c: Card; doors: {book(i: number): void; walk(): void; quiz(): void}} | null = null;
   const bonus = (go: () => void, best: number | undefined, all: number) => { const d = el("section", "mu-door mu-bonus"); d.append(el("span", "kick", T("Bonus")), el("h3", "", T("Envie de vérifier ce que tu as retenu ?")), el("p", "mu-meta", best ? T("Meilleur score : {0} sur {1}", {0: best, 1: all}) : T("{0} questions", {0: all})), btn("big ghost", T("Faire le quiz"), go)); return d; };
 
   /** le bac de ce genre, avec de vrais disques à écouter */
-  const crate = (c: Card) => { const b = btn("mu-act mu-crate", null, () => { close(); NAV.bac(c.bac || c.id); }), ic = el("span", "mu-ic"); ic.innerHTML = ICON.crate; b.append(ic, el("b", "", T("Ouvrir le bac {0}", {0: T(c.name)}))); return b; };
+  const crate = (c: Card): Node[] => { if (c.bac === null) return []; const b = btn("mu-act mu-crate", null, () => { close(); NAV.bac(c.bac || c.id); }), ic = el("span", "mu-ic"); ic.innerHTML = ICON.crate; b.append(ic, el("b", "", T("Ouvrir le bac {0}", {0: T(c.name)}))); return [b]; };
 
   /** le fil d'Ariane : où on est, sur tout le parcours */
   const thread = (s: Shown, i: number, go: (n: number) => void) => {
@@ -93,9 +96,9 @@ export function openMusee() {
     s.g.chapters.forEach((h, n) => { const b = btn(n < i ? "past" : n === i ? "on" : "", null, () => { if (n !== i) go(n); }), x = s.tx.chapters[h.id]; b.appendChild(el("i")); b.setAttribute("aria-label", `${n + 1}. ${x.when}, ${x.title}`); if (n === i) b.setAttribute("aria-current", "step"); bar.appendChild(b); }); d.append(k, bar); return d;
   };
 
-  /** « Au même moment » : ce qui se passe à la même époque dans les autres genres. Tout vient des dates des chapitres ; sans réseau, rien ne s'affiche. */
+  /** « Au même moment » : ce qui se passe à la même époque dans d'autres genres, trois au plus et d'abord d'autres coins du monde. Les dates sont sur les cartes : seuls les genres montrés sont chargés. Sans réseau, rien ne s'affiche. */
   const meanwhile = async (s: Shown, i: number, end: HTMLElement) => {
-    const all = (await Promise.all(CARDS.filter(c => c.id !== s.g.id).map(async c => { try { const o = await load(c), n = sameTime(s.g.chapters[i], o.g.chapters); return n < 0 ? null : {c, o, n}; } catch { return null; } }))).filter(x => !!x); if (!all.length || !end.isConnected) return;
+    const all = (await Promise.all(neighbours(s.g.id, i, CARDS).map(async ({c, n}) => { try { return {c, n, o: await load(c)}; } catch { return null; } }))).filter(x => !!x); if (!all.length || !end.isConnected) return;
     const d = el("section", "mu-same"), ol = el("ul", "mu-toc"); d.append(el("h3", "", T("Au même moment")), ol);
     all.forEach(({c, o, n}) => { const h = o.g.chapters[n], x = o.tx.chapters[h.id], li = el("li"), b = btn("", null, () => { genre(o, c); book(o, c, n); }), pic = picsOf(x)[0], t = el("span"); li.lang = o.lang; if (pic) { const m = el("span", "mu-same-pic"); m.appendChild(art(o, find(o.g, pic), {mute: true, small: true})); b.appendChild(m); } t.append(el("i", "", `${T(c.name)} · ${x.when}`), el("b", "", nb(x.title))); b.appendChild(t); li.appendChild(b); ol.appendChild(li); }); end.appendChild(d);
   };
@@ -120,7 +123,7 @@ export function openMusee() {
     const keep = el("section", "mu-keep"); keep.append(el("h3", "", T("Ce qu'il faut retenir")), ...x.keep.map(k => el("p", "", nb(k)))); page.appendChild(keep);
     const end = el("section", "mu-next");
     if (!last) { const y = s.tx.chapters[s.g.chapters[i + 1].id], b = btn("mu-go", null, () => { done(); go(i + 1); }), t = el("span"); t.append(el("i", "", `${T("Chapitre {0}/{1}", {0: i + 2, 1: s.g.chapters.length})} · ${y.when}`), el("b", "", nb(y.title))); const a = el("span", "mu-ic"); a.innerHTML = ICON.right; b.append(t, a); end.appendChild(b); }
-    else { const w2 = btn("big ghost", T("Promenade libre") + " · " + T("{0} archives", {0: order.length}), () => home2!.doors.walk()); end.append(w2, bonus(() => home2!.doors.quiz(), roomMem(museeMem(), s.g.id).best, s.g.quiz.length), crate(c)); }
+    else { const w2 = btn("big ghost", T("Promenade libre") + " · " + T("{0} archives", {0: order.length}), () => home2!.doors.walk()); end.append(w2, bonus(() => home2!.doors.quiz(), roomMem(museeMem(), s.g.id).best, s.g.quiz.length), ...crate(c)); }
     screen("book", [backBtn(T("Retour"), home), thread(s, i, go), amb.small], [page, end], []);
     const kids = [...page.children] as HTMLElement[], to = typeof from === "string" ? page.querySelector<HTMLElement>(`[data-a="${from}"]`) : line > 2 ? kids[line] : null;
     if (to) body.scrollTop = Math.max(0, to.getBoundingClientRect().top - body.getBoundingClientRect().top - (from === true ? 24 : 8));

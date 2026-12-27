@@ -1,0 +1,25 @@
+{
+ "griots": [
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7}
+ ],
+ "independance": [
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+ ],
+ "orchestres": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5}
+ ],
+ "monde": [
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7},
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17}
+ ],
+ "desert": [
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17},
+  {"file":"Blues Slow by Michael Huber.ogg","title":"Blues Slow","by":"Michael Huber","lufs":-17.4}
+ ],
+ "aujourdhui": [
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7},
+  {"file":"Arne Huseby - Warm Duck Shuffle.ogg","title":"Warm Duck Shuffle","by":"Arne Huseby","lufs":-10.7}
+ ]
+}

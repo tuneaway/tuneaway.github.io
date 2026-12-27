@@ -1,0 +1,99 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "pionniers": [
+   "cat:Theremin",
+   "cat:Leon Theremin",
+   "cat:Luigi Russolo",
+   "cat:Ondes Martenot",
+   "cat:Pierre Schaeffer",
+   "cat:Telharmonium",
+   "cat:Clara Rockmore",
+   "cat:Intonarumori",
+   "cat:Karlheinz Stockhausen",
+   "cat:Halim El-Dabh",
+   "cat:Groupe de recherches musicales",
+   "cat:RCA Mark II Sound Synthesizer"
+  ],
+  "synthes": [
+   "cat:Moog synthesizers",
+   "cat:Robert Moog",
+   "cat:Wendy Carlos",
+   "cat:Delia Derbyshire",
+   "cat:EMS VCS 3",
+   "cat:Kraftwerk",
+   "cat:Jean-Michel Jarre",
+   "cat:Giorgio Moroder",
+   "cat:Tangerine Dream",
+   "cat:Buchla",
+   "cat:Suzanne Ciani",
+   "cat:Minimoog",
+   "cat:Donna Summer"
+  ],
+  "house": [
+   "cat:Frankie Knuckles",
+   "cat:Roland TR-909",
+   "cat:Roland TB-303",
+   "cat:The Warehouse (nightclub)",
+   "cat:Larry Levan",
+   "cat:Marshall Jefferson",
+   "cat:Depeche Mode",
+   "cat:Jesse Saunders",
+   "cat:New Order",
+   "cat:Yamaha DX7",
+   "cat:The Haçienda",
+   "cat:Robert Owens (musician)"
+  ],
+  "techno": [
+   "cat:Juan Atkins",
+   "cat:Derrick May",
+   "cat:Kevin Saunderson",
+   "cat:Jeff Mills",
+   "cat:Underground Resistance",
+   "cat:Raves",
+   "cat:Love Parade",
+   "cat:Tresor (club)",
+   "cat:Laurent Garnier",
+   "cat:Aphex Twin",
+   "cat:Carl Cox",
+   "cat:Packard Automotive Plant",
+   "Love Parade 1995 Berlin"
+  ],
+  "stades": [
+   "cat:The Prodigy",
+   "cat:The Chemical Brothers",
+   "cat:Daft Punk",
+   "cat:Moby",
+   "cat:Underworld (band)",
+   "cat:Björk",
+   "cat:Berghain",
+   "cat:Ellen Allien",
+   "cat:Miss Kittin",
+   "cat:Fatboy Slim",
+   "cat:Air (band)",
+   "cat:Boards of Canada",
+   "cat:Autechre",
+   "cat:Massive Attack"
+  ],
+  "aujourdhui": [
+   "cat:Avicii",
+   "cat:David Guetta",
+   "cat:Tomorrowland (festival)",
+   "cat:Nina Kraviz",
+   "cat:Charlotte de Witte",
+   "cat:Peggy Gou",
+   "cat:Four Tet",
+   "cat:Jamie xx",
+   "cat:Skrillex",
+   "cat:Amelie Lens",
+   "cat:Fred Again",
+   "cat:Black Coffee (DJ)",
+   "cat:Movement (music festival)",
+   "cat:Jean-Michel Jarre in 2016"
+  ]
+ }
+}

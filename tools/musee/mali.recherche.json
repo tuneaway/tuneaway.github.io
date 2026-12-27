@@ -1,0 +1,92 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "griots": [
+   "cat:Griots",
+   "cat:Kora (instrument)",
+   "cat:Balafon",
+   "cat:Ngoni",
+   "cat:Niagassola",
+   "cat:Bamako",
+   "cat:Epic of Sundiata",
+   "cat:Timbuktu",
+   "cat:Djenné",
+   "cat:Mansa Musa",
+   "cat:Sundiata Keita",
+   "griot Soudan français 1900",
+   "cat:Niger River in Mali"
+  ],
+  "independance": [
+   "cat:Modibo Keïta",
+   "cat:Malick Sidibé",
+   "cat:Seydou Keïta",
+   "cat:Bazoumana Sissoko",
+   "cat:Independence of Mali",
+   "cat:Buffet Hôtel de la Gare (Bamako)",
+   "cat:Bamako railway station",
+   "cat:Boubacar Traoré",
+   "cat:Sorry Bamba",
+   "cat:Moussa Traoré"
+  ],
+  "orchestres": [
+   "cat:Salif Keïta",
+   "cat:Rail Band",
+   "cat:Mory Kanté",
+   "cat:Les Ambassadeurs",
+   "cat:Kanté Manfila",
+   "cat:Super Biton",
+   "cat:Amadou Balaké",
+   "cat:Cheick Tidiane Seck",
+   "cat:Radio Mali",
+   "cat:Dakar–Niger Railway",
+   "cat:Fanta Damba"
+  ],
+  "monde": [
+   "cat:Ali Farka Touré",
+   "cat:Toumani Diabaté",
+   "cat:Oumou Sangaré",
+   "cat:Ry Cooder",
+   "cat:Niafunké",
+   "cat:Taj Mahal (musician)",
+   "cat:Habib Koité",
+   "cat:Amadou & Mariam",
+   "cat:Taarab",
+   "cat:Kandia Kouyaté",
+   "cat:Nahawa Doumbia",
+   "cat:Ballaké Sissoko"
+  ],
+  "desert": [
+   "cat:Tinariwen",
+   "cat:Festival au Désert",
+   "cat:Essakane",
+   "cat:Rokia Traoré",
+   "cat:Tuareg people",
+   "cat:Bassekou Kouyaté",
+   "cat:Vieux Farka Touré",
+   "cat:Terakaft",
+   "cat:Tartit",
+   "cat:Manu Chao",
+   "cat:Damon Albarn",
+   "cat:Afel Bocoum",
+   "cat:Björk"
+  ],
+  "aujourdhui": [
+   "cat:Songhoy Blues",
+   "cat:Fatoumata Diawara",
+   "cat:Northern Mali conflict",
+   "cat:Bombino",
+   "cat:Sidiki Diabaté",
+   "cat:Aya Nakamura",
+   "cat:Mdou Moctar",
+   "cat:Festival sur le Niger",
+   "cat:Trio Da Kali",
+   "cat:Khaira Arby",
+   "cat:Tamikrest",
+   "cat:Oumou Sangaré in 2017"
+  ]
+ }
+}

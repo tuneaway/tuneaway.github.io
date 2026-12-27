@@ -1,0 +1,103 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "trot": [
+   "cat:Yun Sim-deok",
+   "cat:Lee Nan-young",
+   "cat:Trot music",
+   "cat:The Kim Sisters",
+   "cat:USO shows in Korea",
+   "cat:Marilyn Monroe in Korea",
+   "cat:Korean War refugees",
+   "cat:Seoul in the 1950s",
+   "cat:Eighth United States Army",
+   "cat:Gyeongseong",
+   "cat:Seoul in the 1930s",
+   "cat:Patti Kim",
+   "cat:Hyun In"
+  ],
+  "folk": [
+   "cat:Shin Joong-hyun",
+   "cat:Cho Yong-pil",
+   "cat:Seoul in the 1970s",
+   "cat:Kim Min-ki",
+   "cat:Park Chung-hee",
+   "cat:1988 Summer Olympics",
+   "cat:Kim Wan-sun",
+   "cat:Gwangju Uprising",
+   "cat:Lee Sun-hee",
+   "cat:June Democracy Movement",
+   "cat:Seoul in the 1980s",
+   "cat:Sanulrim",
+   "cat:Koreana"
+  ],
+  "taiji": [
+   "cat:Seo Taiji",
+   "cat:Lee Soo-man",
+   "cat:H.O.T. (band)",
+   "cat:S.E.S. (band)",
+   "cat:Fin.K.L",
+   "cat:1997 Asian financial crisis",
+   "cat:SM Entertainment",
+   "cat:Yang Hyun-suk",
+   "cat:Park Jin-young",
+   "cat:Sechs Kies",
+   "cat:Shinhwa",
+   "cat:Crying Nut",
+   "cat:Hongdae"
+  ],
+  "hallyu": [
+   "cat:BoA",
+   "cat:Rain (entertainer)",
+   "cat:TVXQ",
+   "cat:Super Junior",
+   "cat:Big Bang (South Korean band)",
+   "cat:Wonder Girls",
+   "cat:Girls' Generation",
+   "cat:Winter Sonata",
+   "cat:YG Entertainment",
+   "cat:JYP Entertainment",
+   "cat:Lee Hyori",
+   "cat:Jaurim",
+   "cat:Lightsticks"
+  ],
+  "gangnam": [
+   "cat:Psy",
+   "cat:2NE1",
+   "cat:Gangnam Style",
+   "cat:Shinee",
+   "cat:IU (singer)",
+   "cat:Exo (band)",
+   "cat:Girls' Generation in 2011",
+   "cat:Hyukoh",
+   "cat:f(x) (band)",
+   "cat:Twice",
+   "cat:SMTown Live",
+   "cat:Gangnam-gu",
+   "cat:Red Velvet (band)",
+   "cat:KCON"
+  ],
+  "aujourdhui": [
+   "cat:BTS",
+   "cat:Blackpink",
+   "cat:Stray Kids",
+   "cat:NewJeans",
+   "cat:Seventeen (South Korean band)",
+   "cat:Aespa",
+   "cat:Le Sserafim",
+   "cat:BTS at the White House",
+   "cat:BTS Army",
+   "cat:Ive (group)",
+   "cat:HYBE Corporation",
+   "cat:Balming Tiger",
+   "cat:Silica Gel (band)",
+   "cat:K-pop dance cover",
+   "cat:Rosé (singer)",
+   "cat:Twice in concert"
+  ]
+ }
+}

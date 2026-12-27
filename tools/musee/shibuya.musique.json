@@ -1,0 +1,22 @@
+{
+ "avant": [
+  {"file":"Monroeville Music Center - 04 - A004.ogg","title":"A004","by":"Monroeville Music Center","lufs":-13.1}
+ ],
+ "flippers": [
+  {"file":"Komiku - 03 - Interview in a pub.ogg","title":"Interview in a Pub","by":"Komiku","lufs":-15.1}
+ ],
+ "disquaires": [
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"Monroeville Music Center - 04 - A004.ogg","title":"A004","by":"Monroeville Music Center","lufs":-13.1}
+ ],
+ "export": [
+  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8}
+ ],
+ "apres": [
+  {"file":"UltraCat - 03 - Unexpected Little Happenings.ogg","title":"Unexpected Little Happenings","by":"UltraCat","lufs":-11.3}
+ ],
+ "aujourdhui": [
+  {"file":"Ian Alex Mac - 08 - Neon Koto.ogg","title":"Neon Koto","by":"Ian Alex Mac","lufs":-10.2},
+  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8}
+ ]
+}

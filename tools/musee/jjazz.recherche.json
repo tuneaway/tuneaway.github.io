@@ -1,0 +1,102 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "moga": [
+   "cat:Dance halls in Japan",
+   "cat:Modern girl",
+   "cat:Ginza in the 1930s",
+   "cat:Asakusa in the 1920s",
+   "cat:Fumio Nanri",
+   "cat:Dotonbori in the 1920s",
+   "cat:Great Kanto earthquake",
+   "cat:Tokyo in the 1930s",
+   "cat:Noriko Awaya",
+   "cat:Ryoichi Hattori",
+   "Japanese jazz band 1930s",
+   "cat:Shizuko Kasagi"
+  ],
+  "occupation": [
+   "cat:Occupation of Japan",
+   "cat:Toshiko Akiyoshi",
+   "cat:Sadao Watanabe",
+   "cat:Jazz kissa",
+   "cat:Allied occupation of Japan",
+   "cat:Ginza in the 1950s",
+   "cat:Ernie Pyle Theatre",
+   "cat:Hampton Hawes",
+   "American soldiers Tokyo 1946 club",
+   "cat:Yokohama in the 1950s",
+   "cat:Hachidai Nakamura",
+   "cat:Oscar Peterson"
+  ],
+  "funky": [
+   "cat:Art Blakey",
+   "cat:John Coltrane in 1966",
+   "cat:Hideo Shiraki",
+   "cat:Thelonious Monk",
+   "cat:Terumasa Hino",
+   "cat:Shinjuku in the 1960s",
+   "cat:Masabumi Kikuchi",
+   "cat:Miles Davis in 1964",
+   "cat:Horace Silver",
+   "cat:Minoru Muraoka",
+   "cat:Shinjuku riot",
+   "cat:Shakuhachi",
+   "cat:Koto (instrument)"
+  ],
+  "elan": [
+   "cat:Ryo Fukui",
+   "cat:Yosuke Yamashita",
+   "cat:Three Blind Mice (record label)",
+   "cat:Tsuyoshi Yamamoto",
+   "cat:Masahiko Satoh",
+   "cat:Kaoru Abe",
+   "cat:Masayuki Takayanagi",
+   "cat:Isao Suzuki",
+   "cat:Luxman",
+   "cat:Sapporo",
+   "cat:JBL speakers",
+   "cat:Takehiro Honda",
+   "cat:Shinjuku Pit Inn",
+   "cat:Technics turntables",
+   "cat:Masahiko Togashi",
+   "cat:Audio-Technica"
+  ],
+  "fusion": [
+   "cat:Hiromi Uehara",
+   "cat:Makoto Ozone",
+   "cat:Casiopea",
+   "cat:Sadao Watanabe in concert",
+   "cat:Toshinori Kondo",
+   "cat:Kazumi Watanabe",
+   "cat:Tiger Okoshi",
+   "cat:Blue Note Tokyo",
+   "cat:Toshiko Akiyoshi in concert",
+   "cat:Haruki Murakami",
+   "cat:Eri Ohno",
+   "cat:Otomo Yoshihide",
+   "cat:Satoko Fujii",
+   "cat:Yosuke Yamashita in concert"
+  ],
+  "aujourdhui": [
+   "cat:Hiromi",
+   "cat:Soil & \"Pimp\" Sessions",
+   "cat:Takuya Kuroda",
+   "cat:Tokyo Jazz Festival",
+   "cat:Jazz cafes in Japan",
+   "cat:Jazz kissa Eagle",
+   "cat:Terumasa Hino in concert",
+   "cat:Miho Hazama",
+   "cat:Ai Kuwabara",
+   "cat:Masabumi Kikuchi in concert",
+   "cat:Kansas City Jazz bars in Tokyo",
+   "cat:Shinjuku Golden Gai",
+   "cat:Yokohama Jazz Promenade",
+   "cat:Jazz Kissa Chigusa"
+  ]
+ }
+}

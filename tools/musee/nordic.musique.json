@@ -1,0 +1,22 @@
+{
+ "folkpark": [
+  {"file":"Allvalsen från Grodda - SMV - SVA BB 5355 04.wav","title":"Allvalsen från Grodda","by":"Radio suédoise, un violoniste de Gotland","year":1956,"lufs":-31.4}
+ ],
+ "twist": [
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6},
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2}
+ ],
+ "abba": [
+  {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8},
+  {"file":"Stringed Disco (MacLeod, Kevin) (ISRC USUAN1100059).oga","title":"Stringed Disco","by":"Kevin MacLeod","lufs":-10.6}
+ ],
+ "cheiron": [
+  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8}
+ ],
+ "indie": [
+  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5}
+ ],
+ "aujourdhui": [
+  {"file":"Nolan Čapek - Radiant Gift.ogg","title":"Radiant Gift","by":"Nolan Čapek","lufs":-8.7}
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "ska": [
+   "cat:Sound systems (Jamaica)",
+   "cat:Kingston, Jamaica",
+   "cat:Jamaica Independence",
+   "cat:Prince Buster",
+   "cat:The Skatalites",
+   "cat:Coxsone Dodd",
+   "cat:Studio One (record label)",
+   "cat:Millie Small",
+   "cat:Mento (music)",
+   "Kingston Jamaica 1950s street",
+   "cat:Norman Manley"
+  ],
+  "rocksteady": [
+   "cat:Jimmy Cliff",
+   "cat:Desmond Dekker",
+   "cat:Toots Hibbert",
+   "cat:Toots and the Maytals",
+   "cat:Haile Selassie I in Jamaica",
+   "cat:Rastafari movement",
+   "cat:Alton Ellis",
+   "cat:Lee Perry",
+   "cat:Trench Town",
+   "cat:Skinhead",
+   "cat:Nyahbinghi"
+  ],
+  "marley": [
+   "cat:Bob Marley",
+   "cat:Peter Tosh",
+   "cat:Bunny Wailer",
+   "cat:The Wailers",
+   "cat:Burning Spear",
+   "cat:Island Records",
+   "cat:Chris Blackwell",
+   "cat:Michael Manley",
+   "cat:Rita Marley",
+   "cat:Culture (band)",
+   "cat:Bob Marley Museum"
+  ],
+  "dub": [
+   "cat:King Tubby",
+   "cat:Augustus Pablo",
+   "cat:Lee \"Scratch\" Perry",
+   "cat:Sly and Robbie",
+   "cat:Black Uhuru",
+   "cat:Mad Professor",
+   "cat:Black Ark",
+   "cat:Mixing consoles",
+   "cat:Dennis Brown",
+   "cat:Gregory Isaacs",
+   "cat:Tape echo",
+   "cat:Mikey Dread"
+  ],
+  "monde": [
+   "cat:Steel Pulse",
+   "cat:UB40",
+   "cat:Aswad",
+   "cat:Linton Kwesi Johnson",
+   "cat:Alpha Blondy",
+   "cat:Lucky Dube",
+   "cat:Notting Hill Carnival",
+   "cat:The Specials",
+   "cat:Yellowman",
+   "cat:Third World (band)",
+   "cat:Jah Shaka",
+   "cat:Tiken Jah Fakoly",
+   "cat:Serge Gainsbourg"
+  ],
+  "dancehall": [
+   "cat:Buju Banton",
+   "cat:Shabba Ranks",
+   "cat:Sean Paul",
+   "cat:Damian Marley",
+   "cat:Sizzla",
+   "cat:Bounty Killer",
+   "cat:Beenie Man",
+   "cat:Jamaican dancehall",
+   "cat:Capleton",
+   "cat:Rototom Sunsplash",
+   "cat:Reggae Sumfest",
+   "cat:Tarrus Riley"
+  ],
+  "aujourdhui": [
+   "cat:Chronixx",
+   "cat:Protoje",
+   "cat:Koffee (singer)",
+   "cat:Stephen Marley",
+   "cat:Naâman",
+   "cat:Jamaica at the 2012 Summer Olympics",
+   "cat:Kabaka Pyramid",
+   "cat:Jah9",
+   "cat:Reggae Sun Ska",
+   "cat:Dub Inc",
+   "cat:Iration Steppas"
+  ]
+ }
+}

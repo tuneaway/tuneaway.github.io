@@ -1,0 +1,90 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "bahia": [
+   "cat:Dorival Caymmi",
+   "cat:Salvador, Bahia",
+   "cat:Jorge Amado",
+   "cat:Caetano Veloso",
+   "cat:Gal Costa",
+   "cat:Lina Bo Bardi",
+   "cat:Capoeira",
+   "cat:Luiz Gonzaga",
+   "cat:Pelourinho",
+   "cat:Olodum",
+   "cat:Jackson do Pandeiro"
+  ],
+  "explosion": [
+   "cat:Os Mutantes",
+   "cat:Gilberto Gil",
+   "cat:Rita Lee",
+   "cat:Hélio Oiticica",
+   "cat:Tom Zé",
+   "cat:Rogério Duprat",
+   "cat:Glauber Rocha",
+   "cat:Festival de Música Popular Brasileira",
+   "cat:Nara Leão",
+   "cat:Torquato Neto",
+   "cat:Passeata dos Cem Mil",
+   "cat:Capinam"
+  ],
+  "exil": [
+   "cat:Brazilian military dictatorship",
+   "cat:Ato Institucional n.º 5",
+   "cat:Ditadura militar no Brasil",
+   "cat:Novos Baianos",
+   "cat:Isle of Wight Festival 1970",
+   "cat:Maria Bethânia",
+   "cat:Arnaldo Baptista",
+   "cat:Jards Macalé",
+   "cat:Transa",
+   "cat:Chico Buarque"
+  ],
+  "sambafunk": [
+   "cat:Jorge Ben Jor",
+   "cat:Tim Maia",
+   "cat:Banda Black Rio",
+   "cat:Secos & Molhados",
+   "cat:Ney Matogrosso",
+   "cat:Gerson King Combo",
+   "cat:Doces Bárbaros",
+   "cat:Raul Seixas",
+   "cat:João Donato",
+   "cat:Hermeto Pascoal",
+   "cat:Dom Salvador",
+   "cat:Cuíca"
+  ],
+  "heritiers": [
+   "cat:Chico Science",
+   "cat:Carlinhos Brown",
+   "cat:Daniela Mercury",
+   "cat:Timbalada",
+   "cat:Marisa Monte",
+   "cat:Tom Zé in concert",
+   "cat:David Byrne",
+   "cat:Ilê Aiyê",
+   "cat:Beck (musician)",
+   "cat:Paralamas do Sucesso",
+   "cat:Arto Lindsay",
+   "cat:Nação Zumbi"
+  ],
+  "aujourdhui": [
+   "cat:Gilberto Gil in 2003",
+   "cat:Gilberto Gil in concert",
+   "cat:BaianaSystem",
+   "cat:Tulipa Ruiz",
+   "cat:Boogarins",
+   "cat:O Terno",
+   "cat:Elza Soares",
+   "cat:Luedji Luna",
+   "cat:Criolo",
+   "cat:Metá Metá",
+   "cat:Caetano Veloso in concert",
+   "cat:Emicida"
+  ]
+ }
+}

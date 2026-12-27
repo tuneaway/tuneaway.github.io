@@ -1,0 +1,30 @@
+{
+ "gospel": [
+  {"file":"Blues Slow by Michael Huber.ogg","title":"Blues Slow","by":"Michael Huber","lufs":-17.4},
+  {"file":"Kevin MacLeod - 08 - Slow Burn.ogg","title":"Slow Burn","by":"Kevin MacLeod","lufs":-11.1}
+ ],
+ "motown": [
+  {"file":"Kevin MacLeod - Clean Soul.ogg","title":"Clean Soul","by":"Kevin MacLeod","lufs":-30.4},
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5}
+ ],
+ "stax": [
+  {"file":"Kevin MacLeod - 04 - DD Groove.ogg","title":"DD Groove","by":"Kevin MacLeod","lufs":-13.7},
+  {"file":"Kevin MacLeod - Clean Soul.ogg","title":"Clean Soul","by":"Kevin MacLeod","lufs":-30.4}
+ ],
+ "conscience": [
+  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5},
+  {"file":"Jesse Spillane - 05 - Cityscape Backdrop.ogg","title":"Cityscape Backdrop","by":"Jesse Spillane","lufs":-15.1}
+ ],
+ "pop": [
+  {"file":"Mise - 02 - Alive Doing It Right Instrumental.ogg","title":"Alive (Doing It Right)","by":"Mise Darling","lufs":-14.4},
+  {"file":"Airglow - 06 - Lisa.ogg","title":"Lisa","by":"Airglow","lufs":-9.3}
+ ],
+ "neo": [
+  {"file":"Epsilon not - 02 - shmoove.ogg","title":"shmoove","by":"epsilon not","lufs":-9.5},
+  {"file":"Kevin MacLeod - Clean Soul.ogg","title":"Clean Soul","by":"Kevin MacLeod","lufs":-30.4}
+ ],
+ "aujourdhui": [
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3},
+  {"file":"Mise - 04 - Its Not Me Instrumental.ogg","title":"It's Not Me!","by":"Mise Darling","lufs":-20.8}
+ ]
+}

@@ -1,0 +1,93 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "samba": [
+   "cat:Donga",
+   "cat:Pixinguinha",
+   "cat:Carmen Miranda",
+   "cat:Noel Rosa",
+   "cat:Dorival Caymmi",
+   "cat:Ary Barroso",
+   "cat:Pelo Telefone",
+   "cat:Cartola",
+   "cat:Chiquinha Gonzaga",
+   "cat:Carnival of Rio de Janeiro in the 1930s",
+   "cat:Copacabana, Rio de Janeiro",
+   "cat:Rádio Nacional do Rio de Janeiro"
+  ],
+  "chambre": [
+   "cat:João Gilberto",
+   "cat:Tom Jobim",
+   "cat:Antônio Carlos Jobim",
+   "cat:Vinicius de Moraes",
+   "cat:Nara Leão",
+   "cat:Juscelino Kubitschek",
+   "cat:Construction of Brasília",
+   "cat:Ipanema",
+   "cat:Elizeth Cardoso",
+   "cat:Orfeu Negro",
+   "cat:Johnny Alf",
+   "cat:Luiz Bonfá",
+   "cat:Newton Mendonça"
+  ],
+  "ipanema": [
+   "cat:Astrud Gilberto",
+   "cat:Stan Getz",
+   "cat:Charlie Byrd",
+   "cat:Garota de Ipanema",
+   "cat:Helô Pinheiro",
+   "cat:Carnegie Hall",
+   "cat:Baden Powell (guitarist)",
+   "cat:Sérgio Mendes",
+   "cat:Carlos Lyra",
+   "cat:Roberto Menescal",
+   "cat:Marcos Valle",
+   "cat:Frank Sinatra"
+  ],
+  "mpb": [
+   "cat:Elis Regina",
+   "cat:Chico Buarque",
+   "cat:Milton Nascimento",
+   "cat:Jorge Ben Jor",
+   "cat:Edu Lobo",
+   "cat:Festival de Música Popular Brasileira",
+   "cat:Brazilian military dictatorship",
+   "cat:Maria Bethânia",
+   "cat:Gal Costa",
+   "cat:João Bosco",
+   "cat:Clara Nunes",
+   "cat:Beth Carvalho"
+  ],
+  "retour": [
+   "cat:Djavan",
+   "cat:Marisa Monte",
+   "cat:Caetano Veloso",
+   "cat:Diretas Já",
+   "cat:Azymuth",
+   "cat:Ivan Lins",
+   "cat:Cazuza",
+   "cat:Rock in Rio",
+   "cat:Joyce Moreno",
+   "cat:Toquinho",
+   "cat:Adriana Calcanhotto"
+  ],
+  "aujourdhui": [
+   "cat:Bebel Gilberto",
+   "cat:Seu Jorge",
+   "cat:Céu (cantora)",
+   "cat:Vanessa da Mata",
+   "cat:Rosa Passos",
+   "cat:Marcos Valle in concert",
+   "cat:Anavitória",
+   "cat:Estátua de Tom Jobim",
+   "cat:2016 Summer Olympics opening ceremony",
+   "cat:Liniker",
+   "cat:Tim Bernardes",
+   "cat:Rubel"
+  ]
+ }
+}

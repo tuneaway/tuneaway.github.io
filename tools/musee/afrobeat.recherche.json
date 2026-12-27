@@ -1,0 +1,94 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "highlife": [
+   "cat:E. T. Mensah",
+   "cat:Highlife",
+   "cat:Kwame Nkrumah",
+   "cat:Ghana Independence",
+   "cat:Accra",
+   "cat:Bobby Benson",
+   "cat:Cape Coast",
+   "cat:Palm-wine",
+   "Gold Coast band 1920s",
+   "cat:Rex Lawson",
+   "cat:Osibisa",
+   "cat:Ghana in the 1950s"
+  ],
+  "lagos": [
+   "cat:Nigeria Independence",
+   "cat:Lagos",
+   "cat:Victor Olaiya",
+   "cat:Fela Kuti",
+   "cat:Fela Ransome-Kuti",
+   "cat:Funmilayo Ransome-Kuti",
+   "cat:Nigerian Civil War",
+   "cat:King Sunny Adé",
+   "cat:Tony Allen (musician)",
+   "cat:Trinity College of Music",
+   "cat:Geraldo Pino",
+   "cat:Miriam Makeba"
+  ],
+  "kalakuta": [
+   "cat:Kalakuta Republic",
+   "cat:Afrika Shrine",
+   "cat:Black Panther Party",
+   "cat:Ginger Baker",
+   "cat:Paul McCartney in the 1970s",
+   "cat:Yakubu Gowon",
+   "cat:Ebo Taylor",
+   "cat:Orchestre Poly-Rythmo de Cotonou",
+   "cat:Manu Dibango",
+   "cat:Roy Ayers",
+   "cat:Pidgin",
+   "cat:Sandra Izsadore"
+  ],
+  "combat": [
+   "cat:Festac '77",
+   "cat:Olusegun Obasanjo",
+   "cat:Kalakuta Museum",
+   "cat:Femi Kuti",
+   "cat:Muhammadu Buhari",
+   "cat:Egypt 80",
+   "cat:Sonny Okosun",
+   "cat:Oliver De Coque",
+   "cat:Prince Nico Mbarga",
+   "cat:National Theatre, Lagos",
+   "cat:King Sunny Ade",
+   "cat:Sani Abacha"
+  ],
+  "monde": [
+   "cat:Antibalas",
+   "cat:Seun Kuti",
+   "cat:Tony Allen",
+   "cat:New Afrika Shrine",
+   "cat:Fela! (musical)",
+   "cat:Damon Albarn",
+   "cat:Orlando Julius",
+   "cat:Angélique Kidjo",
+   "cat:K'naan",
+   "cat:Felabration",
+   "cat:Asa (singer)",
+   "cat:Brooklyn Academy of Music"
+  ],
+  "aujourdhui": [
+   "cat:Burna Boy",
+   "cat:Wizkid",
+   "cat:Tems",
+   "cat:Pat Thomas (Ghanaian musician)",
+   "cat:Yemi Alade",
+   "cat:Davido",
+   "cat:Made Kuti",
+   "cat:Kokoroko",
+   "cat:Tiwa Savage",
+   "cat:Seun Kuti in concert",
+   "cat:Ebo Taylor in concert",
+   "cat:Rema (musician)",
+   "cat:Ayra Starr"
+  ]
+ }
+}

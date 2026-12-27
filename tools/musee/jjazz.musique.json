@@ -1,0 +1,22 @@
+{
+ "moga": [
+  {"file":"\"The Japanese Sandman\" (1920), by Paul Whiteman and His Ambassador Orchestra.oga","title":"The Japanese Sandman","by":"Paul Whiteman and His Ambassador Orchestra","year":1920,"lufs":-15.5}
+ ],
+ "occupation": [
+  {"file":"Kevin MacLeod - Faster Does It.ogg","title":"Faster Does It","by":"Kevin MacLeod","lufs":-11.8}
+ ],
+ "funky": [
+  {"file":"US Army Blues - 09 - Barbara.ogg","title":"Barbara","by":"U.S. Army Blues","lufs":-15.9}
+ ],
+ "elan": [
+  {"file":"US Army Blues - 07 - Bayou Farewell.ogg","title":"Bayou Farewell","by":"U.S. Army Blues","lufs":-18}
+ ],
+ "fusion": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6}
+ ],
+ "aujourdhui": [
+  {"file":"Purrple Cat - Alley Cat.ogg","title":"Alley Cat","by":"Purrple Cat","lufs":-12.7},
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3}
+ ]
+}

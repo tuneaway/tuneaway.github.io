@@ -1,0 +1,82 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "one": [
+   "cat:James Brown",
+   "cat:James Brown in 1973",
+   "cat:The Meters",
+   "cat:Maceo Parker",
+   "cat:Sly and the Family Stone",
+   "cat:Apollo Theater",
+   "cat:Fred Wesley",
+   "cat:Clyde Stubblefield",
+   "New Orleans second line parade"
+  ],
+  "famille": [
+   "cat:Bootsy Collins",
+   "cat:Sly Stone",
+   "cat:Larry Graham",
+   "cat:Fender Jazz Bass",
+   "cat:Curtis Mayfield",
+   "cat:Hohner Clavinet",
+   "cat:War (band)",
+   "cat:Tower of Power",
+   "cat:Kool & the Gang",
+   "cat:Wah-wah pedals"
+  ],
+  "vaisseau": [
+   "cat:George Clinton (musician)",
+   "cat:Parliament-Funkadelic",
+   "cat:Bernie Worrell",
+   "cat:P-Funk Mothership",
+   "cat:Earth, Wind & Fire",
+   "cat:Ohio Players",
+   "cat:The Isley Brothers",
+   "cat:Betty Davis",
+   "cat:Moog Minimoog",
+   "cat:Afro (hairstyle)"
+  ],
+  "machines": [
+   "cat:Prince (musician)",
+   "cat:Rick James",
+   "cat:Roger Troutman",
+   "cat:Zapp (band)",
+   "cat:Talk box",
+   "cat:Chaka Khan",
+   "cat:Cameo (band)",
+   "cat:First Avenue (nightclub)",
+   "cat:Nile Rodgers",
+   "cat:Oberheim OB-Xa",
+   "cat:LinnDrum"
+  ],
+  "echantillon": [
+   "cat:Red Hot Chili Peppers",
+   "cat:Jamiroquai",
+   "cat:Brand New Heavies",
+   "cat:Fela Kuti",
+   "cat:Maceo Parker in concert",
+   "cat:Me'shell Ndegeocello",
+   "cat:Funkadelic",
+   "cat:Living Colour",
+   "cat:Akai MPC"
+  ],
+  "aujourdhui": [
+   "cat:Vulfpeck",
+   "cat:Bruno Mars",
+   "cat:Dâm-Funk",
+   "cat:Thundercat (musician)",
+   "cat:Cory Wong",
+   "cat:George Clinton in 2015",
+   "cat:Trombone Shorty",
+   "cat:Mark Ronson",
+   "cat:Daft Punk",
+   "cat:Lettuce (band)",
+   "cat:Cory Henry",
+   "cat:Bootsy Collins in 2011"
+  ]
+ }
+}

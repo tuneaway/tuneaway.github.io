@@ -1,0 +1,102 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "rock": [
+   "cat:1964 Summer Olympics",
+   "cat:Shinkansen 0",
+   "cat:Happy End (band)",
+   "cat:Haruomi Hosono",
+   "cat:Shinjuku in the 1960s",
+   "cat:Tokyo in the 1960s",
+   "cat:Expo '70",
+   "cat:Eiichi Ohtaki",
+   "cat:Ginza in the 1960s",
+   "cat:The Ventures",
+   "cat:Yosui Inoue"
+  ],
+  "groove": [
+   "cat:Tatsuro Yamashita",
+   "cat:Taeko Ohnuki",
+   "cat:Minako Yoshida",
+   "cat:Yumi Matsutoya",
+   "cat:Yumi Arai",
+   "cat:Shibuya in the 1970s",
+   "cat:Tokyo in the 1970s",
+   "cat:Shigeru Suzuki",
+   "cat:1973 oil crisis",
+   "cat:Tin Pan Alley",
+   "cat:Masataka Matsutoya",
+   "cat:Pioneer Corporation"
+  ],
+  "walkman": [
+   "cat:Sony Walkman",
+   "cat:Yellow Magic Orchestra",
+   "cat:Ryuichi Sakamoto",
+   "cat:Yukihiro Takahashi",
+   "cat:Mariya Takeuchi",
+   "cat:Miki Matsubara",
+   "cat:Yamaha CS-80",
+   "cat:Roland MC-8",
+   "cat:Sony Walkman TPS-L2",
+   "cat:Hiroshi Nagai",
+   "cat:Shibuya 109",
+   "cat:Kenji Omura",
+   "cat:Masayoshi Takanaka",
+   "cat:Honda City"
+  ],
+  "bulle": [
+   "cat:Japanese asset price bubble",
+   "cat:Anri (singer)",
+   "cat:Toshiki Kadomatsu",
+   "cat:Tokyo in the 1980s",
+   "cat:Shibuya in the 1980s",
+   "cat:Roppongi",
+   "cat:Tokyo DisneySea",
+   "cat:Tokyo Disneyland in 1983",
+   "cat:Toyota Soarer",
+   "cat:Omega Tribe",
+   "cat:Casiopea",
+   "cat:T-Square (band)",
+   "cat:Nissan Skyline R31",
+   "cat:CD players",
+   "cat:Momoko Kikuchi",
+   "cat:Junko Ohashi",
+   "cat:Yokohama Bay Bridge"
+  ],
+  "oubli": [
+   "cat:Tokyo Stock Exchange",
+   "cat:Pizzicato Five",
+   "cat:Book Off",
+   "cat:Tower Records Shibuya",
+   "cat:J-pop",
+   "cat:Namie Amuro",
+   "cat:Utada Hikaru",
+   "cat:Recofan",
+   "cat:Used record shops in Japan",
+   "cat:Shibuya Crossing",
+   "cat:Record stores in Tokyo",
+   "cat:Akihabara in the 1990s"
+  ],
+  "aujourdhui": [
+   "cat:Night Tempo",
+   "cat:Vaporwave",
+   "cat:Record Store Day",
+   "cat:Disk Union",
+   "cat:Tyler, the Creator",
+   "cat:The Weeknd",
+   "cat:Mariya Takeuchi Plastic Love",
+   "cat:Tokyo at night",
+   "cat:Shinjuku at night",
+   "cat:Shibuya at night",
+   "cat:Tokyo Tower at night",
+   "cat:Shuto Expressway",
+   "cat:Suchmos",
+   "cat:Kirinji",
+   "cat:Junko Yagami"
+  ]
+ }
+}

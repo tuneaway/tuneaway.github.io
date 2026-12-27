@@ -1,0 +1,90 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "empire": [
+   "cat:Haile Selassie",
+   "cat:Menelik II",
+   "cat:Arba Lijoch",
+   "cat:Krar",
+   "cat:Masenqo",
+   "cat:Begena",
+   "cat:Azmari",
+   "cat:Addis Ababa in the 1930s",
+   "cat:Second Italo-Ethiopian War",
+   "cat:Kevork Nalbandian",
+   "cat:Ethiopian Orthodox music",
+   "Haile Selassie Jerusalem Armenian orphans band"
+  ],
+  "swinging": [
+   "cat:Imperial Bodyguard (Ethiopia)",
+   "cat:Addis Ababa",
+   "cat:Ethiopian National Theatre",
+   "cat:Hager Fikir Theatre",
+   "cat:1960 Ethiopian coup d'état attempt",
+   "cat:Africa Hall",
+   "cat:Haile Selassie in the 1950s",
+   "cat:Tilahun Gessesse",
+   "cat:Bizunesh Bekele",
+   "cat:Ethiopian Airlines"
+  ],
+  "azmari": [
+   "cat:Mulatu Astatke",
+   "cat:Mahmoud Ahmed",
+   "cat:Alemayehu Eshete",
+   "cat:Getatchew Mekurya",
+   "cat:Duke Ellington",
+   "cat:Girma Bèyènè",
+   "cat:Vibraphones",
+   "cat:Mulatu Astatke in concert",
+   "cat:Berklee College of Music",
+   "cat:Piazza, Addis Ababa",
+   "cat:Organisation of African Unity",
+   "cat:Asnaketch Worku"
+  ],
+  "derg": [
+   "cat:Derg",
+   "cat:Mengistu Haile Mariam",
+   "cat:Ethiopian Civil War",
+   "cat:Red Terror (Ethiopia)",
+   "cat:Derg monument Addis Ababa",
+   "cat:1983–1985 famine in Ethiopia",
+   "cat:Aster Aweke",
+   "cat:Red Terror Martyrs' Memorial Museum",
+   "cat:Hailu Mergia",
+   "cat:Tiglachin Monument"
+  ],
+  "collection": [
+   "cat:The Ex (band)",
+   "cat:Getatchew Mekuria",
+   "cat:Jim Jarmusch",
+   "cat:Bill Murray",
+   "cat:Either/Orchestra",
+   "cat:Éthiopiques",
+   "cat:Francis Falceto",
+   "cat:Gigi (singer)",
+   "cat:Teddy Afro",
+   "cat:Emahoy Tsegué-Maryam Guèbrou",
+   "cat:Compact cassettes"
+  ],
+  "aujourdhui": [
+   "cat:The Heliocentrics",
+   "cat:Hailu Mergia in concert",
+   "cat:Akalé Wubé",
+   "cat:uKanDanZ",
+   "cat:Samuel Yirga",
+   "cat:Fendika",
+   "cat:Melaku Belay",
+   "cat:Addis Ababa light rail",
+   "cat:Jazzamba",
+   "cat:Meklit Hadero",
+   "cat:Nas",
+   "cat:Kassmasse",
+   "cat:Jano Band",
+   "cat:Mahmoud Ahmed in concert"
+  ]
+ }
+}

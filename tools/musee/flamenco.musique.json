@@ -1,0 +1,22 @@
+{
+ "origines": [
+  {"file":"JCZA - JCzarnecki-Flamenco.ogg","title":"Flamenco","by":"J. Czarnecki","lufs":-22.5}
+ ],
+ "grenade": [
+  {"file":"\"La Farruca\" interpretada por El Mochuelo - restaurado.wav","title":"La Farruca","by":"El Mochuelo","year":1910,"lufs":-29.3}
+ ],
+ "exil": [
+  {"file":"JCZA - JCzarnecki-Flamenco.ogg","title":"Flamenco","by":"J. Czarnecki","lufs":-22.5},
+  {"file":"Alegrias silencio.ogg","title":"Alegrías, silencio","by":"Pachinko","lufs":-14.2}
+ ],
+ "camaron": [
+  {"file":"Flamenco.oga","title":"Flamenco","by":"Copyright Libre","lufs":-19.3}
+ ],
+ "nuevo": [
+  {"file":"Alegrias silencio.ogg","title":"Alegrías, silencio","by":"Pachinko","lufs":-14.2}
+ ],
+ "aujourdhui": [
+  {"file":"JCZA - JCzarnecki-Flamenco.ogg","title":"Flamenco","by":"J. Czarnecki","lufs":-22.5},
+  {"file":"Flamenco.oga","title":"Flamenco","by":"Copyright Libre","lufs":-19.3}
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "gospel": [
+   "cat:Ray Charles",
+   "cat:Sam Cooke",
+   "cat:Mahalia Jackson",
+   "cat:Clyde McPhatter",
+   "cat:Ruth Brown",
+   "cat:Atlantic Records",
+   "cat:Jackie Wilson",
+   "African American church gospel choir 1940s",
+   "church singing Harlem 1943"
+  ],
+  "motown": [
+   "cat:Hitsville U.S.A.",
+   "cat:Berry Gordy",
+   "cat:The Supremes",
+   "cat:Smokey Robinson",
+   "cat:The Temptations",
+   "cat:Marvin Gaye",
+   "cat:Martha and the Vandellas",
+   "cat:Mary Wells",
+   "cat:The Four Tops",
+   "Ford assembly line Detroit"
+  ],
+  "stax": [
+   "cat:Stax Museum of American Soul Music",
+   "cat:Otis Redding",
+   "cat:Aretha Franklin in the 1960s",
+   "cat:Aretha Franklin",
+   "cat:Sam & Dave",
+   "cat:Booker T. & the M.G.'s",
+   "cat:FAME Studios",
+   "cat:Muscle Shoals Sound Studio",
+   "cat:Wilson Pickett",
+   "March on Washington 1963 crowd"
+  ],
+  "conscience": [
+   "cat:Stevie Wonder in the 1970s",
+   "cat:Stevie Wonder",
+   "cat:Curtis Mayfield",
+   "cat:Isaac Hayes",
+   "cat:Al Green",
+   "cat:Bill Withers",
+   "cat:Roberta Flack",
+   "cat:The Jackson 5",
+   "cat:The O'Jays",
+   "cat:Donny Hathaway",
+   "cat:Wattstax"
+  ],
+  "pop": [
+   "cat:Michael Jackson in 1988",
+   "cat:Whitney Houston",
+   "cat:Prince (musician)",
+   "cat:Tina Turner",
+   "cat:Luther Vandross",
+   "cat:Diana Ross in the 1980s",
+   "cat:Lionel Richie",
+   "cat:Janet Jackson"
+  ],
+  "neo": [
+   "cat:Erykah Badu",
+   "cat:D'Angelo",
+   "cat:Mary J. Blige",
+   "cat:Alicia Keys",
+   "cat:Lauryn Hill",
+   "cat:Jill Scott",
+   "cat:Amy Winehouse",
+   "cat:Sharon Jones",
+   "cat:TLC (group)",
+   "cat:Beyoncé in 2007"
+  ],
+  "aujourdhui": [
+   "cat:Beyoncé",
+   "cat:Frank Ocean",
+   "cat:Solange Knowles",
+   "cat:Leon Bridges",
+   "cat:Anderson .Paak",
+   "cat:SZA",
+   "cat:Janelle Monáe",
+   "cat:Silk Sonic",
+   "cat:Aretha Franklin in 2015",
+   "cat:Michael Kiwanuka",
+   "cat:H.E.R."
+  ]
+ }
+}

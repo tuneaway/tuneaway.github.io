@@ -1,0 +1,4 @@
+/* écrit par tools/musee/images.mjs, vérifié sur Wikimedia Commons le 2026-12-27 : ne pas modifier à la main */
+import type {Picture} from "../types";
+export const COVER: Picture = {status: "ok", src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Jitterbugging_in_a_juke_in_Clarksdale%2C_Mississippi_Delta_8c10917v.jpg/960px-Jitterbugging_in_a_juke_in_Clarksdale%2C_Mississippi_Delta_8c10917v.jpg", small: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Jitterbugging_in_a_juke_in_Clarksdale%2C_Mississippi_Delta_8c10917v.jpg/500px-Jitterbugging_in_a_juke_in_Clarksdale%2C_Mississippi_Delta_8c10917v.jpg", w: 960, h: 733,
+    page: "https://commons.wikimedia.org/wiki/File:Jitterbugging_in_a_juke_in_Clarksdale,_Mississippi_Delta_8c10917v.jpg", author: "Marion Post Wolcott", licence: "Public domain"};

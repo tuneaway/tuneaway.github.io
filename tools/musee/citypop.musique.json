@@ -1,0 +1,24 @@
+{
+ "rock": [
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6},
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2}
+ ],
+ "groove": [
+  {"file":"Pierlo - 02 - Profi 70s.ogg","title":"Profi 70s","by":"Pierlo","lufs":-9.2}
+ ],
+ "walkman": [
+  {"file":"Pierlo - 05 - San Diego Cruisin.ogg","title":"San Diego Cruisin'","by":"Pierlo","lufs":-10.2},
+  {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8}
+ ],
+ "bulle": [
+  {"file":"Airglow - 06 - Lisa.ogg","title":"Lisa","by":"Airglow","lufs":-9.3},
+  {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4}
+ ],
+ "oubli": [
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3}
+ ],
+ "aujourdhui": [
+  {"file":"Epsilon not - 02 - shmoove.ogg","title":"shmoove","by":"epsilon not","lufs":-9.5},
+  {"file":"Pierlo - 05 - San Diego Cruisin.ogg","title":"San Diego Cruisin'","by":"Pierlo","lufs":-10.2}
+ ]
+}

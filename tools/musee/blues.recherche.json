@@ -1,0 +1,88 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "racines": [
+   "cat:W. C. Handy",
+   "cat:Ma Rainey",
+   "cat:Bessie Smith",
+   "cat:Mamie Smith",
+   "cat:Blind Lemon Jefferson",
+   "cat:Charley Patton",
+   "cat:Dockery Plantation",
+   "cat:Beale Street",
+   "cotton pickers Mississippi 1900",
+   "sharecropper Mississippi 1939 cotton"
+  ],
+  "carrefour": [
+   "cat:Robert Johnson (musician)",
+   "cat:Son House",
+   "cat:Lead Belly",
+   "cat:Alan Lomax",
+   "cat:Big Bill Broonzy",
+   "cat:Memphis Minnie",
+   "cat:Juke joints",
+   "cat:Crossroads in Clarksdale, Mississippi",
+   "juke joint Clarksdale 1939 Wolcott",
+   "Parchman farm prisoners 1933"
+  ],
+  "chicago": [
+   "cat:Muddy Waters",
+   "cat:Maxwell Street, Chicago",
+   "cat:Howlin' Wolf",
+   "cat:John Lee Hooker",
+   "cat:T-Bone Walker",
+   "cat:Big Mama Thornton",
+   "cat:Chess Records",
+   "cat:Little Walter",
+   "Chicago South Side 1941 Russell Lee",
+   "Great Migration African Americans train 1940"
+  ],
+  "europe": [
+   "cat:American Folk Blues Festival",
+   "cat:Sister Rosetta Tharpe",
+   "cat:Mississippi John Hurt",
+   "cat:Skip James",
+   "cat:Willie Dixon",
+   "cat:John Mayall",
+   "cat:Sonny Boy Williamson II",
+   "cat:The Rolling Stones in 1964",
+   "cat:Jimmy Reed"
+  ],
+  "rois": [
+   "cat:B. B. King",
+   "cat:Albert King",
+   "cat:Freddie King",
+   "cat:Eric Clapton in the 1970s",
+   "cat:Rory Gallagher",
+   "cat:Janis Joplin",
+   "cat:Buddy Guy",
+   "cat:Peter Green (musician)",
+   "cat:Lucille (guitar)"
+  ],
+  "renouveau": [
+   "cat:Stevie Ray Vaughan",
+   "cat:Robert Cray",
+   "cat:R. L. Burnside",
+   "cat:Koko Taylor",
+   "cat:Bonnie Raitt",
+   "cat:Ali Farka Touré",
+   "cat:Etta James",
+   "cat:Keb' Mo'"
+  ],
+  "aujourdhui": [
+   "cat:The Black Keys",
+   "cat:Joe Bonamassa",
+   "cat:Gary Clark, Jr.",
+   "cat:Christone Ingram",
+   "cat:Shemekia Copeland",
+   "cat:Ground Zero Blues Club",
+   "cat:Delta Blues Museum",
+   "cat:Susan Tedeschi",
+   "cat:Buddy Guy in 2015"
+  ]
+ }
+}

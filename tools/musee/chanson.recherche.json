@@ -1,0 +1,107 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "cafconc": [
+   "cat:Aristide Bruant",
+   "cat:Yvette Guilbert",
+   "cat:Le Chat noir",
+   "cat:Moulin Rouge",
+   "cat:Mistinguett",
+   "cat:Félix Mayol",
+   "cat:Lapin Agile",
+   "cat:Eugénie Buffet",
+   "cat:Dranem",
+   "cat:Fragson"
+  ],
+  "radio": [
+   "cat:Charles Trenet",
+   "cat:Fréhel",
+   "cat:Damia",
+   "cat:Joséphine Baker",
+   "cat:Maurice Chevalier",
+   "cat:Édith Piaf",
+   "cat:Tino Rossi",
+   "cat:Lucienne Boyer",
+   "cat:Django Reinhardt",
+   "cat:Berthe Sylva",
+   "cat:Jean Sablon"
+  ],
+  "rivegauche": [
+   "cat:Juliette Gréco",
+   "cat:Georges Brassens",
+   "cat:Léo Ferré",
+   "cat:Boris Vian",
+   "cat:Jacques Prévert",
+   "cat:Yves Montand",
+   "cat:Les Frères Jacques",
+   "cat:Jacques Canetti",
+   "cat:Saint-Germain-des-Prés",
+   "cat:Mouloudji",
+   "cat:Olympia (Paris)"
+  ],
+  "yeye": [
+   "cat:Jacques Brel",
+   "cat:Barbara (chanteuse)",
+   "cat:Charles Aznavour",
+   "cat:Françoise Hardy",
+   "cat:Johnny Hallyday",
+   "cat:Serge Gainsbourg",
+   "cat:France Gall",
+   "cat:Jean Ferrat",
+   "cat:Sylvie Vartan",
+   "cat:Jacques Dutronc",
+   "cat:Claude Nougaro",
+   "cat:Anne Sylvestre",
+   "cat:Gilbert Bécaud",
+   "cat:Dalida"
+  ],
+  "annees70": [
+   "cat:Jane Birkin",
+   "cat:Maxime Le Forestier",
+   "cat:Michel Berger",
+   "cat:Véronique Sanson",
+   "cat:Alain Souchon",
+   "cat:Claude François",
+   "cat:Renaud (chanteur)",
+   "cat:Michel Sardou",
+   "cat:Georges Moustaki",
+   "cat:Joe Dassin",
+   "cat:Jacques Higelin",
+   "cat:Bernard Lavilliers"
+  ],
+  "variete": [
+   "cat:Alain Bashung",
+   "cat:Étienne Daho",
+   "cat:Jean-Jacques Goldman",
+   "cat:Mylène Farmer",
+   "cat:Les Rita Mitsouko",
+   "cat:Francis Cabrel",
+   "cat:Patricia Kaas",
+   "cat:Vanessa Paradis",
+   "cat:Printemps de Bourges",
+   "cat:Têtes Raides",
+   "cat:Dominique A",
+   "cat:Francofolies de La Rochelle",
+   "cat:MC Solaar"
+  ],
+  "aujourdhui": [
+   "cat:Vincent Delerm",
+   "cat:Benjamin Biolay",
+   "cat:Camille (chanteuse)",
+   "cat:Stromae",
+   "cat:Christine and the Queens",
+   "cat:Juliette Armanet",
+   "cat:Zaho de Sagazan",
+   "cat:Clara Luciani",
+   "cat:Aya Nakamura",
+   "cat:Bertrand Belin",
+   "cat:Barbara Pravi",
+   "cat:Charles Aznavour in 2015",
+   "cat:Pomme (chanteuse)"
+  ]
+ }
+}

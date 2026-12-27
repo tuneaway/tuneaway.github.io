@@ -1,0 +1,24 @@
+{
+ "pionniers": [
+  {"file":"Himalayan Atmosphere (MacLeod, Kevin) (ISRC USUAN1100204).oga","title":"Himalayan Atmosphere","by":"Kevin MacLeod","lufs":-22.6}
+ ],
+ "synthes": [
+  {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3},
+  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5}
+ ],
+ "house": [
+  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7},
+  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6}
+ ],
+ "rave": [
+  {"file":"Pierlo - 02 - Passion Unlimited Beat to the Feeling 94 Version.ogg","title":"Passion Unlimited","by":"Pierlo","lufs":-9.8},
+  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7}
+ ],
+ "stades": [
+  {"file":"Loyalty Freak Music - 02 - High Technologic Beat Explosion.ogg","title":"High Technologic Beat Explosion","by":"Loyalty Freak Music","lufs":-20.1}
+ ],
+ "aujourdhui": [
+  {"file":"Nolan Čapek - Radiant Gift.ogg","title":"Radiant Gift","by":"Nolan Čapek","lufs":-8.7},
+  {"file":"Nctrnm - Cutting It.ogg","title":"Cutting It","by":"Nctrnm","lufs":-14.4}
+ ]
+}

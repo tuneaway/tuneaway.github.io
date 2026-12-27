@@ -1,0 +1,102 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "naissance": [
+   "cat:Chuck Berry",
+   "cat:Elvis Presley",
+   "cat:Little Richard",
+   "cat:Sister Rosetta Tharpe",
+   "cat:Sun Studio",
+   "cat:Jerry Lee Lewis",
+   "cat:Fats Domino",
+   "cat:Bill Haley",
+   "cat:Buddy Holly",
+   "cat:Jukeboxes",
+   "teenagers dancing 1957 rock and roll"
+  ],
+  "invasion": [
+   "cat:The Beatles in 1964",
+   "cat:The Beatles",
+   "cat:The Rolling Stones",
+   "cat:The Kinks",
+   "cat:Beatlemania",
+   "cat:The Cavern Club",
+   "cat:Bob Dylan in 1963",
+   "cat:The Who",
+   "cat:Vox AC30",
+   "cat:Marshall amplifiers"
+  ],
+  "revolution": [
+   "cat:Jimi Hendrix",
+   "cat:The Doors",
+   "cat:Woodstock",
+   "cat:Janis Joplin",
+   "cat:Led Zeppelin",
+   "cat:Pink Floyd",
+   "cat:The Velvet Underground",
+   "cat:Abbey Road",
+   "cat:Isle of Wight Festival 1970",
+   "cat:Black Sabbath",
+   "cat:Tina Turner"
+  ],
+  "punk": [
+   "cat:David Bowie in the 1970s",
+   "cat:Queen (band)",
+   "cat:Ramones",
+   "cat:CBGB",
+   "cat:Patti Smith",
+   "cat:The Clash",
+   "cat:Sex Pistols",
+   "cat:Fleetwood Mac",
+   "cat:Bruce Springsteen",
+   "cat:Talking Heads",
+   "cat:Blondie (band)",
+   "cat:Suzi Quatro"
+  ],
+  "clip": [
+   "cat:U2",
+   "cat:The Cure",
+   "cat:Live Aid",
+   "cat:Dire Straits",
+   "cat:Joy Division",
+   "cat:Téléphone (groupe)",
+   "cat:The Smiths",
+   "cat:Metallica",
+   "cat:R.E.M.",
+   "cat:Kate Bush",
+   "cat:Les Rita Mitsouko",
+   "cat:Sonic Youth"
+  ],
+  "grunge": [
+   "cat:Nirvana (band)",
+   "cat:Kurt Cobain",
+   "cat:Pearl Jam",
+   "cat:Oasis (band)",
+   "cat:Radiohead",
+   "cat:PJ Harvey",
+   "cat:Blur (band)",
+   "cat:Noir Désir",
+   "cat:The Smashing Pumpkins",
+   "cat:Hole (band)",
+   "cat:Lollapalooza"
+  ],
+  "aujourdhui": [
+   "cat:The Strokes",
+   "cat:The White Stripes",
+   "cat:Arctic Monkeys",
+   "cat:Muse (band)",
+   "cat:Jack White",
+   "cat:Måneskin",
+   "cat:Fontaines D.",
+   "cat:Phoenix (band)",
+   "cat:Idles (band)",
+   "cat:Gojira (band)",
+   "cat:Wet Leg",
+   "cat:Hellfest"
+  ]
+ }
+}

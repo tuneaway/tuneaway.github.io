@@ -66,10 +66,15 @@ export interface Genre {
   /** musique d'ambiance, par chapitre */ music?: Record<string, Tune[]>;
   text: Partial<Record<Lang, () => Promise<{default: GenreText}>>> & {fr: () => Promise<{default: GenreText}>};
 }
+/** le coin du monde, pour trier le hall : Amériques, Europe, Afrique, Asie et Océanie */
+export type Zone = "A" | "E" | "F" | "S";
+/** début et fin d'un chapitre ; une seule année = jusqu'à aujourd'hui */
+export type Span = [number, number?];
 /** la carte du hall : légère, le genre entier n'est chargé qu'en entrant */
 export interface Card {
   id: string; /** textes français, traduits dans i18n/dict/musee.ts */ name: string; promise: string;
   from: number; chapters: number; archives: number; /** durée du parcours lu ou écouté */ minutes: number; cover: Picture;
-  /** son bac, si ce n'est pas le même identifiant */ bac?: string;
+  zone: Zone; /** l'époque de chaque chapitre, dans l'ordre */ spans: Span[];
+  /** son bac, si ce n'est pas le même identifiant ; null = ce genre n'a pas de bac, pas de bouton */ bac?: string | null;
   load: () => Promise<Genre>;
 }

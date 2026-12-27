@@ -1,0 +1,27 @@
+{
+ "port": [
+  {"file":"Villoldo-El Choclo (1907).ogg","title":"El Choclo","by":"Ángel Villoldo","year":1907,"lufs":-17},
+  {"file":"Vicente Greco&OrqTípica-Don Juan (1910).ogg","title":"Don Juan","by":"Orquesta Típica Criolla de Vicente Greco","year":1910,"lufs":-18.7},
+  {"file":"ElEnterriano-TanoGenaro(1913).ogg","title":"El Entrerriano","by":"Quinteto Criollo Tano Genaro","year":1913,"lufs":-17.5}
+ ],
+ "gardel": [
+  {"file":"CarlosGardel-MiNocheTriste(1917).ogg","title":"Mi noche triste","by":"Carlos Gardel","year":1917,"lufs":-16},
+  {"file":"Arolas-AdiosBsAs-(1917).ogg","title":"Adiós Buenos Aires","by":"Eduardo Arolas","year":1917,"lufs":-24.3}
+ ],
+ "orchestres": [
+  {"file":"Ciudad perdida (1).ogg","title":"Ciudad perdida","by":"Pablogpena","lufs":-16.6}
+ ],
+ "piazzolla": [
+  {"file":"Ciudad perdida (1).ogg","title":"Ciudad perdida","by":"Pablogpena","lufs":-16.6}
+ ],
+ "rocknacional": [
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
+ ],
+ "democratie": [
+  {"file":"Jon Worthy and the Bends - 09 - So Alive.ogg","title":"So Alive","by":"Jon Worthy and the Bends","lufs":-11.5}
+ ],
+ "aujourdhui": [
+  {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8},
+  {"file":"Ciudad perdida (1).ogg","title":"Ciudad perdida","by":"Pablogpena","lufs":-16.6}
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "racines": [
+  {"file":"Hesitation blues - Victor Military Band.ogg","title":"Hesitation Blues","by":"Victor Military Band","year":1916,"lufs":-17.2},
+  {"file":"Blues Slow by Michael Huber.ogg","title":"Blues Slow","by":"Michael Huber","lufs":-17.4}
+ ],
+ "carrefour": [
+  {"file":"Blues Slow by Michael Huber.ogg","title":"Blues Slow","by":"Michael Huber","lufs":-17.4},
+  {"file":"Blues No1 by Michael Huber.ogg","title":"Blues No 1","by":"Michael Huber","lufs":-17.9}
+ ],
+ "chicago": [
+  {"file":"Blues No1 by Michael Huber.ogg","title":"Blues No 1","by":"Michael Huber","lufs":-17.9},
+  {"file":"Blues No3 by Michael Huber.ogg","title":"Blues No 3","by":"Michael Huber","lufs":-19.7}
+ ],
+ "europe": [
+  {"file":"Blues No3 by Michael Huber.ogg","title":"Blues No 3","by":"Michael Huber","lufs":-19.7},
+  {"file":"Arne Huseby - Warm Duck Shuffle.ogg","title":"Warm Duck Shuffle","by":"Arne Huseby","lufs":-10.7}
+ ],
+ "rois": [
+  {"file":"Kevin MacLeod - 08 - Slow Burn.ogg","title":"Slow Burn","by":"Kevin MacLeod","lufs":-11.1},
+  {"file":"Kevin MacLeod - 04 - DD Groove.ogg","title":"DD Groove","by":"Kevin MacLeod","lufs":-13.7}
+ ],
+ "renouveau": [
+  {"file":"Arne Huseby - Warm Duck Shuffle.ogg","title":"Warm Duck Shuffle","by":"Arne Huseby","lufs":-10.7},
+  {"file":"Blues No1 by Michael Huber.ogg","title":"Blues No 1","by":"Michael Huber","lufs":-17.9}
+ ],
+ "aujourdhui": [
+  {"file":"Kevin MacLeod - 07 - Dirt Rhodes.ogg","title":"Dirt Rhodes","by":"Kevin MacLeod","lufs":-14.7},
+  {"file":"Kevin MacLeod - 06 - Hustle.ogg","title":"Hustle","by":"Kevin MacLeod","lufs":-9.3}
+ ]
+}
