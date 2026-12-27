@@ -40,6 +40,7 @@ beforeAll(async () => {
   await db.exec(SQL("discogs.sql")); await db.exec(SQL("discogs.sql"));
   await db.exec(SQL("coeurs.sql")); await db.exec(SQL("coeurs.sql"));   /* cœurs sur les avis, se relance sans danger */
   await db.exec(SQL("amis.sql")); await db.exec(SQL("amis.sql"));   /* suivre + classement du défi, se relance sans danger */
+  await db.exec(SQL("amis-collection.sql")); await db.exec(SQL("amis-collection.sql"));   /* ami par lien + collection visible */
   for (const [u, p] of [[A, "Tao"], [B, "Bea"], [C, "Cleo"], [D, "Dani"], [M, "Modo"]]) await as(u, "insert into public.pub_profiles (pseudo) values ($1)", [p]);
 }, 60000);
 
@@ -84,6 +85,35 @@ describe("Suivre et classement du défi (amis.sql)", () => {
     expect((await db.query("select 1 from public.pub_follows")).rows.length).toBe(0);
     await fails(as(B, "insert into public.pub_follows (followed) values ($1)", [A]), /impossible/); await fails(as(A, "insert into public.pub_follows (followed) values ($1)", [B]), /impossible/);
     await as(A, "delete from public.pub_blocks where blocked = $1", [B]);
+  });
+});
+
+describe("Ami par lien et collection visible (amis-collection.sql)", () => {
+  const code = async (u: string) => { await as(u, "insert into public.pub_invites default values"); return (await as<{code: string}>(u, "select code from public.pub_invites"))[0].code; };
+  const links = async () => (await db.query("select 1 from public.pub_follows")).rows.length, add = (u: string | null, id: string, c: string) => as(u, "select public.pub_add_friend($1, $2)", [id, c]);
+  it("le lien relie dans les deux sens ; code faux, code d'un autre, soi-même ou sans compte : refusé", async () => {
+    await db.exec("delete from public.pub_follows"); const c = await code(A), d = await code(D);
+    expect((await as(B, "select * from public.pub_invites")).length).toBe(0); await fails(as(null, "select * from public.pub_invites"), /permission/i);
+    await fails(as(B, "insert into public.pub_invites (user_id, code) values ($1, '" + "0".repeat(32) + "')", [B]), /permission/i);
+    await fails(add(B, A, "0".repeat(32)), /introuvable/); await fails(add(B, A, d), /introuvable/); await fails(add(A, A, c), /impossible/); await fails(add(null, A, c), /permission/i); expect(await links()).toBe(0);
+    await add(B, A, c); await add(B, A, c); expect(await links()).toBe(2);
+    expect((await as(A, "select followed from public.pub_follows"))).toEqual([{followed: B}]);
+  });
+  it("retirer un ami coupe les deux sens et change le lien ; quelqu'un de bloqué ne peut pas revenir par le lien", async () => {
+    const c = (await as<{code: string}>(A, "select code from public.pub_invites"))[0].code; await as(C, "insert into public.pub_follows (followed) values ($1)", [A]);
+    await as(A, "select public.pub_remove_friend($1)", [B]); expect(await links()).toBe(1); await fails(add(B, A, c), /introuvable/);   // l'abonnement de Cleo reste
+    const n = await code(A); expect(n).not.toBe(c); await as(A, "insert into public.pub_blocks (blocked) values ($1)", [B]); await fails(add(B, A, n), /impossible/); await as(A, "delete from public.pub_blocks where blocked = $1", [B]);
+    await db.exec("delete from public.pub_follows");
+  });
+  it("collection : visible seulement si je la montre, avec un compte ; pas par une personne bloquée ; je n'écris que la mienne ; cacher l'efface", async () => {
+    const see = async (u: string) => (await as(u, "select data from public.pub_collections where user_id = $1", [A])).length;
+    expect(await see(B)).toBe(0); await as(A, `insert into public.pub_collections (data) values ('{"x":5}')`); expect(await see(B)).toBe(1); await fails(as(null, "select * from public.pub_collections"), /permission/i);
+    await as(A, `insert into public.pub_collections (user_id, data) values ($1, '{"x":6}') on conflict (user_id) do update set user_id = excluded.user_id, data = excluded.data`, [A]);
+    expect((await as(B, `update public.pub_collections set data = '{}' returning user_id`)).length).toBe(0); expect((await as(B, "delete from public.pub_collections returning user_id")).length).toBe(0);
+    await fails(as(B, "insert into public.pub_collections (user_id, data) values ($1, '{}')", [C])); await fails(as(B, "insert into public.pub_collections (data) values ('[1]')")); await fails(as(B, "insert into public.pub_collections (data) values (jsonb_build_object('a', repeat('x', 170000)))"));
+    await as(A, "insert into public.pub_blocks (blocked) values ($1)", [B]); expect(await see(B)).toBe(0); expect(await see(C)).toBe(1); await as(A, "delete from public.pub_blocks where blocked = $1", [B]);
+    await db.query("update public.pub_profiles set photo_hidden = true where id = $1", [A]); expect(await see(C)).toBe(0); expect(await see(A)).toBe(1); await db.query("update public.pub_profiles set photo_hidden = false where id = $1", [A]);
+    await as(A, "delete from public.pub_collections"); expect(await see(B)).toBe(0);
   });
 });
 

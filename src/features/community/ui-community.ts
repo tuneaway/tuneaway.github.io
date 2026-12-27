@@ -17,7 +17,8 @@ import {NAV} from "../../app/nav";
 import type {Album, Track} from "../../core/types";
 import {ukey} from "../../core/util";
 import {pubReady, myId, unpublishId, likesOf, setLike, syncGrade, type PubReview, type Likes} from "./public";
-import {publicFeed, meRow, pubAvatar, openProfile, moreSheet, publishFlow, unpublishFlow, localOf, needLogin, invalidateFeed, checkPhoto} from "./ui-public";
+import {publicFeed, meRow, pubAvatar, openProfile, moreSheet, publishFlow, unpublishFlow, localOf, needLogin, invalidateFeed, checkPhoto, friendsSheet} from "./ui-public";
+import {collChanged, syncColl} from "./shared-coll";
 import {accountUser} from "../account/account";
 import {t as T, tk, lbl, locale, fmtNum} from "../../i18n/i18n";
 
@@ -29,9 +30,9 @@ const when = (t: number) => { const d = Math.round((Date.now() - t) / 864e5); re
 /** mon identité d'auteur, telle qu'elle voyage dans un lien */
 export function myBy(): ReviewBy { const g = myProgress(); return {name: SET.name || T("Anonyme"), grade: g.grade.name, gi: g.grade.tier, v: g.variety}; }
 
-type Filter = "pub" | "all" | "mine" | "in";
+type Filter = "pub" | "fr" | "all" | "mine" | "in";
 let V: HTMLElement | null = null, filter: Filter | null = null;
-export function mountCommunity(view: HTMLElement) { V = view; onChange(w => { if (w === "review" && NAV.view() === "comm") showCommunity(); }); }
+export function mountCommunity(view: HTMLElement) { V = view; onChange(w => { if (w === "review" && NAV.view() === "comm") showCommunity(); if (w === "vinyl" || w === "heart" || w === "side") collChanged(); }); }
 
 export function showCommunity() {
   if (!V) return;
@@ -39,19 +40,20 @@ export function showCommunity() {
   const mine = myReviews(), got = receivedReviews();
   const h = el("header", "vhead"), t = el("div"); t.append(el("div", "kick", T("Avis notés sur 10")), el("h1", "", T("Communauté"))); h.appendChild(t); view.appendChild(h);
   const pub = pubReady();
-  if (!filter || (filter === "pub" && !pub) || (filter === "all" && pub)) filter = pub ? "pub" : "all";
+  if (!filter || ((filter === "pub" || filter === "fr") && !pub) || (filter === "all" && pub)) filter = pub ? "pub" : "all";
   view.appendChild(pub
     ? infoNote(T("Tout le monde peut lire les avis publiés."), T("Avec un compte, tu publies tes avis dans « Tout le monde » : chacun peut les lire, même sans compte. Sinon, ils restent sur ton téléphone et voyagent par lien. Un avis signalé par 3 personnes est masqué."))
     : infoNote(T("Sans compte : tes avis restent ici et voyagent par lien."),
       T("Pas de serveur ni de compte : tes avis restent sur ton téléphone et voyagent par lien. Ceux que tes proches t'envoient s'ajoutent ici, avec leur grade.")));
-  const w = btn("big cop write", null, () => pickForReview()); w.innerHTML = ICON.plus + "<span>" + T("Écrire un avis") + "</span>"; view.appendChild(w);
+  const w = btn("big cop write", null, () => pickForReview()); w.innerHTML = ICON.plus + "<span>" + T("Écrire un avis") + "</span>";
+  if (pub) { const two = el("div", "cm-two"), f = btn("big ghost", null, () => friendsSheet()); f.innerHTML = ICON.friends + "<span>" + T("Amis") + "</span>"; two.append(w, f); view.appendChild(two); void syncColl().catch(() => {}); } else view.appendChild(w);
   if (pub) { view.appendChild(meRow()); const b = myBy(); void syncGrade({grade: b.grade, gi: b.gi, v: b.v}).catch(() => {}); checkPhoto(); }
   const chips = el("div", "sc-decs cm-chips");
-  const C: [Filter, string, number][] = pub ? [["pub", tk("Tout le monde"), 0], ["mine", tk("Mes avis"), mine.length], ["in", tk("Reçus"), got.length]]
+  const C: [Filter, string, number][] = pub ? [["pub", tk("Tout le monde"), 0], ["fr", tk("Amis"), 0], ["mine", tk("Mes avis"), mine.length], ["in", tk("Reçus"), got.length]]
     : [["all", tk("Tout"), mine.length + got.length], ["mine", tk("Mes avis"), mine.length], ["in", tk("Reçus"), got.length]];
   C.forEach(([id, name, n]) => chips.appendChild(btn("dchip" + (filter === id ? " on" : ""), T(name) + (n ? " · " + n : ""), () => { filter = id; showCommunity(); })));
   view.appendChild(chips);
-  if (filter === "pub") { const box = el("div"); view.appendChild(box); publicFeed(box, () => { if (V === view && NAV.view() === "comm" && filter === "pub") showCommunity(); }); return; }
+  if (filter === "pub" || filter === "fr") { const box = el("div"), me = filter; view.appendChild(box); publicFeed(box, () => { if (V === view && NAV.view() === "comm" && filter === me) showCommunity(); }, me === "fr"); return; }
   const list = (filter === "mine" ? mine : filter === "in" ? got : mine.concat(got)).slice().sort((x, y) => y.at - x.at);
   if (!list.length) {
     view.appendChild(emptyState({cls: "cm-empty", icon: ICON.star,
@@ -64,7 +66,7 @@ export function showCommunity() {
 
 /* ---------- une carte d'avis ---------- */
 function avatarOf(r: Review, pub?: PubReview) {
-  if (pub) return pubAvatar(pub.author);
+  if (pub) { const b = btn("cm-avb", null, () => openProfile(pub.user_id)); b.appendChild(pubAvatar(pub.author)); b.setAttribute("aria-label", T("Voir le profil")); return b; }
   const a = el("div", "avatar sm"), p = profile();
   if (!r.by && p.photo) { const im = new Image(); im.alt = ""; im.src = p.photo; a.appendChild(im); }
   else a.textContent = ((r.by ? r.by.name : SET.name) || "?").slice(0, 1).toUpperCase();

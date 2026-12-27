@@ -46,3 +46,7 @@ Tant que ce n'est pas fait, les cœurs n'apparaissent simplement pas (rien ne ca
 ## Suivre des amis et classement du défi (27/12/2026)
 1. **SQL Editor** → « + New query » → colle **tout** `tools/supabase/amis.sql` → **Run** (« Success »).
 Tant que ce n'est pas fait, « Suivre » et « Entre amis » n'apparaissent simplement pas (rien ne casse).
+
+## Ami par lien et collection visible (27/12/2026)
+1. **SQL Editor** → « + New query » → colle **tout** `tools/supabase/amis-collection.sql` (après `amis.sql`) → **Run** (« Success »).
+Tant que ce n'est pas fait, « Inviter un ami » et l'onglet « Collection » des profils n'apparaissent pas (rien ne casse).

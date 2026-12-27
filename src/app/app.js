@@ -20,7 +20,8 @@ import {readCrateLink, readReviewLink, SET} from "../core/store";
 import {t as T, tk, onLang} from "../i18n/i18n";
 import {listenInstall} from "../features/onboarding/install";
 import {needsWelcome, showWelcome} from "../features/onboarding/welcome";
-import {initAccount} from "../features/account/account";
+import {initAccount, onAccount, accountUser} from "../features/account/account";
+import {readInviteLink, pendingInvite} from "../features/community/follow";
 import {countVisit} from "../features/stats/visit";
 import {createPreviewEngine} from "../features/platine/engine";
 import {createDualEngine, createYoutubeEngine} from "../features/platine/youtube";
@@ -113,22 +114,26 @@ export function start() {
   mountAtlas($("v-atlas")); mountBac($("v-bac")); mountDeck($("v-deck")); mountShop($("v-shop")); mountCommunity($("v-comm")); mountColl($("v-coll"));
   go("atlas");
   restore().then(ok => { if (ok) mini(); }).catch(() => {});
-  /* liens reçus : un bac (#bac=…), un avis (#avis=…) ou un résultat du défi (#defi=…) */
+  /* liens reçus : un bac (#bac=…), un avis (#avis=…), un résultat du défi (#defi=…) ou une invitation (#ami=…) */
   const sharedRev = readReviewLink(location.hash);
   if (sharedRev) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } setTimeout(() => importReview(sharedRev), 400); }
   const shared = readCrateLink(location.hash);
   if (shared) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } setTimeout(() => importCrate(shared), 400); }
+  const invited = readInviteLink(location.hash), invite = i => { void import("../features/quiz/ui-friends").then(x => x.openInvite(i)).catch(() => {}); };
+  if (invited) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } setTimeout(() => invite(invited), 400); }
   const sharedQuiz = readQuizLink(location.hash);
   if (sharedQuiz) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } setTimeout(() => openResult(sharedQuiz), 400); }
   /* premier lancement : écran d'accueil (langue, installation, visite guidée), une seule fois ; jamais devant un lien reçu.
      Le globe s'arrête dessous (rien ne tourne pour rien) et repart à la fermeture. */
   listenInstall();
-  if (needsWelcome() && !sharedRev && !shared && !sharedQuiz) { stopGlobe(); showWelcome({onClose: () => { if (view === "atlas") startGlobe(); }}); }
+  if (needsWelcome() && !sharedRev && !shared && !sharedQuiz && !invited) { stopGlobe(); showWelcome({onClose: () => { if (view === "atlas") startGlobe(); }}); }
   /* compte en ligne (lot 4) : seulement si une session existe ; un lien reçu n'est jamais recouvert */
-  initAccount({quiet: !!(sharedRev || shared || sharedQuiz)});
+  initAccount({quiet: !!(sharedRev || shared || sharedQuiz || invited)});
+  /* invitation acceptée avant d'avoir un compte : reprise une fois connecté, si aucune fiche n'est ouverte */
+  if (!invited && pendingInvite()) { let done = false; const resume = () => { if (done || !accountUser()) return; done = true; setTimeout(() => { const p = pendingInvite(); if (p && !$("sheet").classList.contains("on")) invite(p); }, 1500); }; onAccount(resume); resume(); }
   /* compteur de visites anonyme (point 11) : « +1 aujourd'hui », une fois par jour, après le démarrage */
   setTimeout(() => { try { countVisit(); } catch (e) { /* */ } }, 4000);
-  window.addEventListener("hashchange", () => { const qz = readQuizLink(location.hash); if (qz) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } closeSheet(); openResult(qz); return; } const rv = readReviewLink(location.hash); if (rv) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importReview(rv); return; } const d = readCrateLink(location.hash); if (d) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importCrate(d); } });
+  window.addEventListener("hashchange", () => { const am = readInviteLink(location.hash); if (am) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } closeSheet(); invite(am); return; } const qz = readQuizLink(location.hash); if (qz) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } closeSheet(); openResult(qz); return; } const rv = readReviewLink(location.hash); if (rv) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importReview(rv); return; } const d = readCrateLink(location.hash); if (d) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importCrate(d); } });
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
   window.addEventListener("online", () => toast(T("De retour en ligne")));
   window.addEventListener("offline", () => toast(T("Hors ligne · ta sélection reste consultable")));

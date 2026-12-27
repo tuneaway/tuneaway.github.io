@@ -70,7 +70,6 @@ export const QUIZ: Dict = {
   "Ne plus suivre {0}": ["Unfollow {0}", "Dejar de seguir a {0}", "{0} nicht mehr folgen", "Non seguire più {0}", "{0}のフォローをやめる"],
   "Tu suis {0}": ["You're following {0}", "Sigues a {0}", "Du folgst {0}", "Segui {0}", "{0}をフォローしました"],
   "Tu ne suis plus {0}": ["You unfollowed {0}", "Ya no sigues a {0}", "Du folgst {0} nicht mehr", "Non segui più {0}", "{0}のフォローをやめました"],
-  "Ton score du défi du jour sera visible par les personnes qui te suivent.": ["Your daily quiz score will be visible to the people who follow you.", "Tu puntuación del reto del día será visible para quienes te siguen.", "Dein Ergebnis im Tagesquiz sehen alle, die dir folgen.", "Il tuo punteggio della sfida del giorno sarà visibile a chi ti segue.", "今日のクイズのスコアは、あなたをフォローしている人に表示されます。"],
   "Rejoindre le classement": ["Join the ranking", "Unirme a la clasificación", "Bei der Rangliste mitmachen", "Entra in classifica", "ランキングに参加"],
   "Quitter le classement": ["Leave the ranking", "Salir de la clasificación", "Rangliste verlassen", "Esci dalla classifica", "ランキングをやめる"],
   "Quitter le classement ? Tes scores en ligne seront effacés.": ["Leave the ranking? Your online scores will be deleted.", "¿Salir de la clasificación? Tus puntuaciones en línea se borrarán.", "Rangliste verlassen? Deine Online-Ergebnisse werden gelöscht.", "Uscire dalla classifica? I tuoi punteggi online saranno cancellati.", "ランキングをやめますか？オンラインのスコアは削除されます。"],

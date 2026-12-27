@@ -11,6 +11,7 @@ import {t as T, tk, tn} from "../../i18n/i18n";
 import {feed, getProfile, reviewsOf, myProfile, knownProfile, saveMyProfile, setMyPhoto, matchPhoto, photoSettled, photoTodo, publish, unpublish, report, block, unblock, myBlocks,
   isAdmin, modQueue, modSetHidden, modDelete, avatarUrl, asReview, pseudoError, myId, itemKey, PAGE, PSEUDO_MAX,
   clearLikes, type PubReview, type PubProfile, type Reason, type ModItem} from "./public";
+import {following} from "./follow";
 import {reviewCard, myBy} from "./ui-community";
 
 /* chargés à la demande : l'écran Communauté reste léger */
@@ -36,23 +37,29 @@ export function needLogin(why: string) {
 const loginWhy = () => T("Lire la Communauté est ouvert à tous. Pour publier, signaler ou bloquer, il faut un compte (gratuit).");
 
 /* ---------- le fil « Tout le monde » (gardé en mémoire : revenir sur l'écran ne recharge pas tout) ---------- */
-interface Feed { items: PubReview[]; more: boolean; at: number; uid: string | null; err: string | null; busy: boolean }
-let F: Feed | null = null;
-export const invalidateFeed = () => { F = null; };
+interface Feed { only: string[] | null; items: PubReview[]; more: boolean; at: number; uid: string | null; err: string | null; busy: boolean }
+let F: Feed | null = null, FA: Feed | null = null;
+export const invalidateFeed = () => { F = FA = null; };
 /** photo changée dans la Collection : la Communauté suit (rien n'est publié si je n'y ai pas de profil) */
 export async function pushPhoto(jpeg: string | null) { photoTodo(); try { if (await matchPhoto(jpeg)) { invalidateFeed(); redraw(); } } catch (e) { toast(T("Ta photo n'a pas pu changer dans la Communauté. Réessaie dans un moment.")); } }
 /** à l'ouverture de la Communauté : un envoi raté est refait, sans rien dire */
 export function checkPhoto() { void matchPhoto(profile().photo).then(ok => { if (ok) { invalidateFeed(); redraw(); } }).catch(() => {}); }
 let redraw: () => void = () => {};
 
-export function publicFeed(box: HTMLElement, again: () => void) {
+export function publicFeed(box: HTMLElement, again: () => void, friends = false) {
   redraw = again;
-  const uid = myId();
-  if (!F || F.uid !== uid || (!F.busy && Date.now() - F.at > 120e3)) { clearLikes(); F = {items: [], more: false, at: Date.now(), uid, err: null, busy: true}; void load(F, false); }
-  const f = F;
+  const uid = myId(); let f = friends ? FA : F;
+  if (!f || f.uid !== uid || (!f.busy && Date.now() - f.at > 120e3)) {
+    clearLikes(); f = {only: friends ? [] : null, items: [], more: false, at: Date.now(), uid, err: null, busy: true}; if (friends) FA = f; else F = f; void load(f, false);
+  }
   if (f.busy && !f.items.length) { box.appendChild(el("p", "cm-wait", T("Chargement du fil…"))); return; }
   if (f.err && !f.items.length) {
-    box.appendChild(emptyState({cls: "cm-empty", icon: ICON.globe, title: T("Le fil ne répond pas"), text: f.err, action: btn("pill", T("Réessayer"), () => { F = null; redraw(); })}));
+    box.appendChild(emptyState({cls: "cm-empty", icon: ICON.globe, title: T("Le fil ne répond pas"), text: f.err, action: btn("pill", T("Réessayer"), () => { invalidateFeed(); redraw(); })}));
+    return;
+  }
+  if (!f.items.length && friends) {
+    const none = !f.only || !f.only.length;
+    box.appendChild(emptyState({cls: "cm-empty", icon: ICON.friends, title: none ? T("Pas encore d'amis") : T("Tes amis n'ont rien publié"), text: none ? T("Invite quelqu'un : ses avis arriveront ici.") : T("Leurs avis arriveront ici."), action: btn("pill cop", T("Amis"), () => friendsSheet())}));
     return;
   }
   if (!f.items.length) {
@@ -63,15 +70,19 @@ export function publicFeed(box: HTMLElement, again: () => void) {
   if (f.more) box.appendChild(btn("pill cm-more", f.busy ? T("Chargement…") : T("Voir plus"), () => { if (!f.busy) { f.busy = true; redraw(); void load(f, true); } }));
   else if (f.err) box.appendChild(el("p", "cm-wait", f.err));
 }
+/** la fiche « Amis » (invitation, classement, recherche) */
+export const friendsSheet = () => { void import("../quiz/ui-friends").then(x => x.openFriends()).catch(() => toast(T("Ça n'a pas marché. Réessaie."))); };
 async function load(f: Feed, next: boolean) {
   try {
+    if (f.only && !next) f.only = f.uid ? [...await following(true)] : [];
+    if (f.only && !f.only.length) { f.busy = false; if (f === F || f === FA) redraw(); return; }
     const last = next && f.items.length ? f.items[f.items.length - 1].created_at : undefined;
-    const got = await feed(last);
+    const got = await feed(last, f.only || undefined);
     const seen = new Set(f.items.map(x => x.id));
     f.items = f.items.concat(got.filter(x => !seen.has(x.id))); f.more = got.length >= PAGE; f.err = null;
   } catch (e) { f.err = err(e); }
   f.busy = false;
-  if (F === f) redraw();
+  if (F === f || FA === f) redraw();
 }
 
 /* ---------- une carte du fil ---------- */
@@ -126,11 +137,13 @@ function blockedSheet() {
 }
 
 /* ---------- profil public ---------- */
-export function openProfile(uid: string) {
+type ProfTab = "coll" | "rev";
+export function openProfile(uid: string, want?: ProfTab) {
   const root = el("div", "sh-pad cm-prof");
   root.appendChild(el("p", "cm-wait", T("Chargement…")));
   openSheet(root, {tall: true, closeButton: true});
-  Promise.all([getProfile(uid), reviewsOf(uid)]).then(([p, R]) => {
+  const coll = import("./ui-shared-coll").then(async X => ({X, on: await X.collReady(), C: await X.collReady() && accountUser() ? await X.collOf(uid) : null})).catch(() => null);
+  Promise.all([getProfile(uid), reviewsOf(uid), coll]).then(([p, R, K]) => {
     root.textContent = "";
     if (!p) { root.appendChild(emptyState({icon: ICON.globe, title: T("Profil introuvable"), text: T("Ce profil n'existe plus.")})); return; }
     const mine = uid === myId();
@@ -144,8 +157,16 @@ export function openProfile(uid: string) {
     else acts.append(btn("pill ghost", T("Signaler le profil"), () => reportSheet({profile: uid}, p.pseudo)), btn("pill ghost", T("Bloquer {0}", {0: p.pseudo}), () => blockUser(uid, p.pseudo)));
     root.appendChild(acts);
     if (!mine) { const box = el("div", "togs"); acts.before(box); void import("../quiz/ui-friends").then(x => x.followButton(uid, box, {cls: "pill", p})).catch(() => {}); }
-    if (!R.length) { root.appendChild(el("p", "muted cm-pempty", T("Pas encore d'avis publié."))); return; }
-    const list = el("div", "cm-feed"); R.forEach(r => list.appendChild(pubCard(r))); root.appendChild(list);
+    const revs = (box: HTMLElement) => {
+      if (!R.length) { box.appendChild(el("p", "muted cm-pempty", T("Pas encore d'avis publié."))); return; }
+      const list = el("div", "cm-feed"); R.forEach(r => list.appendChild(pubCard(r))); box.appendChild(list);
+    };
+    if (!K || !K.on) { revs(root); return; }                                                        // base pas encore prête : comme avant
+    const seg = el("div", "seg cm-tabs"), body = el("div");
+    const tab = (t: ProfTab) => { [...seg.children].forEach((b, i) => { b.classList.toggle("on", (i === 0) === (t === "coll")); b.setAttribute("aria-pressed", String((i === 0) === (t === "coll"))); }); body.textContent = ""; if (t === "coll") K.X.drawColl(body, p, K.C, mine, () => openProfile(uid, "coll")); else revs(body); };
+    const rb = btn("", T("Avis"), () => tab("rev")); if (R.length) rb.appendChild(el("i", "", String(R.length)));
+    seg.append(btn("", T("Collection"), () => tab("coll")), rb); root.append(seg, body);
+    tab(want || (K.C || !R.length ? "coll" : "rev"));
   }).catch(e => { root.textContent = ""; root.appendChild(emptyState({icon: ICON.globe, title: T("Le fil ne répond pas"), text: err(e)})); });
 }
 

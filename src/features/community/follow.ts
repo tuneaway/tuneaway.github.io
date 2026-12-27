@@ -8,15 +8,44 @@ import {quizMem, setQuizPub, dayKey, daySig, picksOf} from "../quiz/quiz";
 import {t as T} from "../../i18n/i18n";
 
 const q = (v: string) => encodeURIComponent(v);
-let ready: boolean | null = null, mine: {uid: string; ids: Set<string>} | null = null;
-export const _resetFollow = () => { ready = null; mine = null; };
+const ready = new Map<string, boolean>(); let code: {uid: string; code: string} | null = null, mine: {uid: string; ids: Set<string>} | null = null;
+export const _resetFollow = () => { ready.clear(); code = null; mine = null; };
 
-/** les tables existent ? (demandé une fois ; pas de réseau = on redemandera) */
-export async function friendsReady(): Promise<boolean> {
-  if (ready !== null) return ready;
-  try { await call("/rest/v1/pub_follows?select=followed&limit=1"); ready = true; }
-  catch (e) { const x = e as PubError; if (x.status === 0 || x.status >= 500) return false; ready = x.code === "42501"; }   // 42501 = la table existe, mais il faut un compte
-  return ready;
+/** une table existe ? (demandé une fois ; pas de réseau = on redemandera) */
+export async function tableReady(table: string, col: string): Promise<boolean> {
+  const k = ready.get(table); if (k !== undefined) return k;
+  let ok: boolean;
+  try { await call("/rest/v1/" + table + "?select=" + col + "&limit=1"); ok = true; }
+  catch (e) { const x = e as PubError; if (x.status === 0 || x.status >= 500) return false; ok = x.code === "42501"; }   // 42501 = la table existe, mais il faut un compte
+  ready.set(table, ok); return ok;
+}
+export const friendsReady = () => tableReady("pub_follows", "followed");
+export const inviteReady = () => tableReady("pub_invites", "user_id");
+
+/* ---------- ami par lien : « #ami=<compte>.<code> » (tools/supabase/amis-collection.sql) ---------- */
+export interface Invite { id: string; code: string }
+const PEND = "ph17auth:ami", RE = /#ami=([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\.([0-9a-f]{32})(?![0-9a-z])/i;
+export function readInviteLink(txt: string): Invite | null { const m = RE.exec(txt || ""); return m ? {id: m[1].toLowerCase(), code: m[2].toLowerCase()} : null; }
+/** mon lien (le code est tiré par la base, une fois) */
+export async function myInvite(): Promise<string> {
+  const uid = myId(); if (!uid) throw new PubError(T("Connecte-toi pour continuer."), "auth", 401);
+  if (!code || code.uid !== uid) {
+    const get = async () => (await call<{code: string}[]>("/rest/v1/pub_invites?select=code&limit=1", {auth: true}) || [])[0];
+    let r = await get();
+    if (!r) { try { await call("/rest/v1/pub_invites", {method: "POST", auth: true, body: {user_id: uid}, prefer: "return=minimal"}); } catch (e) { if ((e as PubError).code !== "23505") throw e; } r = await get(); }
+    if (!r) throw new PubError(T("Ça n'a pas marché. Réessaie.")); code = {uid, code: r.code};
+  }
+  return location.origin + location.pathname.replace(/[^/]*$/, "") + "#ami=" + uid + "." + code.code;
+}
+/** accepter : la base relie les deux */
+export async function acceptInvite(i: Invite): Promise<void> {
+  await call("/rest/v1/rpc/pub_add_friend", {method: "POST", auth: true, body: {p_id: i.id, p_code: i.code}}); (await following()).add(i.id);
+}
+/** invitation acceptée avant d'avoir un compte : gardée 7 jours sur le téléphone, reprise une fois connecté */
+export const keepInvite = (i: Invite | null) => { try { if (i) localStorage.setItem(PEND, JSON.stringify({...i, at: Date.now()})); else localStorage.removeItem(PEND); } catch (e) { /* plein */ } };
+export function pendingInvite(): Invite | null {
+  try { const p = JSON.parse(localStorage.getItem(PEND) || "null"); if (p && Date.now() - p.at < 7 * 864e5) return readInviteLink("#ami=" + p.id + "." + p.code); } catch (e) { /* */ }
+  return null;
 }
 
 /* ---------- suivre ---------- */
@@ -30,7 +59,12 @@ export async function setFollow(id: string, on: boolean): Promise<void> {
   const uid = myId(); if (!uid) throw new PubError(T("Connecte-toi pour continuer."), "auth", 401);
   const ids = await following();
   if (on) { try { await call("/rest/v1/pub_follows", {method: "POST", auth: true, body: {follower: uid, followed: id}, prefer: "return=minimal"}); } catch (e) { if ((e as PubError).code !== "23505") throw e; } ids.add(id); }
-  else { await call("/rest/v1/pub_follows?follower=eq." + q(uid) + "&followed=eq." + q(id), {method: "DELETE", auth: true}); ids.delete(id); }
+  else {
+    /* retirer un ami coupe les deux sens (plus personne ne voit l'autre) et change mon lien d'invitation */
+    if (await inviteReady()) { await call("/rest/v1/rpc/pub_remove_friend", {method: "POST", auth: true, body: {p_id: id}}); code = null; }
+    else await call("/rest/v1/pub_follows?follower=eq." + q(uid) + "&followed=eq." + q(id), {method: "DELETE", auth: true});
+    ids.delete(id);
+  }
 }
 /** cherche un pseudo (n'importe où dans le nom) ; les signes spéciaux de la base sont retirés */
 export async function findPeople(txt: string): Promise<PubProfile[]> {

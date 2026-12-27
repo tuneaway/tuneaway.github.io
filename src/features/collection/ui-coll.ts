@@ -351,6 +351,8 @@ function drawSet(b: HTMLElement) {
   const row = (title: string, sub: string, control: HTMLElement) => { const r = el("div", "srow"); const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.append(d, control); if (control.classList.contains("sw")) control.setAttribute("aria-label", title); b.appendChild(r); };
   const sw = (on: boolean, fn: (v: boolean) => void) => { const s = btn("sw" + (on ? " on" : ""), null, () => { const v = !s.classList.contains("on"); s.classList.toggle("on", v); s.setAttribute("aria-pressed", String(v)); fn(v); }); s.setAttribute("aria-pressed", String(on)); s.appendChild(el("i")); return s; };
   drawAccount(b);                                     // compte en ligne (seulement s'il est configuré)
+  /* montrer ou cacher ma collection aux autres (compte seulement, et si la base est prête) */
+  if (accountUser()) { const s = el("div"); b.appendChild(s); void import("../community/ui-shared-coll").then(async x => { if (!await x.collReady()) return; const rows = el("div"); s.append(sec("", T("Collection")), rows); await x.shareRows(rows); }).catch(() => {}); }
   drawDiscogs(b, () => { if (NAV.view() === "coll" && tab === "set") showColl(); });   // compte Discogs (seulement si le relais existe)
   b.appendChild(sec("", T("Langue")));
   b.appendChild(langPicker());

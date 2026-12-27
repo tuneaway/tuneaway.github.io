@@ -289,3 +289,45 @@ describe("suivre et classement du défi", () => {
     expect(F.rank([r("zoe", null), r("moi", 485), r("bea", 620), r("ali", null), r("cid", 485)]).map(x => x.p.pseudo)).toEqual(["bea", "moi", "cid", "ali", "zoe"]);
   });
 });
+
+describe("ami par lien et collection visible", () => {
+  const CODE = "0123456789abcdef0123456789abcdef";
+  it("lien : créé une fois, relu tel quel ; un lien abîmé est ignoré ; une invitation attend le compte 7 jours", async () => {
+    acc.user = {id: ME, email: ""}; const F = await import("../src/features/community/follow"); let made = false;
+    route = c => c.url.includes("pub_invites") && c.method === "POST" ? (made = true, [201, undefined]) : [200, made ? [{code: CODE}] : []];
+    const url = await F.myInvite(); expect(F.readInviteLink(url)).toEqual({id: ME, code: CODE}); await F.myInvite();
+    expect(calls.filter(c => c.method === "POST")).toHaveLength(1); expect(calls.find(c => c.method === "POST")!.body).toEqual({user_id: ME});      // le code est tiré par la base, jamais choisi ici
+    for (const bad of ["", "#ami=", "#ami=" + ME, "#ami=" + ME + ".zz", url + "ff", "#ami=x." + CODE]) expect(F.readInviteLink(bad)).toBeNull();
+    F.keepInvite({id: BEA, code: CODE}); expect(F.pendingInvite()).toEqual({id: BEA, code: CODE});
+    localStorage.setItem("ph17auth:ami", JSON.stringify({id: BEA, code: CODE, at: Date.now() - 8 * 864e5})); expect(F.pendingInvite()).toBeNull();
+  });
+  it("accepter relie par la base ; retirer coupe les deux sens et change mon lien", async () => {
+    acc.user = {id: ME, email: ""}; const F = await import("../src/features/community/follow"); route = c => c.url.includes("pub_invites") ? [200, [{code: CODE}]] : [200, []];
+    await F.acceptInvite({id: BEA, code: CODE}); expect(calls.find(c => c.url.endsWith("/rpc/pub_add_friend"))!.body).toEqual({p_id: BEA, p_code: CODE}); expect((await F.following()).has(BEA)).toBe(true);
+    await F.setFollow(BEA, false); expect(calls.find(c => c.url.endsWith("/rpc/pub_remove_friend"))!.body).toEqual({p_id: BEA}); expect((await F.following()).has(BEA)).toBe(false); expect(calls.some(c => c.method === "DELETE")).toBe(false);
+  });
+  it("collection cachée par défaut : rien ne part ; montrée : seulement les rayons choisis ; cachée à nouveau : effacée en ligne", async () => {
+    acc.user = {id: ME, email: ""}; const C = await import("../src/features/community/shared-coll"), S = await import("../src/core/store");
+    S.toggleOwned({id: "123", t: "For You", a: "Tatsuro Yamashita", year: 1982, cover: "https://is1-ssl.mzstatic.com/x.jpg"} as Album); S.toggleSide({id: "9", t: "Secret", a: "Caché", cover: null} as Album);
+    await C.syncColl(); expect(calls).toHaveLength(0); expect(C.myShow()).toBeNull();
+    await C.setShow({v: true, h: true, s: false}); const p = calls.filter(c => c.method === "POST"); expect(p).toHaveLength(1);
+    const d = (p[0].body as {data: Record<string, unknown>}).data; expect(d.v).toEqual([["Tatsuro Yamashita", "For You", 1982, "https://is1-ssl.mzstatic.com/x.jpg", "123", ""]]); expect(JSON.stringify(d)).not.toContain("Secret"); expect("s" in d).toBe(false);
+    await C.syncColl(); expect(calls.filter(c => c.method === "POST")).toHaveLength(1);                                                                         // rien de neuf : rien ne repart
+    acc.user = {id: BEA, email: ""}; expect(C.myShow()).toBeNull(); acc.user = {id: ME, email: ""};                                                              // un autre compte ne montre rien
+    route = c => c.method === "DELETE" ? [500, {}] : [200, []]; await expect(C.setShow(null)).rejects.toThrow(); expect(C.myShow()).not.toBeNull();              // pas effacée en ligne = on ne dit pas « cachée »
+    route = () => [204, undefined]; await C.setShow({v: false, h: false, s: false}); expect(calls.at(-1)!.method).toBe("DELETE"); expect(calls.at(-1)!.url).toContain("user_id=eq." + ME); expect(C.myShow()).toBeNull();
+  });
+  it("collection reçue : jamais crue sur parole", async () => {
+    const C = await import("../src/features/community/shared-coll"); expect(C.readColl(null)).toBeNull(); expect(C.readColl([1])).toBeNull();
+    const r = C.readColl({xp: "9e99", p: -4, n: {v: 3}, v: [["A", "T", 1980, "https://mechant.com/x.jpg", "javascript:1", "FRA"], "x", [null, "T"], ["B", "x".repeat(900), 1990, "", "77", "FR", "Titre"]]})!;
+    expect(r.xp).toBe(1e7); expect(r.pays).toBe(0); expect(r.n.v).toBe(3); expect(r.shelves.h).toBeNull(); expect(r.shelves.v).toHaveLength(2);
+    expect(r.shelves.v![0].al.cover).toBeNull(); expect(r.shelves.v![0].al.id).toBeUndefined(); expect(r.shelves.v![1].al.t).toHaveLength(120); expect(r.shelves.v![1].tr).toBe("Titre");
+  });
+  it("toucher la photo dans la Communauté ouvre le profil : sa collection d'abord si elle est montrée", async () => {
+    acc.user = {id: ME, email: ""}; route = c => c.url.includes("pub_collections?select=data") ? [200, [{data: {xp: 1200, p: 7, n: {v: 1}, v: [["Fela Kuti", "<b>Zombie</b>", 1977, "", "5", ""]]}}]] : c.url.includes("pub_reviews") ? [200, [rev("r1", BEA, "Bea")]] : c.url.includes("pub_profiles") ? [200, [prof(BEA, "Bea")]] : [200, []];
+    const {V} = await screen(); await tick(); await tick(); await tick(); expect(button(V, "Amis")).toBeTruthy();
+    V.querySelector<HTMLButtonElement>(".cm-avb")!.click(); await vi.waitFor(() => expect(sheet().querySelector(".cm-tabs .on")?.textContent).toBe("Collection"));
+    expect(sheet().querySelector(".acard b")!.textContent).toBe("<b>Zombie</b>"); expect(sheet().querySelector(".pstat b")!.textContent!.replace(/\D/g, "")).toBe("1200");
+    button(sheet(), "Avis1").click(); expect(sheet().querySelector(".cm-card")).toBeTruthy();
+  });
+});

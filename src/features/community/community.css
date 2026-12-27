@@ -3,7 +3,17 @@
    ===================================================================== */
 .write{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 40px);margin:0 20px 12px}
 .write svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.cm-chips{margin:0 20px 10px;padding:0}
+/* « Écrire un avis » et « Amis » côte à côte */
+.cm-two{display:flex;gap:8px;margin:0 20px 12px}
+.cm-two .big{width:auto;margin:0;padding:0 16px;min-width:0}.cm-two .write{flex:1}.cm-two .big.ghost{flex:none}
+.cm-avb{flex:none;display:block;padding:0;background:none;border:0;color:inherit}
+/* profil : onglets Collection / Avis */
+.cm-prof .cm-tabs{margin:18px 0 16px;padding:0}
+.cm-cgrid{margin:0 -20px}
+.cm-prof .sec{margin:22px 0 10px;padding:0}.cm-prof .sec::before{display:none}
+.cm-share{margin-bottom:18px}
+.cm-back{display:inline-block;margin:0 0 12px;min-height:32px}
+.cm-chips.sc-decs{margin:0 20px 10px;padding:0}
 /* état vide : modèle commun .es (style.css) */
 .cm-empty{margin-top:36px}
 .cm-feed{display:flex;flex-direction:column;gap:0;margin:0 0 10px;border-top:1px solid var(--line)}

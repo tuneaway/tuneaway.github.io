@@ -40,6 +40,7 @@ export function pubWhy(code: string, status: number, msg: string): string {
   if (code === "23505" && /pseudo/.test(m)) return T("Ce pseudo est déjà pris.");
   if (code === "23505") return T("C'est déjà fait.");
   if (code === "P0001" && /20 avis/.test(m)) return T("Limite atteinte : 20 avis publiés par jour.");
+  if (code === "P0001" && /invitation/.test(m)) return T("Ce lien ne marche plus : demande-lui d'en renvoyer un.");
   if (code === "P0001" && /abonnements/.test(m)) return T("Limite atteinte : 300 abonnements.");
   if (code === "P0001" && /signalement/.test(m)) return T("Limite atteinte : trop de signalements aujourd'hui.");
   if (code === "23514" || code === "22001") return T("Ce texte n'est pas accepté (longueur ou caractères).");
@@ -98,11 +99,12 @@ export function asReview(p: PubReview): Review {
 
 /* ---------- lire (ouvert à tous) ---------- */
 /** le fil « Tout le monde », du plus récent au plus ancien ; before = date du dernier avis affiché (page suivante) */
-export function feed(before?: string): Promise<PubReview[]> {
+export function feed(before?: string, only?: string[]): Promise<PubReview[]> {
   const me = myId();
   let p = "/rest/v1/pub_reviews?select=" + REV + "&order=created_at.desc&limit=" + PAGE;
   /* masqué après signalements : seul son auteur le voit encore (la base le cache aux autres) */
   p += me ? "&or=" + q("(hidden.eq.false,user_id.eq." + me + ")") : "&hidden=eq.false";
+  if (only) p += "&user_id=in.(" + only.join(",") + ")";
   if (before) p += "&created_at=lt." + q(before);
   return call<PubReview[]>(p);
 }

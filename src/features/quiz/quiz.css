@@ -98,7 +98,8 @@
 .qz-frow i{font:800 var(--fs-lg)/1 var(--disp);font-style:normal;font-variant-numeric:tabular-nums;color:var(--cop2)}
 .qz-frow i.no{font:500 var(--fs-sm) var(--sans);color:var(--ink-soft)}
 .qz-frow.me b{color:var(--cop2)}
-.qz-fr .big{width:100%;margin-top:18px}
+.qz-fr .big{width:100%;margin-top:18px}.qz-fr .qz-join{margin-top:8px}.qz-fr .es{padding-top:24px}
+.qz-inv .avatar.big{width:96px;height:96px;font-size:var(--fs-xl);margin-bottom:14px}.qz-inv .big.cop{width:100%;margin:18px 0 0}
 @media (min-width:700px){.quiz .qz-top,.quiz .qz-ask,.quiz .qz-low,.quiz .fin>*{width:100%;max-width:680px;margin-left:auto;margin-right:auto}.qz-map{max-height:none}
   .quiz .fin>.big{max-width:640px;margin:10px auto 0}                 /* fin de partie : boutons au centre, comme le reste */
   .qz-opts{grid-template-columns:1fr 1fr}
