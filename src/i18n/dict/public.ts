@@ -66,11 +66,9 @@ export const PUBLIC: Dict = {
   "{n} avis publié": ["{n} published review", "{n} reseña publicada", "{n} veröffentlichte Rezension", "{n} recensione pubblicata", "公開レビュー{n}件"],
   "{n} avis publiés": ["{n} published reviews", "{n} reseñas publicadas", "{n} veröffentlichte Rezensionen", "{n} recensioni pubblicate", "公開レビュー{n}件"],
   "Ta photo a été masquée après des signalements, en attendant la modération.": ["Your photo was hidden after reports, until it's moderated.", "Tu foto se ha ocultado tras varias denuncias, hasta que se modere.", "Dein Foto wurde nach Meldungen bis zur Prüfung ausgeblendet.", "La tua foto è stata nascosta dopo alcune segnalazioni, in attesa della moderazione.", "報告により、確認が終わるまで写真は非表示になっています。"],
-  "Modifier mon profil public": ["Edit my public profile", "Editar mi perfil público", "Öffentliches Profil bearbeiten", "Modifica il mio profilo pubblico", "公開プロフィールを編集"],
   "Pas encore d'avis publié.": ["No published reviews yet.", "Aún no hay reseñas publicadas.", "Noch keine veröffentlichten Rezensionen.", "Ancora nessuna recensione pubblicata.", "公開レビューはまだありません。"],
   "Ton profil public": ["Your public profile", "Tu perfil público", "Dein öffentliches Profil", "Il tuo profilo pubblico", "あなたの公開プロフィール"],
   "Visible par tous : ton pseudo, ta photo, ton grade et tes avis publiés. Ton e-mail reste privé.": ["Visible to everyone: your username, photo, rank and published reviews. Your email stays private.", "Visible para todos: tu seudónimo, tu foto, tu rango y tus reseñas publicadas. Tu correo sigue siendo privado.", "Für alle sichtbar: dein Name, dein Foto, dein Rang und deine veröffentlichten Rezensionen. Deine E-Mail bleibt privat.", "Visibili a tutti: il tuo nickname, la tua foto, il tuo grado e le tue recensioni pubblicate. La tua e-mail resta privata.", "ニックネーム、写真、ランク、公開レビューは全員に表示されます。メールアドレスは公開されません。"],
-  "Pseudo public": ["Public username", "Seudónimo público", "Öffentlicher Name", "Nickname pubblico", "公開ニックネーム"],
   "Règles de la Communauté": ["Community rules", "Normas de la Comunidad", "Community-Regeln", "Regole della Community", "コミュニティのルール"],
   "Parle de musique : pas de pub ni de spam.": ["Talk about music: no ads or spam.", "Habla de música: nada de publicidad ni spam.", "Sprich über Musik: keine Werbung, kein Spam.", "Parla di musica: niente pubblicità né spam.", "音楽の話をしよう。宣伝やスパムは禁止です。"],
   "Pas d'insultes, de harcèlement ni de propos haineux.": ["No insults, harassment or hate speech.", "Nada de insultos, acoso ni discursos de odio.", "Keine Beleidigungen, Belästigung oder Hassrede.", "Niente insulti, molestie o incitamento all'odio.", "侮辱、嫌がらせ、ヘイト発言は禁止です。"],
@@ -78,12 +76,10 @@ export const PUBLIC: Dict = {
   "Un avis ou une photo signalés par 3 personnes sont masqués, puis vérifiés.": ["A review or photo reported by 3 people is hidden, then checked.", "Una reseña o foto denunciada por 3 personas se oculta y luego se revisa.", "Eine Rezension oder ein Foto, das 3 Personen melden, wird ausgeblendet und dann geprüft.", "Una recensione o una foto segnalata da 3 persone viene nascosta, poi verificata.", "3人から報告されたレビューや写真は非表示になり、その後確認されます。"],
   "Tu peux bloquer quelqu'un : ses avis disparaissent de ton fil.": ["You can block someone: their reviews disappear from your feed.", "Puedes bloquear a alguien: sus reseñas desaparecen de tu muro.", "Du kannst jemanden blockieren: Die Rezensionen verschwinden aus deinem Feed.", "Puoi bloccare qualcuno: le sue recensioni spariscono dal tuo feed.", "誰かをブロックすると、その人のレビューはフィードから消えます。"],
   "Accepter les règles et continuer": ["Accept the rules and continue", "Aceptar las normas y continuar", "Regeln akzeptieren und weiter", "Accetta le regole e continua", "ルールに同意して続ける"],
-  "Profil public enregistré": ["Public profile saved", "Perfil público guardado", "Öffentliches Profil gespeichert", "Profilo pubblico salvato", "公開プロフィールを保存しました"],
   "Profil public créé": ["Public profile created", "Perfil público creado", "Öffentliches Profil erstellt", "Profilo pubblico creato", "公開プロフィールを作成しました"],
   "Ton avis est gardé sur ton téléphone. Connecte-toi pour le publier pour tout le monde.": ["Your review is saved on your phone. Log in to publish it for everyone.", "Tu reseña se guarda en tu teléfono. Inicia sesión para publicarla para todo el mundo.", "Deine Rezension ist auf deinem Handy gespeichert. Melde dich an, um sie für alle zu veröffentlichen.", "La tua recensione è salvata sul telefono. Accedi per pubblicarla per tutti.", "レビューは端末に保存されています。みんなに公開するにはログインしてください。"],
   "Publié dans la Communauté": ["Published to the Community", "Publicada en la Comunidad", "In der Community veröffentlicht", "Pubblicata nella Community", "コミュニティに公開しました"],
   "Se connecter pour publier": ["Log in to publish", "Inicia sesión para publicar", "Anmelden zum Veröffentlichen", "Accedi per pubblicare", "ログインして公開"],
-  "Choisir mon pseudo public": ["Choose my public username", "Elegir mi seudónimo público", "Öffentlichen Namen wählen", "Scegli il mio nickname pubblico", "公開ニックネームを決める"],
   /* modération */
   "Modération": ["Moderation", "Moderación", "Moderation", "Moderazione", "モデレーション"],
   "Aucun signalement.": ["No reports.", "Ninguna denuncia.", "Keine Meldungen.", "Nessuna segnalazione.", "報告はありません。"],
@@ -124,5 +120,6 @@ export const PUBLIC: Dict = {
   "{0} a choisi de ne pas la montrer.": ["{0} chose not to show it.", "{0} ha elegido no mostrarla.", "{0} möchte sie nicht zeigen.", "{0} ha scelto di non mostrarla.", "{0}は公開していません。"],
   "Il faut un compte (gratuit) pour voir les collections.": ["You need an account (free) to see collections.", "Hace falta una cuenta (gratis) para ver las colecciones.", "Um Sammlungen zu sehen, brauchst du ein Konto (kostenlos).", "Serve un account (gratuito) per vedere le collezioni.", "コレクションを見るにはアカウント（無料）が必要です。"],
   "Collection de {0}": ["{0}'s collection", "Colección de {0}", "Sammlung von {0}", "Collezione di {0}", "{0}のコレクション"],
-  "Rien pour l'instant.": ["Nothing yet.", "Nada por ahora.", "Noch nichts.", "Ancora niente.", "まだ何もありません。"]
+  "Rien pour l'instant.": ["Nothing yet.", "Nada por ahora.", "Noch nichts.", "Ancora niente.", "まだ何もありません。"],
+  "Créer mon profil public": ["Create my public profile", "Crear mi perfil público", "Mein öffentliches Profil erstellen", "Crea il mio profilo pubblico", "公開プロフィールを作る"]
 };

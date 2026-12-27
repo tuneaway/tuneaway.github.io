@@ -103,7 +103,7 @@ export const COLLECTION: Dict = {
   "Choisir une photo": ["Choose a photo", "Elegir una foto", "Foto auswählen", "Scegli una foto", "写真を選ぶ"],
   "Retirer": ["Remove", "Quitar", "Entfernen", "Rimuovi", "外す"],
   "Cette image n'a pas pu être lue": ["This image couldn't be read", "No se pudo leer esta imagen", "Dieses Bild konnte nicht gelesen werden", "Impossibile leggere questa immagine", "この画像を読み込めませんでした"],
-  "Pseudo (signe aussi tes playlists partagées)": ["Name (also signs your shared playlists)", "Apodo (también firma tus playlists compartidas)", "Name (signiert auch deine geteilten Playlists)", "Nome (firma anche le tue playlist condivise)", "ニックネーム（共有するプレイリストの署名にもなります）"],
+  "Pseudo": ["Username", "Apodo", "Benutzername", "Nickname", "ニックネーム"],
   "Ex. En train de digger la City Pop": ["E.g. Digging through City Pop", "Ej. Rebuscando City Pop", "Z. B. Gerade auf City-Pop-Suche", "Es. Sto scavando nel City Pop", "例：シティポップをディグ中"],
   "Statut": ["Status", "Estado", "Status", "Stato", "ステータス"],
   "Quelques mots sur tes goûts": ["A few words about your taste", "Unas palabras sobre tus gustos", "Ein paar Worte zu deinem Geschmack", "Qualche parola sui tuoi gusti", "好みをひとこと"],

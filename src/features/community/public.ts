@@ -133,6 +133,13 @@ export function pseudoError(s: string): string {
   if (/[\u0000-\u001f\u007f<>"\\]/.test(v)) return T("Ton pseudo contient un caractère interdit.");
   return "";
 }
+/** UN SEUL pseudo : celui du profil (Collection) est celui que tout le monde voit. Rend le pseudo à garder sur le téléphone.
+    Libre et valable → envoyé ; vide, refusé ou déjà pris → celui déjà en ligne reste, des deux côtés. */
+export async function matchName(local: string): Promise<string> {
+  const p = await myProfile(), v = local.trim(); if (!p || p.pseudo === v) return local;
+  if (!v || pseudoError(v)) return p.pseudo;
+  try { return (await saveMyProfile({pseudo: v})).pseudo; } catch (e) { const x = e as PubError; if (x.code === "23505" || x.code === "23514") return p.pseudo; throw e; }
+}
 /** crée ou met à jour mon profil public (pseudo, grade, variété) */
 export async function saveMyProfile(x: {pseudo?: string; grade?: string; grade_i?: number; variety?: number; photo_v?: number | null}): Promise<PubProfile> {
   const id = myId(); if (!id) throw new PubError(T("Connecte-toi pour continuer."), "auth", 401);

@@ -8,7 +8,7 @@ import {el, btn, ICON, openSheet, closeSheet, toast, emptyState} from "../../cor
 import {SET, profile, saveProfile, setReviewPub, myReviews, type Review} from "../../core/store";
 import {accountUser} from "../account/account";
 import {t as T, tk, tn} from "../../i18n/i18n";
-import {feed, getProfile, reviewsOf, myProfile, knownProfile, saveMyProfile, setMyPhoto, matchPhoto, photoSettled, photoTodo, publish, unpublish, report, block, unblock, myBlocks,
+import {feed, getProfile, reviewsOf, myProfile, knownProfile, matchName, saveMyProfile, setMyPhoto, matchPhoto, photoSettled, photoTodo, publish, unpublish, report, block, unblock, myBlocks,
   isAdmin, modQueue, modSetHidden, modDelete, avatarUrl, asReview, pseudoError, myId, itemKey, PAGE, PSEUDO_MAX,
   clearLikes, type PubReview, type PubProfile, type Reason, type ModItem} from "./public";
 import {following} from "./follow";
@@ -16,7 +16,6 @@ import {reviewCard, myBy} from "./ui-community";
 
 /* chargés à la demande : l'écran Communauté reste léger */
 const openAuth = (m: "login" | "signup") => { void import("../account/ui-account").then(x => x.openAuth(m)); };
-const squarePhoto = (f: Blob) => import("../collection/ui-coll").then(x => x.squarePhoto(f));
 const err = (e: unknown): string => e instanceof Error && e.message ? e.message : T("Ça n'a pas marché. Réessaie.");
 
 /* ---------- pastille : photo publique ou initiale ---------- */
@@ -44,6 +43,11 @@ export const invalidateFeed = () => { F = FA = null; };
 export async function pushPhoto(jpeg: string | null) { photoTodo(); try { if (await matchPhoto(jpeg)) { invalidateFeed(); redraw(); } } catch (e) { toast(T("Ta photo n'a pas pu changer dans la Communauté. Réessaie dans un moment.")); } }
 /** à l'ouverture de la Communauté : un envoi raté est refait, sans rien dire */
 export function checkPhoto() { void matchPhoto(profile().photo).then(ok => { if (ok) { invalidateFeed(); redraw(); } }).catch(() => {}); }
+/** à l'ouverture de la Communauté : le pseudo de la Collection et celui que tout le monde voit sont toujours le même */
+export function checkName() {
+  const was = SET.name || "", old = knownProfile()?.pseudo;
+  void matchName(was).then(n => { const p = knownProfile(); if (n !== was && p) saveProfile({name: n}); if (p && old && p.pseudo !== old) { invalidateFeed(); redraw(); } }).catch(() => {});
+}
 let redraw: () => void = () => {};
 
 export function publicFeed(box: HTMLElement, again: () => void, friends = false) {
@@ -153,7 +157,7 @@ export function openProfile(uid: string, want?: ProfTab) {
     id.append(l, el("p", "cm-fine", tn(R.length, "{n} avis publié", "{n} avis publiés"))); top.appendChild(id); root.appendChild(top);
     if (p.photo_hidden && mine) { const h = el("p", "cm-hidden", T("Ta photo a été masquée après des signalements, en attendant la modération.") + " "); h.appendChild(appealLink()); root.appendChild(h); }
     const acts = el("div", "togs");
-    if (mine) acts.append(btn("pill", T("Modifier mon profil public"), () => profileSetup(() => openProfile(uid))), btn("pill ghost", T("Personnes bloquées"), () => blockedSheet()));
+    if (mine) acts.append(btn("pill", T("Modifier mon profil"), () => profileSetup(() => openProfile(uid))), btn("pill ghost", T("Personnes bloquées"), () => blockedSheet()));
     else acts.append(btn("pill ghost", T("Signaler le profil"), () => reportSheet({profile: uid}, p.pseudo)), btn("pill ghost", T("Bloquer {0}", {0: p.pseudo}), () => blockUser(uid, p.pseudo)));
     root.appendChild(acts);
     if (!mine) { const box = el("div", "togs"); acts.before(box); void import("../quiz/ui-friends").then(x => x.followButton(uid, box, {cls: "pill", p})).catch(() => {}); }
@@ -170,26 +174,22 @@ export function openProfile(uid: string, want?: ProfTab) {
   }).catch(e => { root.textContent = ""; root.appendChild(emptyState({icon: ICON.globe, title: T("Le fil ne répond pas"), text: err(e)})); });
 }
 
-/* ---------- créer / modifier mon profil public (pseudo, photo) + règles ---------- */
+/* ---------- mon profil public = mon profil (Collection) : même pseudo, même photo ; la première fois, les règles à accepter ---------- */
+const editMine = (then: () => void) => { void import("../collection/ui-coll").then(x => x.editProfile(then)); };
 export function profileSetup(then?: (p: PubProfile) => void) {
   if (!accountUser()) { needLogin(loginWhy()); return; }
-  const had = knownProfile(), root = el("div", "sh-pad pedit cm-setup");
-  root.append(el("div", "kick", T("Communauté")), el("h2", "sh-h", had ? T("Mon profil public") : T("Ton profil public")),
+  const had = knownProfile(); if (had) { editMine(() => { const p = knownProfile() || had; if (then) then(p); else redraw(); }); return; }
+  const root = el("div", "sh-pad pedit cm-setup");
+  root.append(el("div", "kick", T("Communauté")), el("h2", "sh-h", T("Ton profil public")),
     el("p", "sh-sub", T("Visible par tous : ton pseudo, ta photo, ton grade et tes avis publiés. Ton e-mail reste privé.")));
-  /* photo : celle du profil public, sinon celle du téléphone est proposée (« Retirer » pour ne pas la montrer) */
-  const local = profile().photo, start = had ? avatarUrl(had) : local;
-  let photo: string | null | undefined = had ? undefined : local || undefined;
-  const ph = el("div", "pphoto"), av = el("div");
-  const show = (src: string | null) => { av.textContent = ""; const a = el("div", "avatar big"); if (src) { const im = new Image(); im.alt = ""; im.src = src; a.appendChild(im); } else a.textContent = (inp.value || SET.name || "?").trim().slice(0, 1).toUpperCase() || "?"; av.appendChild(a); };
-  const file = el("input"); file.type = "file"; file.accept = "image/*"; file.hidden = true;
-  file.addEventListener("change", async () => { const f = file.files && file.files[0]; if (!f) return; try { photo = await squarePhoto(f); show(photo); } catch (e) { toast(T("Cette image n'a pas pu être lue")); } });
-  const tg = el("div", "togs"); tg.append(btn("pill", T("Choisir une photo"), () => file.click()), btn("pill ghost", T("Retirer"), () => { photo = null; show(null); }));
-  ph.append(av, tg, file); root.appendChild(ph);
-  const lab = el("label", "pfield"), inp = el("input");
-  inp.maxLength = PSEUDO_MAX; inp.value = had ? had.pseudo : (SET.name || "").slice(0, PSEUDO_MAX); inp.setAttribute("autocomplete", "nickname"); inp.spellcheck = false; inp.setAttribute("autocorrect", "off"); inp.enterKeyHint = "done";
-  lab.append(el("span", "", T("Pseudo public")), inp); root.appendChild(lab);
-  show(start || null);
-  const msg = el("p", "cm-err"); root.appendChild(msg);
+  /* le pseudo et la photo du profil ; un pseudo n'est demandé que s'il manque, s'il est refusé ou déjà pris */
+  const me = el("div", "cm-ptop"), av = el("div", "avatar big"), id = el("div", "cm-pid"), ph = profile().photo;
+  if (ph) { const im = new Image(); im.alt = ""; im.src = ph; av.appendChild(im); } else av.textContent = (SET.name || "?").trim().slice(0, 1).toUpperCase() || "?";
+  const lab = el("label", "pfield"), inp = el("input"), msg = el("p", "cm-err");
+  inp.maxLength = PSEUDO_MAX; inp.value = (SET.name || "").slice(0, PSEUDO_MAX); inp.setAttribute("autocomplete", "nickname"); inp.spellcheck = false; inp.setAttribute("autocorrect", "off"); inp.enterKeyHint = "done";
+  lab.append(el("span", "", T("Pseudo")), inp); lab.hidden = !pseudoError(SET.name || "");
+  if (lab.hidden) id.appendChild(el("b", "cm-pn", SET.name));
+  id.appendChild(btn("pill", T("Modifier"), () => editMine(() => profileSetup(then)))); me.append(av, id); root.append(me, lab, msg);
   /* les règles (courtes) */
   const rules = el("div", "cm-rules"); rules.appendChild(el("b", "", T("Règles de la Communauté")));
   const ul = el("ul");
@@ -198,17 +198,18 @@ export function profileSetup(then?: (p: PubProfile) => void) {
     .forEach(x => ul.appendChild(el("li", "", x)));
   rules.appendChild(ul); root.appendChild(rules);
   let busy = false;
-  const go = btn("big cop", had ? T("Enregistrer") : T("Accepter les règles et continuer"), async () => {
+  const go = btn("big cop", T("Accepter les règles et continuer"), async () => {
     if (busy) return;
-    const bad = pseudoError(inp.value); if (bad) { msg.textContent = bad; return; }
+    const bad = pseudoError(inp.value); if (bad) { lab.hidden = false; msg.textContent = bad; return; }
     busy = true; go.classList.add("busy"); msg.textContent = "";
     try {
       const g = myBy();
       let p = await saveMyProfile({pseudo: inp.value, grade: g.grade, grade_i: g.gi, variety: g.v});
-      if (photo !== undefined) { try { p = await setMyPhoto(photo); if (photo) saveProfile({photo}); photoSettled(profile().photo); } catch (e) { toast(err(e)); } } else photoSettled(profile().photo);
-      invalidateFeed(); closeSheet(); toast(had ? T("Profil public enregistré") : T("Profil public créé"));
+      saveProfile({name: p.pseudo});
+      if (ph) { try { p = await setMyPhoto(ph); } catch (e) { toast(err(e)); } } photoSettled(ph);
+      invalidateFeed(); closeSheet(); toast(T("Profil public créé"));
       if (then) setTimeout(() => then(p), 320); else redraw();
-    } catch (e) { msg.textContent = err(e); }
+    } catch (e) { msg.textContent = err(e); lab.hidden = false; }
     busy = false; go.classList.remove("busy");
   });
   root.appendChild(go);
@@ -242,7 +243,7 @@ export function meRow(): HTMLElement {
   const fill = (p: PubProfile | null) => {
     row.textContent = "";
     if (p) { const b = btn("cm-meb", null, () => openProfile(p.id)); b.append(pubAvatar(p), el("span", "", T("Mon profil public"))); row.appendChild(b); }
-    else row.appendChild(btn("pill", T("Choisir mon pseudo public"), () => profileSetup()));
+    else row.appendChild(btn("pill", T("Créer mon profil public"), () => profileSetup()));
     isAdmin().then(on => { if (on) row.appendChild(btn("pill ghost", T("Modération"), () => openModeration())); }).catch(() => {});
   };
   const k = knownProfile();

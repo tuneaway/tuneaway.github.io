@@ -24,11 +24,12 @@ export async function shareRows(box: HTMLElement, done?: () => void) {
     box.textContent = ""; const S = myShow();
     const row = (title: string, sub: string, on: boolean, next: () => Show | null) => {
       const r = el("div", "srow"), d = el("div"); d.appendChild(el("b", "", title)); if (sub) d.appendChild(el("span", "", sub));
-      const sw = btn("sw" + (on ? " on" : ""), null, async () => {
+      const sw = btn("sw" + (on ? " on" : ""), null, () => void flip());
+      const flip = async () => {
         if (busy) return; busy = true; sw.classList.toggle("on", !on);
-        try { const p = await myProfile(); if (!p) { busy = false; draw(); profileSetup(); return; } await setShow(next()); toast(myShow() ? T("Ta collection est visible") : T("Ta collection est cachée")); done?.(); } catch (e) { toast(err(e)); }
+        try { const p = await myProfile(); if (!p) { busy = false; draw(); profileSetup(() => void flip()); return; } await setShow(next()); toast(myShow() ? T("Ta collection est visible") : T("Ta collection est cachée")); done?.(); } catch (e) { toast(err(e)); }
         busy = false; draw();
-      });
+      };
       sw.setAttribute("aria-label", title); sw.setAttribute("aria-pressed", String(on)); sw.appendChild(el("i")); r.append(d, sw); box.appendChild(r);
     };
     row(T("Montrer ma collection"), S ? T("Visible depuis ton profil public.") : T("Cachée : personne d'autre ne la voit."), !!S, () => S ? null : {v: true, h: true, s: true});

@@ -331,3 +331,22 @@ describe("ami par lien et collection visible", () => {
     button(sheet(), "Avis1").click(); expect(sheet().querySelector(".cm-card")).toBeTruthy();
   });
 });
+
+describe("un seul pseudo : celui de la Collection", () => {
+  it("il part dans la Communauté s'il est libre ; vide, refusé ou déjà pris : celui en ligne reste des deux côtés ; sans réseau, rien ne change", async () => {
+    acc.user = {id: ME, email: ""}; const S = await svc(); let pseudo = "Ancien";
+    route = c => c.method === "PATCH" ? (pseudo = (c.body as {pseudo: string}).pseudo, [200, [prof(ME, pseudo)]]) : [200, [prof(ME, pseudo)]];
+    expect(await S.matchName("Tao")).toBe("Tao"); expect(S.knownProfile()!.pseudo).toBe("Tao"); calls = []; expect(await S.matchName("Tao")).toBe("Tao"); expect(calls).toHaveLength(0);
+    expect(await S.matchName("")).toBe("Tao"); expect(await S.matchName("<b>")).toBe("Tao"); expect(calls).toHaveLength(0);
+    route = () => [409, {code: "23505", message: "pseudo_unique"}]; expect(await S.matchName("Bea")).toBe("Tao");
+    globalThis.fetch = (async () => { throw new TypeError("Load failed"); }) as unknown as typeof fetch; await expect(S.matchName("Zoe")).rejects.toThrow();
+  });
+  it("première fois : le pseudo de la Collection est repris sans être redemandé ; demandé seulement s'il manque ou s'il est pris, puis gardé partout", async () => {
+    acc.user = {id: ME, email: ""}; const {st} = await screen(), U = await import("../src/features/community/ui-public"); st.saveProfile({name: "Tao"});
+    U.profileSetup(); expect(sheet().querySelector<HTMLElement>(".pfield")!.hidden).toBe(true); expect(sheet().querySelector(".cm-pn")!.textContent).toBe("Tao");
+    route = c => c.method === "POST" ? [409, {code: "23505", message: "pub_profiles_pseudo_unique"}] : [200, []]; const go = () => button(sheet(), "Accepter les règles et continuer").click();
+    go(); await vi.waitFor(() => expect(sheet().querySelector(".cm-err")!.textContent).toBe("Ce pseudo est déjà pris.")); expect(sheet().querySelector<HTMLElement>(".pfield")!.hidden).toBe(false);
+    route = c => c.method === "POST" ? [201, [prof(ME, (c.body as {pseudo: string}).pseudo)]] : [200, []]; sheet().querySelector<HTMLInputElement>(".pfield input")!.value = "Tao75"; go();
+    await vi.waitFor(() => expect(st.SET.name).toBe("Tao75"));
+  });
+});

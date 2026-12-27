@@ -17,7 +17,7 @@ import {NAV} from "../../app/nav";
 import type {Album, Track} from "../../core/types";
 import {ukey} from "../../core/util";
 import {pubReady, myId, unpublishId, likesOf, setLike, syncGrade, type PubReview, type Likes} from "./public";
-import {publicFeed, meRow, pubAvatar, openProfile, moreSheet, publishFlow, unpublishFlow, localOf, needLogin, invalidateFeed, checkPhoto, friendsSheet} from "./ui-public";
+import {publicFeed, meRow, pubAvatar, openProfile, moreSheet, publishFlow, unpublishFlow, localOf, needLogin, invalidateFeed, checkPhoto, checkName, friendsSheet} from "./ui-public";
 import {collChanged, syncColl} from "./shared-coll";
 import {accountUser} from "../account/account";
 import {t as T, tk, lbl, locale, fmtNum} from "../../i18n/i18n";
@@ -47,7 +47,7 @@ export function showCommunity() {
       T("Pas de serveur ni de compte : tes avis restent sur ton téléphone et voyagent par lien. Ceux que tes proches t'envoient s'ajoutent ici, avec leur grade.")));
   const w = btn("big cop write", null, () => pickForReview()); w.innerHTML = ICON.plus + "<span>" + T("Écrire un avis") + "</span>";
   if (pub) { const two = el("div", "cm-two"), f = btn("big ghost", null, () => friendsSheet()); f.innerHTML = ICON.friends + "<span>" + T("Amis") + "</span>"; two.append(w, f); view.appendChild(two); void syncColl().catch(() => {}); } else view.appendChild(w);
-  if (pub) { view.appendChild(meRow()); const b = myBy(); void syncGrade({grade: b.grade, gi: b.gi, v: b.v}).catch(() => {}); checkPhoto(); }
+  if (pub) { view.appendChild(meRow()); const b = myBy(); void syncGrade({grade: b.grade, gi: b.gi, v: b.v}).catch(() => {}); checkPhoto(); checkName(); }
   const chips = el("div", "sc-decs cm-chips");
   const C: [Filter, string, number][] = pub ? [["pub", tk("Tout le monde"), 0], ["fr", tk("Amis"), 0], ["mine", tk("Mes avis"), mine.length], ["in", tk("Reçus"), got.length]]
     : [["all", tk("Tout"), mine.length + got.length], ["mine", tk("Mes avis"), mine.length], ["in", tk("Reçus"), got.length]];

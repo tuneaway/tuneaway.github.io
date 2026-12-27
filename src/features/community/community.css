@@ -96,6 +96,7 @@ button.cm-disc:active,button.cm-disc.wait{opacity:.6}
 .cm-ptop{display:flex;align-items:center;gap:16px;margin-top:8px}
 .cm-ptop .avatar.big{width:96px;height:96px;font-size:var(--fs-xl)}
 .cm-pid{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cm-pn{font:800 var(--fs-xl)/1.1 var(--disp);overflow-wrap:anywhere}.cm-pid .pill{align-self:flex-start}
 .cm-pid .sh-h{margin:0;overflow-wrap:anywhere}
 .cm-prof .cm-feed{margin:18px -20px 0}
 .cm-pempty{margin-top:18px}
@@ -104,7 +105,7 @@ button.cm-disc:active,button.cm-disc.wait{opacity:.6}
 .cm-rules{margin-top:12px;padding:14px;background:var(--card)}
 .cm-rules b{font:500 var(--fs-meta) var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .cm-rules ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}
-.cm-setup .big.cop{margin-top:14px}
+.cm-setup .big.cop{margin-top:14px}.cm-setup .pfield[hidden]{display:none}
 .big.cop.busy{opacity:.6;pointer-events:none}
 /* éditeur : interrupteur « Publier dans la Communauté » */
 .cm-pubrow{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}

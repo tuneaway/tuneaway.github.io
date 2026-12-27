@@ -142,7 +142,8 @@ export function squarePhoto(file: Blob, size = 256): Promise<string> {
     im.src = url;
   });
 }
-function editProfile() {
+/** LE profil (un seul pseudo, une seule photo, ici et dans la Communauté) ; then = après l'enregistrement */
+export function editProfile(then?: () => void) {
   const p = profile(), root = el("div", "sh-pad pedit");
   root.append(el("div", "kick", accountUser() ? T("Profil") : T("Profil · sur cet appareil")), el("h2", "sh-h", T("Modifier mon profil")));
   const ph = el("div", "pphoto"), av = el("div"); av.appendChild(avatar("avatar big")); ph.appendChild(av);
@@ -152,16 +153,29 @@ function editProfile() {
   file.addEventListener("change", async () => { const f = file.files && file.files[0]; if (!f) return; try { photo = await squarePhoto(f); av.textContent = ""; const a = el("div", "avatar big"), im = new Image(); im.src = photo; a.appendChild(im); av.appendChild(a); } catch (e) { toast(T("Cette image n'a pas pu être lue")); } });
   const acts = el("div", "togs"); acts.append(pick, rm); ph.append(acts, file); root.appendChild(ph);
   const field = (label: string, input: HTMLInputElement | HTMLTextAreaElement) => { const l = el("label", "pfield"); l.append(el("span", "", label), input); root.appendChild(l); return input; };
-  const nm = el("input"); nm.value = SET.name || ""; nm.maxLength = 30; nm.placeholder = T("Ton pseudo"); nm.setAttribute("autocomplete", "nickname"); field(T("Pseudo (signe aussi tes playlists partagées)"), nm);
+  const nm = el("input"); nm.value = SET.name || ""; nm.maxLength = 24; nm.placeholder = T("Ton pseudo"); nm.setAttribute("autocomplete", "nickname"); field(T("Pseudo"), nm);
   const stt = el("input"); stt.value = p.status; stt.maxLength = 60; stt.placeholder = T("Ex. En train de digger la City Pop"); field(T("Statut"), stt);
   const bio = el("textarea"); bio.value = p.bio; bio.maxLength = 160; bio.rows = 3; bio.placeholder = T("Quelques mots sur tes goûts"); field("Bio", bio);
   root.appendChild(el("p", "fine", accountUser() ? T("Avec ton compte, une copie de ton profil est gardée en ligne, pour toi seul. Ton pseudo et ta photo sont visibles si tu publies dans la Communauté ou si tu partages quelque chose (playlist, passeport).")
     : T("Tout reste sur ton téléphone. Ton pseudo et ta photo ne quittent l'appareil que si tu partages quelque chose (playlist, passeport).")));
-  root.appendChild(btn("big cop", T("Enregistrer"), () => {
+  const msg = el("p", "cm-err"); root.appendChild(msg); let busy = false;
+  root.appendChild(btn("big cop", T("Enregistrer"), async () => {
+    if (busy) return; busy = true; msg.textContent = "";
+    /* déjà un profil dans la Communauté : le nouveau pseudo doit y être libre (sans réseau, il partira à la prochaine visite) */
+    if (accountUser() && nm.value.trim() !== (SET.name || "")) {
+      const c = await import("../community/public"), had = await c.myProfile().catch(() => null);
+      if (had && had.pseudo !== nm.value.trim()) {
+        const bad = c.pseudoError(nm.value);
+        try { if (bad) throw new Error(bad); await c.saveMyProfile({pseudo: nm.value}); void import("../community/ui-public").then(m => m.invalidateFeed()); }
+        catch (e) { if ((e as {status?: number}).status !== 0 || bad) { msg.textContent = (e as Error).message; busy = false; msg.scrollIntoView?.({block: "center"}); return; } }
+      }
+    }
+    busy = false;
     const ok = saveProfile({name: nm.value, status: stt.value, bio: bio.value, ...(photo !== undefined ? {photo} : {})});
     if (!ok) { toast(T("Pas assez de place pour la photo sur ce téléphone")); return; }
-    closeSheet(); toast(T("Profil enregistré")); showColl();
+    closeSheet(); toast(T("Profil enregistré")); if (NAV.view() === "coll") showColl();
     if (photo !== undefined && accountUser()) void import("../community/ui-public").then(m => m.pushPhoto(photo as string | null));
+    if (then) setTimeout(then, 320);
   }));
   openSheet(root, {tall: true, closeButton: true});
 }
