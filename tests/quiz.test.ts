@@ -91,3 +91,22 @@ describe("Défi : carte", () => {
     const pc = clampView({z: 1, x: 0, y: 0}, 1440, 420), top = clampView({z: 1, x: 0, y: -9999}, 1440, 420); expect(pc.x).toBe(500); expect(pc.y).toBe(top.y); expect(pc.s * 1000).toBeLessThan(1440);
   });
 });
+
+describe("Défi : lien qui ouvre le résultat", () => {
+  const day = "2026-12-27", pts = [80, 120, 107, 160, 18];
+  const link = (o: Partial<Q.Result> = {}, picks = [0, 1, 0, 2, 0]) => Q.quizHash({mode: "day", day, by: "Tonton", uid: null, pts, items: [], ...o}, picks);
+  it("défi du jour : mêmes points, mêmes disques, court", () => {
+    const h = link(), r = Q.readQuizLink(h)!; expect(h.length).toBeLessThan(170); expect(r).toMatchObject({mode: "day", day, by: "Tonton", uid: null, pts});
+    const plan = Q.planDay(day); expect(r.items.map(i => i!.t)).toEqual([0, 1, 0, 2, 0].map((k, i) => plan[i].items[k].t)); expect(r.items[0]!.g).toBe(plan[0].place.id);
+  });
+  it("tirage changé depuis : aucun disque montré plutôt que de faux disques", () => { expect(Q.dayItems(day, [0, 0, 0, 0, 0], "autre")).toEqual([null, null, null, null, null]); });
+  it("monde entier : les disques voyagent dans le lien", () => {
+    const items = pts.map((_, i) => ({a: "Artiste " + i, t: "アルバム " + i, g: "samba"})), r = Q.readQuizLink(Q.quizHash({mode: "world", day: null, by: "", uid: null, pts, items}))!; expect(r.mode).toBe("world"); expect(r.items).toEqual(items);
+  });
+  it("lien abîmé ou trafiqué : refusé, textes bornés", async () => {
+    const {b64u} = await import("../src/core/store"), mk = (o: unknown) => Q.readQuizLink("#defi=" + b64u(JSON.stringify(o)));
+    [{d: day, p: [1, 2]}, {d: day, p: [999, 0, 0, 0, 0], i: [0, 0, 0, 0, 0]}, {d: "demain", p: pts}, {p: pts}, null, 5].forEach(o => expect(mk(o)).toBeNull());
+    expect(Q.readQuizLink("#defi=@@@")).toBeNull(); expect(Q.readQuizLink("#avis=abcdefghij")).toBeNull();
+    const r = mk({d: day, p: pts, i: [0, 0, 0, 0, 0], n: "x".repeat(99), u: "javascript:1"})!; expect(r.by).toHaveLength(30); expect(r.uid).toBeNull();
+  });
+});

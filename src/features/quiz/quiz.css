@@ -86,6 +86,19 @@
 .qz-day.done{background:var(--card2);color:var(--ink)}.qz-day.done i{font-size:var(--fs-lg)}
 .qz-sub{font-size:var(--fs-sm)}
 .qz-streak{margin-top:10px;font-weight:650;color:var(--cop2)}
+/* un résultat reçu ; classement entre amis */
+.qz-date{display:block;margin-top:3px;font:700 var(--fs-md)/1.2 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qz-date::first-letter{text-transform:uppercase}
+.qz-who{color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.qz-num{display:grid;place-items:center;width:52px;height:52px;flex:none;background:var(--card2);color:var(--ink)!important;font:800 var(--fs-xl)/1 var(--disp)!important}
+.qz-mates{margin:0 20px}.qz-mates .big,.qz-mates .scbtn{width:100%;margin:10px 0 0}
+.qz-frow,.qz-frp{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;border-bottom:1px solid var(--line)}
+.qz-frp{flex:1;min-width:0;border:0}
+.qz-frow b,.qz-frp b{flex:1;min-width:0;font:650 var(--fs-md)/1.25 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qz-rk{width:1.6em;flex:none;font:800 var(--fs-lg)/1 var(--disp);font-variant-numeric:tabular-nums}
+.qz-frow i{font:800 var(--fs-lg)/1 var(--disp);font-style:normal;font-variant-numeric:tabular-nums;color:var(--cop2)}
+.qz-frow i.no{font:500 var(--fs-sm) var(--sans);color:var(--ink-soft)}
+.qz-frow.me b{color:var(--cop2)}
+.qz-fr .big{width:100%;margin-top:18px}
 @media (min-width:700px){.quiz .qz-top,.quiz .qz-ask,.quiz .qz-low,.quiz .fin>*{width:100%;max-width:680px;margin-left:auto;margin-right:auto}.qz-map{max-height:none}
   .quiz .fin>.big{max-width:640px;margin:10px auto 0}                 /* fin de partie : boutons au centre, comme le reste */
   .qz-opts{grid-template-columns:1fr 1fr}

@@ -20,7 +20,7 @@ export interface PubReview {
 export type Reason = "spam" | "offensive" | "hate" | "sexual" | "other";
 export interface ModItem { kind: "review" | "profile"; target: string; author: string; pseudo: string; artist: string | null; title: string | null; track: string | null; body: string | null; hidden: boolean; reports: number; reasons: string[]; last_at: string }
 
-const PROF = "id,pseudo,photo_v,photo_hidden,grade,grade_i,variety";
+export const PROF = "id,pseudo,photo_v,photo_hidden,grade,grade_i,variety";
 const REV = "id,user_id,item_key,artist,title,track,year,cover,note,body,hidden,created_at,author:pub_profiles(" + PROF + ")";
 export const PAGE = 20;
 export const PSEUDO_MIN = 3, PSEUDO_MAX = 24;
@@ -40,6 +40,7 @@ export function pubWhy(code: string, status: number, msg: string): string {
   if (code === "23505" && /pseudo/.test(m)) return T("Ce pseudo est déjà pris.");
   if (code === "23505") return T("C'est déjà fait.");
   if (code === "P0001" && /20 avis/.test(m)) return T("Limite atteinte : 20 avis publiés par jour.");
+  if (code === "P0001" && /abonnements/.test(m)) return T("Limite atteinte : 300 abonnements.");
   if (code === "P0001" && /signalement/.test(m)) return T("Limite atteinte : trop de signalements aujourd'hui.");
   if (code === "23514" || code === "22001") return T("Ce texte n'est pas accepté (longueur ou caractères).");
   if (status === 401 || code === "PGRST301" || /jwt/.test(m)) return T("Ta session a expiré : reconnecte-toi.");
@@ -50,7 +51,7 @@ export function pubWhy(code: string, status: number, msg: string): string {
 
 /* ---------- requêtes ---------- */
 interface Req { method?: string; body?: unknown; auth?: boolean; prefer?: string; headers?: Record<string, string>; raw?: BodyInit }
-async function call<X>(path: string, o: Req = {}): Promise<X> {
+export async function call<X>(path: string, o: Req = {}): Promise<X> {
   if (!pubReady()) throw new PubError(T("Action non autorisée."), "off", 403);
   const h: Record<string, string> = {apikey: K, ...(o.headers || {})};
   const tok = myId() ? await accessToken() : null;

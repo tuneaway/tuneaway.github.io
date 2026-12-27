@@ -270,3 +270,22 @@ describe("Communauté publique : l'écran", () => {
     expect(calls.some(c => c.url.endsWith("/rpc/mod_set_hidden"))).toBe(true);
   });
 });
+
+describe("suivre et classement du défi", () => {
+  const fol = async () => ({F: await import("../src/features/community/follow"), Q: await import("../src/features/quiz/quiz")});
+  it("base pas encore prête : rien n'apparaît ; prête mais sans compte : oui ; sans réseau : on redemandera", async () => {
+    route = () => [404, {code: "PGRST205", message: "Could not find the table"}]; let {F} = await fol(); expect(await F.friendsReady()).toBe(false); expect(await F.friendsReady()).toBe(false); expect(calls).toHaveLength(1);
+    F._resetFollow(); route = () => [401, {code: "42501", message: "permission denied"}]; expect(await F.friendsReady()).toBe(true);
+    F._resetFollow(); route = () => [503, {}]; expect(await F.friendsReady()).toBe(false); route = () => [401, {code: "42501"}]; expect(await F.friendsReady()).toBe(true);
+  });
+  it("aucun score ne part sans avoir rejoint le classement ; ensuite, une seule fois ; quitter les efface", async () => {
+    acc.user = {id: ME, email: ""}; const {F, Q} = await fol(), day = Q.dayKey(); Q.saveGame("day", [80, 120, 107, 160, 18], day, [0, 1, 0, 0, 2]);
+    await F.sendToday(); expect(calls).toHaveLength(0);
+    route = () => [201, undefined]; await F.join(); await F.sendToday(); const p = calls.filter(c => c.method === "POST"); expect(p).toHaveLength(1); expect(p[0].body).toEqual({user_id: ME, day, rounds: [80, 120, 107, 160, 18], picks: [0, 1, 0, 0, 2], sig: Q.daySig(day)});
+    await F.leave(); expect(calls.at(-1)!.method).toBe("DELETE"); expect(calls.at(-1)!.url).toContain("user_id=eq." + ME); expect(F.joined()).toBe(false);
+  });
+  it("classement : le meilleur d'abord, ceux qui n'ont pas joué à la fin", async () => {
+    const {F} = await fol(), r = (n: string, total: number | null) => ({p: prof(n, n) as never, s: total === null ? null : {} as never, total: total || 0, me: n === "moi"});
+    expect(F.rank([r("zoe", null), r("moi", 485), r("bea", 620), r("ali", null), r("cid", 485)]).map(x => x.p.pseudo)).toEqual(["bea", "moi", "cid", "ali", "zoe"]);
+  });
+});

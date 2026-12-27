@@ -143,6 +143,7 @@ export function openProfile(uid: string) {
     if (mine) acts.append(btn("pill", T("Modifier mon profil public"), () => profileSetup(() => openProfile(uid))), btn("pill ghost", T("Personnes bloquées"), () => blockedSheet()));
     else acts.append(btn("pill ghost", T("Signaler le profil"), () => reportSheet({profile: uid}, p.pseudo)), btn("pill ghost", T("Bloquer {0}", {0: p.pseudo}), () => blockUser(uid, p.pseudo)));
     root.appendChild(acts);
+    if (!mine) { const box = el("div", "togs"); acts.before(box); void import("../quiz/ui-friends").then(x => x.followButton(uid, box, {cls: "pill", p})).catch(() => {}); }
     if (!R.length) { root.appendChild(el("p", "muted cm-pempty", T("Pas encore d'avis publié."))); return; }
     const list = el("div", "cm-feed"); R.forEach(r => list.appendChild(pubCard(r))); root.appendChild(list);
   }).catch(e => { root.textContent = ""; root.appendChild(emptyState({icon: ICON.globe, title: T("Le fil ne répond pas"), text: err(e)})); });

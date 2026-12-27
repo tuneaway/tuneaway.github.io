@@ -24,6 +24,8 @@ import {initAccount} from "../features/account/account";
 import {countVisit} from "../features/stats/visit";
 import {createPreviewEngine} from "../features/platine/engine";
 import {createDualEngine, createYoutubeEngine} from "../features/platine/youtube";
+import {readQuizLink} from "../features/quiz/quiz";
+import {openResult} from "../features/quiz/ui-quiz";
 import {releaseCamera} from "../features/shop/scanner";
 
 /* deux moteurs derrière un seul : extrait Apple Music, ou morceau entier YouTube si la personne l'a choisi */
@@ -111,20 +113,22 @@ export function start() {
   mountAtlas($("v-atlas")); mountBac($("v-bac")); mountDeck($("v-deck")); mountShop($("v-shop")); mountCommunity($("v-comm")); mountColl($("v-coll"));
   go("atlas");
   restore().then(ok => { if (ok) mini(); }).catch(() => {});
-  /* liens reçus : un bac (#bac=…) ou un avis (#avis=…) */
+  /* liens reçus : un bac (#bac=…), un avis (#avis=…) ou un résultat du défi (#defi=…) */
   const sharedRev = readReviewLink(location.hash);
   if (sharedRev) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } setTimeout(() => importReview(sharedRev), 400); }
   const shared = readCrateLink(location.hash);
   if (shared) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } setTimeout(() => importCrate(shared), 400); }
+  const sharedQuiz = readQuizLink(location.hash);
+  if (sharedQuiz) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } setTimeout(() => openResult(sharedQuiz), 400); }
   /* premier lancement : écran d'accueil (langue, installation, visite guidée), une seule fois ; jamais devant un lien reçu.
      Le globe s'arrête dessous (rien ne tourne pour rien) et repart à la fermeture. */
   listenInstall();
-  if (needsWelcome() && !sharedRev && !shared) { stopGlobe(); showWelcome({onClose: () => { if (view === "atlas") startGlobe(); }}); }
+  if (needsWelcome() && !sharedRev && !shared && !sharedQuiz) { stopGlobe(); showWelcome({onClose: () => { if (view === "atlas") startGlobe(); }}); }
   /* compte en ligne (lot 4) : seulement si une session existe ; un lien reçu n'est jamais recouvert */
-  initAccount({quiet: !!(sharedRev || shared)});
+  initAccount({quiet: !!(sharedRev || shared || sharedQuiz)});
   /* compteur de visites anonyme (point 11) : « +1 aujourd'hui », une fois par jour, après le démarrage */
   setTimeout(() => { try { countVisit(); } catch (e) { /* */ } }, 4000);
-  window.addEventListener("hashchange", () => { const rv = readReviewLink(location.hash); if (rv) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importReview(rv); return; } const d = readCrateLink(location.hash); if (d) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importCrate(d); } });
+  window.addEventListener("hashchange", () => { const qz = readQuizLink(location.hash); if (qz) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } closeSheet(); openResult(qz); return; } const rv = readReviewLink(location.hash); if (rv) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importReview(rv); return; } const d = readCrateLink(location.hash); if (d) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importCrate(d); } });
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
   window.addEventListener("online", () => toast(T("De retour en ligne")));
   window.addEventListener("offline", () => toast(T("Hors ligne · ta sélection reste consultable")));

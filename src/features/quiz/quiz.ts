@@ -12,8 +12,9 @@ import {WORLD, worldById} from "../../data/mondial";
 import {WORLD_ARTISTS} from "../../data/artistes";
 import {popularite} from "../../data/artistes";
 import {dist} from "../discovery/discover";
-import {hashStr, rng} from "../../core/util";
-import {ld, sv, notifyLog} from "../../core/store";
+import {hashStr, rng, ukey} from "../../core/util";
+import {SELECTION_APPLE} from "../../data/selection-apple";
+import {ld, sv, notifyLog, b64u, ub64u} from "../../core/store";
 import type {CurItem, Scene} from "../discovery/types";
 
 export const ROUNDS = 5;
@@ -98,13 +99,16 @@ export function artistChoices(p: Plan["place"], who: string, seed: number): Choi
 }
 
 /* ---------- mémoire (sur ce téléphone) : ph17:quiz ---------- */
-export interface QuizMem { days: Record<string, {s: number; r: number[]}>; best: {sel: number; world: number}; n: number }
+/** i = pour chaque manche, lequel des disques possibles a été joué ; sent = compte vers lequel le score est parti ; pub = compte qui a rejoint le classement entre amis */
+export interface DayGame { s: number; r: number[]; i?: number[]; sent?: string }
+export interface QuizMem { days: Record<string, DayGame>; best: {sel: number; world: number}; n: number; pub?: string }
 const M: QuizMem = Object.assign({days: {}, best: {sel: 0, world: 0}, n: 0}, ld<Partial<QuizMem>>("quiz", {}));
 export const quizMem = () => M;
+export function setQuizPub(uid: string | null) { if (uid) M.pub = uid; else delete M.pub; sv("quiz", M); }
 /** enregistre une partie ; le défi du jour compte une seule fois (la première) */
-export function saveGame(mode: Mode, rounds: number[], key = dayKey()): {score: number; record: boolean} {
+export function saveGame(mode: Mode, rounds: number[], key = dayKey(), picks?: number[]): {score: number; record: boolean} {
   const score = rounds.reduce((a, b) => a + b, 0); let record = false; M.n++;
-  if (mode === "day") { if (!M.days[key]) M.days[key] = {s: score, r: rounds}; }
+  if (mode === "day") { if (!M.days[key]) M.days[key] = {s: score, r: rounds, ...(picks ? {i: picks} : {})}; }
   else if (score > M.best[mode]) { record = M.best[mode] > 0; M.best[mode] = score; }
   sv("quiz", M); notifyLog(); return {score, record};
 }
@@ -116,7 +120,35 @@ export function streak(now = new Date(), days: Record<string, unknown> = M.days)
   while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
   return n;
 }
-/** le résultat à partager : cinq carrés, sans rien révéler des disques */
-export const squares = (rounds: number[]) => rounds.map(x => (x >= 180 ? "🟧" : x >= 100 ? "🟨" : x > 0 ? "⬜" : "⬛")).join("");
+/* ---------- le résultat à partager : tout est dans l'adresse (#defi=…), aucun serveur ---------- */
+export interface Played { a: string; t: string; y?: number; g: string }
+export interface Result { mode: "day" | "world"; day: string | null; by: string; uid: string | null; pts: number[]; items: (Played | null)[] }
+/** empreinte du tirage d'un jour : si la Sélection a changé depuis, on n'affiche pas de disques plutôt que d'en montrer de faux */
+export const daySig = (key: string) => hashStr(planDay(key).map(p => p.place.id + p.items.map(i => i.a + i.t).join("|")).join("/")).toString(36);
+/** les disques d'un défi du jour, d'après les numéros gardés */
+export function dayItems(key: string, picks: number[], sig: string): (Played | null)[] {
+  if (sig !== daySig(key)) return picks.map(() => null);
+  return planDay(key).map((p, k) => { const it = p.items[picks[k]]; return it ? {a: it.a, t: it.t, y: it.y, g: p.place.id} : null; });
+}
+/** les numéros des disques joués ; partie d'avant le 27/12 (numéros pas gardés) : le premier disque disponible chez Apple, celui que le défi proposait */
+export const picksOf = (key: string) => M.days[key]?.i || planDay(key).map(p => Math.max(0, p.items.findIndex(it => !!SELECTION_APPLE.get(ukey(it.a) + "|" + ukey(it.t)))));
+const cut = (v: unknown, n: number) => String(v == null ? "" : v).slice(0, n);
+/** picks : seulement pour le défi du jour (les disques se retrouvent avec la date) */
+export function quizHash(r: Result, picks: number[] = []) {
+  const d = r.mode === "day" ? {d: r.day, n: r.by, p: r.pts, i: picks, c: daySig(r.day!), ...(r.uid ? {u: r.uid} : {})} : {n: r.by, p: r.pts, x: r.items.map(i => (i ? [i.a, i.t, i.g] : 0)), ...(r.uid ? {u: r.uid} : {})};
+  return "#defi=" + b64u(JSON.stringify(d));
+}
+/** lit un résultat reçu (null si absent ou abîmé) ; tout est borné */
+export function readQuizLink(hash: string | null | undefined): Result | null {
+  const m = /#defi=([A-Za-z0-9_-]{8,4000})/.exec(hash || ""); if (!m) return null;
+  try {
+    const d = JSON.parse(ub64u(m[1])), nums = (l: unknown, max: number) => Array.isArray(l) && l.length === ROUNDS && l.every(x => Number.isInteger(x) && x >= 0 && x <= max) ? l as number[] : null;
+    const pts = nums(d.p, 200); if (!pts) return null;
+    const base = {by: cut(d.n, 30).trim(), uid: /^[0-9a-f-]{36}$/i.test(d.u || "") ? String(d.u) : null, pts};
+    if (d.d) { if (!/^20\d\d-[01]\d-[0-3]\d$/.test(d.d)) return null; const i = nums(d.i, 9); return {...base, mode: "day", day: d.d, items: i ? dayItems(d.d, i, cut(d.c, 8)) : pts.map(() => null)}; }
+    if (!Array.isArray(d.x) || d.x.length !== ROUNDS) return null;
+    return {...base, mode: "world", day: null, items: (d.x as unknown[]).map(x => Array.isArray(x) && x[0] && x[1] ? {a: cut(x[0], 80), t: cut(x[1], 120), g: cut(x[2], 60)} : null)};
+  } catch (e) { return null; }
+}
 export const placeName = (p: Plan["place"]) => (p.world ? worldById.get(p.id)?.nom : SCENES.find(s => s.id === p.id)?.nom) || "";
 export const placeCity = (p: Plan["place"]) => (p.world ? worldById.get(p.id)?.ville : SCENES.find(s => s.id === p.id)?.lieu.split(" · ")[0]) || "";

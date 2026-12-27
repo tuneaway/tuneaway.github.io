@@ -166,8 +166,8 @@ export function newCrate(name: string, items: Album[] = [], by = "") { const c: 
 export function toggleInCrate(c: Crate, al: Album) { const k = akey(al), i = c.items.findIndex(x => akey(x) === k); if (i >= 0) c.items.splice(i, 1); else c.items.unshift(slim(al)); saveCrates(); return i < 0; }
 
 /* lien de partage d'un bac : tout est dans l'adresse, aucun serveur */
-const b64u = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const ub64u = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
+export const b64u = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+export const ub64u = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
 export interface SharedCrate { name: string; by: string; items: {a: string; t: string; y0: number | null; year: number | null}[] }
 export function crateLink(c: Pick<Crate, "name" | "by" | "items">) {
   const data = {n: c.name, b: SET.name || c.by || "", i: c.items.slice(0, 40).map(x => [x.a, x.t, x.year || x.y0 || 0])};

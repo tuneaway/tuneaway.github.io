@@ -39,6 +39,7 @@ beforeAll(async () => {
   await db.exec(SQL("communaute.sql")); /* se relance sans danger */
   await db.exec(SQL("discogs.sql")); await db.exec(SQL("discogs.sql"));
   await db.exec(SQL("coeurs.sql")); await db.exec(SQL("coeurs.sql"));   /* cœurs sur les avis, se relance sans danger */
+  await db.exec(SQL("amis.sql")); await db.exec(SQL("amis.sql"));   /* suivre + classement du défi, se relance sans danger */
   for (const [u, p] of [[A, "Tao"], [B, "Bea"], [C, "Cleo"], [D, "Dani"], [M, "Modo"]]) await as(u, "insert into public.pub_profiles (pseudo) values ($1)", [p]);
 }, 60000);
 
@@ -59,6 +60,30 @@ describe("Cœurs sur les avis (coeurs.sql)", () => {
     await fails(as(A, "insert into public.pub_likes (review_id) values ($1)", [r.id]));                     // avis masqué
     await db.query("delete from public.pub_reviews where id = $1", [r.id]);
     expect((await db.query("select * from public.pub_likes where review_id = $1", [r.id])).rows.length).toBe(0);   // effacés avec l'avis
+  });
+});
+
+describe("Suivre et classement du défi (amis.sql)", () => {
+  const put = (u: string, day = "current_date", r = "{80,120,107,160,18}", i = "{0,1,0,0,2}") => as(u, `insert into public.pub_quiz (day, rounds, picks, sig) values (${day}, '${r}', '${i}', 'abc123')`);
+  const see = async (u: string | null, who: string) => (await as(u, "select 1 from public.pub_quiz where user_id = $1", [who])).length;
+  it("un score n'est vu que par son auteur et par ceux qui le suivent ; une fois par jour, sans retouche ; valeurs impossibles refusées", async () => {
+    await put(A); expect(await see(A, A)).toBe(1); expect(await see(B, A)).toBe(0); await fails(see(null, A), /permission/i);
+    await as(B, "insert into public.pub_follows (followed) values ($1)", [A]); expect(await see(B, A)).toBe(1); expect(await see(C, A)).toBe(0);
+    await fails(put(A), /unique|duplicate/i); await fails(as(A, "update public.pub_quiz set rounds = '{200,200,200,200,200}'"), /permission/i);
+    await fails(put(C, "current_date", "{201,0,0,0,0}")); await fails(put(C, "current_date", "{1,2,3}")); await fails(put(C, "current_date", "{1,2,3,4,null}")); await fails(put(C, "current_date", "{1,2,3,4,5}", "{0,0,0,0,10}")); await fails(put(C, "current_date - 5"));
+    await fails(as(C, "insert into public.pub_quiz (user_id, day, rounds, picks) values ($1, current_date, '{1,1,1,1,1}', '{0,0,0,0,0}')", [D]));
+    expect((await as(B, "delete from public.pub_quiz where user_id = $1 returning day", [A])).length).toBe(0); expect((await as(A, "delete from public.pub_quiz where user_id = $1 returning day", [A])).length).toBe(1);
+  });
+  it("chacun ne voit et ne coupe que ses abonnements ; ni soi-même, ni au nom d'un autre, ni sans compte", async () => {
+    expect((await as(A, "select * from public.pub_follows")).length).toBe(0); expect((await as(B, "select * from public.pub_follows")).length).toBe(1);
+    await fails(as(A, "insert into public.pub_follows (followed) values ($1)", [A])); await fails(as(A, "insert into public.pub_follows (follower, followed) values ($1, $2)", [C, D])); await fails(as(null, "select * from public.pub_follows"), /permission/i);
+    expect((await as(A, "delete from public.pub_follows where follower = $1 returning followed", [B])).length).toBe(0);
+  });
+  it("bloquer coupe l'abonnement dans les deux sens et empêche de suivre à nouveau", async () => {
+    await as(A, "insert into public.pub_follows (followed) values ($1)", [B]); await as(A, "insert into public.pub_blocks (blocked) values ($1)", [B]);
+    expect((await db.query("select 1 from public.pub_follows")).rows.length).toBe(0);
+    await fails(as(B, "insert into public.pub_follows (followed) values ($1)", [A]), /impossible/); await fails(as(A, "insert into public.pub_follows (followed) values ($1)", [B]), /impossible/);
+    await as(A, "delete from public.pub_blocks where blocked = $1", [B]);
   });
 });
 

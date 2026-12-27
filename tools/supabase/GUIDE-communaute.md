@@ -42,3 +42,7 @@ Dis-moi « c'est fait » (ou envoie une capture si un message rouge apparaît).
 « ♥ » sur un avis public = « j'ai aimé ton avis » (l'auteur voit le nombre) ; « ⊕ » = ajouter le son à mes coups de cœur (sur le téléphone, rien dans la base).
 1. **SQL Editor** → « + New query » → colle **tout** `tools/supabase/coeurs.sql` → **Run** (« Success »).
 Tant que ce n'est pas fait, les cœurs n'apparaissent simplement pas (rien ne casse).
+
+## Suivre des amis et classement du défi (27/12/2026)
+1. **SQL Editor** → « + New query » → colle **tout** `tools/supabase/amis.sql` → **Run** (« Success »).
+Tant que ce n'est pas fait, « Suivre » et « Entre amis » n'apparaissent simplement pas (rien ne casse).
