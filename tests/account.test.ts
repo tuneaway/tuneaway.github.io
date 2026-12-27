@@ -30,7 +30,10 @@ const backup = (id = "u1") => db.backups.get(id) as {rev: number; format: string
 const copyOf = async (acc: {unpack: (f: string, d: string) => Promise<string>}, id = "u1") => { const b = backup(id)!; return JSON.parse(await acc.unpack(b.format, b.data)) as Record<string, unknown>; };
 
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); resetDB(); });
-afterEach(() => { vi.useRealTimers(); });
+/* un message retardé d'un essai ne doit pas s'afficher pendant le suivant (ordinateur lent) */
+const realTimeout = globalThis.setTimeout, late = new Set<ReturnType<typeof setTimeout>>();
+beforeEach(() => { globalThis.setTimeout = ((...a: Parameters<typeof setTimeout>) => { const h = realTimeout(...a); late.add(h); return h; }) as typeof setTimeout; });
+afterEach(() => { vi.useRealTimers(); late.forEach(h => clearTimeout(h)); late.clear(); globalThis.setTimeout = realTimeout; });
 
 describe("compte : création, réglages, copie", () => {
   it("créer un compte : session hors des clés ph17:, réglages envoyés, copie de la collection envoyée", async () => {
