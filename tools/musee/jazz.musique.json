@@ -1,0 +1,27 @@
+{
+ "racines": [
+  {"file":"\"Echoes from the Snowball Club\" by Harry P. Guy (1898).oga","title":"Echoes from the Snowball Club","by":"Harry P. Guy","wrote":1898,"lufs":-16.2}
+ ],
+ "orleans": [
+  {"file":"Maple leaf rag - played by Scott Joplin 1916 V2.ogg","title":"Maple Leaf Rag","by":"Scott Joplin","year":1916,"lufs":-21.5},
+  {"file":"Pleasant Moments Piano Roll.ogg","title":"Pleasant Moments","by":"Scott Joplin","year":1916,"lufs":-20.6}
+ ],
+ "nord": [
+  {"file":"Vocalion-v1019-e2868.ogg","title":"Fat Meat and Greens","by":"Jelly Roll Morton","year":1926,"lufs":-15.6},
+  {"file":"Vocalion-v1019-e2866.ogg","title":"Sweetheart o' Mine","by":"Jelly Roll Morton","year":1926,"lufs":-13.5}
+ ],
+ "swing": [
+  {"file":"Tri-Tachyon - 01 - Little Lily Swing.ogg","title":"Little Lily Swing","by":"Tri-Tachyon","lufs":-9.6}
+ ],
+ "bebop": [
+  {"file":"Kevin MacLeod - Faster Does It.ogg","title":"Faster Does It","by":"Kevin MacLeod","lufs":-11.8},
+  {"file":"Kevin MacLeod - Off to Osaka.ogg","title":"Off to Osaka","by":"Kevin MacLeod","lufs":-18.9}
+ ],
+ "peuple": [
+  {"file":"Kevin MacLeod - As I Figure.ogg","title":"As I Figure","by":"Kevin MacLeod","lufs":-18.6},
+  {"file":"Kevin MacLeod - Backed Vibes Clean.ogg","title":"Backed Vibes Clean","by":"Kevin MacLeod","lufs":-13.9}
+ ],
+ "aujourdhui": [
+  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6}
+ ]
+}

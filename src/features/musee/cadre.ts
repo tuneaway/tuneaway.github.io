@@ -13,7 +13,9 @@ export const find = (g: Genre, id: string) => g.archives.find(a => a.id === id)!
 /* file d'attente : 6 images à la fois, une seconde chance si Wikimedia est occupé */
 let busy = 0; const line: (() => void)[] = [];
 const pump = () => { while (busy < 6 && line.length) { busy++; line.shift()!(); } };
-const near = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { near!.unobserve(e.target); (e.target as HTMLElement & {go?: () => void}).go?.(); } }), {rootMargin: "500px 300px", scrollMargin: "500px 300px"} as IntersectionObserverInit);
+/* les images se préparent un écran et demi avant d'arriver. Il faut donner la zone qui défile : une marge comptée depuis la fenêtre serait coupée par le musée lui-même. */
+let near: IntersectionObserver | null = null;
+export function watchIn(root: HTMLElement) { near?.disconnect(); line.length = 0; near = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((es, io) => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); (e.target as HTMLElement & {go?: () => void}).go?.(); } }), {root, rootMargin: "150% 300px"}); }
 function fill(box: HTMLElement, src: string, alt: string, now: boolean, lost?: () => void) {
   const go = () => { let again = true; line.push(() => {
     const im = new Image(); im.decoding = "async"; im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer"; im.draggable = false; im.alt = alt;
@@ -41,7 +43,7 @@ export function caption(s: Shown, a: Archive) {
 }
 
 /* ---------- en grand : l'archive, son cartel complet, la suivante ---------- */
-export function lightbox(host: HTMLElement, s: Shown, ids: string[], start: string, o: {seen(id: string): void; closed(id: string): void}) {
+export function lightbox(host: HTMLElement, s: Shown, ids: string[], start: string, o: {seen(id: string): void; closed(id: string): void; /** absent, ou null pour cette archive : pas de bouton */ read?: (id: string) => (() => void) | null}) {
   let i = Math.max(0, ids.indexOf(start)), big = false;
   const z = el("div", "mu-zoom"), pan = el("div", "mu-pan"), txt = el("div", "mu-zt"), bar = el("div", "mu-zb"), n = el("span", "mu-zn"); z.setAttribute("role", "group");
   const close = () => { z.remove(); o.closed(ids[i]); };
@@ -51,8 +53,8 @@ export function lightbox(host: HTMLElement, s: Shown, ids: string[], start: stri
   const show = () => {
     const a = find(s.g, ids[i]), t = s.tx.archives[a.id], l = source(a); o.seen(a.id); grow(false);
     const b = btn("mu-zi", null, () => { if (a.pic.status === "ok") grow(!big); }); b.setAttribute("aria-label", T("Agrandir l'image")); b.appendChild(art(s, a, {now: true})); pan.replaceChildren(b);
-    const h = el("h2", "", nb(t.title)), m = el("p", "mu-src"); h.tabIndex = -1; if (l) m.append(author(a) + " · ", l);
-    txt.replaceChildren(el("span", "kick", `${t.place} · ${when(a.when)}`), h, el("p", "", nb(t.text)), m); txt.scrollTop = 0;
+    const rd = o.read?.(a.id), h = el("h2", "", nb(t.title)), m = el("p", "mu-src"); h.tabIndex = -1; if (l) m.append(author(a) + " · ", l);
+    txt.replaceChildren(el("span", "kick", `${t.place} · ${when(a.when)}`), h, el("p", "", nb(t.text)), ...(rd ? [btn("mu-rd", T("Lire ce passage"), () => { close(); rd(); })] : []), m); txt.scrollTop = 0;
     n.textContent = `${i + 1} / ${ids.length}`; prev.disabled = i === 0; next.disabled = i === ids.length - 1; h.focus({preventScroll: true});
     const nx = ids[i + 1] ? find(s.g, ids[i + 1]) : null; if (nx?.pic.status === "ok") { const im = new Image(); im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer"; im.src = nx.pic.src; }
   };

@@ -8,10 +8,13 @@ import {el, btn, svgBtn, ICON, toast, sheetIsOpen} from "../../core/dom";
 import {t as T, tn, nb, getLang} from "../../i18n/i18n";
 import {CARDS} from "../../data/musee";
 import type {Card} from "../../data/musee/types";
-import {museeMem, roomMem, markAt, markRead, markSeen, readCount, resumeAt, totalMinutes} from "./musee";
-import {art, caption, find, lightbox, picture, type Shown} from "./cadre";
-import {hush, listenBtn} from "./ecoute";
-import {P, toggle as deckToggle} from "../platine/player";
+import {museeMem, roomMem, markAt, markLine, markRead, picsOf, markSeen, readCount, resumeAt, totalMinutes} from "./musee";
+import {art, caption, find, lightbox, picture, watchIn, type Shown} from "./cadre";
+import {hush, listenBtn, onExtract} from "./ecoute";
+import {hold, scene, silence} from "./ambiance";
+import {ambianceUi, deckHolds} from "./ambiance-ui";
+import {P, on as onDeck, toggle as deckToggle} from "../platine/player";
+import {NAV} from "../../app/nav";
 import {gallery} from "./galerie";
 import {quiz, type Stage} from "./questions";
 
@@ -25,19 +28,20 @@ export function openMusee() {
   const before = document.activeElement as HTMLElement | null;
   let back: () => void = () => close(), box: {close(): void} | null = null, leave: () => void = () => {};
   const onKey = (e: KeyboardEvent) => { if (e.key !== "Escape" || sheetIsOpen()) return; e.preventDefault(); if (box) box.close(); else back(); }; document.addEventListener("keydown", onKey);
-  const close = () => { leave(); hush(); w.remove(); layer = null; under.forEach(n => { n.inert = false; }); document.removeEventListener("keydown", onKey); before?.focus?.({preventScroll: true}); };
+  const offDeck = onDeck("state", () => hold("platine", deckHolds())); hold("platine", deckHolds()); onExtract(on => hold("extrait", on));
+  const close = () => { leave(); hush(); silence(); offDeck(); w.remove(); layer = null; under.forEach(n => { n.inert = false; }); document.removeEventListener("keydown", onKey); before?.focus?.({preventScroll: true}); };
 
-  const top = el("header", "mu-top"), body = el("div", "mu-body"), foot = el("footer", "mu-foot"); w.append(top, body, foot);
+  const top = el("header", "mu-top"), body = el("div", "mu-body"), foot = el("footer", "mu-foot"); w.append(top, body, foot); watchIn(body);
   /** change d'écran : en-tête, contenu, bas ; le titre prend le focus pour les lecteurs d'écran */
   const screen = (cls: string, head: Node[], content: Node[], bottom: Node[]) => {
-    leave(); leave = () => {}; hush(); body.className = "mu-body in-" + cls; top.replaceChildren(...head); body.replaceChildren(...content); foot.replaceChildren(...bottom); foot.hidden = !bottom.length; body.scrollTop = 0;
+    leave(); leave = () => {}; hush(); if (cls !== "book" && cls !== "walk") silence(); body.className = "mu-body in-" + cls; top.replaceChildren(...head); body.replaceChildren(...content); foot.replaceChildren(...bottom); foot.hidden = !bottom.length; body.scrollTop = 0;
     const h = body.querySelector<HTMLElement>("h2"); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); }
   };
   /** fait défiler le contenu, et lui seul (scrollIntoView déplacerait aussi l'écran entier) */
   const glide = (y: number) => { if (y > body.scrollTop) body.scrollTo({top: y, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); };
   const backBtn = (label: string, go: () => void) => svgBtn("ib mu-x", ICON.left, label, go);
   const tt = (kick: string, title: string) => { const d = el("div", "mu-tt"); if (kick) d.appendChild(el("span", "kick", kick)); d.appendChild(el("h1", "", title)); return d; };
-  const look = (s: Shown, ids: string[], id: string, after?: (id: string) => void) => { box = lightbox(w, s, ids, id, {seen: a => { markSeen(s.g.id, a); }, closed: a => { box = null; after?.(a); }}); };
+  const look = (s: Shown, ids: string[], id: string, after?: (id: string) => void, read?: (id: string) => (() => void) | null) => { box = lightbox(w, s, ids, id, {read, seen: a => { markSeen(s.g.id, a); }, closed: a => { box = null; after?.(a); }}); };
 
   /* ---------- le hall ---------- */
   const loaded = new Map<string, Shown>();
@@ -61,23 +65,26 @@ export function openMusee() {
   const genre = (s: Shown, c: Card) => {
     back = hall; const {g, tx} = s, m = museeMem(), r = resumeAt(g, m), read = roomMem(m, g.id).chap || [], all = g.archives.map(a => a.id), seen = roomMem(m, g.id).seen.filter(x => all.includes(x)).length;
     const home = () => genre(s, c), st: Stage = {body, foot, screen: (a, b, d, e) => screen(a, b, d, e), glide, back: backBtn(T("Retour"), home), home};
-    const doors = {book: (i: number) => book(s, c, i), walk: () => { back = home; gallery(s, {head: [backBtn(T("Retour"), home), tt(T(c.name), T("Promenade libre"))], screen: (x, y, z) => screen(x, y, z, []), look: (ids, id, after) => look(s, ids, id, after)}); }, quiz: () => { back = home; quiz(s, st); }}; home2 = {s, c, doors};
+    const doors = {book: (i: number) => book(s, c, i), walk: () => { back = home; const amb = ambianceUi(); gallery(s, {head: [backBtn(T("Retour"), home), tt(T(c.name), T("Promenade libre")), amb.small], extra: amb.box, era: ch => scene(`${s.g.id}/${ch}`, s.g.music?.[ch]), screen: (x, y, z, end) => { screen(x, y, z, []); leave = () => { end(); amb.off(); }; }, look: (ids, id, after) => look(s, ids, id, after, a => { const i = g.chapters.findIndex(h => picsOf(tx.chapters[h.id]).includes(a)); return i < 0 ? null : () => book(s, c, i, a); })}); }, quiz: () => { back = home; quiz(s, st); }}; home2 = {s, c, doors};
 
     const intro = el("section", "mu-text mu-intro"); if (s.lang !== getLang()) intro.appendChild(el("p", "mu-lang", T("Le récit est en français pour l'instant.")));
     const lead = el("p", "mu-lead", nb(tx.intro)), learn = el("ul", "mu-learn"); lead.lang = learn.lang = s.lang; tx.learn.forEach(x => learn.appendChild(el("li", "", nb(x)))); intro.append(el("span", "mu-when", period(c)), lead, el("h3", "", T("Ce que tu vas comprendre")), learn);
 
     const tour = el("section", "mu-door"), cur = tx.chapters[g.chapters[r.i].id]; tour.append(el("h3", "", T("Le parcours raconté")), el("p", "mu-meta", `${T("{0} chapitres", {0: g.chapters.length})} · ${tn(totalMinutes(tx), "{n} minute", "{n} minutes")}`));
     if (!r.fresh && !r.all) tour.appendChild(el("p", "mu-res", T("Tu en es au chapitre {0} : {1}", {0: r.i + 1, 1: cur.title})));
-    tour.appendChild(btn("big mu-read", r.fresh || r.all ? T("Lire") : T("Continuer à lire"), () => doors.book(r.i)));
+    tour.appendChild(btn("big mu-read", r.fresh || r.all ? T("Lire") : T("Continuer à lire"), () => book(s, c, r.i, true)));
     const ol = el("ol", "mu-toc"); ol.lang = s.lang; g.chapters.forEach((h, i) => { const x = tx.chapters[h.id], li = el("li"), b = btn(read.includes(h.id) ? "read" : "", null, () => doors.book(i)), t = el("span"); t.append(el("i", "", x.when), el("b", "", nb(x.title))); b.append(el("span", "mu-no", String(i + 1)), t); if (read.includes(h.id)) { const k = el("span", "mu-ok"); k.innerHTML = ICON.check; k.setAttribute("aria-label", T("Lu")); b.appendChild(k); } li.appendChild(b); ol.appendChild(li); }); tour.appendChild(ol);
 
     const walk = btn("mu-door mu-wdoor", null, doors.walk), mos = el("span", "mu-mos"); g.archives.filter((_, i) => i % Math.max(1, Math.floor(g.archives.length / 6)) === 1).slice(0, 6).forEach(a => mos.appendChild(art(s, a, {mute: true, small: true})));
     const wt = el("span", "mu-ct"); wt.append(el("b", "mu-h3", T("Promenade libre")), el("span", "mu-meta", T("{0} archives", {0: all.length}) + (seen ? " · " + T("{0} regardées", {0: seen}) : ""))); walk.append(mos, wt);
-    const parts: Node[] = [intro, tour, walk]; if (r.all) parts.push(bonus(doors.quiz, roomMem(m, g.id).best, g.quiz.length));
+    const parts: Node[] = [intro, tour, walk, crate(c)]; if (r.all) parts.splice(3, 0, bonus(doors.quiz, roomMem(m, g.id).best, g.quiz.length));
     screen("genre", [backBtn(T("Tous les genres"), hall), tt("", T(c.name))], parts, []);
   };
   let home2: {s: Shown; c: Card; doors: {book(i: number): void; walk(): void; quiz(): void}} | null = null;
   const bonus = (go: () => void, best: number | undefined, all: number) => { const d = el("section", "mu-door mu-bonus"); d.append(el("span", "kick", T("Bonus")), el("h3", "", T("Envie de vérifier ce que tu as retenu ?")), el("p", "mu-meta", best ? T("Meilleur score : {0} sur {1}", {0: best, 1: all}) : T("{0} questions", {0: all})), btn("big ghost", T("Faire le quiz"), go)); return d; };
+
+  /** le bac de ce genre, avec de vrais disques à écouter */
+  const crate = (c: Card) => { const b = btn("mu-act mu-crate", null, () => { close(); NAV.bac(c.bac || c.id); }), ic = el("span", "mu-ic"); ic.innerHTML = ICON.crate; b.append(ic, el("b", "", T("Ouvrir le bac {0}", {0: T(c.name)}))); return b; };
 
   /** le fil d'Ariane : où on est, sur tout le parcours */
   const thread = (s: Shown, i: number, go: (n: number) => void) => {
@@ -86,17 +93,18 @@ export function openMusee() {
   };
 
   /* ---------- le livre illustré ---------- */
-  const book = (s: Shown, c: Card, i: number) => {
+  /** from : true = reprendre à la ligne où on s'était arrêté ; un nom d'archive = aller à ce passage */
+  const book = (s: Shown, c: Card, i: number, from?: true | string) => {
     /* lu = « Ce qu'il faut retenir » a été vu, ou le bouton du chapitre suivant (juste en dessous) a été touché */ const done = () => { if (markRead(s.g, s.g.chapters[i].id)) toast(T("Parcours terminé") + " · +30 XP"); };
-    const home = () => genre(s, c); back = home; const h = s.g.chapters[i], x = s.tx.chapters[h.id], last = i === s.g.chapters.length - 1, go = (n: number) => book(s, c, n), order = s.g.archives.map(a => a.id); markAt(s.g.id, h.id);
+    const home = () => genre(s, c); back = home; const h = s.g.chapters[i], x = s.tx.chapters[h.id], last = i === s.g.chapters.length - 1, go = (n: number) => book(s, c, n), order = s.g.archives.map(a => a.id); const m0 = roomMem(museeMem(), s.g.id), line = from === true && m0.at === h.id ? m0.y || 0 : 0; markAt(s.g.id, h.id); scene(`${s.g.id}/${h.id}`, s.g.music?.[h.id]); const amb = ambianceUi();
     const page = el("article", "mu-text mu-book"); page.lang = s.lang;
     const way = el("nav", "mu-way"), cell = (n: number, k: string) => { const y = s.g.chapters[n] && s.tx.chapters[s.g.chapters[n].id], b = btn(n === i ? "here" : "", null, () => { if (n !== i) go(n); }); b.append(el("i", "", k), el("b", "", y ? y.when : "")); if (n === i) b.setAttribute("aria-current", "step"); if (!y) b.className = "none"; b.disabled = !y; return b; };
     way.append(cell(i - 1, "← " + T("Avant")), cell(i, T("Tu es ici")), cell(i + 1, T("Ensuite") + " →")); way.setAttribute("aria-label", T("Où sommes-nous ?"));
     const here = el("p", "mu-here"); here.append(el("b", "", T("Où sommes-nous ?") + " "), nb(x.here));
-    page.append(way, el("span", "kick", x.place), el("h2", "", nb(x.title)), here);
+    page.append(way, el("span", "kick", x.place), el("h2", "", nb(x.title)), here, amb.box);
     x.story.forEach(b => {
       const n = "h" in b ? el("h3", "", nb(b.h)) : "who" in b ? el("section", "mu-who") : "note" in b ? el("aside", "mu-note") : el("p", "", nb(b.p));
-      const fig = "pic" in b && b.pic ? (() => { const f = el("figure", "mu-fig"), a = find(s.g, b.pic!), z = btn("mu-frame", null, () => look(s, order, a.id)); z.setAttribute("aria-label", T("Agrandir l'image") + " : " + s.tx.archives[a.id].title); z.appendChild(art(s, a)); f.append(z, caption(s, a)); return f; })() : null;
+      const fig = "pic" in b && b.pic ? (() => { const f = el("figure", "mu-fig"), a = find(s.g, b.pic!), z = btn("mu-frame", null, () => look(s, order, a.id)); f.dataset.a = a.id; z.setAttribute("aria-label", T("Agrandir l'image") + " : " + s.tx.archives[a.id].title); z.appendChild(art(s, a)); f.append(z, caption(s, a)); return f; })() : null;
       if ("who" in b) { const t = el("div"); t.append(el("b", "", b.who), el("i", "", b.role)); n.append(t); if (fig) n.appendChild(fig); n.appendChild(el("p", "", nb(b.p))); } else if ("note" in b) { n.append(el("b", "", nb(b.note)), el("p", "", nb(b.p))); if (fig) page.appendChild(fig); } else if (fig) page.appendChild(fig);
       page.appendChild(n);
     });
@@ -104,11 +112,20 @@ export function openMusee() {
     const keep = el("section", "mu-keep"); keep.append(el("h3", "", T("Ce qu'il faut retenir")), ...x.keep.map(k => el("p", "", nb(k)))); page.appendChild(keep);
     const end = el("section", "mu-next");
     if (!last) { const y = s.tx.chapters[s.g.chapters[i + 1].id], b = btn("mu-go", null, () => { done(); go(i + 1); }), t = el("span"); t.append(el("i", "", `${T("Chapitre {0}/{1}", {0: i + 2, 1: s.g.chapters.length})} · ${y.when}`), el("b", "", nb(y.title))); const a = el("span", "mu-ic"); a.innerHTML = ICON.right; b.append(t, a); end.appendChild(b); }
-    else { const w2 = btn("big ghost", T("Promenade libre") + " · " + T("{0} archives", {0: order.length}), () => home2!.doors.walk()); end.append(w2, bonus(() => home2!.doors.quiz(), roomMem(museeMem(), s.g.id).best, s.g.quiz.length)); }
-    screen("book", [backBtn(T("Retour"), home), thread(s, i, go)], [page, end], []);
-    /* lu = le repère final est arrivé à l'écran */
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && body.scrollTop > 0) { io.disconnect(); done(); } }, {root: body, threshold: .6}); io.observe(keep);
-    leave = () => { io.disconnect(); };
+    else { const w2 = btn("big ghost", T("Promenade libre") + " · " + T("{0} archives", {0: order.length}), () => home2!.doors.walk()); end.append(w2, bonus(() => home2!.doors.quiz(), roomMem(museeMem(), s.g.id).best, s.g.quiz.length), crate(c)); }
+    screen("book", [backBtn(T("Retour"), home), thread(s, i, go), amb.small], [page, end], []);
+    const kids = [...page.children] as HTMLElement[], to = typeof from === "string" ? page.querySelector<HTMLElement>(`[data-a="${from}"]`) : line > 2 ? kids[line] : null;
+    if (to) body.scrollTop = Math.max(0, to.getBoundingClientRect().top - body.getBoundingClientRect().top - (from === true ? 24 : 8));
+    /* pendant la lecture : la progression dans le fil d'Ariane, la ligne où on en est, et les images du chapitre suivant préparées dès la moitié */
+    const seg = top.querySelector<HTMLElement>(".mu-seg .on i"); let due = 0, ready = false, over = false;
+    const place = () => {
+      due = 0; const b = body.getBoundingClientRect(), all = page.offsetHeight - b.height * .8, p = Math.max(0, Math.min(1, body.scrollTop / Math.max(1, all))); seg?.style.setProperty("--p", p.toFixed(3));
+      /* lu = « Ce qu'il faut retenir » est arrivé à l'écran */ if (!over && body.scrollTop > 0 && keep.getBoundingClientRect().top < b.bottom - Math.min(120, keep.offsetHeight * .6)) { over = true; done(); }
+      let y = 0; kids.forEach((k, n) => { if (k.getBoundingClientRect().top < b.top + b.height * .3) y = n; }); markLine(s.g.id, h.id, body.scrollTop < 60 ? 0 : y);
+      if (p > .5 && !ready && !last) { ready = true; picsOf(s.tx.chapters[s.g.chapters[i + 1].id]).slice(0, 2).forEach(id => { const a = find(s.g, id); if (a.pic.status !== "ok") return; const im = new Image(); im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer"; im.src = a.pic.src; }); }
+    };
+    const onScroll = () => { if (!due) due = window.setTimeout(place, 160); }; body.addEventListener("scroll", onScroll, {passive: true}); place();
+    leave = () => { if (due) { clearTimeout(due); place(); } amb.off(); body.removeEventListener("scroll", onScroll); };
   };
 
   hall();

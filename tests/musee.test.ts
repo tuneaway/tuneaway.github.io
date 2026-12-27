@@ -2,7 +2,9 @@ import {describe, it, expect, beforeEach} from "vitest";
 import {CARDS} from "../src/data/musee";
 import type {Card, Genre, GenreText} from "../src/data/musee/types";
 import {cleanMusee, joinMusee} from "../src/features/musee/join";
-import {markAt, markRead, markSeen, minutesOf, museeMem, picsOf, readCount, resumeAt, roomMem, roomsDone, saveScore, shuffle, totalMinutes, whenText, wordsOf} from "../src/features/musee/musee";
+import {ambianceOn, markAt, markLine, markRead, markSeen, minutesOf, museeMem, picsOf, readCount, resumeAt, roomMem, roomsDone, saveAmbiance, saveScore, shuffle, totalMinutes, whenText, wordsOf} from "../src/features/musee/musee";
+import {gainOf, LEVEL} from "../src/features/musee/ambiance";
+import {sceneById} from "../src/features/discovery/discover";
 import {mergeData, baseOf} from "../src/features/account/merge";
 
 /* Musée. Le premier bloc est vrai pour tous les genres, présents et futurs : un genre mal rempli ne peut pas être publié. */
@@ -31,6 +33,11 @@ describe.each(CARDS.map(c => [c.id, c] as [string, Card]))("genre %s", (_id, car
     expect(g.quiz.length).toBeGreaterThanOrEqual(5); expect(Object.keys(fr.quiz).sort()).toEqual(g.quiz.map(q => q.id).sort()); const o = g.quiz.map(q => g.chapters.findIndex(c => c.id === q.about)); expect(o).toEqual([...o].sort((a, b) => a - b));
     g.quiz.forEach(q => { const x = fr.quiz[q.id]; expect(said(fr, q.about), q.id).toContain(x.proof); expect(x.why.length).toBeGreaterThan(20); if (q.kind === "pick") { expect(q.pics.length).toBe(4); expect(new Set(q.pics).size).toBe(4); q.pics.forEach(p => expect(g.archives.find(a => a.id === p)?.pic.status, p).toBe("ok")); } else { expect(new Set(x.options).size).toBe(x.options!.length); expect(x.options!.length).toBeGreaterThanOrEqual(3); } if (q.kind === "image") expect(g.archives.find(a => a.id === q.pic)?.pic.status).toBe("ok"); });
   });
+  it("musique d'ambiance : un morceau libre par chapitre ; un enregistrement daté est vraiment de l'époque", () => {
+    expect(Object.keys(g.music!)).toEqual(g.chapters.map(c => c.id));
+    g.chapters.forEach(c => g.music![c.id].forEach(t => { expect(t.src, c.id).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/transcoded\/[^?]+\.mp3$/); expect(t.page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/); expect(t.licence).toMatch(/^(public domain|cc0|cc by(-sa)? \d)/i); expect(t.by.length).toBeGreaterThan(2); expect(t.lufs).toBeLessThan(-5); expect(t.lufs).toBeGreaterThan(-40);
+      if (t.year ?? t.wrote) { const y = (t.year ?? t.wrote)!; expect(y, t.title).toBeGreaterThanOrEqual(c.from); expect(y, t.title).toBeLessThanOrEqual(c.to ?? 9999); } }));
+  });
   it("la carte du hall dit vrai", () => { expect({chapters: card.chapters, archives: card.archives, minutes: card.minutes, from: card.from}).toEqual({chapters: g.chapters.length, archives: g.archives.length, minutes: totalMinutes(fr), from: g.chapters[0].from}); expect(card.cover.status).toBe("ok"); expect(g.id).toBe(card.id); });
 });
 
@@ -43,6 +50,9 @@ describe("mémoire", () => {
   });
   it("parcours fini : compté une seule fois, meilleur score gardé", () => { expect(["a", "b", "c", "c"].map(c => markRead(G, c, D))).toEqual([false, false, true, false]); expect(roomsDone()).toBe(1); expect(resumeAt(G).all).toBe(true); saveScore("jazz", 5); saveScore("jazz", 2); expect(museeMem().rooms.jazz).toMatchObject({done: D, best: 5, n: 2}); });
   it("un parcours fini avec l'ancienne version reste fini", () => { localStorage.setItem("ph17:musee", JSON.stringify({rooms: {jazz: {seen: ["congo"], at: "congo", done: "2026-12-26", best: 3}}, days: {"2026-12-26": 1}})); expect(resumeAt(G)).toEqual({i: 0, fresh: true, all: false}); expect(["a", "b", "c"].map(c => markRead(G, c, D))).toEqual([false, false, false]); expect(museeMem().rooms.jazz).toMatchObject({done: "2026-12-26", best: 3, seen: ["congo"]}); expect(Object.keys(museeMem().days)).toEqual(["2026-12-26"]); });
+  it("musique d'ambiance : éteinte par défaut, retenue, et le volume est le même pour tous", () => { expect(ambianceOn()).toBe(false); saveAmbiance(true); expect(ambianceOn()).toBe(true); markSeen("jazz", "x"); expect(ambianceOn()).toBe(true); saveAmbiance(false); expect(ambianceOn()).toBe(false); [-10, -14, -23].forEach(l => expect(l + 20 * Math.log10(gainOf({lufs: l}))).toBeCloseTo(LEVEL)); expect(gainOf({lufs: -60})).toBe(1); expect(joinMusee({son: true}, {son: false}).son).toBe(true); expect(joinMusee({}, {son: true}).son).toBe(true); expect("son" in joinMusee({}, {})).toBe(false); });
+  it("on reprend à la ligne exacte, dans le bon chapitre seulement", () => { markAt("jazz", "a"); markLine("jazz", "a", 7); expect(roomMem(museeMem(), "jazz")).toMatchObject({at: "a", y: 7}); markLine("jazz", "b", 9); expect(roomMem(museeMem(), "jazz").y).toBe(7); markAt("jazz", "a"); expect(roomMem(museeMem(), "jazz").y).toBe(7); markAt("jazz", "b"); expect(roomMem(museeMem(), "jazz").y).toBeUndefined(); expect(joinMusee({rooms: {jazz: {seen: [], at: "a", y: 4}}}, {rooms: {jazz: {seen: [], chap: ["a"], at: "b", y: 9}}}).rooms.jazz).toMatchObject({at: "b", y: 9}); });
+  it("chaque genre du musée a son bac", () => { CARDS.forEach(c => expect(sceneById(c.bac || c.id)?.id, c.id).toBe(c.bac || c.id)); });
   it("archives vues", () => { markSeen("jazz", "x"); markSeen("jazz", "x"); expect(roomMem(museeMem(), "jazz").seen).toEqual(["x"]); });
   it("mélange stable, dates lisibles, minutes honnêtes", () => { expect(shuffle([1, 2, 3, 4], 7)).toEqual(shuffle([1, 2, 3, 4], 7)); expect([...shuffle([1, 2, 3, 4], 9)].sort()).toEqual([1, 2, 3, 4]); expect(whenText({y: 1900, to: 1906, circa: true}, y => "vers " + y)).toBe("vers 1900-1906"); expect([minutesOf(20), minutesOf(330)]).toEqual([1, 2]); });
   it("une mémoire abîmée ne casse rien", () => { [null, 3, [], {rooms: 4}, {rooms: {jazz: null, x: {seen: [1], chap: 7}}, rate: 9}].forEach(x => { localStorage.setItem("ph17:musee", JSON.stringify(x)); expect(() => resumeAt(G)).not.toThrow(); }); expect(cleanMusee({rooms: {x: {seen: [1, "a", "a"], chap: ["b", 2], best: "z"}}, days: {hier: 1}, rate: 9})).toEqual({rooms: {x: {seen: ["a"], chap: ["b"]}}, days: {}}); });

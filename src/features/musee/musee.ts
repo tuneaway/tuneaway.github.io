@@ -1,5 +1,5 @@
 /* =====================================================================
-   MUSÉE : la logique (aucun affichage). Hall des genres → un genre → parcours raconté (livre ou audioguide), promenade libre, questions en bonus.
+   MUSÉE : la logique (aucun affichage). Hall des genres → un genre → parcours raconté (livre, musique d'ambiance au choix), promenade libre, questions en bonus.
    Écrans : ui-musee.ts (hall, genre), galerie.ts, questions.ts · contenu : src/data/musee.
    ===================================================================== */
 import {ld, sv} from "../../core/store";
@@ -13,10 +13,15 @@ export const roomMem = (m: Musee, id: string): RoomMem => m.rooms[id] || {seen: 
 const save = (m: Musee) => { sv("musee", m); return m; };
 const edit = (id: string, fn: (r: RoomMem) => void) => { const m = museeMem(), r = roomMem(m, id); fn(r); m.rooms[id] = r; return save(m); };
 
+/** la musique d'ambiance : éteinte tant qu'on ne l'a pas demandée */
+export const ambianceOn = () => museeMem().son === true;
+export const saveAmbiance = (v: boolean) => { const m = museeMem(); m.son = v; save(m); };
 /** une archive vient d'être regardée en grand */
 export const markSeen = (genre: string, archive: string) => edit(genre, r => { if (!r.seen.includes(archive)) r.seen.push(archive); });
 /** on ouvre un chapitre : c'est là qu'on reprendra */
-export const markAt = (genre: string, chapter: string) => edit(genre, r => { r.at = chapter; });
+export const markAt = (genre: string, chapter: string) => edit(genre, r => { if (r.at !== chapter) delete r.y; r.at = chapter; });
+/** la ligne où on s'arrête dans ce chapitre (numéro du bloc) */
+export const markLine = (genre: string, chapter: string, y: number) => { if (roomMem(museeMem(), genre).y !== y) edit(genre, r => { if (r.at === chapter) { if (y > 0) r.y = y; else delete r.y; } }); };
 /** chapitre lu jusqu'au bout ; rend true quand c'est le dernier qui manquait, la première fois */
 export function markRead(g: Pick<Genre, "id" | "chapters">, chapter: string, day = dayKey()): boolean {
   let first = false; edit(g.id, r => {

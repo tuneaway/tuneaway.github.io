@@ -62,5 +62,12 @@ export const MUSEE: Dict = {
   "Tu peux faire le guide.": ["You could be the guide.", "Ya puedes hacer de guía.", "Du könntest hier führen.", "Potresti fare da guida.", "もうガイドになれます。"],
   "Belle visite.": ["A fine visit.", "Bonita visita.", "Ein schöner Rundgang.", "Bella visita.", "よい見学でした。"],
   "Le livre reste ouvert.": ["The book stays open.", "El libro sigue abierto.", "Das Buch bleibt offen.", "Il libro resta aperto.", "本はいつでも開いています。"],
-  "parcours du musée terminé": ["museum journey completed", "recorrido del museo terminado", "Museumsrundgang beendet", "percorso del museo completato", "ミュージアムの見学を完了"]
+  "parcours du musée terminé": ["museum journey completed", "recorrido del museo terminado", "Museumsrundgang beendet", "percorso del museo completato", "ミュージアムの見学を完了"],
+  "Musique d'ambiance": ["Background music","Música ambiental","Hintergrundmusik","Musica d'atmosfera","BGM"],
+  "Enregistré en {0}": ["Recorded in {0}","Grabado en {0}","Aufgenommen {0}","Registrato nel {0}","{0}年録音"],
+  "Dans l'esprit de l'époque": ["In the spirit of the era","Al estilo de la época","Im Stil der Zeit","Nello spirito dell'epoca","当時の雰囲気で"],
+  "Composé en {0}": ["Composed in {0}","Compuesto en {0}","Komponiert {0}","Composto nel {0}","{0}年作曲"],
+  "Musique indisponible pour l'instant": ["Music unavailable right now","Música no disponible por ahora","Musik gerade nicht verfügbar","Musica non disponibile al momento","音楽は現在利用できません"],
+  "Lire ce passage": ["Read this passage","Leer este pasaje","Diese Stelle lesen","Leggi questo passaggio","この場面を読む"],
+  "Ouvrir le bac {0}": ["Open the {0} crate","Abrir la cubeta {0}","{0}-Kiste öffnen","Apri la cassa {0}","{0}の箱を開く"]
 };

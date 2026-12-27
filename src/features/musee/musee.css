@@ -91,7 +91,7 @@
 .mu-seg button{flex:1;height:26px;padding:0 1.5px;display:grid;align-items:center}
 .mu-seg i{display:block;height:4px;background:var(--line2)}
 .mu-seg .past i{background:var(--ink)}
-.mu-seg .on i{background:var(--cop)}
+.mu-seg .on i{background:linear-gradient(90deg,var(--cop) calc(12% + var(--p,0)*88%),var(--line2) 0)}
 .mu-way{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);gap:4px;margin:2px 0 22px}
 .mu-way button{min-height:54px;padding:8px 10px;background:var(--card);text-align:left}
 .mu-way button:last-child{text-align:right}
@@ -135,13 +135,25 @@
 .mu-act.on{background:var(--cop);color:var(--on-cop)}
 .mu-act.on .mu-ic{color:inherit}
 .mu-play.wait .mu-ic{opacity:.4}
+.mu-crate{justify-content:flex-start}
+.mu-body>.mu-crate{width:auto;max-width:640px;margin:26px auto 0}
+.mu-next .mu-crate{margin-top:12px}
+@media (min-width:700px){.mu-body>.mu-crate{width:100%}}
 .mu-tx{min-width:0}
 .mu-tx b{display:block;font-weight:650}
 .mu-tx i{display:block;margin-top:1px;font-style:normal;font-size:var(--fs-sm);line-height:1.3}
 
-/* la barre d'écoute, discrète, d'un écran à l'autre */
-
-/* le casque */
+/* la musique d'ambiance : l'interrupteur dans la page, et en petit dans l'en-tête */
+.mu-amb{margin-top:20px;-webkit-user-select:none;user-select:none}
+.in-walk>.mu-amb{max-width:1060px;margin:12px 20px 0}
+.mu-amb[hidden],.mu-amb1[hidden]{display:none}
+.mu-ambb{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 16px;background:var(--card);text-align:left}
+.mu-ambb .mu-tx{flex:1}
+.mu-ambb.lit .mu-ic{color:var(--copt)}
+.mu-ambb .sw{pointer-events:none}
+.mu-amb .mu-src:not(:empty){margin-top:6px}
+.mu-amb1{margin-right:-8px}
+.mu-amb1.lit{color:var(--copt)}
 
 /* la promenade libre */
 .mu-filters{display:flex;flex-direction:column;gap:8px}
@@ -176,6 +188,7 @@
 .mu-zt p{margin-top:8px;line-height:1.48}
 .mu-zt .kick{color:#F3EEE3}
 .mu-zt a{color:inherit}
+.mu-rd{min-height:44px;margin-top:12px;padding:0 16px;background:var(--cop);color:var(--on-cop);font-weight:650}
 .mu-zb{flex:none;display:flex;align-items:center;gap:8px;width:100%;max-width:640px;margin:0 auto;padding:4px 20px calc(var(--sb) + 14px)}
 .mu-zb .mu-sq{background:#1C1C21;color:#F3EEE3}
 .mu-zn{min-width:70px;text-align:center;font:600 var(--fs-sm) var(--mono)}

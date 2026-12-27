@@ -1,8 +1,9 @@
 /* JAZZ : l'ossature. Le récit est dans recit.fr.ts, les cartels dans cartels.fr.ts, les images vérifiées dans archives.ts. */
 import type {Genre} from "../types";
 import {ARCHIVES} from "./archives";
+import {MUSIC} from "./musique";
 export const GENRE: Genre = {
-  id: "jazz", motif: "eventail", archives: ARCHIVES,
+  id: "jazz", motif: "eventail", archives: ARCHIVES, music: MUSIC,
   chapters: [
     {id: "racines", from: 1817, to: 1899, listen: [{apple: "112374567", title: "Swing Low, Sweet Chariot", artist: "Fisk Jubilee Singers", year: 1909}, {apple: "1535112023", title: "Maple Leaf Rag", artist: "Scott Joplin", year: 1916}]},
     {id: "orleans", from: 1900, to: 1917, listen: [{apple: "1524047330", title: "Livery Stable Blues", artist: "Original Dixieland Jazz Band", year: 1917}]},

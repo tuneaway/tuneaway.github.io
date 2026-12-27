@@ -1,8 +1,9 @@
 /* FRENCH TOUCH : l'ossature. Le récit est dans recit.fr.ts, les cartels dans cartels.fr.ts, les images vérifiées dans archives.ts. */
 import type {Genre} from "../types";
 import {ARCHIVES} from "./archives";
+import {MUSIC} from "./musique";
 export const GENRE: Genre = {
-  id: "frenchtouch", motif: "ondes", archives: ARCHIVES,
+  id: "frenchtouch", motif: "ondes", archives: ARCHIVES, music: MUSIC,
   chapters: [
     {id: "disco", from: 1976, to: 1982, listen: [{apple: "1522275920", title: "Supernature", artist: "Cerrone", year: 1977}]},
     {id: "usa", from: 1983, to: 1987, listen: [{apple: "1601915277", title: "Your Love", artist: "Frankie Knuckles", year: 1987}, {apple: "1831059987", title: "Strings of Life", artist: "Rhythim Is Rhythim", year: 1987}]},

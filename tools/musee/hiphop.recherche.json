@@ -1,0 +1,12 @@
+{
+ "exclure": ["cosplay", "stamp", "fan art", "\\bwax\\b", "signature", "screenshot", "\\bmug ?shot"],
+ "epoques": {
+  "bronx": ["cat:DJ Kool Herc", "cat:1520 Sedgwick Avenue", "cat:Afrika Bambaataa", "cat:Grandmaster Flash", "cat+:The Bronx in the 1970s", "cat:South Bronx", "cat:New York City blackout of 1977", "cat:Technics SL-1200", "cat:Graffiti in New York City", "cat:James Brown in 1973", "cat:The Last Poets", "cat:Gil Scott-Heron", "cat:Block parties", "cat:New York City Subway graffiti"],
+  "disque": ["cat:The Sugarhill Gang", "cat:Melle Mel", "cat:Kurtis Blow", "cat:Run-D.M.C.", "cat:Roland TR-808", "cat:Fab Five Freddy", "cat:Breakdancing", "cat:Rock Steady Crew", "cat:Boomboxes", "cat:Sidney Duteil", "cat:Def Jam Recordings", "cat:Rick Rubin", "cat:LL Cool J", "cat:Russell Simmons", "cat:Kraftwerk in 1981"],
+  "agedor": ["cat:Public Enemy", "cat:Chuck D", "cat:Rakim", "cat:Beastie Boys", "cat:Salt-n-Pepa", "cat:Queen Latifah", "cat:De La Soul", "cat:A Tribe Called Quest", "cat:N.W.A", "cat:Ice Cube", "cat:Akai MPC", "cat:E-mu SP-1200", "cat:MC Lyte", "cat:KRS-One", "cat:Big Daddy Kane", "cat:Slick Rick"],
+  "cotes": ["cat:Tupac Shakur", "cat:The Notorious B.I.G.", "cat:Dr. Dre", "cat:Snoop Dogg", "cat:Nas", "cat:Wu-Tang Clan", "cat:Lauryn Hill", "cat:MC Solaar", "cat:Suprême NTM", "cat:JoeyStarr", "cat:IAM (group)", "cat:Akhenaton (rapper)", "cat:Queensbridge Houses", "cat:1992 Los Angeles riots", "cat:Lowriders", "cat:DJ Premier"],
+  "monde": ["cat:Eminem", "cat:Jay-Z", "cat:OutKast", "cat:Missy Elliott", "cat:Timbaland", "cat:The Neptunes", "cat:Diam's", "cat:Booba", "cat:Kery James", "cat:Oxmo Puccino", "cat:J Dilla", "cat:Kanye West in 2005", "cat:50 Cent", "cat:Rohff", "cat:Marcy Houses"],
+  "ecrans": ["cat:Kanye West", "cat:Drake (musician)", "cat:Kendrick Lamar", "cat:Nicki Minaj", "cat:Nekfeu", "cat:Orelsan", "cat:PNL (group)", "cat:Tyler, the Creator", "cat:Future (rapper)", "cat:Cardi B", "cat:Atlanta skyline", "cat:J. Cole", "cat:Casseurs Flowters", "cat:Stromae"],
+  "aujourdhui": ["cat:Kendrick Lamar in 2018", "cat:Megan Thee Stallion", "cat:Breaking at the 2024 Summer Olympics", "cat:Aya Nakamura", "cat:Little Simz", "cat:Travis Scott", "cat:Damso", "cat:SCH (rapper)", "cat:Ninho", "cat:Hip hop museums", "cat:Universal Hip Hop Museum", "cat:Doechii", "cat:Lomepal", "cat:Super Bowl LVI halftime show"]
+ }
+}

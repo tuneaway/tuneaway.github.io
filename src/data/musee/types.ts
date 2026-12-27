@@ -2,6 +2,7 @@
    MUSÉE : la forme d'un genre. L'écran (features/musee) ne connaît que ces types : ajouter un genre ne touche jamais à l'interface.
    Un genre = un dossier :
      archives.ts   écrit par tools/musee/images.mjs (images vérifiées sur Wikimedia Commons), jamais à la main
+     musique.ts    écrit par tools/musee/musique.mjs (musique libre d'ambiance, par chapitre), jamais à la main
      genre.ts      l'ossature : chapitres, extraits, questions
      fr.ts         le récit, les cartels, les questions (une langue = un fichier ; sans fichier, le français s'affiche)
    puis une carte dans index.ts. Marche à suivre : CLAUDE.md, « Musée ».
@@ -21,6 +22,9 @@ export interface Archive { id: string; ch: string; theme: Theme; when: When; pic
 
 /** un extrait de 30 s : numéro du morceau chez Apple (le lien est redemandé à chaque fois) */
 export interface Listen { apple: string; title: string; artist: string; year: number }
+/** Musique d'ambiance : un enregistrement libre, écrit par tools/musee/musique.mjs. year = un vrai enregistrement de l'époque (rouleau de piano compris) ; wrote = une partition de l'époque, jouée depuis ; ni l'un ni l'autre = un morceau libre récent dans le même style. L'écran dit toujours lequel.
+    lufs = son volume mesuré, pour que tous s'entendent pareil */
+export interface Tune { src: string; title: string; by: string; year?: number; wrote?: number; page: string; licence: string; lufs: number }
 export interface Chapter {
   id: string; from: number; /** absent = jusqu'à aujourd'hui */ to?: number;
   /** à écouter dans le chapitre : un ou deux extraits */ listen?: Listen[];
@@ -59,11 +63,13 @@ export interface Genre {
   id: string;
   /** dessin du cartel de secours (features/musee/motif.ts) */ motif: "eventail" | "ondes" | "grille";
   chapters: Chapter[]; archives: Archive[]; quiz: Question[];
+  /** musique d'ambiance, par chapitre */ music?: Record<string, Tune[]>;
   text: Partial<Record<Lang, () => Promise<{default: GenreText}>>> & {fr: () => Promise<{default: GenreText}>};
 }
 /** la carte du hall : légère, le genre entier n'est chargé qu'en entrant */
 export interface Card {
   id: string; /** textes français, traduits dans i18n/dict/musee.ts */ name: string; promise: string;
   from: number; chapters: number; archives: number; /** durée du parcours lu ou écouté */ minutes: number; cover: Picture;
+  /** son bac, si ce n'est pas le même identifiant */ bac?: string;
   load: () => Promise<Genre>;
 }
