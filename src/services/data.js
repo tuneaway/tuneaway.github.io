@@ -92,7 +92,7 @@ async function ask(path, prio = 0, tag = "", asked = false) {
 /** « Tester la connexion » (Réglages › Écoute) */
 export async function probe() {
   const out = [], t = performance.now();
-  try { const d = await limited(() => viaFetch("https://itunes.apple.com/search?term=jack+johnson&media=music&entity=song&limit=1&country=FR", 6000), NOW - 1, "probe"); down.n = 0; down.until = 0; out.push(["Apple Music", T("ok ({0} résultat, {1} ms)", {0: d.resultCount || 0, 1: Math.round(performance.now() - t)}), true]); } catch (e) { out.push(["Apple Music", T("échec : {0}", {0: e && e.message}), false]); }
+  try { const d = await limited(() => viaFetch("https://itunes.apple.com/search?term=jack+johnson&entity=song&limit=1&country=FR", 6000), NOW - 1, "probe"); down.n = 0; down.until = 0; out.push(["Apple Music", T("ok ({0} résultat, {1} ms)", {0: d.resultCount || 0, 1: Math.round(performance.now() - t)}), true]); } catch (e) { out.push(["Apple Music", T("échec : {0}", {0: e && e.message}), false]); }
   try { await fetch("https://is1-ssl.mzstatic.com/image/thumb/Music/v4/00/00/00/00000000-0000-0000-0000-000000000000/x.jpg", {mode: "no-cors"}); out.push([T("images Apple"), T("joignables"), true]); } catch (e) { out.push([T("images Apple"), T("échec : {0}", {0: e && e.message}), false]); }
   return out;
 }
@@ -140,15 +140,15 @@ export function findAny(q, limit = 6, only = "", tag = "find") {
   const key = (only === "album" ? "album|" : only === "artist" ? "artist|" : "") + limit + "|" + k, hit = FIND.get(key); if (hit && Date.now() - hit.at < 600e3) return hit.p;
   if (tag) drop(tag);
   const p = (async () => {
-    if (only === "album") return {artists: [], tracks: [], albums: rows(await ask("search?term=" + enc(k) + "&media=music&entity=album&limit=" + Math.max(limit, 15) + "&country=FR", NOW - 1, tag, true)).map(r => albumOf(r, "FR")).filter(Boolean).slice(0, limit)};
-    const L = rows(await ask("search?term=" + enc(k) + "&media=music&entity=song&limit=60&country=FR", NOW - 1, tag, true)).filter(r => r.trackId && r.artistId), arts = new Map(), albums = new Map(), tracks = new Map();
+    if (only === "album") return {artists: [], tracks: [], albums: rows(await ask("search?term=" + enc(k) + "&entity=album&limit=" + Math.max(limit, 15) + "&country=FR", NOW - 1, tag, true)).map(r => albumOf(r, "FR")).filter(Boolean).slice(0, limit)};
+    const L = rows(await ask("search?term=" + enc(k) + "&entity=song&limit=60&country=FR", NOW - 1, tag, true)).filter(r => r.trackId && r.artistId), arts = new Map(), albums = new Map(), tracks = new Map();
     for (const r of L) {
       const a = arts.get(r.artistId); if (a) a.hits++; else arts.set(r.artistId, {n: String(r.artistName).slice(0, 80), am: +r.artistId, pic: safeUrl(big(r.artworkUrl100)), hits: 1});
       const al = albumOf(r, "FR"); if (al && !albums.has(akey0(al))) albums.set(akey0(al), al);
       const t = trackOf(r, "FR"), tk = ukey(shortT(t.t)) + "|" + ukey(t.a); if (t.al && !tracks.has(tk)) tracks.set(tk, t);
     }
     let artists = [...arts.values()]; const want = ukey(k);
-    if (only === "artist" && !artists.some(a => ukey(a.n) === want)) artists = rows(await ask("search?term=" + enc(k) + "&media=music&entity=musicArtist&limit=8&country=FR", NOW - 1, tag, true).catch(() => null)).filter(r => r.artistId && r.artistName).map(r => arts.get(r.artistId) || {n: String(r.artistName).slice(0, 80), am: +r.artistId, pic: null, hits: 0}).concat(artists);
+    if (only === "artist" && !artists.some(a => ukey(a.n) === want)) artists = rows(await ask("search?term=" + enc(k) + "&entity=musicArtist&limit=8&country=FR", NOW - 1, tag, true).catch(() => null)).filter(r => r.artistId && r.artistName).map(r => arts.get(r.artistId) || {n: String(r.artistName).slice(0, 80), am: +r.artistId, pic: null, hits: 0}).concat(artists);
     const near = a => ukey(a.n) === want ? 0 : ukey(a.n).startsWith(want) ? 1 : 2; artists.sort((x, y) => near(x) - near(y) || y.hits - x.hits);
     const seen = new Set(); artists = artists.filter(a => !seen.has(a.am) && seen.add(a.am));
     /* un disque dont le titre est celui qu'on tape passe devant ; les singles après les albums */
@@ -246,7 +246,7 @@ const lookupAlbums = async (id, cc, prio, tag, ok) => albumsOf(rows(await ask("l
 export const THIN_DISCO = 6;
 async function loadArtistNow(a, prio) {
   if (CONFIG.source === "mock") { await wait(150); return mockArtistAlbums(a); }
-  const set = await readyDisco(a); if (set && (set.length || a.am)) return set;
+  const set = await readyDisco(a); if (set && (set.length || a.am || prio > -4)) return set;   /* liste vide : le bac (-2) passe à l'artiste suivant sans attendre Apple */
   const ak = "ph17ad2:" + a.n + (a.am ? "#" + a.am : ""), had = discoRead(ak); if (had && had.length) return cleanDiscography(had);
   /* artiste à identité vérifiée (numéro Apple connu) : SA discographie, sans aucune recherche par nom (aucun risque d'homonyme) */
   if (a.am) {
@@ -256,19 +256,19 @@ async function loadArtistNow(a, prio) {
   /* sinon, le nom exact (ou son nom japonais) */
   const tries = a.ja ? [[a.ja, "JP"], [a.n, "FR"]] : [[a.n, "FR"], [a.n, "US"]]; let list = [];
   for (const [term, cc] of tries) {
-    const hit = rows(await ask("search?term=" + enc(term) + "&media=music&entity=musicArtist&limit=8&country=" + cc, prio, a.n)).find(r => r.artistId && r.artistName && sameArtist(r.artistName, a));
+    const hit = rows(await ask("search?term=" + enc(term) + "&entity=musicArtist&limit=8&country=" + cc, prio, a.n)).find(r => r.artistId && r.artistName && sameArtist(r.artistName, a));
     if (hit) list = await lookupAlbums(hit.artistId, cc, prio, a.n, r => nameOk(r.artistName, a));
     if (list.length) break;
   }
   if (list.length < THIN_DISCO) try {
-    const cc = a.ja ? "JP" : "FR", L = rows(await ask("search?term=" + enc(a.ja || a.n) + "&media=music&entity=song&limit=60&country=" + cc, prio, a.n)).filter(r => nameOk(r.artistName, a));
+    const cc = a.ja ? "JP" : "FR", L = rows(await ask("search?term=" + enc(a.ja || a.n) + "&entity=song&limit=60&country=" + cc, prio, a.n)).filter(r => nameOk(r.artistName, a));
     list = cleanDiscography(list.concat(L.map(r => albumOf(r, cc, r.artistName)).filter(Boolean)));
   } catch (e) { if (!list.length) throw e; /* on garde ce qu'on a */ }
   if (list.length) discoWrite(ak, list);
   return list;
 }
 
-const searchAlbums = async (term, cc, prio, tag = "alb") => rows(await ask("search?term=" + enc(term) + "&media=music&entity=album&limit=15&country=" + cc, prio, tag)).filter(r => r.collectionId && r.collectionName);
+const searchAlbums = async (term, cc, prio, tag = "alb") => rows(await ask("search?term=" + enc(term) + "&entity=album&limit=15&country=" + cc, prio, tag)).filter(r => r.collectionId && r.collectionName);
 /** identifiants Apple d'un artiste, par Wikidata : seulement si son nom (ou un de ses autres noms) est exactement celui-là */
 const APID = new Map();
 function appleArtistIds(a) {
@@ -373,5 +373,5 @@ export function artistSongs(am, limit = 12) {
 /* ---------- recherche d'albums (Shop, bacs partagés) ---------- */
 export async function searchAlbumsAny(term, cc = "FR") {
   if (CONFIG.source === "mock") return [mk({id: "m1", t: term, a: term, year: 1980, src: "apple"})];
-  return rows(await ask("search?term=" + enc(term) + "&media=music&entity=album&limit=24&country=" + cc, NOW - 1, "alb")).map(r => albumOf(r, cc)).filter(Boolean);
+  return rows(await ask("search?term=" + enc(term) + "&entity=album&limit=24&country=" + cc, NOW - 1, "alb")).map(r => albumOf(r, cc)).filter(Boolean);
 }

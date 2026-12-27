@@ -59,7 +59,7 @@ async function check(c) {
   /* Apple */
   const tries = c.ja ? [[c.ja, "JP"], [c.n, "JP"], [c.n, "FR"]] : [[c.n, "FR"], [c.n, "US"]];
   for (const [term, cc] of tries) {
-    const s = await apple("https://itunes.apple.com/search?term=" + encodeURIComponent(term) + "&media=music&entity=musicArtist&limit=8&country=" + cc);
+    const s = await apple("https://itunes.apple.com/search?term=" + encodeURIComponent(term) + "&entity=musicArtist&limit=8&country=" + cc);
     const hit = pick((s && s.results) || [], c.n, c.ja, x => x.artistName); if (!hit) continue;
     const d = await apple("https://itunes.apple.com/lookup?id=" + hit.artistId + "&entity=album&limit=200&country=" + cc);
     const al = ((d && d.results) || []).filter(r => r.wrapperType === "collection" && r.collectionType !== "Compilation" && (r.trackCount || 0) > 3 && !COMP.test(r.collectionName));

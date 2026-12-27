@@ -50,7 +50,7 @@ if (mode === "wikidata") {
   for (const a of moinsServis()) {
     const t0 = Date.now();
     try {
-      const [z, s] = await Promise.all([get(`https://api.deezer.com/artist/${a.dz}/albums?limit=100`), get("https://itunes.apple.com/search?term=" + encodeURIComponent(a.n) + "&media=music&entity=album&attribute=artistTerm&limit=60&country=FR")]);
+      const [z, s] = await Promise.all([get(`https://api.deezer.com/artist/${a.dz}/albums?limit=100`), get("https://itunes.apple.com/search?term=" + encodeURIComponent(a.n) + "&entity=album&attribute=artistTerm&limit=60&country=FR")]);
       if (z.error && z.error.code !== 800) throw new Error("dz " + z.error.code);
       const T = new Set((z.data || []).map(x => tkey(x.title)).filter(k => k.length > 1)), C = new Map();
       const OK = new Set([key(a.n), ...(NAMES[a.dz] || [])]); for (const r of s.results || []) if (r.artistId && OK.has(key(r.artistName))) { const o = C.get(r.artistId) || {c: 0, n: 0}; o.n++; if (T.has(tkey(r.collectionName)) && tkey(r.collectionName) !== key(a.n)) o.c += 2; else if (T.has(tkey(r.collectionName))) o.c++; C.set(r.artistId, o); }
