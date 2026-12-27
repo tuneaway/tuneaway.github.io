@@ -8,7 +8,7 @@ import {el, btn, svgBtn, ICON, toast, sheetIsOpen} from "../../core/dom";
 import {t as T, tn, nb, getLang} from "../../i18n/i18n";
 import {CARDS} from "../../data/musee";
 import type {Card} from "../../data/musee/types";
-import {museeMem, roomMem, markAt, markLine, markRead, picsOf, markSeen, readCount, resumeAt, totalMinutes} from "./musee";
+import {museeMem, roomMem, sameTime, markAt, markLine, markRead, picsOf, markSeen, readCount, resumeAt, totalMinutes} from "./musee";
 import {art, caption, find, lightbox, picture, watchIn, type Shown} from "./cadre";
 import {hush, listenBtn, onExtract} from "./ecoute";
 import {hold, scene, silence} from "./ambiance";
@@ -45,9 +45,10 @@ export function openMusee() {
 
   /* ---------- le hall ---------- */
   const loaded = new Map<string, Shown>();
+  const load = async (c: Card) => { const had = loaded.get(c.id); if (had) return had; const g = await c.load(), l = g.text[getLang()] ? getLang() : "fr", s: Shown = {g, lang: l, tx: (await g.text[l]!()).default}; loaded.set(c.id, s); return s; };
   const enter = async (c: Card, b: HTMLElement) => {
     const had = loaded.get(c.id); if (had) { genre(had, c); return; }
-    b.classList.add("wait"); try { const g = await c.load(), l = g.text[getLang()] ? getLang() : "fr", s = {g, lang: l, tx: (await g.text[l]!()).default}; loaded.set(c.id, s); if (layer === w) genre(s, c); } catch { toast(T("Cette salle n'a pas pu s'ouvrir : vérifie ta connexion.")); } b.classList.remove("wait");
+    b.classList.add("wait"); try { const s = await load(c); if (layer === w) genre(s, c); } catch { toast(T("Cette salle n'a pas pu s'ouvrir : vérifie ta connexion.")); } b.classList.remove("wait");
   };
   const period = (c: Card) => `${c.from} → ${T("Aujourd'hui")}`;
   const progress = (n: number, all: number) => { const d = el("span", "mu-prog"), i = el("i"); i.style.transform = `scaleX(${all ? n / all : 0})`; d.appendChild(i); return d; };
@@ -92,6 +93,13 @@ export function openMusee() {
     s.g.chapters.forEach((h, n) => { const b = btn(n < i ? "past" : n === i ? "on" : "", null, () => { if (n !== i) go(n); }), x = s.tx.chapters[h.id]; b.appendChild(el("i")); b.setAttribute("aria-label", `${n + 1}. ${x.when}, ${x.title}`); if (n === i) b.setAttribute("aria-current", "step"); bar.appendChild(b); }); d.append(k, bar); return d;
   };
 
+  /** « Au même moment » : ce qui se passe à la même époque dans les autres genres. Tout vient des dates des chapitres ; sans réseau, rien ne s'affiche. */
+  const meanwhile = async (s: Shown, i: number, end: HTMLElement) => {
+    const all = (await Promise.all(CARDS.filter(c => c.id !== s.g.id).map(async c => { try { const o = await load(c), n = sameTime(s.g.chapters[i], o.g.chapters); return n < 0 ? null : {c, o, n}; } catch { return null; } }))).filter(x => !!x); if (!all.length || !end.isConnected) return;
+    const d = el("section", "mu-same"), ol = el("ul", "mu-toc"); d.append(el("h3", "", T("Au même moment")), ol);
+    all.forEach(({c, o, n}) => { const h = o.g.chapters[n], x = o.tx.chapters[h.id], li = el("li"), b = btn("", null, () => { genre(o, c); book(o, c, n); }), pic = picsOf(x)[0], t = el("span"); li.lang = o.lang; if (pic) { const m = el("span", "mu-same-pic"); m.appendChild(art(o, find(o.g, pic), {mute: true, small: true})); b.appendChild(m); } t.append(el("i", "", `${T(c.name)} · ${x.when}`), el("b", "", nb(x.title))); b.appendChild(t); li.appendChild(b); ol.appendChild(li); }); end.appendChild(d);
+  };
+
   /* ---------- le livre illustré ---------- */
   /** from : true = reprendre à la ligne où on s'était arrêté ; un nom d'archive = aller à ce passage */
   const book = (s: Shown, c: Card, i: number, from?: true | string) => {
@@ -117,11 +125,12 @@ export function openMusee() {
     const kids = [...page.children] as HTMLElement[], to = typeof from === "string" ? page.querySelector<HTMLElement>(`[data-a="${from}"]`) : line > 2 ? kids[line] : null;
     if (to) body.scrollTop = Math.max(0, to.getBoundingClientRect().top - body.getBoundingClientRect().top - (from === true ? 24 : 8));
     /* pendant la lecture : la progression dans le fil d'Ariane, la ligne où on en est, et les images du chapitre suivant préparées dès la moitié */
-    const seg = top.querySelector<HTMLElement>(".mu-seg .on i"); let due = 0, ready = false, over = false;
+    const seg = top.querySelector<HTMLElement>(".mu-seg .on i"); let due = 0, ready = false, over = false, near = false;
     const place = () => {
       due = 0; const b = body.getBoundingClientRect(), all = page.offsetHeight - b.height * .8, p = Math.max(0, Math.min(1, body.scrollTop / Math.max(1, all))); seg?.style.setProperty("--p", p.toFixed(3));
       /* lu = « Ce qu'il faut retenir » est arrivé à l'écran */ if (!over && body.scrollTop > 0 && keep.getBoundingClientRect().top < b.bottom - Math.min(120, keep.offsetHeight * .6)) { over = true; done(); }
       let y = 0; kids.forEach((k, n) => { if (k.getBoundingClientRect().top < b.top + b.height * .3) y = n; }); markLine(s.g.id, h.id, body.scrollTop < 60 ? 0 : y);
+      if (p > .4 && !near) { near = true; void meanwhile(s, i, end); }
       if (p > .5 && !ready && !last) { ready = true; picsOf(s.tx.chapters[s.g.chapters[i + 1].id]).slice(0, 2).forEach(id => { const a = find(s.g, id); if (a.pic.status !== "ok") return; const im = new Image(); im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer"; im.src = a.pic.src; }); }
     };
     const onScroll = () => { if (!due) due = window.setTimeout(place, 160); }; body.addEventListener("scroll", onScroll, {passive: true}); place();

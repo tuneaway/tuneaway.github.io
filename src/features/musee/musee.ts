@@ -53,3 +53,8 @@ export const totalMinutes = (t: GenreText) => minutesOf(Object.values(t.chapters
 /** les archives d'un chapitre, dans l'ordre du récit */
 export const picsOf = (c: ChapterText) => c.story.map(b => (b as Extract<Block, {pic?: string}>).pic).filter((x): x is string => !!x);
 export type {Card};
+/** le chapitre d'un autre genre qui raconte la même époque (part commune des deux périodes), ou -1. Un chapitre très long ne « colle » à rien : on ne le propose pas partout. */
+export const sameTime = (here: {from: number; to?: number}, others: {from: number; to?: number}[], now = new Date().getFullYear()) => {
+  const end = (c: {to?: number}) => (c.to ?? now) + 1; let best = -1, top = .15;
+  others.forEach((o, i) => { const both = Math.min(end(here), end(o)) - Math.max(here.from, o.from), all = Math.max(end(here), end(o)) - Math.min(here.from, o.from); if (both > 0 && both / all > top) { top = both / all; best = i; } }); return best;
+};
