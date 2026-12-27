@@ -31,6 +31,9 @@ body.sheeted .reticle{opacity:0;transition-delay:0s}   /* une fiche est ouverte 
 .aimp p{font-size:var(--fs-sm);color:var(--mut);margin-top:5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .aimp .astat{display:block;font:500 var(--fs-meta) var(--mono);color:var(--cop2);margin:7px 0 0;min-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.08em;text-transform:uppercase}
 .aimp .pill{margin-top:10px}
+/* la ligne du musée prend 52 px en bas : le panneau raccourcit là où la place manque */
+body.hasmini .aimp p{-webkit-line-clamp:2}
+@media (max-height:700px){.aimp{top:calc(44% + 24px);padding:8px 12px 10px}.aimp p,body.hasmini .aimp p{-webkit-line-clamp:1}}
 /* zoom : une seule capsule discrète (comme Plans), « + » au-dessus, « − » dessous */
 .zctl{position:absolute;left:12px;bottom:calc(var(--tab) + var(--sb) + 128px);display:flex;flex-direction:column;border-radius:0;background:var(--card);border:0;z-index:2}
 .zctl .glass{width:42px;height:44px;border-radius:0;background:none;box-shadow:none;font:300 var(--fs-xl)/1 var(--sans);color:var(--ink)}
@@ -48,6 +51,10 @@ body.hasmini .a-dock{bottom:calc(var(--tab) + var(--sb) + 74px)}
 .dbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:0;background:var(--card);font-weight:650;font-size:var(--fs-md);letter-spacing:-.01em}
 .dbtn svg{width:20px;height:20px;fill:none;stroke:var(--cop);stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
 .dbtn:active{background:var(--card)}
+/* l'entrée du musée, au-dessus des trois boutons du globe */
+.dock-musee{display:flex;align-items:center;gap:10px;width:100%;height:44px;margin-bottom:8px;padding:0 14px;background:var(--card);text-align:left;font-size:var(--fs-md);font-weight:650;letter-spacing:-.01em;transition:transform var(--dur-press) var(--ease-out)}
+.dock-musee svg{width:20px;height:20px;fill:none;stroke:var(--cop);stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+.dock-musee:active{transform:scale(.98)}
 
 /* ---------- fiche d'une scène ---------- */
 .scene{--a:#C98A5B}

@@ -1,0 +1,157 @@
+/* MUSÉE (ui-musee.ts) : plein écran, au-dessus des onglets. Le mur est noir, la lumière tombe sur l'œuvre ;
+   le cadre et son passe-partout gardent leurs couleurs dans toutes les palettes. */
+.musee{position:fixed;inset:0;z-index:48;overflow:hidden;overflow:clip;display:flex;flex-direction:column;background:var(--bg);animation:muin .28s var(--ease-out);--mat:#F3EEE3;--wood:#1B1410}
+@keyframes muin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.musee h2:focus{outline:none}
+.mu-top{flex:none;display:flex;align-items:center;gap:8px;min-height:calc(var(--st) + 64px);padding:calc(var(--st) + 8px) 20px 8px 12px}
+.mu-x{flex:none;width:44px;height:44px}
+.mu-tt{flex:1;min-width:0}
+.mu-tt h1{font:800 var(--fs-xl)/1 var(--disp);letter-spacing:var(--track-tight)}
+.mu-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:20px}
+.mu-body.in-hall,.mu-body.in-fin{padding-bottom:calc(var(--sb) + 32px)}
+.mu-foot{flex:none;display:flex;gap:8px;padding:10px 20px calc(var(--sb) + 14px);background:var(--bg)}
+.mu-foot[hidden]{display:none}
+.mu-foot .big{flex:1;width:auto;margin:0}
+.mu-prev{flex:none;width:50px;height:50px;display:grid;place-items:center;background:var(--card2)}
+.mu-prev svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}
+
+/* le mur et sa lumière */
+.mu-stage{position:relative;display:grid;place-items:center;width:100%;padding:22px 20px 26px;background:radial-gradient(120% 95% at 50% -8%,rgba(255,236,205,.2),rgba(255,236,205,.05) 46%,transparent 72%),var(--card)}
+.mu-body.in-room .mu-stage>*{animation:muhang .42s var(--ease-out)}
+@keyframes muhang{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* le cadre : bois sombre, passe-partout crème */
+.mu-frame{position:relative;display:block;max-width:100%;background:var(--mat);padding:9px;border:5px solid var(--wood);box-shadow:0 0 0 1px rgba(255,236,205,.22),0 16px 34px rgba(0,0,0,.55)}
+.mu-pic{position:relative;display:block;width:min(100%,560px);overflow:hidden;background:#131316;aspect-ratio:4/3}
+.mu-stage .mu-pic{width:min(calc(100vw - 68px),560px,calc(44dvh * var(--r,1.4)));max-width:100%}
+.mu-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .5s var(--ease-out)}
+.mu-pic.ok img{opacity:1}
+/* le cartel dessiné : visible si l'image tarde (0,5 s) ou ne vient pas */
+.mu-none{position:absolute;inset:0;display:grid;place-items:center;color:#FF6B1F;opacity:0;animation:munone .3s .5s forwards}
+.mu-pic.no .mu-none{opacity:1;animation:none}
+@keyframes munone{to{opacity:1}}
+.mu-none svg{position:absolute;inset:0;width:100%;height:100%;opacity:.38}
+.mu-pic.no:has(.mu-spot) .mu-none{place-items:start center;padding-top:7%}
+.mu-lb{display:none;font-size:var(--fs-sm);line-height:1.25}
+.mu-pic.no+.mu-lb{display:block}
+.mu-nt{position:relative;display:block;max-width:86%;padding:10px 12px;background:var(--mat);color:#09090B;text-align:left}
+.mu-nt b{display:block;font:750 var(--fs-sm)/1.2 var(--disp)}
+.mu-nt i,.mu-nt em{display:block;margin-top:4px;font:500 var(--fs-xs)/1.35 var(--sans);font-style:normal}
+.mu-nt em{font-style:italic}
+/* retourner le cadre : l'anecdote est écrite au dos */
+.mu-turn{display:grid;max-width:100%;perspective:1400px}
+.mu-turn>.mu-frame{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:transform .6s var(--ease-in-out)}
+.mu-turn>.mu-frame:not(.mu-rear){align-self:center;justify-self:center}
+.mu-rear{display:grid;align-items:center;min-width:min(100%,300px);padding:20px 18px;transform:rotateY(180deg);background:#CBB48C;color:#1B1410;border-color:#6B5232}
+.mu-rear p{max-width:44ch;font:550 var(--fs-md)/1.45 var(--sans);-webkit-user-select:text;user-select:text}
+.mu-turn.over>.mu-frame:not(.mu-rear){transform:rotateY(-180deg)}
+.mu-turn.over>.mu-rear{transform:none}
+/* repères à toucher */
+.mu-spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;z-index:2}
+.mu-spot::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--cop);box-shadow:0 0 0 3px #09090B,0 0 0 4.5px var(--mat);transition:transform .16s var(--ease-out)}
+.mu-spot:not(.seen)::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;border:2px solid var(--cop);animation:muping 2s var(--ease-out) infinite}
+.mu-spot.on::before{transform:scale(1.35)}
+@keyframes muping{from{transform:scale(.8);opacity:.9}70%,to{transform:scale(1.9);opacity:0}}
+.mu-say{margin:0 0 4px;padding:12px 14px;background:var(--card);border-left:3px solid var(--cop);font-size:var(--fs-md);line-height:1.45;min-height:68px;display:grid;align-items:center}
+.mu-big{position:absolute;right:0;bottom:0;width:44px;height:44px;display:grid;place-items:center;z-index:2}
+.mu-big svg{box-sizing:border-box;width:30px;height:30px;padding:6px;background:#09090B;color:#F3EEE3;fill:none;stroke:currentColor;stroke-width:2}
+
+/* textes de la salle */
+.mu-text{max-width:640px;margin:0 auto;padding:0 20px}
+.mu-cartel{display:flex;flex-wrap:wrap;gap:2px 10px;padding:10px 0;margin-bottom:16px;border-bottom:1px solid var(--line);font-size:var(--fs-xs);line-height:1.4}
+.mu-cartel b{font-weight:650}
+.mu-cartel a{text-underline-offset:3px}
+.mu-text h2,.mu-in h2,.mu-end h2{margin-top:8px;font:800 var(--fs-xl)/1.08 var(--disp);letter-spacing:var(--track-tight);text-wrap:balance}
+.mu-story{margin-top:12px;font-size:calc(var(--fs-md) + 1.5px);line-height:1.52;-webkit-user-select:text;user-select:text}
+.mu-acts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.mu-act{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:8px 16px;background:var(--card2);text-align:left;transition:transform var(--dur-press) var(--ease-out),background-color .2s}
+.mu-act:active,.mu-opt:active{transform:scale(.98)}
+.mu-ic{flex:none;width:22px;height:22px}
+.mu-ic svg{width:22px;height:22px;fill:none;stroke:var(--copt);stroke-width:1.7}
+.mu-play .mu-ic svg{fill:var(--copt);stroke:none}
+.mu-play.on{background:var(--cop);color:var(--on-cop)}
+.mu-play.on .mu-ic svg{fill:currentColor}
+.mu-play.wait .mu-ic{opacity:.4}
+.mu-tx{min-width:0}
+.mu-tx b{display:block;font-weight:650}
+.mu-tx i{display:block;margin-top:1px;font-style:normal;font-size:var(--fs-sm);line-height:1.3}
+
+/* la frise des années */
+.mu-line{flex:1;min-width:0;display:flex}
+.mu-line button{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:7px;padding:0 1.5px}
+.mu-line i{display:block;height:3px;background:var(--line2)}
+.mu-line .past i{background:var(--ink)}
+.mu-line .on i{background:var(--cop)}
+.mu-line span{font:500 min(var(--fs-meta),12px)/1 var(--mono);letter-spacing:-.02em;text-align:center}
+.mu-line .on span{color:var(--copt);font-weight:700}
+
+/* le hall */
+.mu-chips .chip{padding:10px 14px;font-size:var(--fs-sm)}
+.mu-chips .chip.on{background:var(--cop);color:var(--on-cop)}
+.mu-in{max-width:640px;margin:0 auto;padding:18px 20px 0}
+.mu-in .big,.mu-end .big{width:100%;margin:16px 0 0}
+.mu-sub{margin-top:6px;font-size:var(--fs-md)}
+.mu-week{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:600px;margin:18px auto 0;padding:0 20px}
+.mu-week b{font-weight:650;font-size:var(--fs-sm)}
+.mu-dots{display:flex;gap:5px}
+.mu-dots i{width:18px;height:18px;background:var(--card3)}
+.mu-dots i.on{background:var(--cop)}
+.mu-walk{max-width:960px;margin:34px auto 0}
+.mu-walk h3{padding:0 20px;font:800 var(--fs-xl)/1 var(--disp);letter-spacing:var(--track-tight)}
+.mu-chips{display:flex;gap:8px;padding:14px 20px 0;overflow-x:auto;scrollbar-width:none}
+.mu-era{display:flex;align-items:baseline;gap:10px;padding:0 20px;margin-top:22px}
+.mu-era b{font:750 var(--fs-lg)/1.1 var(--disp);letter-spacing:-.02em}
+.mu-era span{font:500 var(--fs-meta) var(--mono);color:var(--copt)}
+.mu-row{display:flex;gap:16px;margin-top:10px;padding:14px 20px 8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain;background:linear-gradient(rgba(255,236,205,.09),transparent 70%)}
+.mu-row::-webkit-scrollbar,.mu-chips::-webkit-scrollbar{display:none}
+.mu-piece{flex:none;width:var(--w);display:flex;flex-direction:column;justify-content:flex-end;gap:12px;scroll-snap-align:start;text-align:left;transition:transform var(--dur-press) var(--ease-out)}
+.mu-piece:active{transform:scale(.98)}
+.mu-piece .mu-frame{padding:6px;border-width:4px;box-shadow:0 0 0 1px rgba(255,236,205,.2),0 8px 18px rgba(0,0,0,.5)}
+.mu-piece .mu-pic{width:100%}
+.mu-lab{display:block;min-height:calc(var(--fs-sm) * 3.9 + 20px)}
+.mu-lab i{display:flex;align-items:center;gap:6px;font:600 var(--fs-meta) var(--mono);color:var(--copt)}
+.mu-lab i.seen::after{content:"";width:8px;height:8px;background:var(--cop)}
+.mu-lab b{display:block;margin-top:4px;font-weight:650;font-size:var(--fs-sm);line-height:1.28}
+.mu-lab .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* les questions */
+.mu-bar{display:flex;gap:4px;margin-top:8px}
+.mu-bar i{flex:1;height:4px;background:var(--line2)}
+.mu-bar i.on{background:var(--ink)}.mu-bar i.ok{background:var(--cop)}.mu-bar i.ko{background:var(--card3)}
+.mu-body.in-quiz .mu-text{padding-top:18px}
+.mu-body.in-quiz .mu-stage .mu-pic{width:min(calc(100vw - 68px),560px,calc(28dvh * var(--r,1.4)))}
+.mu-opts{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.mu-opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;background:var(--card2);text-align:left;font-weight:600;line-height:1.35;transition:transform var(--dur-press) var(--ease-out),background-color .2s,color .2s}
+.mu-opt:disabled{opacity:1}
+.mu-opts.shut .mu-opt:not(.ok):not(.ko){background:var(--card)}
+.mu-opt.ok{background:var(--cop);color:var(--on-cop)}
+.mu-opt.ko{background:var(--card3)}
+.mu-opts:not(.order) .mu-opt.ko span:last-child{text-decoration:line-through}
+.mu-opts.order .mu-opt i{flex:none;min-width:30px;height:30px;padding:0 6px;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:700 var(--fs-sm) var(--mono);font-style:normal}
+.mu-opts.order .sel i{background:var(--cop);color:var(--on-cop)}
+.mu-opts.pick{display:grid;grid-template-columns:1fr 1fr}
+.mu-opts.pick .mu-opt{flex-direction:column;align-items:stretch;gap:8px;padding:8px;min-height:0}
+.mu-opts.pick .mu-pic{width:100%;aspect-ratio:4/3!important}
+.mu-opts.pick img{object-fit:cover}
+.mu-opts.pick .ko .mu-pic{opacity:.45}
+.mu-why{margin-top:16px;padding:14px 16px;background:var(--card);border-left:3px solid var(--line2);animation:muhang .28s var(--ease-out)}
+.mu-why.ok{border-color:var(--cop)}
+.mu-why b{font:750 var(--fs-lg)/1.1 var(--disp)}
+.mu-why p{margin-top:6px;font-size:var(--fs-md);line-height:1.5}
+
+/* le bilan */
+.mu-end{max-width:640px;margin:0 auto;padding:7dvh 20px 0}
+.mu-score{display:flex;align-items:baseline;gap:8px;margin-top:14px;font:800 112px/.86 var(--disp);letter-spacing:-.05em;color:var(--copt)}
+.mu-score span{font-size:40px;letter-spacing:-.03em;color:var(--ink)}
+.mu-end h2{margin-top:20px}
+.mu-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.mu-facts span{padding:8px 12px;background:var(--card);font-weight:650;font-size:var(--fs-sm)}
+
+/* agrandir : l'œuvre seule, on la parcourt du doigt */
+.mu-zoom{position:absolute;inset:0;z-index:5;background:#09090B;animation:muin .2s var(--ease-out)}
+.mu-pan{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;display:grid;align-items:center}
+.mu-pan .mu-pic{width:auto;height:calc(100dvh - var(--st) - var(--sb) - 130px);margin:0 auto;background:none}
+.mu-zx{position:absolute;right:12px;top:calc(var(--st) + 10px);width:44px;height:44px;background:#09090B;color:#F3EEE3}
+
+@media (min-width:760px){.mu-top{padding-left:max(12px,calc((100vw - 700px) / 2));padding-right:max(20px,calc((100vw - 700px) / 2))}.mu-foot{padding-left:max(20px,calc((100vw - 640px) / 2));padding-right:max(20px,calc((100vw - 640px) / 2))}}
+@media (hover:hover) and (pointer:fine){.mu-act:hover,.mu-opt:not(:disabled):not(.ok):hover{background:var(--card3)}.mu-play.on:hover{background:var(--cop2)}.mu-piece:hover .mu-lab b{text-decoration:underline;text-underline-offset:3px}}
+@media (prefers-reduced-motion:reduce){.mu-spot::after{display:none}.mu-turn>.mu-frame{transition:none}.mu-body.in-room .mu-stage>*{animation:none}}

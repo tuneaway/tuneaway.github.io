@@ -9,6 +9,7 @@
 import {akey, albumHash, foldPast, KEY_PREFIX as P, LOG_MAX, type LogEntry, type Past} from "../../core/store";
 import {ukey} from "../../core/util";
 import {joinQuiz, isObj} from "../quiz/join";
+import {joinMusee} from "../musee/join";
 
 export type Data = Record<string, unknown>;
 type Rec = Record<string, unknown>;
@@ -86,7 +87,7 @@ export function baseOf(uid: string, d: Data): Base {
     else if (n === "set" || n === "profile") { if (isObj(v)) k[n] = Object.fromEntries(Object.entries(v).map(([f, x]) => [f, mark(x)])); }
     else if (n === "quiz") k[n] = mark(isObj(v) ? v.pub : undefined);
     else if (n === "seen") k[n] = isObj(v) ? Object.keys(v).length : 0;
-    else if (!["log", "past", "explore", "shopseen"].includes(n)) k[n] = mark(v);
+    else if (!["log", "past", "explore", "shopseen", "musee"].includes(n)) k[n] = mark(v);
   });
   return {uid, k};
 }
@@ -106,6 +107,7 @@ function joinOne(n: string, b: unknown, l: unknown, r: unknown): unknown {
   if (n === "set" || n === "profile") return isObj(l) && isObj(r) ? joinFields(b as Marks | undefined, l, r) : r;
   if (n === "past") return isObj(l) && isObj(r) ? {...r, a: joinSet(l.a, r.a), c: joinSet(l.c, r.c), d: joinSet(l.d, r.d), g: joinSet(l.g, r.g)} : r;
   if (n === "explore") return isObj(l) && isObj(r) ? {...r, g: joinMap(l.g, r.g), sc: joinMap(l.sc, r.sc), c: joinMap(l.c, r.c), fl: Math.max(Number(l.fl) || 0, Number(r.fl) || 0), stops: Math.max(Number(l.stops) || 0, Number(r.stops) || 0)} : r;
+  if (n === "musee") return isObj(l) && isObj(r) ? joinMusee(r, l) : isObj(r) ? r : l;
   if (n === "seen") { if (!isObj(l) || !isObj(r)) return r; const had = Number(b) || 0; return Object.keys(l).length < had ? l : Object.keys(r).length < had ? r : joinMap(l, r); }   // « tout reproposer » d'un côté : on repart de zéro
   if (n === "quiz") {
     const q: Rec = {...(joinQuiz(r, l) || (r as Rec))}, x = isObj(l) ? l.pub : undefined, y = isObj(r) ? r.pub : undefined;

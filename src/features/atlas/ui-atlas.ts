@@ -134,12 +134,14 @@ export function mountAtlas(view: HTMLElement) {
   const far = btn("dbtn", null, () => ailleurs()); far.innerHTML = ICON.far + "<span>" + T("Ailleurs") + "</span>";
   const vol = btn("dbtn", null, () => flightSheet()); vol.innerHTML = ICON.plane + "<span>" + T("Avion") + "</span>";
   const quiz = btn("dbtn", null, () => { stopPreview(); quizMenu(); }); quiz.innerHTML = ICON.target + "<span>" + T("Défi") + "</span>";
-  row.append(far, vol, quiz); dock.appendChild(row); wrap.appendChild(dock); setGenreSearch(searchGenres);
+  /* le musée a sa ligne à lui : les trois boutons gardent leur place (écran chargé à la demande) */
+  const mus = btn("dock-musee", null, () => { stopPreview(); void import("../musee/ui-musee").then(m => m.openMusee()).catch(() => toast(T("Le musée n'a pas pu s'ouvrir : vérifie ta connexion."))); }); mus.innerHTML = ICON.museum + "<span>" + T("Musée") + "</span>";
+  row.append(far, vol, quiz); dock.append(mus, row); wrap.appendChild(dock); setGenreSearch(searchGenres);
   /* textes, redits quand la langue change (le globe n'est pas touché) */
   relabel = () => {
     bk.textContent = T("Atlas · {0} genres", {0: WORLD.length + SCENES10.length});
     find.setAttribute("aria-label", T("Rechercher"));
-    far.querySelector("span")!.textContent = T("Ailleurs"); vol.querySelector("span")!.textContent = T("Avion"); quiz.querySelector("span")!.textContent = T("Défi");
+    far.querySelector("span")!.textContent = T("Ailleurs"); vol.querySelector("span")!.textContent = T("Avion"); quiz.querySelector("span")!.textContent = T("Défi"); mus.querySelector("span")!.textContent = T("Musée");
     drawDecs(decs); aim.classList.remove("on"); fchip.querySelector("button")?.setAttribute("aria-label", T("Revenir au monde"));
   };
   relabel();

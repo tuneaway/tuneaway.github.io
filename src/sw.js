@@ -54,7 +54,8 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (r.destination === "audio" || r.destination === "video" || r.headers.has("range") || isAudioUrl(r.url)) return;   // son : réseau direct
-  if (IMG_HOSTS.test(u.hostname)) {
+  /* archives du musée déjà vues : elles se rouvrent hors ligne (demandées en « cors », donc jamais de réponse opaque) */
+  if (IMG_HOSTS.test(u.hostname) || (/^(upload|thumb)\.wikimedia\.org$/.test(u.hostname) && r.mode === "cors")) {
     e.respondWith(caches.open(IMG).then(c => c.match(r).then(m => m || fetch(r).then(res => { if (res.ok || res.type === "opaque") { c.put(r, res.clone()); trim(c); } return res; }))).catch(() => fetch(r)));
   }
 });

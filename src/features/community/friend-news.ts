@@ -36,7 +36,7 @@ export async function checkNews(force = false): Promise<void> {
     const s = read(uid) || {uid, ids, told: ids}, fresh = ids.filter(i => !s.ids.includes(i));      // première fois sur ce téléphone : les amis déjà là ne sont pas des nouvelles
     count = fresh.length + asks.length; paintNews();
     const key = (i: string) => asks.includes(i) ? "?" + i : i, tell = [...fresh, ...asks].filter(i => !s.told.includes(key(i)));   // « ? » = une demande, pas encore un ami
-    if (tell.length && !document.querySelector(".quiz,.tour,.welcome")) {
+    if (tell.length && !document.querySelector(".quiz,.musee,.tour,.welcome")) {
       if (tell.length > 1) toast(tn(tell.length, "{n} nouveauté dans tes amis", "{n} nouveautés dans tes amis"));
       else { const p = await getProfile(tell[0]); if (p) toast(asks.includes(tell[0]) ? T("{0} te demande en ami", {0: p.pseudo}) : T("{0} et toi êtes amis", {0: p.pseudo})); }
       s.told = [...new Set([...s.told, ...tell.map(key)])];

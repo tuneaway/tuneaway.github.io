@@ -1,0 +1,9 @@
+{
+  "congo": {"file": "Dancing in Congo Square - Edward Winsor Kemble, 1886.jpg", "y": 1886},
+  "bolden": {"file": "Bolden band.gif", "y": 1900, "to": 1906, "circa": true},
+  "disque": {"file": "ODJBcard.JPG", "y": 1918},
+  "bateau": {"file": "Fate Marable's New Orleans Band on the S. S. Sidney.jpg", "y": 1918, "circa": true},
+  "savoy": {"file": "Dancing at the Savoy Ballroom 1936.jpg", "y": 1936},
+  "minton": {"file": "Thelonious Monk, Howard McGhee, Roy Eldridge, and Teddy Hill, Minton's Playhouse, New York, N.Y., ca. Sept. 1947 (William P. Gottlieb 06281).jpg", "y": 1947, "circa": true},
+  "parker": {"file": "Charlie Parker, Tommy Potter, Miles Davis, Duke Jordan, Max Roach (Gottlieb 06851).jpg", "y": 1947, "circa": true}
+}

@@ -48,6 +48,7 @@ export const ICON = {
   friends: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.6"/><path d="M2.5 19.500c.5-3.700 3-5.700 6.500-5.700s6 2 6.500 5.700M15.500 5.200a3.600 3.600 0 0 1 0 6.600M17.500 14.200c2.300.6 3.700 2.400 4 5.300"/></svg>',
   moon: '<svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg>',
   target: '<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.800-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/></svg>',
+  museum: '<svg viewBox="0 0 24 24"><path d="M3.5 7.500h17v13h-17zM7 11h10v6H7zM8 7.500 12 3l4 4.500"/></svg>',
   more: '<svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg>'
 };
 
