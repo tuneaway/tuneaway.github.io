@@ -1,4 +1,4 @@
-/* JAZZ en français : contexte, questions, prononciation. Une question ne porte que sur ce qui a été raconté : « proof » est le passage exact du chapitre. */
+/* JAZZ en français : contexte et questions. Une question ne porte que sur ce qui a été raconté : « proof » est le passage exact du chapitre. */
 import type {GenreText} from "../types";
 import {RECIT} from "./recit.fr";
 import {CARTELS} from "./cartels.fr";
@@ -14,7 +14,6 @@ const FR: GenreText = {
     bird: {ask: "Qui est « Bird », le saxophoniste qu'on a fait sortir de scène en jetant une cymbale à ses pieds ?", why: "Charlie Parker s'est ensuite entraîné jusqu'à quinze heures par jour, avant de changer le jazz.", proof: "Le batteur Jo Jones jette une cymbale à ses pieds pour le faire sortir."},
     alabama: {ask: "Quel événement de 1963 pousse Nina Simone à écrire Mississippi Goddam ?", options: ["Un attentat contre une église de Birmingham", "La mort de Charlie Parker", "La fermeture du Cotton Club", "Le festival de Woodstock"], why: "Quatre fillettes noires y perdent la vie. La chanson est écrite en moins d'une heure.", proof: "une bombe posée dans une église de Birmingham, en Alabama, tue quatre fillettes noires"},
     ordre: {ask: "Remets ces musiques dans l'ordre où elles apparaissent.", options: ["Le ragtime", "Le swing", "Le bebop", "La fusion"], why: "Du piano de bar au piano électrique : chaque génération répond à la précédente.", proof: "Jazz et rock ensemble, cela s'appelle la fusion."}
-  },
-  say: {"52e Rue": "cinquante-deuxième rue", "Jr.": "junior", "Hot Five": "Hot Faïve", "Hot Seven": "Hot Sévenn", "scat": "skatt"}
+  }
 };
 export default FR;

@@ -1,6 +1,6 @@
 /* =====================================================================
    MUSÉE : la logique (aucun affichage). Hall des genres → un genre → parcours raconté (livre ou audioguide), promenade libre, questions en bonus.
-   Écrans : ui-musee.ts (hall, genre), livre.ts, casque.ts, galerie.ts, questions.ts · contenu : src/data/musee.
+   Écrans : ui-musee.ts (hall, genre), galerie.ts, questions.ts · contenu : src/data/musee.
    ===================================================================== */
 import {ld, sv} from "../../core/store";
 import {rng} from "../../core/util";
@@ -17,7 +17,7 @@ const edit = (id: string, fn: (r: RoomMem) => void) => { const m = museeMem(), r
 export const markSeen = (genre: string, archive: string) => edit(genre, r => { if (!r.seen.includes(archive)) r.seen.push(archive); });
 /** on ouvre un chapitre : c'est là qu'on reprendra */
 export const markAt = (genre: string, chapter: string) => edit(genre, r => { r.at = chapter; });
-/** chapitre lu ou écouté jusqu'au bout ; rend true quand c'est le dernier qui manquait, la première fois */
+/** chapitre lu jusqu'au bout ; rend true quand c'est le dernier qui manquait, la première fois */
 export function markRead(g: Pick<Genre, "id" | "chapters">, chapter: string, day = dayKey()): boolean {
   let first = false; edit(g.id, r => {
     const c = r.chap = r.chap || []; if (!c.includes(chapter)) c.push(chapter);
@@ -25,7 +25,6 @@ export function markRead(g: Pick<Genre, "id" | "chapters">, chapter: string, day
   }); return first;
 }
 export const saveScore = (genre: string, score: number) => edit(genre, r => { r.best = Math.max(r.best || 0, score); r.n = (r.n || 0) + 1; });
-export const saveRate = (rate: number) => { const m = museeMem(); if (rate === 1) delete m.rate; else m.rate = rate; save(m); };
 export const roomsDone = (m = museeMem()) => Object.values(m.rooms).filter(r => r.done).length;
 
 /** les chapitres lus d'un genre, sans compter ceux qui n'existent plus */
@@ -43,7 +42,7 @@ export const whenText = (w: When, circa: (y: string) => string) => { const y = w
 
 /** mots d'un chapitre, tels qu'ils sont lus */
 export const wordsOf = (c: ChapterText) => c.story.map(b => ("h" in b ? b.h : b.p)).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
-/** minutes pour lire ou écouter (la voix dit environ 165 mots par minute) */
+/** minutes de lecture (environ 165 mots par minute, en regardant les images) */
 export const minutesOf = (words: number) => Math.max(1, Math.round(words / 165));
 export const totalMinutes = (t: GenreText) => minutesOf(Object.values(t.chapters).reduce((n, c) => n + wordsOf(c), 0));
 /** les archives d'un chapitre, dans l'ordre du récit */

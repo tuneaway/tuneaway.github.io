@@ -1,7 +1,7 @@
 /* mémoire du musée (ph17:musee) réunie entre deux appareils : on ne perd ni un chapitre lu, ni une archive vue, ni un parcours fini. Pur : testé. */
 import {isObj} from "../quiz/join";
 export interface RoomMem { /** archives vues en grand */ seen: string[]; /** chapitres lus ou écoutés en entier */ chap?: string[]; /** chapitre où on s'est arrêté */ at?: string; /** jour où le parcours a été fini */ done?: string; /** meilleur score aux questions */ best?: number; /** passages aux questions */ n?: number }
-export interface Musee { rooms: Record<string, RoomMem>; days: Record<string, 1>; /** vitesse de la voix */ rate?: number }
+export interface Musee { rooms: Record<string, RoomMem>; days: Record<string, 1> }
 
 const num = (x: unknown) => (typeof x === "number" && isFinite(x) && x > 0 ? Math.floor(x) : 0), str = (x: unknown) => (typeof x === "string" && x ? x : undefined);
 const list = (x: unknown) => [...new Set((Array.isArray(x) ? x : []).filter((s): s is string => typeof s === "string"))];
@@ -13,12 +13,11 @@ export function cleanMusee(x: unknown): Musee {
     out.rooms[id] = {seen: list(r.seen), ...(chap.length ? {chap} : {}), ...(at ? {at} : {}), ...(done ? {done} : {}), ...(best ? {best} : {}), ...(n ? {n} : {})};
   });
   Object.keys(isObj(x.days) ? x.days : {}).forEach(d => { if (/^\d{4}-\d\d-\d\d$/.test(d)) out.days[d] = 1; });
-  if (x.rate === 1.25 || x.rate === 1.5) out.rate = x.rate;
   return out;
 }
 /** kept = la version qui décide où on reprend (celle du compte), sauf si l'autre est allée plus loin */
 export function joinMusee(kept: unknown, other: unknown): Musee {
-  const a = cleanMusee(kept), b = cleanMusee(other), rate = a.rate || b.rate, out: Musee = {rooms: {...a.rooms}, days: {...b.days, ...a.days}, ...(rate ? {rate} : {})};
+  const a = cleanMusee(kept), b = cleanMusee(other), out: Musee = {rooms: {...a.rooms}, days: {...b.days, ...a.days}};
   const far = (r: RoomMem) => (r.chap || []).length * 1000 + r.seen.length;
   Object.entries(b.rooms).forEach(([id, y]) => {
     const x = a.rooms[id]; if (!x) { out.rooms[id] = y; return; }

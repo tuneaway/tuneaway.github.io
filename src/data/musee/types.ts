@@ -24,11 +24,9 @@ export interface Listen { apple: string; title: string; artist: string; year: nu
 export interface Chapter {
   id: string; from: number; /** absent = jusqu'à aujourd'hui */ to?: number;
   /** à écouter dans le chapitre : un ou deux extraits */ listen?: Listen[];
-  /** la voix enregistrée du chapitre (MP3), si elle existe un jour ; sinon la voix du téléphone lit le texte */
-  audioSrc?: Partial<Record<Lang, string>>;
 }
 
-/** Le récit, bloc par bloc. pic = l'archive montrée à partir de là (dans le livre comme dans l'audioguide). */
+/** Le récit, bloc par bloc. pic = l'archive montrée à partir de là. */
 export type Block =
   | {h: string}
   | {p: string; pic?: string}
@@ -56,7 +54,6 @@ export interface GenreText {
   chapters: Record<string, ChapterText>;
   archives: Record<string, {title: string; place: string; text: string}>;
   quiz: Record<string, QuestionText>;
-  /** mots que la voix dirait mal : écrit → à dire */ say?: Record<string, string>;
 }
 export interface Genre {
   id: string;
