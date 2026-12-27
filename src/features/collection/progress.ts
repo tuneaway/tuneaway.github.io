@@ -28,7 +28,7 @@ export const tierOf = (i: number) => Math.min(6, Math.floor(i * 7 / GRADES.lengt
 export const XP_RULES: [keyof Activity, number, string][] = [
   ["albums", 10, tk("disque écouté")], ["countries", 25, tk("nouveau pays")], ["decades", 15, tk("nouvelle décennie")], ["genres", 20, tk("nouveau genre")],
   ["vinyls", 15, tk("vinyle « Je l'ai »")], ["wished", 5, tk("vinyle dans ta wishlist")], ["flights", 20, tk("vol en Avion")], ["crates", 10, tk("playlist créée")], ["reviews", 25, tk("avis écrit")],
-  ["quiz", 15, tk("défi du jour terminé")], ["rooms", 30, tk("salle de musée terminée")],
+  ["quiz", 15, tk("défi du jour terminé")], ["rooms", 30, tk("parcours du musée terminé")],
   ["kept", 3, tk("disque mis de côté")], ["hearts", 3, tk("coup de cœur")]];
 
 export interface Activity { albums: number; countries: number; decades: number; genres: number; families: number; vinyls: number; wished: number; flights: number; crates: number; reviews: number; kept: number; hearts: number; quiz: number; rooms: number; rareHeard: number; signedHeard: number }

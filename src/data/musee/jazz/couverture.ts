@@ -1,0 +1,4 @@
+/* écrit par tools/musee/images.mjs, vérifié sur Wikimedia Commons le 2026-12-27 : ne pas modifier à la main */
+import type {Picture} from "../types";
+export const COVER: Picture = {status: "ok", src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Louis_Armstrong%2C_by_Harry_Warnecke_and_Gus_Schoenbaechler%2C_1947.jpg/960px-Louis_Armstrong%2C_by_Harry_Warnecke_and_Gus_Schoenbaechler%2C_1947.jpg", small: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Louis_Armstrong%2C_by_Harry_Warnecke_and_Gus_Schoenbaechler%2C_1947.jpg/500px-Louis_Armstrong%2C_by_Harry_Warnecke_and_Gus_Schoenbaechler%2C_1947.jpg", w: 960, h: 709,
+    page: "https://commons.wikimedia.org/wiki/File:Louis_Armstrong,_by_Harry_Warnecke_and_Gus_Schoenbaechler,_1947.jpg", author: "Harry Warnecke, Gus Schoenbaechler", licence: "CC0"};

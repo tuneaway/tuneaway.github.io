@@ -1,0 +1,111 @@
+{
+ "exclure": [
+  "cosplay",
+  "costume",
+  "stamp",
+  "fan art",
+  "\\bwax\\b",
+  "signature"
+ ],
+ "epoques": {
+  "disco": [
+   "cat:Cerrone",
+   "cat+:Giorgio Moroder",
+   "cat:Chic (band)",
+   "cat:Nile Rodgers",
+   "cat:Studio 54",
+   "cat:Le Palace (Paris)",
+   "cat:Jean-Michel Jarre",
+   "cat:Disco",
+   "cat+:Donna Summer",
+   "cat:Patrick Juvet",
+   "cat:Disco Demolition Night",
+   "cat:Kraftwerk",
+   "cat:Disco balls"
+  ],
+  "usa": [
+   "cat:Frankie Knuckles",
+   "cat:Juan Atkins",
+   "cat:Derrick May",
+   "cat:Kevin Saunderson",
+   "cat:Jeff Mills",
+   "cat:Carl Craig",
+   "cat:Roland TR-909",
+   "cat:Roland TB-303",
+   "cat:Roland TR-808",
+   "cat:Technics SL-1200",
+   "cat:Packard Automotive Plant",
+   "cat:Marshall Jefferson"
+  ],
+  "rave": [
+   "cat:Laurent Garnier",
+   "cat:The Haçienda",
+   "cat:Rex Club",
+   "cat:Rave",
+   "cat+:Teknivals",
+   "cat+:Techno Parade",
+   "cat:Radio Nova",
+   "cat:Radio FG",
+   "cat+:Record shops in Paris",
+   "cat+:Mirapolis"
+  ],
+  "filtre": [
+   "Philippe Zdar",
+   "Cassius Boombass",
+   "cat:Étienne de Crécy",
+   "cat:E-mu Systems",
+   "cat+:Akai",
+   "cat:Ensoniq",
+   "cat:DJ mixers",
+   "cat:Dimitri from Paris",
+   "cat:MC Solaar",
+   "Montmartre rue des Abbesses",
+   "cat:Akai samplers"
+  ],
+  "monde": [
+   "cat+:Daft Punk",
+   "cat:Thomas Bangalter",
+   "cat:Guy-Manuel de Homem-Christo",
+   "cat+:Air (band)",
+   "cat:Bob Sinclar",
+   "cat:Modjo",
+   "cat:Alan Braxe",
+   "cat:Phoenix (band)",
+   "Daft Punk Alive 2007 pyramid",
+   "cat:Lycée Carnot (Paris)"
+  ],
+  "edbanger": [
+   "cat+:Ed Banger Records",
+   "cat:Pedro Winter",
+   "cat:DJ Mehdi",
+   "cat+:Justice (French band)",
+   "cat:SebastiAn",
+   "cat:Uffie",
+   "cat:Quentin Dupieux",
+   "cat:Breakbot",
+   "cat:Kavinsky",
+   "cat:Vitalic",
+   "cat:Yuksek",
+   "cat:Kitsuné",
+   "cat:Birdy Nam Nam",
+   "cat:Miss Kittin"
+  ],
+  "aujourdhui": [
+   "cat:David Guetta",
+   "cat:Gesaffelstein",
+   "cat:Polo & Pan",
+   "cat:Irène Drésel",
+   "cat:The Blaze",
+   "cat:Madeon",
+   "cat:2024 Summer Olympics closing ceremony",
+   "cat:Barbara Butch",
+   "cat:Rone (musician)",
+   "cat:Kungs",
+   "cat:Sébastien Tellier",
+   "cat:Worakls",
+   "cat:Agoria",
+   "cat:La Machine du Moulin Rouge",
+   "Folamour DJ"
+  ]
+ }
+}

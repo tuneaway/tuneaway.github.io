@@ -1,20 +1,29 @@
-/* Images du musée : vérifie chaque fichier sur Wikimedia Commons (existe, libre, dimensions) et écrit src/data/musee/<salle>/images.ts.
-   node tools/musee/images.mjs jazz
-   Liste : tools/musee/<salle>.json = {"œuvre": {"file": "Titre exact.jpg", "y": 1886, "circa": true, "to": 1906, "author": "facultatif"}}
-   La date est celle que Commons donne à l'image, recopiée à la main (Commons l'écrit de dix façons). Fichier absent ou pas libre → « placeholder ». */
+/* ARCHIVES DU MUSÉE : vérifie chaque image choisie sur Wikimedia Commons (elle existe, elle est libre, c'est bien une image) et écrit
+     src/data/musee/<genre>/archives.ts   toutes les archives, avec adresse, auteur, licence, page source
+     src/data/musee/<genre>/couverture.ts l'image de la carte du hall
+   node tools/musee/images.mjs <genre>
+   Liste choisie à l'œil : tools/musee/<genre>.json = {"cover": "id", "archives": [{"id", "ch": chapitre, "theme": portrait|scene|lieu|objet, "file": "Titre exact.jpg", "y": 1886, "to"?, "circa"?, "author"?}]}
+   La date est recopiée à la main depuis la page de l'image (Commons l'écrit de dix façons). Image absente ou pas libre → « placeholder », jamais d'adresse inventée. */
 import {readFileSync, writeFileSync} from "node:fs";
-const room = process.argv[2]; if (!/^[a-z]+$/.test(room || "")) { console.error("node tools/musee/images.mjs <salle>"); process.exit(1); }
-const LIST = JSON.parse(readFileSync(new URL(`./${room}.json`, import.meta.url), "utf8")), FREE = /^(public domain|cc0|cc by(-sa)? \d)/i, wait = ms => new Promise(r => setTimeout(r, ms));
-const text = v => String(v?.value || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(), bare = u => u.split("?")[0];
-const url = "https://commons.wikimedia.org/w/api.php?format=json&action=query&prop=imageinfo&iiprop=url|size|extmetadata&iiurlwidth=960&iiextmetadatafilter=LicenseShortName|Artist&titles=" + encodeURIComponent(Object.values(LIST).map(x => "File:" + x.file).join("|"));
-let d = null; for (let i = 0; i < 5 && !d; i++) { const r = await fetch(url, {headers: {"User-Agent": "MusicApp/1.0"}}); if (r.ok) d = await r.json(); else { console.log("Commons occupé (" + r.status + "), nouvel essai"); await wait(9000); } }
-if (!d) { console.error("Commons ne répond pas : rien n'a été changé"); process.exit(1); }
-const same = new Map((d.query.normalized || []).map(n => [n.from, n.to])), by = new Map(Object.values(d.query.pages).map(p => [p.title, p]));
-const out = Object.entries(LIST).map(([id, x]) => {
-  const t = "File:" + x.file, i = by.get(same.get(t) || t)?.imageinfo?.[0], lic = text(i?.extmetadata?.LicenseShortName);
-  if (!i || !FREE.test(lic)) { console.log("✗ " + id + " : " + (i ? "licence « " + lic + " »" : "introuvable") + " → cartel dessiné"); return `  ${id}: {status: "placeholder"}`; }
-  const a = x.author || text(i.extmetadata.Artist), who = /unknown|anonymous|uncredited/i.test(a) || !a ? null : a, date = {y: x.y, ...(x.to ? {to: x.to} : {}), ...(x.circa ? {circa: true} : {})};
-  console.log("✓ " + id + " · " + lic + " · " + (who || "auteur inconnu"));
-  return `  ${id}: {status: "ok", src: ${JSON.stringify(bare(i.thumburl))}, w: ${i.thumbwidth}, h: ${i.thumbheight},\n    page: ${JSON.stringify(i.descriptionurl)}, author: ${JSON.stringify(who)}, date: ${JSON.stringify(date)}, licence: ${JSON.stringify(lic)}}`;
+const genre = process.argv[2]; if (!/^[a-z]+$/.test(genre || "")) { console.error("node tools/musee/images.mjs <genre>"); process.exit(1); }
+const LIST = JSON.parse(readFileSync(new URL(`./${genre}.json`, import.meta.url), "utf8")), FREE = /^(public domain|cc0|cc by(-sa)? \d)/i, IMG = /^image\/(jpeg|png|gif|tiff|webp)$/, wait = ms => new Promise(r => setTimeout(r, ms));
+const text = v => String(v?.value || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#0?39;|&#8217;/g, "'").replace(/&quot;/g, '"').replace(/&nbsp;|&#160;/g, " ").replace(/\s+/g, " ").trim(), bare = u => u.split("?")[0];
+async function ask(files, width) {
+  const url = `https://commons.wikimedia.org/w/api.php?format=json&action=query&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=${width}&iiextmetadatafilter=LicenseShortName|Artist&titles=` + encodeURIComponent(files.map(f => "File:" + f).join("|"));
+  for (let i = 0; i < 8; i++) { const r = await fetch(url, {headers: {"User-Agent": "MusicApp/1.0"}}).catch(() => null), d = r?.ok ? await r.json().catch(() => null) : null; if (d?.query) return d.query; console.log("Commons occupé (" + (r?.status || "réseau") + "), nouvel essai"); await wait(1000 * (Number(r?.headers.get("retry-after")) || 8) + 1000); }
+  console.error("Commons ne répond pas : rien n'a été changé"); process.exit(1);
+}
+const info = {}; const files = LIST.archives.map(a => a.file), twice = files.filter((f, i) => files.indexOf(f) !== i); if (twice.length) { console.error("en double : " + twice.join(", ")); process.exit(1); }
+for (const w of [960, 500]) for (let i = 0; i < files.length; i += 40) { const q = await ask(files.slice(i, i + 40), w), same = new Map((q.normalized || []).map(n => [n.from, n.to])), by = new Map(Object.values(q.pages).map(p => [p.title, p])); files.slice(i, i + 40).forEach(f => { const t = "File:" + f, x = by.get(same.get(t) || t)?.imageinfo?.[0]; if (x) (info[f] ||= {})[w] = x; }); }
+let ok = 0; const pics = {}, out = LIST.archives.map(a => {
+  const i = info[a.file]?.[960], s = info[a.file]?.[500], lic = text(i?.extmetadata?.LicenseShortName), when = {y: a.y, ...(a.to ? {to: a.to} : {}), ...(a.circa ? {circa: true} : {})}; let pic = '{status: "placeholder"}';
+  if (!i || !FREE.test(lic) || !IMG.test(i.mime)) console.log("✗ " + a.id + " : " + (i ? `licence « ${lic} », ${i.mime}` : "introuvable") + " → cartel dessiné");
+  else {
+    ok++; const who = a.author || text(i.extmetadata.Artist).replace(/ from .*$/, "").replace(/ at (English|German|French|Dutch) Wikipedia.*$/i, ""), by = /unknown|anonymous|uncredited|not credited/i.test(who) || !who ? null : who.slice(0, 70);
+    pic = `{status: "ok", src: ${JSON.stringify(bare(i.thumburl))}, small: ${JSON.stringify(bare(s?.thumburl || i.thumburl))}, w: ${i.thumbwidth}, h: ${i.thumbheight},\n    page: ${JSON.stringify(i.descriptionurl)}, author: ${JSON.stringify(by)}, licence: ${JSON.stringify(lic)}}`; console.log("✓ " + a.id + " · " + lic + " · " + (by || "auteur inconnu"));
+  } pics[a.id] = pic; return `  {id: ${JSON.stringify(a.id)}, ch: ${JSON.stringify(a.ch)}, theme: ${JSON.stringify(a.theme)}, when: ${JSON.stringify(when)}, pic: ${pic}}`;
 });
-writeFileSync(new URL(`../../src/data/musee/${room}/images.ts`, import.meta.url), `/* écrit par tools/musee/images.mjs, vérifié sur Wikimedia Commons le ${new Date().toISOString().slice(0, 10)} : ne pas modifier à la main */\nimport type {Picture} from "../types";\nexport const PICS = {\n${out.join(",\n")}\n} satisfies Record<string, Picture>;\n`);
+const head = `/* écrit par tools/musee/images.mjs, vérifié sur Wikimedia Commons le ${new Date().toISOString().slice(0, 10)} : ne pas modifier à la main */\n`, dir = new URL(`../../src/data/musee/${genre}/`, import.meta.url);
+writeFileSync(new URL("archives.ts", dir), head + `import type {Archive} from "../types";\nexport const ARCHIVES: Archive[] = [\n${out.join(",\n")}\n];\n`);
+writeFileSync(new URL("couverture.ts", dir), head + `import type {Picture} from "../types";\nexport const COVER: Picture = ${pics[LIST.cover]};\n`);
+console.log(`${genre} : ${ok} archives vérifiées sur ${LIST.archives.length}`);

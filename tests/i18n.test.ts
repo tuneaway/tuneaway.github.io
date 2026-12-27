@@ -27,8 +27,8 @@ type Node = {type?: string; [k: string]: unknown};
 /** toutes les clés du code (littéraux dans T("…"), t("…"), tk("…"), tn(n, "…", "…")) → fichiers où elles servent */
 function codeKeys(): Map<string, string[]> {
   const keys = new Map<string, string[]>();
-  /* src/data est sauté (données), sauf les noms de familles de genres de mondial.ts (tk) */
-  for (const f of [...files(join(ROOT, "src")), join(ROOT, "src/data/mondial.ts")]) {
+  /* src/data est sauté (données), sauf les noms de familles de genres de mondial.ts et les cartes du musée (tk) */
+  for (const f of [...files(join(ROOT, "src")), join(ROOT, "src/data/mondial.ts"), join(ROOT, "src/data/musee/index.ts")]) {
     const rel = relative(ROOT, f).replace(/\\/g, "/");
     const prog = parseAst(readFileSync(f, "utf8"), {lang: f.endsWith(".js") ? "js" : "ts"}, f) as unknown as Node;
     const add = (k: string) => { const l = keys.get(k) || []; if (!l.includes(rel)) l.push(rel); keys.set(k, l); };

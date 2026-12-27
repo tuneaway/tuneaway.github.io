@@ -1,49 +1,72 @@
 /* =====================================================================
-   MUSÉE : la forme d'une salle. Une salle = salle.ts (images, années, bonnes réponses) + un fichier de textes par langue.
-   L'écran (features/musee) ne connaît que ces types : ajouter un genre ne touche jamais à l'interface.
-   Marche à suivre : CLAUDE.md, « Musée ».
+   MUSÉE : la forme d'un genre. L'écran (features/musee) ne connaît que ces types : ajouter un genre ne touche jamais à l'interface.
+   Un genre = un dossier :
+     archives.ts   écrit par tools/musee/images.mjs (images vérifiées sur Wikimedia Commons), jamais à la main
+     genre.ts      l'ossature : chapitres, extraits, questions
+     fr.ts         le récit, les cartels, les questions (une langue = un fichier ; sans fichier, le français s'affiche)
+   puis une carte dans index.ts. Marche à suivre : CLAUDE.md, « Musée ».
    ===================================================================== */
 import type {Lang} from "../../i18n/i18n";
 
 /** année affichée ; circa = « vers » */
 export interface When { y: number; to?: number; circa?: boolean }
-/** Image d'archive. Écrite par tools/musee/images.mjs d'après Wikimedia Commons, jamais à la main.
-    « placeholder » : pas d'image sûre → l'écran dessine un cartel à la place (jamais d'adresse inventée). */
+/** « placeholder » : pas d'image sûre → l'écran dessine un cartel à la place (jamais d'adresse inventée). small = la même en 500 px, pour la galerie */
 export type Picture =
-  | {status: "ok"; src: string; w: number; h: number; page: string; author: string | null; date: When; licence: string}
+  | {status: "ok"; src: string; small?: string; w: number; h: number; page: string; author: string | null; licence: string}
   | {status: "placeholder"};
+/** les thèmes de la promenade libre, les mêmes pour tous les genres */
+export type Theme = "portrait" | "scene" | "lieu" | "objet";
+/** une archive : ch = le chapitre (donc l'époque) auquel elle appartient */
+export interface Archive { id: string; ch: string; theme: Theme; when: When; pic: Picture }
 
-/** un point à toucher sur l'image (en % de l'image) ; son texte : spots[id] */
-export interface Spot { id: string; x: number; y: number }
 /** un extrait de 30 s : numéro du morceau chez Apple (le lien est redemandé à chaque fois) */
 export interface Listen { apple: string; title: string; artist: string; year: number }
-/** une œuvre. Le geste vient des données : back (retourner le cadre) dans les textes, spots (toucher l'image) ici */
-export interface Work { id: string; era: string; when: When; pic: Picture; spots?: Spot[]; listen?: Listen }
-
-/** Questions. about = l'œuvre qui donne la réponse : on n'interroge que sur ce qui a été raconté.
-    choice : la 1re réponse du fichier de textes est la bonne (l'écran mélange) · image : pareil, devant une archive sans légende
-    pick : quelle image ? la 1re œuvre de la liste est la bonne · order : la liste est dans le bon ordre */
-export type Question =
-  | {id: string; about: string; kind: "choice"}
-  | {id: string; about: string; kind: "image"}
-  | {id: string; about: string; kind: "pick"; works: [string, ...string[]]}
-  | {id: string; about: string; kind: "order"; works: [string, ...string[]]};
-
-export interface WorkText {
-  place: string; title: string;
-  /** 30 à 60 mots */ story: string;
-  /** phrase courte, pour le cartel dessiné quand l'image manque (la nôtre, pas une citation) */ line: string;
-  /** au dos du cadre : l'anecdote */ back?: string;
-  spots?: Record<string, string>;
-  /** l'événement en quelques mots (question « remets dans l'ordre ») */ event?: string;
+export interface Chapter {
+  id: string; from: number; /** absent = jusqu'à aujourd'hui */ to?: number;
+  /** à écouter dans le chapitre : un ou deux extraits */ listen?: Listen[];
+  /** la voix enregistrée du chapitre (MP3), si elle existe un jour ; sinon la voix du téléphone lit le texte */
+  audioSrc?: Partial<Record<Lang, string>>;
 }
-export interface QuestionText { ask: string; /** choice, image */ options?: string[]; /** l'explication, vraie que la réponse soit bonne ou non */ why: string }
-export interface RoomText { name: string; title: string; eras: Record<string, string>; works: Record<string, WorkText>; quiz: Record<string, QuestionText> }
 
-export interface Room {
+/** Le récit, bloc par bloc. pic = l'archive montrée à partir de là (dans le livre comme dans l'audioguide). */
+export type Block =
+  | {h: string}
+  | {p: string; pic?: string}
+  | {who: string; role: string; p: string; pic?: string}
+  | {note: string; p: string; pic?: string};
+export interface ChapterText {
+  /** « Années 1920 » : le repère court, partout dans le fil d'Ariane */ when: string;
+  place: string; title: string;
+  /** « Où sommes-nous ? » : une phrase */ here: string;
+  story: Block[];
+  /** « Ce qu'il faut retenir » : ce qui s'est passé, ce que ça change pour la suite */ keep: [string, string];
+}
+
+/** Questions. about = le chapitre qui donne la réponse ; proof (dans les textes) = le passage exact de ce chapitre : on n'interroge que sur ce qui a été raconté.
+    choice, image : la 1re réponse est la bonne (l'écran mélange) · pick : la 1re archive est la bonne · order : la liste est dans le bon ordre */
+export type Question =
+  | {id: string; about: string; kind: "choice" | "order"}
+  | {id: string; about: string; kind: "image"; pic: string}
+  | {id: string; about: string; kind: "pick"; pics: [string, ...string[]]};
+export interface QuestionText { ask: string; options?: string[]; /** vraie que la réponse soit bonne ou non */ why: string; proof: string }
+
+export interface GenreText {
+  /** la mise en contexte, avant de choisir comment visiter */ intro: string;
+  /** « Ce que tu vas comprendre » */ learn: string[];
+  chapters: Record<string, ChapterText>;
+  archives: Record<string, {title: string; place: string; text: string}>;
+  quiz: Record<string, QuestionText>;
+  /** mots que la voix dirait mal : écrit → à dire */ say?: Record<string, string>;
+}
+export interface Genre {
   id: string;
   /** dessin du cartel de secours (features/musee/motif.ts) */ motif: "eventail" | "ondes" | "grille";
-  eras: string[]; works: Work[];
-  /** les 5 premières = le premier passage ; les autres tournent ensuite et servent à « l'œuvre du jour » */ quiz: Question[];
-  text: Record<Lang, () => Promise<{default: RoomText}>>;
+  chapters: Chapter[]; archives: Archive[]; quiz: Question[];
+  text: Partial<Record<Lang, () => Promise<{default: GenreText}>>> & {fr: () => Promise<{default: GenreText}>};
+}
+/** la carte du hall : légère, le genre entier n'est chargé qu'en entrant */
+export interface Card {
+  id: string; /** textes français, traduits dans i18n/dict/musee.ts */ name: string; promise: string;
+  from: number; chapters: number; archives: number; /** durée du parcours lu ou écouté */ minutes: number; cover: Picture;
+  load: () => Promise<Genre>;
 }

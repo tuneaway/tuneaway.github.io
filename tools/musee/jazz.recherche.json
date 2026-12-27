@@ -1,0 +1,94 @@
+{
+ "exclure": [
+  "statue",
+  "\\bgrave\\b",
+  "tomb",
+  "plaque",
+  "stamp",
+  "mural",
+  "street sign",
+  "hurricane",
+  "waldo",
+  "label\\b.*side",
+  "signature"
+ ],
+ "epoques": {
+  "racines": [
+   "cat:Fisk Jubilee Singers",
+   "cat:Scott Joplin",
+   "cat:Maple Leaf Rag",
+   "Congo Square dance New Orleans",
+   "Library of Congress blues guitar 1930s Lomax"
+  ],
+  "orleans": [
+   "cat+:Storyville",
+   "cat:Buddy Bolden",
+   "cat:Original Dixieland Jass Band",
+   "cat:Jelly Roll Morton",
+   "cat:King Oliver",
+   "cat:Kid Ory",
+   "cat:New Orleans in the 1900s",
+   "cat:Lulu White",
+   "Fate Marable"
+  ],
+  "nord": [
+   "cat:James Reese Europe",
+   "cat:Great Migration (African American)",
+   "cat:Lil Hardin Armstrong",
+   "cat+:Louis Armstrong",
+   "cat:Bessie Smith",
+   "cat:Mamie Smith",
+   "cat+:Ma Rainey"
+  ],
+  "swing": [
+   "cat+:Duke Ellington",
+   "cat:Cotton Club",
+   "cat:Billie Holiday",
+   "cat+:Savoy Ballroom",
+   "cat:Benny Goodman",
+   "cat:Count Basie",
+   "cat:Ella Fitzgerald",
+   "cat:Cab Calloway",
+   "cat:Django Reinhardt",
+   "cat:Mary Lou Williams",
+   "cat:Coleman Hawkins",
+   "jitterbug juke joint 1939"
+  ],
+  "bebop": [
+   "cat:Charlie Parker",
+   "cat:Dizzy Gillespie",
+   "cat:Thelonious Monk",
+   "cat:Minton's Playhouse",
+   "cat:Sarah Vaughan",
+   "cat:Art Blakey",
+   "52nd Street New York 1948 Gottlieb"
+  ],
+  "peuple": [
+   "cat:Nina Simone",
+   "cat+:John Coltrane",
+   "cat:Miles Davis",
+   "cat:Charles Mingus",
+   "cat:Ornette Coleman",
+   "cat:Village Vanguard",
+   "cat:Dave Brubeck",
+   "cat:Sonny Rollins",
+   "cat:March on Washington for Jobs and Freedom"
+  ],
+  "aujourdhui": [
+   "cat:Herbie Hancock",
+   "cat:Weather Report",
+   "cat:Sun Ra",
+   "cat:Wynton Marsalis",
+   "cat:Kamasi Washington",
+   "cat:Nubya Garcia",
+   "cat:Ezra Collective",
+   "cat:Shabaka Hutchings",
+   "cat:Robert Glasper",
+   "cat+:Esperanza Spalding",
+   "cat:Preservation Hall",
+   "cat:Fender Rhodes",
+   "cat:Cécile McLorin Salvant",
+   "New Orleans second line parade brass band"
+  ]
+ }
+}
