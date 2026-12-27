@@ -105,7 +105,6 @@ export const PLATINE: Dict = {
   "Coup de cœur{0}": ["Favourite{0}", "Favorito{0}", "Favorit{0}", "Preferito{0}", "お気に入り{0}"],
   "Piste précédente": ["Previous track", "Pista anterior", "Vorheriger Titel", "Traccia precedente", "前の曲"],
   "Piste suivante": ["Next track", "Pista siguiente", "Nächster Titel", "Traccia successiva", "次の曲"],
-  "Faces estimées d'après la durée des pistes (le découpage réel du vinyle peut différer).": ["Sides estimated from track lengths (the actual vinyl split may differ).", "Caras estimadas según la duración de las pistas (la división real del vinilo puede variar).", "Seiten anhand der Titellängen geschätzt (die echte Aufteilung der Platte kann abweichen).", "Lati stimati in base alla durata dei brani (la divisione reale del vinile può essere diversa).", "面は曲の長さから推定しています（実際のレコードの割り振りとは異なる場合があります）。"],
   "Craquement": ["Crackle", "Crepitar", "Knistern", "Fruscio", "ノイズ"],
   "Playlist": ["Playlist", "Playlist", "Playlist", "Playlist", "プレイリスト"],
   "Je sors la liste des pistes…": ["Getting the track list…", "Sacando la lista de canciones…", "Ich hole die Titelliste…", "Recupero la tracklist…", "曲目を取得中…"],

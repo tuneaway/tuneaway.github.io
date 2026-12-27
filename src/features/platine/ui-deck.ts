@@ -241,7 +241,6 @@ function render() {
   /* faces + pistes */
   R.sides = el("div", "seg sides"); V.appendChild(R.sides);
   R.list = el("ol", "tracks"); V.appendChild(R.list);
-  V.appendChild(el("p", "fine", P.sides.length > 1 ? T("Faces estimées d'après la durée des pistes (le découpage réel du vinyle peut différer).") : ""));
 
   /* réglages rapides */
   const foot = el("div", "dk-foot");

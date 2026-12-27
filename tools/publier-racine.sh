@@ -19,6 +19,8 @@ git fetch -q origin
 rm -rf "$WT"; git worktree prune
 git worktree add -q -B main "$WT" origin/main
 cp -r dist/. "$WT/"
+# le robot du lundi doit être aussi sur main (les tâches programmées ne partent que de là)
+mkdir -p "$WT/.github/workflows"; cp .github/workflows/listes.yml "$WT/.github/workflows/listes.yml"
 grep -q '"name":"Tuneaway"' "$WT/manifest.webmanifest" || { echo "Manifest inattendu (nom ≠ Tuneaway) : on arrête."; exit 1; }
 cd "$WT"
 git add -A
