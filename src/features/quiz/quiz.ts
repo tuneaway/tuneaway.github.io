@@ -15,6 +15,7 @@ import {dist} from "../discovery/discover";
 import {hashStr, rng, ukey} from "../../core/util";
 import {SELECTION_APPLE} from "../../data/selection-apple";
 import {ld, sv, notifyLog, b64u, ub64u} from "../../core/store";
+import {joinQuiz} from "./join";
 import type {CurItem, Scene} from "../discovery/types";
 
 export const ROUNDS = 5;
@@ -105,6 +106,8 @@ export interface QuizMem { days: Record<string, DayGame>; best: {sel: number; wo
 const M: QuizMem = Object.assign({days: {}, best: {sel: 0, world: 0}, n: 0}, ld<Partial<QuizMem>>("quiz", {}));
 export const quizMem = () => M;
 export function setQuizPub(uid: string | null) { if (uid) M.pub = uid; else delete M.pub; sv("quiz", M); }
+/** ajoute les défis du jour joués sur un autre appareil (même compte) */
+export function addGames(other: unknown) { const x = joinQuiz(M, other) as unknown as QuizMem | null; if (x) { M.days = x.days; M.best = x.best; sv("quiz", M); } }
 /** enregistre une partie ; le défi du jour compte une seule fois (la première) */
 export function saveGame(mode: Mode, rounds: number[], key = dayKey(), picks?: number[]): {score: number; record: boolean} {
   const score = rounds.reduce((a, b) => a + b, 0); let record = false; M.n++;

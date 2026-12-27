@@ -350,3 +350,12 @@ describe("un seul pseudo : celui de la Collection", () => {
     await vi.waitFor(() => expect(st.SET.name).toBe("Tao75"));
   });
 });
+
+describe("classement : mon défi joué sur un autre appareil", () => {
+  it("compte comme joué ici aussi ; un score d'une autre liste de disques n'est pas repris", async () => {
+    acc.user = {id: ME, email: ""}; await svc(); const F = await import("../src/features/community/follow"), Q = await import("../src/features/quiz/quiz"), day = Q.dayKey();
+    let sig = "autre"; route = c => c.url.includes("/pub_quiz") ? [200, [{user_id: ME, day, rounds: [85, 100, 100, 100, 100], picks: [0, 1, 2, 3, 4], sig}]] : c.url.includes("/pub_profiles") ? [200, [prof(ME, "Tao")]] : [200, []];
+    delete Q.quizMem().days[day]; expect((await F.board())[0].total).toBe(485); expect(Q.quizMem().days[day]).toBeUndefined();
+    sig = Q.daySig(day); const L = await F.board(); expect(L[0].me).toBe(true); expect(Q.quizMem().days[day]).toMatchObject({s: 485, r: [85, 100, 100, 100, 100], sent: ME});
+  });
+});

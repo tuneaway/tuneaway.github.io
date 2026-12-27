@@ -169,6 +169,42 @@ describe("compte : un autre appareil", () => {
     expect((JSON.parse(localStorage.getItem("ph17:crates")!) as {name: string}[])[0].name).toBe("Nouveau");
   });
 
+  describe("un défi du jour joué ne se perd jamais, quelle que soit la version gardée", () => {
+    const DAY = "2026-12-27", OLD = "2026-12-26", mem = () => JSON.parse(localStorage.getItem("ph17:quiz") || "null") as {days: Record<string, {s: number}>};
+    const remote = (days: object, rev = 2) => Object.assign(backup()!, {rev, format: "json", data: JSON.stringify({"ph17:crates": [{id: "n", name: "Compte", by: "", items: []}], "ph17:quiz": {days, best: {sel: 0, world: 900}, n: 1}})});
+    const start = async () => { const d = await fresh(); d.st.newCrate("Ici"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto"); return d; };
+    const pick = async (d: Awaited<ReturnType<typeof fresh>>, label: string) => { const done = d.acc.refresh("ask"); await vi.waitFor(() => expect(document.querySelectorAll(".acc-opt")).toHaveLength(2)); [...document.querySelectorAll<HTMLButtonElement>(".acc-opt")].find(b => txt(b).startsWith(label))!.click(); await done; };
+
+    it("« celle de ce téléphone » : le défi du compte est ajouté ici et dans le compte (le cas de Tao)", async () => {
+      const d = await start(), q = await import("../src/features/quiz/quiz"); q.saveGame("day", [100, 100], OLD); remote({[DAY]: {s: 485, r: [485]}});
+      await pick(d, "Celle de ce téléphone");
+      expect(q.quizMem().days[DAY].s).toBe(485); expect(q.quizMem().days[OLD].s).toBe(200); expect(q.quizMem().best.world).toBe(900);
+      expect(Object.keys(((await copyOf(d.acc))["ph17:quiz"] as {days: object}).days).sort()).toEqual([OLD, DAY]); expect(backup()!.rev).toBe(3);
+    });
+    it("« celle du compte » : le défi joué ici reste, et repart vers le compte après le rechargement", async () => {
+      let d = await start(); (await import("../src/features/quiz/quiz")).saveGame("day", [485], DAY); remote({[OLD]: {s: 200, r: [200]}});
+      await pick(d, "Celle du compte"); expect(d.reloads).toHaveLength(1);
+      expect(mem().days[DAY].s).toBe(485); expect(mem().days[OLD].s).toBe(200);
+      sessionStorage.clear(); d = await fresh(); await d.acc.initAccount(); expect(d.reloads).toHaveLength(0);
+      expect(Object.keys(((await copyOf(d.acc))["ph17:quiz"] as {days: object}).days).sort()).toEqual([OLD, DAY]); expect(d.acc.accountState().status).toBe("ok");
+    });
+    it("copie plus récente prise sans rien demander : le défi joué ici reste aussi", async () => {
+      let d = await start(); (await import("../src/features/quiz/quiz")).saveGame("day", [485], DAY); await d.acc.refresh("ask"); remote({}, 9);
+      d = await fresh(); await d.acc.initAccount(); expect(d.reloads).toHaveLength(1); expect(mem().days[DAY].s).toBe(485);
+    });
+    it("même jour joué deux fois : le score déjà envoyé au classement l'emporte, sinon celui de la version gardée", async () => {
+      const {joinQuiz} = await import("../src/features/quiz/join"), k = (s: number, sent?: string) => ({days: {[DAY]: {s, ...(sent ? {sent} : {})}}});
+      expect(joinQuiz(k(1), k(2))).toBeNull(); expect(joinQuiz(k(1), k(2, "u1"))!.days![DAY]).toMatchObject({s: 2}); expect(joinQuiz(k(1, "u1"), k(2, "u1"))).toBeNull(); expect(joinQuiz(k(1), null)).toBeNull();
+    });
+    it("un autre compte ouvert ici avant : ses défis ne passent jamais dans le compte suivant", async () => {
+      let d = await start(); await d.acc.signOut(); await d.acc.signUp("deux@exemple.fr", PASS); await d.acc.settle("auto"); await d.acc.signOut();
+      (await import("../src/features/quiz/quiz")).saveGame("day", [485], DAY); localStorage.setItem("ph17auth:sync", JSON.stringify({uid: "autre", rev: 4, dirty: true, at: 0, prof: false}));
+      remote({}); d = await fresh(); await d.acc.signIn(MAIL, PASS); const done = d.acc.settle("auto");
+      await vi.waitFor(() => expect(document.querySelectorAll(".acc-opt")).toHaveLength(2)); [...document.querySelectorAll<HTMLButtonElement>(".acc-opt")].find(b => txt(b).startsWith("Celle du compte"))!.click(); await done;
+      expect(mem().days[DAY]).toBeUndefined();
+    });
+  });
+
   it("un lien reçu à l'ouverture n'est jamais recouvert : la mise à jour attend", async () => {
     let d = await fresh();
     d.st.newCrate("Vieux"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto");

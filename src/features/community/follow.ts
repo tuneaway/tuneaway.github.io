@@ -4,7 +4,7 @@
    · Tables absentes → friendsReady() = false : aucun bouton n'apparaît, rien ne casse.
    ===================================================================== */
 import {call, myId, PubError, PROF, type PubProfile} from "./public";
-import {quizMem, setQuizPub, dayKey, daySig, picksOf} from "../quiz/quiz";
+import {addGames, quizMem, setQuizPub, dayKey, daySig, picksOf} from "../quiz/quiz";
 import {t as T} from "../../i18n/i18n";
 
 const q = (v: string) => encodeURIComponent(v);
@@ -100,6 +100,8 @@ export async function board(day = dayKey()): Promise<BoardRow[]> {
   const [ps, ss] = await Promise.all([
     call<PubProfile[]>("/rest/v1/pub_profiles?select=" + PROF + "&id=" + list, {auth: true}),
     call<Score[]>("/rest/v1/pub_quiz?select=user_id,day,rounds,picks,sig&day=eq." + day + "&user_id=" + list, {auth: true})]);
-  const by = new Map((ss || []).map(s => [s.user_id, s]));
+  const by = new Map((ss || []).map(s => [s.user_id, s])), mine = by.get(uid);
+  /* joué sur un autre appareil : le défi est fait ici aussi */
+  if (mine && !quizMem().days[day] && mine.sig === daySig(day)) addGames({days: {[day]: {s: mine.rounds.reduce((a, b) => a + b, 0), r: mine.rounds, i: mine.picks, sent: uid}}});
   return rank((ps || []).map(p => { const s = by.get(p.id) || null; return {p, s, total: s ? s.rounds.reduce((a, b) => a + b, 0) : 0, me: p.id === uid}; }));
 }

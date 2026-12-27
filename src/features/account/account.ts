@@ -11,6 +11,7 @@
 import type {SupabaseClient} from "@supabase/supabase-js";
 import {SUPABASE_URL, SUPABASE_KEY} from "./config";
 import {putRaw, KEY_PREFIX, ONB, saveOnb, onWrite, exportData, hasUserData} from "../../core/store";
+import {joinQuiz, isObj} from "../quiz/join";
 import {toast} from "../../core/dom";
 import {t as T, getLang, setLang, onLang, isLang} from "../../i18n/i18n";
 import {loadVinyl, saveVinyl, applyVinyl, cleanVinyl, type VinylStyle} from "../platine/vinyl-style";
@@ -185,9 +186,13 @@ async function download(): Promise<{data: Record<string, unknown>; meta: Meta} |
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) throw new Error("copie illisible");
   return {data: obj as Record<string, unknown>, meta: {rev: row.rev, saved_at: row.saved_at, device: row.device}};
 }
+const QUIZ = P + "quiz";
+/** ce téléphone est-il bien à ce compte ? (jamais les défis d'un autre compte ouvert ici avant) */
+let sameOwner = false;
 /** remplace les données de ce téléphone par la copie (réglages et reprise de lecture gardés), puis recharge l'app */
 function applyCopy(d: Record<string, unknown>, meta: Meta) {
   const mine = (k: string) => k.startsWith(P) && !LOCAL_ONLY.has(k.slice(P.length));
+  const joined = S!.rev != null || sameOwner ? joinQuiz(d[QUIZ], copyData()[QUIZ]) : null; if (joined) d = {...d, [QUIZ]: joined};
   const before: [string, string][] = [];
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && mine(k)) before.push([k, localStorage.getItem(k) || ""]); }
   try {
@@ -199,7 +204,7 @@ function applyCopy(d: Record<string, unknown>, meta: Meta) {
     before.forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (x) { /* */ } });
     throw e;
   }
-  S = {...S!, rev: meta.rev, dirty: false, at: Date.now()}; writeSync(S);
+  S = {...S!, rev: meta.rev, dirty: !!joined, at: Date.now()}; writeSync(S);   // un défi ajouté repart vers le compte après le rechargement
   try { sessionStorage.setItem(RESTORED, "1"); } catch (e) { /* */ }
   reloadApp();
 }
@@ -210,7 +215,7 @@ async function conflict(): Promise<"reload" | "done"> {
   if (!got) { S!.rev = null; writeSync(S); await pushCopy(); return "done"; }
   const choice = ui ? await ui.conflict({remote: {...got.meta, sum: summarize(got.data)}, local: summarize(copyData())}) : null;
   if (choice === "remote") { applyCopy(got.data, got.meta); return "reload"; }
-  if (choice === "local") { set("sync"); await pushCopy(got.meta.rev); return "done"; }
+  if (choice === "local") { set("sync"); if (isObj(got.data[QUIZ])) (await import("../quiz/quiz")).addGames(got.data[QUIZ]); await pushCopy(got.meta.rev); return "done"; }
   return "done";      // plus tard : rien ne bouge, la question reviendra
 }
 /** envoie la copie ; base = version du compte qu'on remplace (refusé si un autre appareil a écrit entre-temps) */
@@ -282,7 +287,7 @@ async function begin(u: {id: string; email?: string | null}, fresh: boolean): Pr
   user = {id: u.id, email: u.email || ""};
   const old = readSync();
   S = old && old.uid === u.id ? old : {uid: u.id, rev: null, dirty: false, at: 0, prof: false};
-  writeSync(S); detachedDone = true; tutSent = false; plan = null;
+  sameOwner = !old; writeSync(S); detachedDone = true; tutSent = false; plan = null;
   set("sync"); changed();
   let seen = tutDone();
   try {
