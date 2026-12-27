@@ -1,0 +1,26 @@
+{
+ "bronx": [
+  {"file":"Fork and Spoon (MacLeod, Kevin) (ISRC USUAN1100226).oga","title":"Fork and Spoon","by":"Kevin MacLeod","lufs":-17.6},
+  {"file":"Kevin MacLeod - Vibe Ace.ogg","title":"Vibe Ace","by":"Kevin MacLeod","lufs":-16.7}
+ ],
+ "disque": [
+  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8}
+ ],
+ "agedor": [
+  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6}
+ ],
+ "cotes": [
+  {"file":"Offbeatninja - The Hunt Is On ( Hunter X Hunter Bump ).ogg","title":"The Hunt Is On","by":"Offbeatninja","lufs":-12.2}
+ ],
+ "monde": [
+  {"file":"Purrple Cat - Box of Kittens.ogg","title":"Box of Kittens","by":"Purrple Cat","lufs":-12.7},
+  {"file":"Purrple Cat - Loading Screen.ogg","title":"Loading Screen","by":"Purrple Cat","lufs":-14.5}
+ ],
+ "ecrans": [
+  {"file":"Soulker - Clouds (Cloud Rap Instrumental).opus","title":"Clouds","by":"Soulker","lufs":-14.4},
+  {"file":"Soulker - Calm (Cloud Rap Instrumental).opus","title":"Calm","by":"Soulker","lufs":-12}
+ ],
+ "aujourdhui": [
+  {"file":"Raspberrymusic - Lofi Hip Hop Upbeat.ogg","title":"Lofi Hip Hop Upbeat","by":"Raspberrymusic","lufs":-11.4}
+ ]
+}

@@ -1,0 +1,4 @@
+/* écrit par tools/musee/images.mjs, vérifié sur Wikimedia Commons le 2026-12-27 : ne pas modifier à la main */
+import type {Picture} from "../types";
+export const COVER: Picture = {status: "ok", src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/TIMES_SQUARE_SUBWAY_STATION_AND_SUBWAY_GRAFFITI_-_NARA_-_548253.jpg/960px-TIMES_SQUARE_SUBWAY_STATION_AND_SUBWAY_GRAFFITI_-_NARA_-_548253.jpg", small: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/TIMES_SQUARE_SUBWAY_STATION_AND_SUBWAY_GRAFFITI_-_NARA_-_548253.jpg/500px-TIMES_SQUARE_SUBWAY_STATION_AND_SUBWAY_GRAFFITI_-_NARA_-_548253.jpg", w: 960, h: 649,
+    page: "https://commons.wikimedia.org/wiki/File:TIMES_SQUARE_SUBWAY_STATION_AND_SUBWAY_GRAFFITI_-_NARA_-_548253.jpg", author: "Erik Calonius", licence: "Public domain"};

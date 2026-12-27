@@ -3,6 +3,8 @@ import type {Dict} from "../i18n";
 export const MUSEE: Dict = {
   "Musée": ["Museum", "Museo", "Museum", "Museo", "ミュージアム"],
   "Jazz": ["Jazz", "Jazz", "Jazz", "Jazz", "ジャズ"],
+  "Hip-hop": ["Hip-hop", "Hip-hop", "Hip-Hop", "Hip-hop", "ヒップホップ"],
+  "Comment une fête d'immeuble, dans le Bronx, a changé la musique du monde entier.": ["How a party in a Bronx apartment building changed music all over the world.", "Cómo una fiesta en un edificio del Bronx cambió la música del mundo entero.", "Wie eine Hausparty in der Bronx die Musik der ganzen Welt veränderte.", "Come una festa in un palazzo del Bronx ha cambiato la musica del mondo intero.", "ブロンクスのアパートの一つのパーティーが、世界の音楽を変えるまで。"],
   "French Touch": ["French Touch", "French Touch", "French Touch", "French Touch", "フレンチ・タッチ"],
   "Fermer le musée": ["Close the museum", "Cerrar el museo", "Museum schließen", "Chiudi il museo", "ミュージアムを閉じる"],
   "Le musée n'a pas pu s'ouvrir : vérifie ta connexion.": ["The museum couldn't open: check your connection.", "El museo no se ha podido abrir: revisa tu conexión.", "Das Museum ließ sich nicht öffnen: Prüfe deine Verbindung.", "Il museo non si è aperto: controlla la connessione.", "ミュージアムを開けませんでした。接続を確認してください。"],
