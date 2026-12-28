@@ -2,11 +2,11 @@
  "spirituals": [
   {"file":"Swing Low, Sweet Chariot - Fisk Jubilee Singers.ogg","title":"Swing Low, Sweet Chariot","by":"Fisk Jubilee Singers","year":1915,"to":1920,"lufs":-16.6},
   {"file":"The Joy Drops - 09 - RollJordanRoll-mix-full-band-no-vocal.ogg","title":"Roll, Jordan, Roll","by":"The Joy Drops","lufs":-21.5},
-  {"file":"The Joy Drops - 07 - RollJordanRoll-stem-GtrSolo.ogg","title":"RollJordanRoll-stem-GtrSolo","by":"The Joy Drops","lufs":-24.3}
+  {"file":"The Joy Drops - 07 - RollJordanRoll-stem-GtrSolo.ogg","title":"Roll, Jordan, Roll (guitare)","by":"The Joy Drops","lufs":-24.3}
  ],
  "dorsey": [
   {"file":"Blues Slow by Michael Huber.ogg","title":"Blues Slow","by":"Michael Huber","lufs":-17.4},
-  {"file":"The Joy Drops - 17 - NotDrunk-stem-leadGtr-mando.ogg","title":"NotDrunk-stem-leadGtr-mando","by":"The Joy Drops","lufs":-21.9},
+  {"file":"The Joy Drops - 17 - NotDrunk-stem-leadGtr-mando.ogg","title":"Not Drunk (guitare et mandoline)","by":"The Joy Drops","lufs":-21.9},
   {"file":"Angel Band - Autoharp.ogg","title":"Angel Band","by":"Chiacomo","lufs":-18.9}
  ],
  "electrique": [

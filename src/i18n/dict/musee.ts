@@ -96,6 +96,8 @@ export const MUSEE: Dict = {
   "Tu es ici": ["You are here", "Estás aquí", "Du bist hier", "Sei qui", "現在地"],
   "Ensuite": ["Next", "Después", "Danach", "Poi", "次"],
   "Où sommes-nous ?": ["Where are we?", "¿Dónde estamos?", "Wo sind wir?", "Dove siamo?", "ここはどこ？"],
+  "Musique libre": ["Free-licence music", "Música libre", "Freie Musik", "Musica libera", "フリー音源"],
+  "Les grandes dates": ["Key dates", "Las grandes fechas", "Die wichtigsten Daten", "Le grandi date", "主な年表"],
   "À écouter": ["Have a listen", "Para escuchar", "Zum Reinhören", "Da ascoltare", "聴いてみよう"],
   "Ce qu'il faut retenir": ["What to remember", "Lo que hay que recordar", "Was hängen bleiben sollte", "Che cosa ricordare", "覚えておきたいこと"],
   "Promenade libre": ["Wander freely", "Paseo libre", "Frei umhergehen", "Passeggiata libera", "自由に歩く"],

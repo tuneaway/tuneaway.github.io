@@ -87,11 +87,17 @@ describe("histoires courtes", () => {
     for (const z of ["A", "E", "F", "S"] as const) {
       const {TEXTS} = await load[z](); expect(Object.keys(TEXTS)).toEqual(BRIEFS.filter(b => b.zone === z).map(b => b.id)); n += Object.keys(TEXTS).length;
       Object.entries(TEXTS).forEach(([id, t]) => {
-        expect(t.story.length, id).toBe(3); const words = t.story.join(" ").split(/\s+/).length; expect(words, id).toBeGreaterThan(75); expect(words, id).toBeLessThan(190); expect(t.keep.length, id).toBeGreaterThan(25); expect(t.wiki.length, id).toBeGreaterThan(1); expect(JSON.stringify(t), id).not.toMatch(/—|undefined|TODO/);
+        expect(t.story.length, id).toBe(3); const words = [...t.story, ...t.more].join(" ").split(/\s+/).length; expect(words, id).toBeGreaterThan(170); expect(words, id).toBeLessThan(400);
+        expect(t.heads.length, id).toBe(3); expect(t.more.length, id).toBe(3); t.heads.forEach(h => { expect(h.length, id).toBeGreaterThan(2); expect(h.length, id).toBeLessThan(35); }); expect(t.dates.length, id).toBeGreaterThan(1); expect(t.dates.length, id).toBeLessThan(4); t.dates.forEach(([y, p]) => { expect(y.length, id).toBeGreaterThan(3); expect(p.length, id).toBeGreaterThan(8); });
+        expect(t.listen.length, id).toBe(3); expect(new Set(t.listen.map(l => l.apple)).size, id).toBe(3); t.listen.forEach(l => { expect(l.apple, id).toMatch(/^\d+$/); expect(l.title.length * l.artist.length, id).toBeGreaterThan(0); if (l.year) expect(l.year, id).toBeGreaterThan(1900); }); expect(t.keep.length, id).toBeGreaterThan(25); expect(t.wiki.length, id).toBeGreaterThan(1); expect(JSON.stringify(t), id).not.toMatch(/—|undefined|TODO/);
         expect(t.pics.length, id).toBeGreaterThan(0); expect(t.pics.length, id).toBeLessThanOrEqual(3); expect(new Set(t.pics.map(p => p.text)).size, id).toBe(t.pics.length);
         t.pics.forEach(({text, pic}) => { expect(text.length, id).toBeGreaterThan(5); if (pic.status !== "ok") throw new Error(id); [pic.src, pic.small!].forEach(u => expect(u).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/[^?]+$/)); expect(pic.page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/); expect(pic.licence).toMatch(/^(Public domain|CC0|CC BY(-SA)? \d)/i); expect(pic.author || "").not.toMatch(/@/); });
       });
     } expect(n).toBe(BRIEFS.length);
+  });
+  it("trois musiques d'ambiance libres chacune, hébergées par Wikimedia", async () => {
+    const {MUSIC} = await import("../src/data/musee/courts/musique"); expect(Object.keys(MUSIC)).toEqual(BRIEFS.map(b => b.id));
+    Object.entries(MUSIC).forEach(([id, l]) => { expect(l.length, id).toBe(3); expect(new Set(l.map(x => x.src)).size, id).toBe(3); l.forEach(x => { expect(x.src, id).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/transcoded\/[^?]+\.mp3$/); expect(x.licence, id).toMatch(/^(Public domain|CC0|FAL|CC BY(-SA)? \d)/i); expect(x.lufs, id).toBeLessThan(0); if (x.year && !/^CC/.test(x.licence)) expect(x.year, id).toBeLessThanOrEqual(1926); }); });
   });
   it("un genre de l'Atlas, sans doublon avec les grands parcours", () => { BRIEFS.forEach(b => { expect(worldById.get(b.id)?.nom, b.id).toBeTruthy(); expect(CARDS.some(c => c.id === b.id || c.bac === b.id), b.id).toBe(false); expect(b.title.length, b.id).toBeLessThan(60); expect(briefName(b).length).toBeGreaterThan(1); }); expect(briefs().length).toBe(BRIEFS.length); });
   it("recherche sans accents ; lue = retenue", () => { expect(fold("Forró & Séga")).toBe("forro sega"); localStorage.clear(); markBrief("ska"); expect(readCount(museeMem(), [])("ska")).toBe(1); expect(roomsDone()).toBe(0); });

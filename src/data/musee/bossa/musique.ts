@@ -14,7 +14,7 @@ export const MUSIC: Record<string, Tune[]> = {
   ipanema: [
     {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0f/Bossa_nova_-_tempo_80_%C3%A0_160.ogg/Bossa_nova_-_tempo_80_%C3%A0_160.ogg.mp3", title: "Bossa nova, accompagnement", by: "Thierry613", page: "https://commons.wikimedia.org/wiki/File:Bossa_nova_-_tempo_80_%C3%A0_160.ogg", licence: "CC BY-SA 4.0", lufs: -14.7},
     {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e2/Extrait_d%27une_Samba_Funk_jou%C3%A9e_par_une_batucada.ogg/Extrait_d%27une_Samba_Funk_jou%C3%A9e_par_une_batucada.ogg.mp3", title: "Samba funk", by: "Pulsabatouk", page: "https://commons.wikimedia.org/wiki/File:Extrait_d%27une_Samba_Funk_jou%C3%A9e_par_une_batucada.ogg", licence: "CC BY 3.0", lufs: -13},
-    {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/de/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg.mp3", title: "Ó Abre Alas ogg", by: "Trio Capitu", page: "https://commons.wikimedia.org/wiki/File:Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg", licence: "CC BY 3.0", lufs: -20.6}
+    {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/de/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg.mp3", title: "Ó abre alas", by: "Trio Capitu", page: "https://commons.wikimedia.org/wiki/File:Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg", licence: "CC BY 3.0", lufs: -20.6}
   ],
   dictature: [
     {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/47/Kevin_MacLeod_-_Quasi_Motion.ogg/Kevin_MacLeod_-_Quasi_Motion.ogg.mp3", title: "Quasi Motion", by: "Kevin MacLeod", page: "https://commons.wikimedia.org/wiki/File:Kevin_MacLeod_-_Quasi_Motion.ogg", licence: "CC BY 3.0", lufs: -9.8},

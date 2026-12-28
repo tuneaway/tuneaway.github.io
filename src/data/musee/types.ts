@@ -21,7 +21,7 @@ export type Theme = "portrait" | "scene" | "lieu" | "objet";
 export interface Archive { id: string; ch: string; theme: Theme; when: When; pic: Picture }
 
 /** un extrait de 30 s : numéro du morceau chez Apple (le lien est redemandé à chaque fois) */
-export interface Listen { apple: string; title: string; artist: string; year: number; /** enregistré hors des années du chapitre : aucun extrait d'époque chez Apple */ late?: true }
+export interface Listen { apple: string; title: string; artist: string; /** absente quand elle n'est pas sûre (histoires courtes) */ year?: number; /** enregistré hors des années du chapitre : aucun extrait d'époque chez Apple */ late?: true }
 /** Musique d'ambiance : un enregistrement libre, écrit par tools/musee/musique.mjs. year = un vrai enregistrement de l'époque (rouleau de piano compris ; to = entre deux années, si la date exacte n'est pas connue) ; wrote = une partition de l'époque, jouée depuis ; ni l'un ni l'autre = un morceau libre récent dans le même style. L'écran dit toujours lequel.
     lufs = son volume mesuré, pour que tous s'entendent pareil */
 export interface Tune { src: string; title: string; by: string; year?: number; to?: number; wrote?: number; page: string; licence: string; lufs: number }
@@ -73,9 +73,9 @@ export interface Genre {
   /** musique d'ambiance, par chapitre */ music?: Record<string, Tune[]>;
   text: Partial<Record<Lang, () => Promise<{default: GenreText}>>> & {fr: () => Promise<{default: GenreText}>};
 }
-/** Une histoire courte (« En bref ») : trois paragraphes et deux ou trois images, pour un genre qui n'a pas de grand parcours. Le nom vient de l'Atlas (id). Écrites par tools/musee/courts.mjs, en français seulement. */
+/** Une histoire courte (« En bref ») : trois parties et une à trois images, pour un genre qui n'a pas de grand parcours. Le nom vient de l'Atlas (id). Écrites par tools/musee/courts.mjs, en français seulement. */
 export interface Brief { id: string; zone: Zone; place: string; when: string; title: string; /** petite image, pour la liste */ small: string | null }
-export interface BriefText { story: string[]; keep: string; /** l'article (Wikipédia en anglais) qui sert de source */ wiki: string; pics: {text: string; pic: Picture}[] }
+export interface BriefText { /** les trois parties : titre, premier paragraphe (`story`), suite (`more`) */ heads: string[]; story: string[]; more: string[]; /** deux ou trois repères : [quand, quoi] */ dates: [string, string][]; /** trois extraits qui s'enchaînent */ listen: Listen[]; keep: string; /** l'article (Wikipédia en anglais) qui sert de source */ wiki: string; pics: {text: string; pic: Picture}[] }
 /** le coin du monde, pour trier le hall : Amériques, Europe, Afrique, Asie et Océanie */
 export type Zone = "A" | "E" | "F" | "S";
 /** début et fin d'un chapitre ; une seule année = jusqu'à aujourd'hui */

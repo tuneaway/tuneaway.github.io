@@ -16,7 +16,7 @@ export function listenAll(ls: Listen[], quiet: () => void, chain = false): HTMLE
   const plays: ((a: HTMLAudioElement) => void)[] = [];
   return ls.map((l, i) => {
     let url: Promise<string | null> | null = null, mine: HTMLAudioElement | null = null; const ask = () => (url ||= freshUrl({id: l.apple}).then(u => { if (!u) url = null; return u; }, () => { url = null; return null; }));
-    const b = btn("mu-act mu-play", null), ic = el("span", "mu-ic"), tx = el("span", "mu-tx"); tx.append(el("b", "", l.title), el("i", "", `${chain ? `${i + 1}/${ls.length} · ` : ""}${l.artist}, ${l.year} · ${T("Extrait 30 s")}`)); b.append(ic, tx);
+    const b = btn("mu-act mu-play", null), ic = el("span", "mu-ic"), tx = el("span", "mu-tx"); tx.append(el("b", "", l.title), el("i", "", `${chain ? `${i + 1}/${ls.length} · ` : ""}${l.artist}${l.year ? `, ${l.year}` : ""} · ${T("Extrait 30 s")}`)); b.append(ic, tx);
     const paint = () => { const on = !!mine && mine === aud && !mine.paused; b.classList.toggle("on", on); ic.innerHTML = on ? ICON.pause : ICON.play; b.setAttribute("aria-label", (on ? T("Mettre en pause") : T("Écouter")) + " : " + l.title); }; paint();
     /** auto : lancé par la fin du précédent, pas par un toucher */
     const play = async (a: HTMLAudioElement, auto: boolean) => {

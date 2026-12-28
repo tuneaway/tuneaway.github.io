@@ -2,35 +2,35 @@
  "birmingham": [
   {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14},
   {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7},
-  {"file":"Falconer - From a Dying Ember - 01 - Kings And Queens.ogg","title":"From a Dying Ember - 01 - Kings And Queens","by":"Falconer","lufs":-8.9}
+  {"file":"Falconer - From a Dying Ember - 01 - Kings And Queens.ogg","title":"Kings And Queens","by":"Falconer","lufs":-8.9}
  ],
  "cuir": [
   {"file":"Tri-Tachyon - 03 - Digital Mk 2.ogg","title":"Digital Mk. 2","by":"Tri-Tachyon","lufs":-6.5},
-  {"file":"Falconer - From a Dying Ember - 02 - Desert Dreams.ogg","title":"From a Dying Ember - 02 - Desert Dreams","by":"Falconer","lufs":-8.7},
-  {"file":"Falconer - From a Dying Ember - 03 - Redeem And Repent.ogg","title":"From a Dying Ember - 03 - Redeem And Repent","by":"Falconer","lufs":-9.3}
+  {"file":"Falconer - From a Dying Ember - 02 - Desert Dreams.ogg","title":"Desert Dreams","by":"Falconer","lufs":-8.7},
+  {"file":"Falconer - From a Dying Ember - 03 - Redeem And Repent.ogg","title":"Redeem And Repent","by":"Falconer","lufs":-9.3}
  ],
  "nwobhm": [
   {"file":"Tri-Tachyon - 02 - The Spellbreaker.ogg","title":"The Spellbreaker","by":"Tri-Tachyon","lufs":-7.7},
   {"file":"Falconer - From a Dying Ember - 06 - Garnets And A Gilded Rose (Instrumental).ogg","title":"Garnets and a Gilded Rose","by":"Falconer","lufs":-12.6},
-  {"file":"Falconer - From a Dying Ember - 04 - Bland Sump Och Dy.ogg","title":"From a Dying Ember - 04 - Bland Sump Och Dy","by":"Falconer","lufs":-10.9}
+  {"file":"Falconer - From a Dying Ember - 04 - Bland Sump Och Dy.ogg","title":"Bland Sump Och Dy","by":"Falconer","lufs":-10.9}
  ],
  "thrash": [
   {"file":"Tri-Tachyon - Enter the Tesla Machine.ogg","title":"Enter the Tesla Machine","by":"Tri-Tachyon","lufs":-6.5},
-  {"file":"Falconer - From a Dying Ember - 05 - Fool’s Crusade.ogg","title":"From a Dying Ember - 05 - Fool’s Crusade","by":"Falconer","lufs":-9.8},
-  {"file":"Falconer - From a Dying Ember - 07 - In Regal Attire.ogg","title":"From a Dying Ember - 07 - In Regal Attire","by":"Falconer","lufs":-9.2}
+  {"file":"Falconer - From a Dying Ember - 05 - Fool’s Crusade.ogg","title":"Fool’s Crusade","by":"Falconer","lufs":-9.8},
+  {"file":"Falconer - From a Dying Ember - 07 - In Regal Attire.ogg","title":"In Regal Attire","by":"Falconer","lufs":-9.2}
  ],
  "extreme": [
   {"file":"VX - Krakatoa (Sense Pietat 2013).ogg","title":"Krakatoa","by":"VX","lufs":-10.9},
   {"file":"Incineration Millennium.ogg","title":"Incineration Millennium","by":"The New Dominion","lufs":-6.5},
-  {"file":"Falconer - From a Dying Ember - 08 - Rejoice The Adorned.ogg","title":"From a Dying Ember - 08 - Rejoice The Adorned","by":"Falconer","lufs":-14}
+  {"file":"Falconer - From a Dying Ember - 08 - Rejoice The Adorned.ogg","title":"Rejoice The Adorned","by":"Falconer","lufs":-14}
  ],
  "masques": [
   {"file":"Done with fish - Chertovski.opus","title":"Chertovski","by":"done with fish","lufs":-11.8},
-  {"file":"Falconer - From a Dying Ember - 09 - Testify.ogg","title":"From a Dying Ember - 09 - Testify","by":"Falconer","lufs":-8.4},
-  {"file":"Falconer - From a Dying Ember - 10 - Thrust The Dagger Deep.ogg","title":"From a Dying Ember - 10 - Thrust The Dagger Deep","by":"Falconer","lufs":-9.1}
+  {"file":"Falconer - From a Dying Ember - 09 - Testify.ogg","title":"Testify","by":"Falconer","lufs":-8.4},
+  {"file":"Falconer - From a Dying Ember - 10 - Thrust The Dagger Deep.ogg","title":"Thrust The Dagger Deep","by":"Falconer","lufs":-9.1}
  ],
  "aujourdhui": [
-  {"file":"Falconer - From a Dying Ember - 11 - Rapture.ogg","title":"From a Dying Ember - 11 - Rapture","by":"Falconer","lufs":-9.6},
+  {"file":"Falconer - From a Dying Ember - 11 - Rapture.ogg","title":"Rapture","by":"Falconer","lufs":-9.6},
   {"file":"Tri-Tachyon - 01 - Intro.ogg","title":"Intro","by":"Tri-Tachyon","lufs":-8.4},
   {"file":"VX - Sense Pietat (Sense Pietat 2013).ogg","title":"Sense Pietat (Sense Pietat 2013)","by":"VX","lufs":-11.4}
  ]

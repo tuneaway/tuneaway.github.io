@@ -14,7 +14,7 @@ export const MUSIC: Record<string, Tune[]> = {
   radio: [
     {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1f/Juanitos_-_06_-_Exotica.ogg/Juanitos_-_06_-_Exotica.ogg.mp3", title: "Exotica", by: "Juanitos", page: "https://commons.wikimedia.org/wiki/File:Juanitos_-_06_-_Exotica.ogg", licence: "CC BY 2.0 fr", lufs: -12},
     {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/4f/Samba_de_novembre_avec_piano_%28accompagnement%29-en_wav.wav/Samba_de_novembre_avec_piano_%28accompagnement%29-en_wav.wav.mp3", title: "Samba de novembre (accompagnement)", by: "Claude Reid", page: "https://commons.wikimedia.org/wiki/File:Samba_de_novembre_avec_piano_(accompagnement)-en_wav.wav", licence: "CC BY-SA 4.0", lufs: -15.2},
-    {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/de/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg.mp3", title: "Ó Abre Alas ogg", by: "Trio Capitu", page: "https://commons.wikimedia.org/wiki/File:Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg", licence: "CC BY 3.0", lufs: -20.6}
+    {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/de/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg.mp3", title: "Ó abre alas", by: "Trio Capitu", page: "https://commons.wikimedia.org/wiki/File:Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg", licence: "CC BY 3.0", lufs: -20.6}
   ],
   zicartola: [
     {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/98/Juanitos_-_03_-_Black_Samba.ogg/Juanitos_-_03_-_Black_Samba.ogg.mp3", title: "Black Samba", by: "Juanitos", page: "https://commons.wikimedia.org/wiki/File:Juanitos_-_03_-_Black_Samba.ogg", licence: "CC BY-SA 2.0 fr", lufs: -6.8},

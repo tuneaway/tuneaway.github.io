@@ -1,0 +1,952 @@
+{
+ "bachata": [
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8}
+ ],
+ "merengue": [
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7},
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9},
+  {"file":"Jesse Spillane - 04 - Torchlight Tango Main Theme.ogg","title":"Torchlight Tango Main Theme","by":"Jesse Spillane","lufs":-16.4}
+ ],
+ "son": [
+  {"file":"Frank Ferera, Helen Louise - Hawaiian Portuguese Tango.ogg","title":"Hawaiian Portuguese Tango","by":"Frank Ferera, Helen Louise","lufs":-18.6},
+  {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8},
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
+ ],
+ "rumbacuba": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9},
+  {"file":"Kevin MacLeod - Danse Morialta.ogg","title":"Danse Morialta","by":"Kevin MacLeod","lufs":-15.9}
+ ],
+ "mambo": [
+  {"file":"Bushwick Tarantella (MacLeod, Kevin) (ISRC USUAN1300002).oga","title":"Bushwick Tarantella","by":"Kevin MacLeod","lufs":-14.5},
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5},
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3}
+ ],
+ "mariachi": [
+  {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3},
+  {"file":"El Noi de la Mare (guitar).ogg","title":"El Noi de la Mare","by":"Jujutacular","lufs":-21.4},
+  {"file":"El zombi flash - 01 - Resiste.ogg","title":"Resiste!","by":"el zombi flash","lufs":-12.8}
+ ],
+ "norteno": [
+  {"file":"Monroeville Music Center - 04 - A004.ogg","title":"A004","by":"Monroeville Music Center","lufs":-13.1},
+  {"file":"US Army Blues - 03 - Dance Of The Stargazer.ogg","title":"Dance Of The Stargazer","by":"US Army Blues","lufs":-17.2},
+  {"file":"Lucas Gonze - 01 - Death Valley Waltz.ogg","title":"Death Valley Waltz","by":"Lucas Gonze","lufs":-18.3}
+ ],
+ "tejano": [
+  {"file":"US Army Blues - 09 - Barbara.ogg","title":"Barbara","by":"U.S. Army Blues","lufs":-15.9},
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"Lucas Gonze - 03 - Horace Westons Old Time Jig March 3 2010.ogg","title":"Horace Westons Old Time Jig March 3 2010","by":"Lucas Gonze","lufs":-18.1}
+ ],
+ "jarocho": [
+  {"file":"Recuerdos de la Alhambra.ogg","title":"Recuerdos de la Alhambra (Francisco Tárrega)","by":"Carlo Alberto Boni","lufs":-16.3},
+  {"file":"Romance Anónimo (Jeux interdits).ogg","title":"Romance anónimo","by":"Jim Greeninger","lufs":-16.5},
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3}
+ ],
+ "vallenato": [
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8},
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7},
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9}
+ ],
+ "joropo": [
+  {"file":"Alma llanera.oga","title":"Alma llanera","by":"Orchestre de jeunes du Venezuela","lufs":-19.6},
+  {"file":"Romanza española.ogg","title":"Romanza española","by":"Alisa Gladyseva","lufs":-29.3},
+  {"file":"Jesse Spillane - 04 - Torchlight Tango Main Theme.ogg","title":"Torchlight Tango Main Theme","by":"Jesse Spillane","lufs":-16.4}
+ ],
+ "chicha": [
+  {"file":"Frank Ferera, Helen Louise - Hawaiian Portuguese Tango.ogg","title":"Hawaiian Portuguese Tango","by":"Frank Ferera, Helen Louise","lufs":-18.6},
+  {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8},
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
+ ],
+ "banda": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9},
+  {"file":"Lucas Gonze - 05 - Dodworths Five Step October 22 2010.ogg","title":"Dodworths Five Step October 22 2010","by":"Lucas Gonze","lufs":-6.8}
+ ],
+ "corrido": [
+  {"file":"Kevin MacLeod - Danse Morialta.ogg","title":"Danse Morialta","by":"Kevin MacLeod","lufs":-15.9},
+  {"file":"Bushwick Tarantella (MacLeod, Kevin) (ISRC USUAN1300002).oga","title":"Bushwick Tarantella","by":"Kevin MacLeod","lufs":-14.5},
+  {"file":"Lucas Gonze - 06 - Talk About Suffering.ogg","title":"Talk About Suffering","by":"Lucas Gonze","lufs":-10.8}
+ ],
+ "champeta": [
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5},
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3},
+  {"file":"El zombi flash - 01 - Resiste.ogg","title":"Resiste!","by":"el zombi flash","lufs":-12.8}
+ ],
+ "gaitazuliana": [
+  {"file":"Monroeville Music Center - 04 - A004.ogg","title":"A004","by":"Monroeville Music Center","lufs":-13.1},
+  {"file":"US Army Blues - 03 - Dance Of The Stargazer.ogg","title":"Dance Of The Stargazer","by":"US Army Blues","lufs":-17.2},
+  {"file":"US Army Blues - 09 - Barbara.ogg","title":"Barbara","by":"U.S. Army Blues","lufs":-15.9}
+ ],
+ "afroperu": [
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8}
+ ],
+ "candombe": [
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7},
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9},
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7}
+ ],
+ "cuarteto": [
+  {"file":"Jesse Spillane - 04 - Torchlight Tango Main Theme.ogg","title":"Torchlight Tango Main Theme","by":"Jesse Spillane","lufs":-16.4},
+  {"file":"Frank Ferera, Helen Louise - Hawaiian Portuguese Tango.ogg","title":"Hawaiian Portuguese Tango","by":"Frank Ferera, Helen Louise","lufs":-18.6},
+  {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8}
+ ],
+ "chamame": [
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Lucas Gonze - 07 - Frog In The Well.ogg","title":"Frog In The Well","by":"Lucas Gonze","lufs":-20}
+ ],
+ "nuevacancion": [
+  {"file":"Enrique Granados - danza espanola, op. 37, h. 142 - xii. arabesca.ogg","title":"Danza española n° 12, Arabesca","by":"Enrique Granados","lufs":-27.2},
+  {"file":"Luis de Narvaez - Diferencia para guitarra sobre Guárdame las vacas.ogg","title":"Guárdame las vacas","by":"Luis de Narváez","lufs":-17.4},
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9}
+ ],
+ "trova": [
+  {"file":"Schubert's Daphne am Bach, D.411 (guitar) - Bert Alink.ogg","title":"Schubert, Daphne am Bach","by":"Bert Alink","lufs":-13.1},
+  {"file":"Jesse Spillane - 08 - Dreaming with Feedback.ogg","title":"Dreaming with Feedback","by":"Jesse Spillane","lufs":-15.6},
+  {"file":"Kevin MacLeod - Danse Morialta.ogg","title":"Danse Morialta","by":"Kevin MacLeod","lufs":-15.9}
+ ],
+ "forro": [
+  {"file":"Samba de novembre (exploration avec piano et guitare)-en wav.wav","title":"Samba de novembre (piano et guitare)","by":"Claude Reid","lufs":-14.1},
+  {"file":"Samba de novembre avec piano (accompagnement)-en wav.wav","title":"Samba de novembre (accompagnement)","by":"Claude Reid","lufs":-15.2},
+  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1}
+ ],
+ "choro": [
+  {"file":"Sofres porque queres - Pixinguinha 1919.ogg","title":"Sofres porque queres","by":"Pixinguinha","year":1919,"lufs":-17.8},
+  {"file":"MASSADA (Lulu Cavaquinho) - Choro Carioca 1911.ogg","title":"Massada","by":"Choro Carioca","year":1911,"lufs":-15.5},
+  {"file":"TE AMO (Chiquinha Gonzaga) Grupo Chiquinha Gonzaga 1908.ogg","title":"Te amo","by":"Grupo Chiquinha Gonzaga","year":1908,"lufs":-15}
+ ],
+ "axe": [
+  {"file":"Samba Rock Samba.ogg","title":"Samba Rock Samba","by":"RuydoJB","lufs":-13.1},
+  {"file":"53704 reinsamba samba-batucada1.wav","title":"Samba batucada","by":"reinsamba","lufs":-19},
+  {"file":"Extrait d'une Samba Funk jouée par une batucada.ogg","title":"Samba funk","by":"Pulsabatouk","lufs":-13}
+ ],
+ "frevo": [
+  {"file":"Trio Capitu - Ó Abre Alas ogg.ogg","title":"Ó abre alas","by":"Trio Capitu","lufs":-20.6},
+  {"file":"Bossa nova - tempo 80 à 160.ogg","title":"Bossa nova, accompagnement","by":"Thierry613","lufs":-14.7},
+  {"file":"US Army Blues - 07 - Bayou Farewell.ogg","title":"Bayou Farewell","by":"U.S. Army Blues","lufs":-18}
+ ],
+ "mangue": [
+  {"file":"Monroeville Music Center - 01 - A001.ogg","title":"A001","by":"Monroeville Music Center","lufs":-9.8},
+  {"file":"Doctor Turtle - 01 - Lullaby For Democracy.ogg","title":"Lullaby For Democracy","by":"Doctor Turtle","lufs":-21.6},
+  {"file":"Doctor Turtle - 05 - Dorcas Breaks The Surface.ogg","title":"Dorcas Breaks The Surface","by":"Doctor Turtle","lufs":-21}
+ ],
+ "maracatu": [
+  {"file":"FALENA (Chiquinha Gonzaga) Grupo Chiquinha Gonzaga 1913.ogg","title":"Falena","by":"Grupo Chiquinha Gonzaga","year":1913,"lufs":-13.1},
+  {"file":"Axletree - 01 - Window Sparrows.ogg","title":"Window Sparrows","by":"Axletree","lufs":-28},
+  {"file":"Samba de novembre (exploration avec piano et guitare)-en wav.wav","title":"Samba de novembre (piano et guitare)","by":"Claude Reid","lufs":-14.1}
+ ],
+ "calypso": [
+  {"file":"Bushwick Tarantella (MacLeod, Kevin) (ISRC USUAN1300002).oga","title":"Bushwick Tarantella","by":"Kevin MacLeod","lufs":-14.5},
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5},
+  {"file":"CrookedCop.ogg","title":"Crooked Cop","by":"The Seed","lufs":-16.8}
+ ],
+ "soca": [
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3},
+  {"file":"El zombi flash - 01 - Resiste.ogg","title":"Resiste!","by":"el zombi flash","lufs":-12.8},
+  {"file":"Monroeville Music Center - 04 - A004.ogg","title":"A004","by":"Monroeville Music Center","lufs":-13.1}
+ ],
+ "mento": [
+  {"file":"US Army Blues - 03 - Dance Of The Stargazer.ogg","title":"Dance Of The Stargazer","by":"US Army Blues","lufs":-17.2},
+  {"file":"US Army Blues - 09 - Barbara.ogg","title":"Barbara","by":"U.S. Army Blues","lufs":-15.9},
+  {"file":"Tea Roots (MacLeod, Kevin) (ISRC USUAN1100472).oga","title":"Tea Roots","by":"Kevin MacLeod","lufs":-18.4}
+ ],
+ "ska": [
+  {"file":"Skankshot - Braineating Zombies from Area 51.ogg","title":"Braineating Zombies from Area 51","by":"Skankshot","lufs":-8.7},
+  {"file":"Frederic Lardon - 30 - Kaotik ice cream truck reggae.ogg","title":"Kaotik Ice Cream Truck Reggae","by":"Frederic Lardon","lufs":-16.8},
+  {"file":"Endless Dub.ogg","title":"Endless Dub","by":"Kocha","lufs":-19.7}
+ ],
+ "rocksteady": [
+  {"file":"Dub Techno music.opus","title":"Dub Techno","by":"Oskars Upenieks","lufs":-21.6},
+  {"file":"Stickfigure - 01 - Crack in Time.ogg","title":"Crack in Time","by":"Stickfigure","lufs":-9},
+  {"file":"Stickfigure - 05 - Spaghetti Western.ogg","title":"Spaghetti Western","by":"Stickfigure","lufs":-13.9}
+ ],
+ "dancehall": [
+  {"file":"Stickfigure - 03 - Ready For War.ogg","title":"Ready For War","by":"Stickfigure","lufs":-11.7},
+  {"file":"Moon Veil - 03 - Slow Moving.ogg","title":"Slow Moving","by":"Moon Veil","lufs":-13.6},
+  {"file":"Moon Veil - 02 - Snake Charm.ogg","title":"Snake Charm","by":"Moon Veil","lufs":-17.1}
+ ],
+ "kompa": [
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
+ ],
+ "rasin": [
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8},
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7},
+  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8}
+ ],
+ "maloya": [
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9},
+  {"file":"Jesse Spillane - 04 - Torchlight Tango Main Theme.ogg","title":"Torchlight Tango Main Theme","by":"Jesse Spillane","lufs":-16.4},
+  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5}
+ ],
+ "punta": [
+  {"file":"Frank Ferera, Helen Louise - Hawaiian Portuguese Tango.ogg","title":"Hawaiian Portuguese Tango","by":"Frank Ferera, Helen Louise","lufs":-18.6},
+  {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8},
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
+ ],
+ "boogaloo": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9},
+  {"file":"Kevin MacLeod - Danse Morialta.ogg","title":"Danse Morialta","by":"Kevin MacLeod","lufs":-15.9}
+ ],
+ "sega": [
+  {"file":"Bushwick Tarantella (MacLeod, Kevin) (ISRC USUAN1300002).oga","title":"Bushwick Tarantella","by":"Kevin MacLeod","lufs":-14.5},
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5},
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17}
+ ],
+ "highlife": [
+  {"file":"Doctor Turtle - 02 - Ladies Take Me With You.ogg","title":"Ladies Take Me With You","by":"Doctor Turtle","lufs":-16.9},
+  {"file":"Nangdo - Rattan Joint.ogg","title":"Rattan Joint","by":"Nangdo","lufs":-13.7},
+  {"file":"Nangdo - Skaffa Flute.ogg","title":"Skaffa Flute","by":"Nangdo","lufs":-13.1}
+ ],
+ "juju": [
+  {"file":"Loyalty Freak Music - 06 - Take A Break.ogg","title":"Take A Break","by":"Loyalty Freak Music","lufs":-11.8},
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
+ ],
+ "fuji": [
+  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8},
+  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5},
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17}
+ ],
+ "mbalax": [
+  {"file":"Doctor Turtle - 02 - Ladies Take Me With You.ogg","title":"Ladies Take Me With You","by":"Doctor Turtle","lufs":-16.9},
+  {"file":"Doctor Turtle - 01 - Lullaby For Democracy.ogg","title":"Lullaby For Democracy","by":"Doctor Turtle","lufs":-21.6},
+  {"file":"Nangdo - Rattan Joint.ogg","title":"Rattan Joint","by":"Nangdo","lufs":-13.7}
+ ],
+ "gnawa": [
+  {"file":"Nangdo - Skaffa Flute.ogg","title":"Skaffa Flute","by":"Nangdo","lufs":-13.1},
+  {"file":"Loyalty Freak Music - 06 - Take A Break.ogg","title":"Take A Break","by":"Loyalty Freak Music","lufs":-11.8},
+  {"file":"Oud music by Andy R. Jordan 1V2 long.wav","title":"Oud","by":"Andy R. Jordan","lufs":-14.3}
+ ],
+ "makossa": [
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8},
+  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8}
+ ],
+ "bikutsi": [
+  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5},
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17},
+  {"file":"Doctor Turtle - 02 - Ladies Take Me With You.ogg","title":"Ladies Take Me With You","by":"Doctor Turtle","lufs":-16.9}
+ ],
+ "soukous": [
+  {"file":"Doctor Turtle - 01 - Lullaby For Democracy.ogg","title":"Lullaby For Democracy","by":"Doctor Turtle","lufs":-21.6},
+  {"file":"Nangdo - Rattan Joint.ogg","title":"Rattan Joint","by":"Nangdo","lufs":-13.7},
+  {"file":"Nangdo - Skaffa Flute.ogg","title":"Skaffa Flute","by":"Nangdo","lufs":-13.1}
+ ],
+ "coupedecale": [
+  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7},
+  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9},
+  {"file":"Loyalty Freak Music - 06 - Take A Break.ogg","title":"Take A Break","by":"Loyalty Freak Music","lufs":-11.8}
+ ],
+ "semba": [
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8},
+  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8}
+ ],
+ "kuduro": [
+  {"file":"Stoto - Still Can't Sleep.opus","title":"Still Can't Sleep","by":"Stoto","lufs":-10.3},
+  {"file":"Pierlo - 01 - Promo Mix Vocal Edit Luv Dub Mix.ogg","title":"Promo Mix","by":"Pierlo","lufs":-9.2},
+  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5}
+ ],
+ "kizomba": [
+  {"file":"US Army Blues - 03 - Dance Of The Stargazer.ogg","title":"Dance Of The Stargazer","by":"US Army Blues","lufs":-17.2},
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17},
+  {"file":"Doctor Turtle - 02 - Ladies Take Me With You.ogg","title":"Ladies Take Me With You","by":"Doctor Turtle","lufs":-16.9}
+ ],
+ "morna": [
+  {"file":"Doctor Turtle - 08 - His Last Share Of The Stars.ogg","title":"His Last Share Of The Stars","by":"Doctor Turtle","lufs":-14.9},
+  {"file":"Doctor Turtle - 08 - Jolenta Clears The Table.ogg","title":"Jolenta Clears The Table","by":"Doctor Turtle","lufs":-15.7},
+  {"file":"Doctor Turtle - 01 - Lullaby For Democracy.ogg","title":"Lullaby For Democracy","by":"Doctor Turtle","lufs":-21.6}
+ ],
+ "funana": [
+  {"file":"Nangdo - Rattan Joint.ogg","title":"Rattan Joint","by":"Nangdo","lufs":-13.7},
+  {"file":"Nangdo - Skaffa Flute.ogg","title":"Skaffa Flute","by":"Nangdo","lufs":-13.1},
+  {"file":"Loyalty Freak Music - 06 - Take A Break.ogg","title":"Take A Break","by":"Loyalty Freak Music","lufs":-11.8}
+ ],
+ "marrabenta": [
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7},
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
+ ],
+ "mbaqanga": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Kevin MacLeod - Danse Morialta.ogg","title":"Danse Morialta","by":"Kevin MacLeod","lufs":-15.9},
+  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8}
+ ],
+ "kwaito": [
+  {"file":"Pierlo - 02 - Passion Unlimited Beat to the Feeling 94 Version.ogg","title":"Passion Unlimited","by":"Pierlo","lufs":-9.8},
+  {"file":"Pierlo - 04 - Everybody Dance All Night Luv Garage Edit feat Alexia Dees.ogg","title":"Everybody Dance (All Night Luv Garage Edit)","by":"Pierlo","lufs":-9.6},
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
+ ],
+ "gqom": [
+  {"file":"D SMILEZ - 03 - Hit The Dance Floor.ogg","title":"Hit The Dance Floor","by":"D SMILEZ","lufs":-8.1},
+  {"file":"D SMILEZ - 04 - Lost In The Music.ogg","title":"Lost In The Music","by":"D SMILEZ","lufs":-14.4},
+  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5}
+ ],
+ "bongoflava": [
+  {"file":"Broke For Free - 01 - Nothing Like Captain Crunch.ogg","title":"Nothing Like Captain Crunch","by":"Broke For Free","lufs":-8.6},
+  {"file":"Broke For Free - 05 - Hella.ogg","title":"Hella","by":"Broke For Free","lufs":-9.7},
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8}
+ ],
+ "benga": [
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"US Army Blues - 03 - Dance Of The Stargazer.ogg","title":"Dance Of The Stargazer","by":"US Army Blues","lufs":-17.2}
+ ],
+ "taarab": [
+  {"file":"Aldahre Kata Awsali (c. 1914).ogg","title":"Aldahre Kata Awsali","by":"Munira al-Mahdiyya","year":1914,"lufs":-14},
+  {"file":"Oud music by Andy R. Jordan 2v2.wav","title":"Oud, deuxième pièce","by":"Andy R. Jordan","lufs":-14.6},
+  {"file":"Turku Nomads of the Silk Road - -Agri Dagindan Uctum.ogg","title":"Ağrı Dağı'ndan uçtum","by":"Turku Nomads of the Silk Road","lufs":-16.6}
+ ],
+ "chaabi": [
+  {"file":"ArabicQanunSample.ogg","title":"Improvisation au qanun","by":"Ariel Qassis","lufs":-29.8},
+  {"file":"Miri's Magic Dance (MacLeod, Kevin) (ISRC USUAN1100157).oga","title":"Miri's Magic Dance","by":"Kevin MacLeod","lufs":-15.8},
+  {"file":"Turku Nomads of the Silk Road - 01 - -Sheydaii.ogg","title":"Sheydaii","by":"Turku Nomads of the Silk Road","lufs":-16.8}
+ ],
+ "chimurenga": [
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17},
+  {"file":"Doctor Turtle - 02 - Ladies Take Me With You.ogg","title":"Ladies Take Me With You","by":"Doctor Turtle","lufs":-16.9},
+  {"file":"Doctor Turtle - 01 - Lullaby For Democracy.ogg","title":"Lullaby For Democracy","by":"Doctor Turtle","lufs":-21.6}
+ ],
+ "zamrock": [
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14},
+  {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7},
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6}
+ ],
+ "rebetiko": [
+  {"file":"Turku Nomads of the Silk Road - 01 - -Uskudara Gideriken.ogg","title":"Üsküdar'a gider iken","by":"Turku, Nomads of the Silk Road","lufs":-26.9},
+  {"file":"Turku Nomads of the Silk Road - 02 - -Agri Dagindan Uctum.ogg","title":"Ağrı Dağı'ndan uçtum","by":"Turku Nomads of the Silk Road","lufs":-16.6},
+  {"file":"Turku Nomads of the Silk Road - 02 - Fidayda.ogg","title":"Fidayda","by":"Turku, Nomads of the Silk Road","lufs":-20.4}
+ ],
+ "sevdah": [
+  {"file":"Turku Nomads of the Silk Road - 03 - Mastoom Mastoom Asmar Asmar.ogg","title":"Mastoom Mastoom Asmar Asmar","by":"Turku Nomads of the Silk Road","lufs":-24.8},
+  {"file":"Turku Nomads of the Silk Road - 04 - -Anadolu Kavagi.ogg","title":"Anadolu kavağı","by":"Turku Nomads of the Silk Road","lufs":-18.8},
+  {"file":"Turku Nomads of the Silk Road - 05 - -Rampi Rampi.ogg","title":"Rampi Rampi","by":"Turku Nomads of the Silk Road","lufs":-17.5}
+ ],
+ "joik": [
+  {"file":"Allvalsen från Grodda - SMV - SVA BB 5355 04.wav","title":"Allvalsen från Grodda","by":"Radio suédoise, un violoniste de Gotland","year":1956,"lufs":-31.4},
+  {"file":"Lövstabrukspolskan - SMV - MMF7 0691 08.wav","title":"Lövstabrukspolskan","by":"Archives musicales suédoises","lufs":-18.3},
+  {"file":"Kevin MacLeod - 01 - Meditation Impromptu 01.ogg","title":"Meditation Impromptu 01","by":"Kevin MacLeod","lufs":-23.4}
+ ],
+ "manouche": [
+  {"file":"Tri-Tachyon - 01 - Little Lily Swing.ogg","title":"Little Lily Swing","by":"Tri-Tachyon","lufs":-9.6},
+  {"file":"US Army Blues - 02 - Main Stem.ogg","title":"Main Stem","by":"US Army Blues","lufs":-13.1},
+  {"file":"Kevin MacLeod - Faster Does It.ogg","title":"Faster Does It","by":"Kevin MacLeod","lufs":-11.8}
+ ],
+ "schlager": [
+  {"file":"Kevin MacLeod - Parisian.ogg","title":"Parisian","by":"Kevin MacLeod","lufs":-17},
+  {"file":"Kevin MacLeod - As I Figure.ogg","title":"As I Figure","by":"Kevin MacLeod","lufs":-18.6},
+  {"file":"Tri-Tachyon - 01 - Little Lily Swing.ogg","title":"Little Lily Swing","by":"Tri-Tachyon","lufs":-9.6}
+ ],
+ "napoli": [
+  {"file":"Torna-a-surriento-Enrico-Caruso.ogg","title":"Torna a Surriento","by":"Enrico Caruso","year":1904,"lufs":-22.7},
+  {"file":"Funiculì Funiculà Daddi 3569e.ogg","title":"Funiculì, funiculà","by":"Francesco Daddi","year":1906,"lufs":-18.3},
+  {"file":"Kevin MacLeod - Erik Satie Gymnopedie No 1.ogg","title":"Erik Satie Gymnopedie No 1","by":"Kevin MacLeod","lufs":-20.1}
+ ],
+ "copla": [
+  {"file":"Doctor Turtle - 10 - Wherever I Lay My Hat Thats My Wife.ogg","title":"Wherever I Lay My Hat Thats My Wife","by":"Doctor Turtle","lufs":-19},
+  {"file":"Axletree - 03 - Stone Galliard For Henry.ogg","title":"Stone Galliard For Henry","by":"Axletree","lufs":-26.1},
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3}
+ ],
+ "rumbacat": [
+  {"file":"Flamenco.oga","title":"Flamenco","by":"Copyright Libre","lufs":-19.3},
+  {"file":"JCZA - JCzarnecki-Flamenco.ogg","title":"Flamenco","by":"J. Czarnecki","lufs":-22.5},
+  {"file":"El zombi flash - 01 - Resiste.ogg","title":"Resiste!","by":"el zombi flash","lufs":-12.8}
+ ],
+ "turbofolk": [
+  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8},
+  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8},
+  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6}
+ ],
+ "chalga": [
+  {"file":"Soft and Furious - 09 - Horizon Ending.ogg","title":"Horizon Ending","by":"Soft and Furious","lufs":-12.6},
+  {"file":"Soft and Furious - 04 - Next Time.ogg","title":"Next Time","by":"Soft and Furious","lufs":-19.2},
+  {"file":"Nctrnm - 01 - Cactus.ogg","title":"Cactus","by":"Nctrnm","lufs":-13.4}
+ ],
+ "rautalanka": [
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2},
+  {"file":"Jon Worthy and the Bends - 09 - So Alive.ogg","title":"So Alive","by":"Jon Worthy and the Bends","lufs":-11.5},
+  {"file":"Jon Worthy and the Bends - 03 - Have It Your Way.ogg","title":"Have It Your Way","by":"Jon Worthy and the Bends","lufs":-9}
+ ],
+ "fintango": [
+  {"file":"Villoldo-El Choclo (1907).ogg","title":"El Choclo","by":"Ángel Villoldo","year":1907,"lufs":-17},
+  {"file":"Vicente Greco&OrqTípica-Don Juan (1910).ogg","title":"Don Juan","by":"Orquesta Típica Criolla de Vicente Greco","year":1910,"lufs":-18.7},
+  {"file":"Kevin MacLeod - Erik Satie Gymnopedie No 2.ogg","title":"Erik Satie Gymnopedie No 2","by":"Kevin MacLeod","lufs":-20.1}
+ ],
+ "italodisco": [
+  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5},
+  {"file":"Airglow - 02 - Cepheid Disk.ogg","title":"Cepheid Disk","by":"Airglow","lufs":-10.2},
+  {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8}
+ ],
+ "ndw": [
+  {"file":"Airglow - 03 - Electrifying Landscape.ogg","title":"Electrifying Landscape","by":"Airglow","lufs":-11.7},
+  {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3},
+  {"file":"Dancefloor is Lava - 05 - Souvenir de La Boum avec Sophie Marceau.ogg","title":"Souvenir de La Boum","by":"Dancefloor is Lava","lufs":-10.2}
+ ],
+ "gabber": [
+  {"file":"Nctrnm - Golden.ogg","title":"Golden","by":"Nctrnm","lufs":-11.9},
+  {"file":"Nctrnm - Vert.ogg","title":"Vert","by":"Nctrnm","lufs":-16},
+  {"file":"Nctrnm - 01 - Workdaze.ogg","title":"Workdaze","by":"Nctrnm","lufs":-16.4}
+ ],
+ "eurodance": [
+  {"file":"Computer Music All-stars - May the Chords Be with You.ogg","title":"May the Chords Be with You","by":"Computer Music All-stars","lufs":-8.4},
+  {"file":"Infraction - Dance (Upbeat Creative Future Pop).ogg","title":"Dance","by":"Infraction","lufs":-9.7},
+  {"file":"Nctrnm - 01 - Friction.ogg","title":"Friction","by":"Nctrnm","lufs":-17.2}
+ ],
+ "trance": [
+  {"file":"Nctrnm - Cutting It.ogg","title":"Cutting It","by":"Nctrnm","lufs":-14.4},
+  {"file":"Nctrnm - 04 - Cool It.ogg","title":"Cool It","by":"Nctrnm","lufs":-14.5},
+  {"file":"Nctrnm - Lipid.ogg","title":"Lipid","by":"Nctrnm","lufs":-14.8}
+ ],
+ "newbeat": [
+  {"file":"Boris Morozoff - 03 - UFO.ogg","title":"UFO","by":"Boris Morozoff","lufs":-8},
+  {"file":"Boris Morozoff - 02 - Tundra.ogg","title":"Tundra","by":"Boris Morozoff","lufs":-19.4},
+  {"file":"Andrew Codeman - 01 - Woken up from a cold.ogg","title":"Woken Up from a Cold","by":"Andrew Codeman","lufs":-9.7}
+ ],
+ "ebm": [
+  {"file":"Loyalty Freak Music - 02 - High Technologic Beat Explosion.ogg","title":"High Technologic Beat Explosion","by":"Loyalty Freak Music","lufs":-20.1},
+  {"file":"Soft and Furious - 01 - Rumbling Roof.ogg","title":"Rumbling Roof","by":"Soft and Furious","lufs":-12.7},
+  {"file":"Dancefloor is Lava - 03 - Tinnitus Dance.ogg","title":"Tinnitus Dance","by":"Dancefloor is Lava","lufs":-11.3}
+ ],
+ "klapa": [
+  {"file":"Axletree - 03 - Solitary Bee.ogg","title":"Solitary Bee","by":"Axletree","lufs":-22.8},
+  {"file":"Kevin MacLeod - Long Trail.ogg","title":"Long Trail","by":"Kevin MacLeod","lufs":-18.3},
+  {"file":"Doctor Turtle - 01 - Always The Teasmade Never The Tease.ogg","title":"Always The Teasmade Never The Tease","by":"Doctor Turtle","lufs":-19.5}
+ ],
+ "bgvoices": [
+  {"file":"Kevin MacLeod - Windswept.ogg","title":"Windswept","by":"Kevin MacLeod","lufs":-16.3},
+  {"file":"Kevin MacLeod - Winter Reflections.ogg","title":"Winter Reflections","by":"Kevin MacLeod","lufs":-15.8},
+  {"file":"Lucas Gonze - Ghost Solos.ogg","title":"Ghost Solos","by":"Lucas Gonze","lufs":-15.3}
+ ],
+ "isopoly": [
+  {"file":"Himalayan Atmosphere (MacLeod, Kevin) (ISRC USUAN1100204).oga","title":"Himalayan Atmosphere","by":"Kevin MacLeod","lufs":-22.6},
+  {"file":"Kai Engel - 01 - Somnolence.ogg","title":"Somnolence","by":"Kai Engel","lufs":-15.6},
+  {"file":"Doctor Turtle - 01 - Always The Teasmade Never The Tease.ogg","title":"Always The Teasmade Never The Tease","by":"Doctor Turtle","lufs":-19.5}
+ ],
+ "seannossinging": [
+  {"file":"Let no man steal your thyme.wav","title":"Let No Man Steal Your Thyme","by":"Chant traditionnel","lufs":-10.4},
+  {"file":"Leis a Lurrighan.ogg","title":"Leis a Lurrighan","by":"Ceili Moss","lufs":-11},
+  {"file":"Lövstavalsen - SMV - MMF7 0697 07.wav","title":"Lövstavalsen","by":"Archives musicales suédoises","lufs":-23.5}
+ ],
+ "corse": [
+  {"file":"Ballu Seriu Tenores di Bitti Mialinu Pira.ogg","title":"Ballu seriu, chant sarde","by":"Tenores di Bitti Mialinu Pira","lufs":-28.4},
+  {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3},
+  {"file":"Doctor Turtle - 05 - Dorcas Breaks The Surface.ogg","title":"Dorcas Breaks The Surface","by":"Doctor Turtle","lufs":-21}
+ ],
+ "cantealentejano": [
+  {"file":"El Noi de la Mare (guitar).ogg","title":"El Noi de la Mare","by":"Jujutacular","lufs":-21.4},
+  {"file":"Recuerdos de la Alhambra.ogg","title":"Recuerdos de la Alhambra (Francisco Tárrega)","by":"Carlo Alberto Boni","lufs":-16.3},
+  {"file":"Doctor Turtle - 08 - His Last Share Of The Stars.ogg","title":"His Last Share Of The Stars","by":"Doctor Turtle","lufs":-14.9}
+ ],
+ "tarantella": [
+  {"file":"Bushwick Tarantella (MacLeod, Kevin) (ISRC USUAN1300002).oga","title":"Bushwick Tarantella","by":"Kevin MacLeod","lufs":-14.5},
+  {"file":"Doctor Turtle - 08 - Jolenta Clears The Table.ogg","title":"Jolenta Clears The Table","by":"Doctor Turtle","lufs":-15.7},
+  {"file":"Romance Anónimo (Jeux interdits).ogg","title":"Romance anónimo","by":"Jim Greeninger","lufs":-16.5}
+ ],
+ "musette": [
+  {"file":"Kevin MacLeod - Erik Satie Gymnopedie No 3.ogg","title":"Erik Satie Gymnopedie No 3","by":"Kevin MacLeod","lufs":-18.1},
+  {"file":"Kevin MacLeod - 08 - Slow Burn.ogg","title":"Slow Burn","by":"Kevin MacLeod","lufs":-11.1},
+  {"file":"US Army Blues - 02 - Main Stem.ogg","title":"Main Stem","by":"US Army Blues","lufs":-13.1}
+ ],
+ "yeye": [
+  {"file":"Kevin MacLeod - Backed Vibes Clean.ogg","title":"Backed Vibes","by":"Kevin MacLeod","lufs":-13.9},
+  {"file":"Je te Veux.ogg","title":"Je te veux (Erik Satie)","by":"Yvonne George","wrote":1902,"lufs":-15.6},
+  {"file":"Jon Worthy and the Bends - 06 - A Life I Believe.ogg","title":"A Life I Believe","by":"Jon Worthy and the Bends","lufs":-6.3}
+ ],
+ "levenslied": [
+  {"file":"Kevin MacLeod - Parisian.ogg","title":"Parisian","by":"Kevin MacLeod","lufs":-17},
+  {"file":"Kevin MacLeod - As I Figure.ogg","title":"As I Figure","by":"Kevin MacLeod","lufs":-18.6},
+  {"file":"Kevin MacLeod - Faster Does It.ogg","title":"Faster Does It","by":"Kevin MacLeod","lufs":-11.8}
+ ],
+ "discopolo": [
+  {"file":"Nolan Čapek - Radiant Gift.ogg","title":"Radiant Gift","by":"Nolan Čapek","lufs":-8.7},
+  {"file":"Mise - 02 - Alive Doing It Right Instrumental.ogg","title":"Alive (Doing It Right)","by":"Mise Darling","lufs":-14.4},
+  {"file":"Nctrnm - 02 - Bubble.ogg","title":"Bubble","by":"Nctrnm","lufs":-18.3}
+ ],
+ "bards": [
+  {"file":"Romanza española.ogg","title":"Romanza española","by":"Alisa Gladyseva","lufs":-29.3},
+  {"file":"Enrique Granados - danza espanola, op. 37, h. 142 - xii. arabesca.ogg","title":"Danza española n° 12, Arabesca","by":"Enrique Granados","lufs":-27.2},
+  {"file":"Kevin MacLeod - Erik Satie Gymnopedie No 1.ogg","title":"Erik Satie Gymnopedie No 1","by":"Kevin MacLeod","lufs":-20.1}
+ ],
+ "duduk": [
+  {"file":"Sound of Armenian Duduk.ogg","title":"Duduk arménien","by":"I. Mazia","lufs":-10.7},
+  {"file":"SERGO.TEL - April - duduk-improvisation2.ogg","title":"Improvisation au duduk","by":"SERGO.TEL","lufs":-14},
+  {"file":"Duduk Music.wav","title":"Otar Amayi Champeqi Vra","by":"Ikuzusotnek","lufs":-8}
+ ],
+ "mugham": [
+  {"file":"Turku Nomads of the Silk Road - 06 - -Misket.ogg","title":"Misket","by":"Turku, Nomads of the Silk Road","lufs":-15.2},
+  {"file":"Turku Nomads of the Silk Road - 08 - -Yesilim.ogg","title":"Yeşilim","by":"Turku, Nomads of the Silk Road","lufs":-14},
+  {"file":"Turku Nomads of the Silk Road - 09 - -Drum Solo.ogg","title":"Drum Solo","by":"Turku Nomads of the Silk Road","lufs":-19.9}
+ ],
+ "khoomei": [
+  {"file":"Tuvan Internationale Vocal, Self Recorded.wav","title":"Chant touvain","by":"Cactus Ronin","lufs":-21.3},
+  {"file":"Fingers In The Noise - Lost in the Freezing Fog.ogg","title":"Lost in the Freezing Fog","by":"Fingers In The Noise","lufs":-14.7},
+  {"file":"Bbatv - 08 - isnt the rain nice today.ogg","title":"isn't the rain nice today?","by":"bbatv","lufs":-32.2}
+ ],
+ "persian": [
+  {"file":"Turku Nomads of the Silk Road - 01 - -Sheydaii.ogg","title":"Sheydaii","by":"Turku Nomads of the Silk Road","lufs":-16.8},
+  {"file":"Turku Nomads of the Silk Road - 03 - Mastoom Mastoom Asmar Asmar.ogg","title":"Mastoom Mastoom Asmar Asmar","by":"Turku Nomads of the Silk Road","lufs":-24.8},
+  {"file":"Turku Nomads of the Silk Road - 11 - -Sut Ictim Dilim Yandi.ogg","title":"Süt içtim dilim yandı","by":"Turku Nomads of the Silk Road","lufs":-13.7}
+ ],
+ "iraqmaqam": [
+  {"file":"Oud music by Andy R. Jordan 2v2.wav","title":"Oud, deuxième pièce","by":"Andy R. Jordan","lufs":-14.6},
+  {"file":"Oud music by Andy R. Jordan 1V2 long.wav","title":"Oud","by":"Andy R. Jordan","lufs":-14.3},
+  {"file":"Turku Nomads of the Silk Road - 12 - -Harman Dali.ogg","title":"Harman Dali","by":"Turku Nomads of the Silk Road","lufs":-16.5}
+ ],
+ "dabke": [
+  {"file":"Oud music by Andy R. Jordan 1V2 long.wav","title":"Oud","by":"Andy R. Jordan","lufs":-14.3},
+  {"file":"East of Tunesia (MacLeod, Kevin) (ISRC USUAN1100246).oga","title":"East of Tunesia","by":"Kevin MacLeod","lufs":-22.6},
+  {"file":"Turku Nomads of the Silk Road - 14 - -Bir Demet Yasemen.ogg","title":"Bir demet yasemen","by":"Turku Nomads of the Silk Road","lufs":-24}
+ ],
+ "mahraganat": [
+  {"file":"Audial - Arabian Riches.ogg","title":"Arabian Riches","by":"Audial","lufs":-12.6},
+  {"file":"Lessazo - 06 - Je ne sais plus.ogg","title":"Je ne sais plus","by":"Lessazo","lufs":-21.3},
+  {"file":"Turku Nomads of the Silk Road - 15 - -Macka Yollari.ogg","title":"Maçka yolları","by":"Turku, Nomads of the Silk Road","lufs":-13.5}
+ ],
+ "qawwali": [
+  {"file":"Gokul Gaav Ke Choriwa (1904).ogg","title":"Gokul Gaav Ke Choriwa","by":"Fazal Hussain Khan","year":1904,"lufs":-16.4},
+  {"file":"Nimisha Shankar - 01 - Gold A Holi Song.ogg","title":"Gold: A Holi Song","by":"Nimisha Shankar","lufs":-14},
+  {"file":"Nimisha Shankar - 02 - Evening Raga.ogg","title":"Evening Raga","by":"Nimisha Shankar","lufs":-10.7}
+ ],
+ "ghazal": [
+  {"file":"Thumari By Gauhar Jaan Recorded in 1905.ogg","title":"Thumri","by":"Gauhar Jaan","year":1905,"lufs":-14.8},
+  {"file":"Krishna Madho Ram Narayan.ogg","title":"Krishna Madho Ram Narayan","by":"Gauhar Jaan","year":1904,"lufs":-18.7},
+  {"file":"Raga Bag Bhim, Ranjit Makkuni.ogg","title":"Raga Bag Bhim","by":"Ranjit Makkuni","lufs":-7.9}
+ ],
+ "hindustani": [
+  {"file":"Sohini Qawwali.ogg","title":"Raga Sohini","by":"Imdad Khan","year":1904,"lufs":-24.5},
+  {"file":"RanjitMakkuniRagaKaushiKanra.ogg","title":"Raga Kaushi Kanra","by":"Ranjit Makkuni","lufs":-25.1},
+  {"file":"Aan Baan Jiya Mein Lago.ogg","title":"Aan Baan Jiya Mein Lagi","by":"Gauhar Jaan","year":1904,"lufs":-19.1}
+ ],
+ "carnatic": [
+  {"file":"Shri Nilotpala Nayike, rendered on the Veena by L Ramakishnan.ogg","title":"Shri Nilotpala Nayike, à la vînâ","by":"L. Ramakrishnan","lufs":-23.2},
+  {"file":"Sami-ninne-Sri ragam-Ramakrishnamurthy.wav","title":"Sami Ninne","by":"Ramakrishnamurthy","lufs":-15.9},
+  {"file":"Ninnukori-Mohanam-ramakrishnamurthy.wav","title":"Ninnukori","by":"Ramakrishnamurthy","lufs":-13.6}
+ ],
+ "bhangra": [
+  {"file":"Nimisha Shankar - 03 - Sunset Raga.ogg","title":"Sunset Raga","by":"Nimisha Shankar","lufs":-13.3},
+  {"file":"Nimisha Shankar - 04 - Quiet Raga.ogg","title":"Quiet Raga","by":"Nimisha Shankar","lufs":-12.2},
+  {"file":"Samuel Corwin - 02 - A Man Plays Trekking Song on Fewa Lake Pokhara.ogg","title":"A Man Plays Trekking Song on Fewa Lake Pokhara","by":"Samuel Corwin","lufs":-18.7}
+ ],
+ "baul": [
+  {"file":"Om Navashivam, traditional hindu song, Kumaon, Uttarakhand, India.ogg","title":"Om Namah Shivaya","by":"Chant traditionnel du Kumaon","lufs":-15},
+  {"file":"Samuel Corwin - 04 - Chitiya Kalaiya Sung by Three Children Jodhpur.ogg","title":"Chitiya Kalaiya Sung by Three Children Jodhpur","by":"Samuel Corwin","lufs":-24.1},
+  {"file":"Samuel Corwin - 05 - Snakecharmer Jaipur.ogg","title":"Snakecharmer Jaipur","by":"Samuel Corwin","lufs":-16.9}
+ ],
+ "rabindra": [
+  {"file":"Samuel Corwin - 06 - Harmonium and Drum at the Karni Mata Temple Deshnoke.ogg","title":"Harmonium and Drum at the Karni Mata Temple Deshnoke","by":"Samuel Corwin","lufs":-19.5},
+  {"file":"Samuel Corwin - 09 - Street Performer En Route to Vittala Temple Hampi.ogg","title":"Street Performer En Route to Vittala Temple Hampi","by":"Samuel Corwin","lufs":-22.9},
+  {"file":"Nimisha Shankar - 01 - Gold A Holi Song.ogg","title":"Gold: A Holi Song","by":"Nimisha Shankar","lufs":-14}
+ ],
+ "gamelan": [
+  {"file":"Karungut instrument.ogg","title":"Karungut, instruments de Bornéo","by":"Ardon Koling","lufs":-12.1},
+  {"file":"Done with fish - Broken Radio (post-rock).opus","title":"Broken Radio","by":"done with fish","lufs":-8.9},
+  {"file":"Monplaisir - 02 - Sunset Pink Clouds.ogg","title":"Sunset Pink Clouds","by":"Monplaisir","lufs":-8.9}
+ ],
+ "kroncong": [
+  {"file":"Luis de Narvaez - Diferencia para guitarra sobre Guárdame las vacas.ogg","title":"Guárdame las vacas","by":"Luis de Narváez","lufs":-17.4},
+  {"file":"Schubert's Daphne am Bach, D.411 (guitar) - Bert Alink.ogg","title":"Schubert, Daphne am Bach","by":"Bert Alink","lufs":-13.1},
+  {"file":"Monroeville Music Center - 02 - A002.ogg","title":"A002","by":"Monroeville Music Center","lufs":-13.5}
+ ],
+ "dangdut": [
+  {"file":"Cuplikan Iringan Tarian Japin Sigam.ogg","title":"Japin Sigam, danse malaise","by":"Kepadalisna","lufs":-15.3},
+  {"file":"Monroeville Music Center - 04 - A004.ogg","title":"A004","by":"Monroeville Music Center","lufs":-13.1},
+  {"file":"Nimisha Shankar - 02 - Evening Raga.ogg","title":"Evening Raga","by":"Nimisha Shankar","lufs":-10.7}
+ ],
+ "molam": [
+  {"file":"Kevin MacLeod - 01 - Meditation Impromptu 01.ogg","title":"Meditation Impromptu 01","by":"Kevin MacLeod","lufs":-23.4},
+  {"file":"Kevin MacLeod - Windswept.ogg","title":"Windswept","by":"Kevin MacLeod","lufs":-16.3},
+  {"file":"Jesse Spillane - 08 - Dreaming with Feedback.ogg","title":"Dreaming with Feedback","by":"Jesse Spillane","lufs":-15.6}
+ ],
+ "nhacvang": [
+  {"file":"Len ngan - Thanh Tung.ogg","title":"Lên ngàn, au đàn bầu","by":"Nguyễn Thanh Tùng","lufs":-13.6},
+  {"file":"Kevin MacLeod - Winter Reflections.ogg","title":"Winter Reflections","by":"Kevin MacLeod","lufs":-15.8},
+  {"file":"Doctor Turtle - 10 - Wherever I Lay My Hat Thats My Wife.ogg","title":"Wherever I Lay My Hat Thats My Wife","by":"Doctor Turtle","lufs":-19}
+ ],
+ "khmerrock": [
+  {"file":"Demoiselle Döner - 06 - 300.oga","title":"300","by":"Demoiselle Döner","lufs":-13.1},
+  {"file":"Monplaisir - 01 - Sur Tout Le Trajet.ogg","title":"Sur tout le trajet","by":"Monplaisir","lufs":-15.8},
+  {"file":"Jon Worthy and the Bends - 01 - You Drive Me Insane.ogg","title":"You Drive Me Insane","by":"Jon Worthy and the Bends","lufs":-6.7}
+ ],
+ "manilasound": [
+  {"file":"Komiku - 03 - Interview in a pub.ogg","title":"Interview in a Pub","by":"Komiku","lufs":-15.1},
+  {"file":"Monroeville Music Center - 01 - A001.ogg","title":"A001","by":"Monroeville Music Center","lufs":-9.8},
+  {"file":"Loyalty Freak Music - 02 - Dance Robot ACTIVATE.ogg","title":"Dance Robot ACTIVATE","by":"Loyalty Freak Music","lufs":-12.5}
+ ],
+ "cantopop": [
+  {"file":"Airglow - 05 - Far Apart.ogg","title":"Far Apart","by":"Airglow","lufs":-15.7},
+  {"file":"Airglow - 06 - Lisa.ogg","title":"Lisa","by":"Airglow","lufs":-9.3},
+  {"file":"Monroeville Music Center - 02 - A002.ogg","title":"A002","by":"Monroeville Music Center","lufs":-13.5}
+ ],
+ "shidaiqu": [
+  {"file":"Himalayan Atmosphere (MacLeod, Kevin) (ISRC USUAN1100204).oga","title":"Himalayan Atmosphere","by":"Kevin MacLeod","lufs":-22.6},
+  {"file":"Kai Engel - 01 - Somnolence.ogg","title":"Somnolence","by":"Kai Engel","lufs":-15.6},
+  {"file":"Axletree - 01 - Window Sparrows.ogg","title":"Window Sparrows","by":"Axletree","lufs":-28}
+ ],
+ "trot": [
+  {"file":"Gangwondo Arirang.wav","title":"Gangwondo Arirang","by":"Commission coréenne du droit d'auteur","lufs":-12.9},
+  {"file":"Gyeonggi Arirang.wav","title":"Gyeonggi Arirang","by":"Commission coréenne du droit d'auteur","lufs":-13.2},
+  {"file":"Tri-Tachyon - 01 - Little Lily Swing.ogg","title":"Little Lily Swing","by":"Tri-Tachyon","lufs":-9.6}
+ ],
+ "pansori": [
+  {"file":"Old Arirang.wav","title":"Arirang","by":"Commission coréenne du droit d'auteur","lufs":-13.3},
+  {"file":"Gangwondo Arirang.wav","title":"Gangwondo Arirang","by":"Commission coréenne du droit d'auteur","lufs":-12.9},
+  {"file":"Gyeonggi Arirang.wav","title":"Gyeonggi Arirang","by":"Commission coréenne du droit d'auteur","lufs":-13.2}
+ ],
+ "enka": [
+  {"file":"Kojonotsuki.ogg","title":"Kōjō no Tsuki","by":"ContributorQ","lufs":-27.4},
+  {"file":"Komiku - 03 - Interview in a pub.ogg","title":"Interview in a Pub","by":"Komiku","lufs":-15.1},
+  {"file":"Kevin MacLeod - Erik Satie Gymnopedie No 2.ogg","title":"Erik Satie Gymnopedie No 2","by":"Kevin MacLeod","lufs":-20.1}
+ ],
+ "tsugaru": [
+  {"file":"Shamisenwithvocals 2006.ogg","title":"Shamisen et voix","by":"Nesnad","lufs":-20},
+  {"file":"伊丹の秋洗い唄.wav","title":"Itami Aki-arai Uta","by":"Hiroshi Minato","lufs":-11},
+  {"file":"Axletree - 03 - Stone Galliard For Henry.ogg","title":"Stone Galliard For Henry","by":"Axletree","lufs":-26.1}
+ ],
+ "okinawa": [
+  {"file":"Koto performance.ogg","title":"Koto","by":"Torsodog","lufs":-13.8},
+  {"file":"Fingers In The Noise - Lost in the Freezing Fog.ogg","title":"Lost in the Freezing Fog","by":"Fingers In The Noise","lufs":-14.7},
+  {"file":"Axletree - 03 - Solitary Bee.ogg","title":"Solitary Bee","by":"Axletree","lufs":-22.8}
+ ],
+ "visualkei": [
+  {"file":"Mild Wild - Alright Okay.ogg","title":"Alright Okay","by":"Mild Wild","lufs":-19.9},
+  {"file":"Mild Wild - See Through .ogg","title":"See Through","by":"Mild Wild","lufs":-16.6},
+  {"file":"Falconer - From a Dying Ember - 01 - Kings And Queens.ogg","title":"Kings And Queens","by":"Falconer","lufs":-8.9}
+ ],
+ "eurobeat": [
+  {"file":"Mise - 04 - Its Not Me Instrumental.ogg","title":"It's Not Me!","by":"Mise Darling","lufs":-20.8},
+  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8},
+  {"file":"Nctrnm - Queue.ogg","title":"Queue","by":"Nctrnm","lufs":-15.4}
+ ],
+ "chiptune": [
+  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8},
+  {"file":"Soft and Furious - 09 - Horizon Ending.ogg","title":"Horizon Ending","by":"Soft and Furious","lufs":-12.6},
+  {"file":"Airglow - 07 - New Touch.ogg","title":"New Touch","by":"Airglow","lufs":-13.8}
+ ],
+ "slackkey": [
+  {"file":"Kevin MacLeod - Long Trail.ogg","title":"Long Trail","by":"Kevin MacLeod","lufs":-18.3},
+  {"file":"Lucas Gonze - Ghost Solos.ogg","title":"Ghost Solos","by":"Lucas Gonze","lufs":-15.3},
+  {"file":"Monroeville Music Center - 01 - A001.ogg","title":"A001","by":"Monroeville Music Center","lufs":-9.8}
+ ],
+ "aboriginal": [
+  {"file":"Bbatv - 08 - isnt the rain nice today.ogg","title":"isn't the rain nice today?","by":"bbatv","lufs":-32.2},
+  {"file":"Done with fish - Broken Radio (post-rock).opus","title":"Broken Radio","by":"done with fish","lufs":-8.9},
+  {"file":"Monplaisir - 02 - Sunset Pink Clouds.ogg","title":"Sunset Pink Clouds","by":"Monplaisir","lufs":-8.9}
+ ],
+ "dunedin": [
+  {"file":"Mild Wild - 01 - Chain-Link Fence .ogg","title":"Chain-Link Fence","by":"Mild Wild","lufs":-21.1},
+  {"file":"Mild Wild - 01 - Line Spacing.ogg","title":"Line Spacing","by":"Mild Wild","lufs":-15.9},
+  {"file":"Doctor Turtle - 01 - Always The Teasmade Never The Tease.ogg","title":"Always The Teasmade Never The Tease","by":"Doctor Turtle","lufs":-19.5}
+ ],
+ "ragtime": [
+  {"file":"\"Harlem Rag\", by Tom Turpin (1897).oga","title":"Harlem Rag","by":"Tom Turpin","wrote":1897,"lufs":-15.9},
+  {"file":"Maple leaf rag - played by Scott Joplin 1916 V2.ogg","title":"Maple Leaf Rag","by":"Scott Joplin","year":1916,"lufs":-21.5},
+  {"file":"Pleasant Moments Piano Roll.ogg","title":"Pleasant Moments","by":"Scott Joplin","year":1916,"lufs":-20.6}
+ ],
+ "boogiewoogie": [
+  {"file":"\"Dreaming Blues\" (Edythe Baker, 1920) blues piano roll played by composer Edythe Baker.oga","title":"Dreaming Blues","by":"Edythe Baker","year":1920,"lufs":-12.7},
+  {"file":"US Army Blues - 02 - Main Stem.ogg","title":"Main Stem","by":"US Army Blues","lufs":-13.1},
+  {"file":"Kevin MacLeod - Off to Osaka.ogg","title":"Off to Osaka","by":"Kevin MacLeod","lufs":-18.9}
+ ],
+ "doowop": [
+  {"file":"The Joy Drops - 09 - RollJordanRoll-mix-full-band-no-vocal.ogg","title":"Roll, Jordan, Roll","by":"The Joy Drops","lufs":-21.5},
+  {"file":"The Joy Drops - 23 - NotDrunk-mix-full-band-no-vocal.ogg","title":"Not Drunk","by":"The Joy Drops","lufs":-17.8},
+  {"file":"Kevin MacLeod - Faster Does It.ogg","title":"Faster Does It","by":"Kevin MacLeod","lufs":-11.8}
+ ],
+ "bluegrass": [
+  {"file":"Salt Creek vbr.ogg","title":"Salt Creek","by":"The Rogue Bluegrass Band","lufs":-10.6},
+  {"file":"Rp cherokeeshuffle vbr.ogg","title":"Cherokee Shuffle","by":"The Rogue Bluegrass Band","lufs":-13.7},
+  {"file":"Bryan Mathys - 01 - Daydreaming of The South.ogg","title":"Daydreaming of The South","by":"Bryan Mathys","lufs":-8.7}
+ ],
+ "cajun": [
+  {"file":"Bryan Mathys - 02 - Hard Miles.ogg","title":"Hard Miles","by":"Bryan Mathys","lufs":-15.2},
+  {"file":"Bryan Mathys - 03 - Its Not Hard to Get Lost.ogg","title":"It's Not Hard to Get Lost","by":"Bryan Mathys","lufs":-11.3},
+  {"file":"Papa B Blu - 01 - Backwards Country Song.ogg","title":"Backwards Country Song","by":"Papa B Blu","lufs":-11.5}
+ ],
+ "westernswing": [
+  {"file":"SallieJohnson&BillyInTheLowground.ogg","title":"Sallie Johnson / Billy in the Low Ground","by":"Eck Robertson","year":1922,"lufs":-11.5},
+  {"file":"WhenTheWorksAllDoneThisFall(Carl T. Sprague).ogg","title":"When the Work's All Done This Fall","by":"Carl T. Sprague","year":1925,"lufs":-18.2},
+  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6}
+ ],
+ "honkytonk": [
+  {"file":"Papa B Blu - 10 - Lost on the Mountain.ogg","title":"Lost on the Mountain","by":"Papa B Blu","lufs":-12.5},
+  {"file":"Doctor Turtle - 05 - New Boots Rag.ogg","title":"New Boots Rag","by":"Doctor Turtle","lufs":-16.5},
+  {"file":"Mahogany Marie - Kick Back.ogg","title":"Kick Back","by":"Mahogany Marie","lufs":-20}
+ ],
+ "rockabilly": [
+  {"file":"Lucas Gonze - 01 - Death Valley Waltz.ogg","title":"Death Valley Waltz","by":"Lucas Gonze","lufs":-18.3},
+  {"file":"Lucas Gonze - 03 - Horace Westons Old Time Jig March 3 2010.ogg","title":"Horace Westons Old Time Jig March 3 2010","by":"Lucas Gonze","lufs":-18.1},
+  {"file":"Lucas Gonze - 05 - Dodworths Five Step October 22 2010.ogg","title":"Dodworths Five Step October 22 2010","by":"Lucas Gonze","lufs":-6.8}
+ ],
+ "surf": [
+  {"file":"Mild Wild - 02 - Crooked Straight.ogg","title":"Crooked Straight","by":"Mild Wild","lufs":-16.1},
+  {"file":"Mild Wild - 02 - Neighbors Yard.ogg","title":"Neighbors Yard","by":"Mild Wild","lufs":-19.5},
+  {"file":"Portrayal - Lost Souls.ogg","title":"Lost Souls","by":"Portrayal","lufs":-8.9}
+ ],
+ "gogo": [
+  {"file":"Kevin MacLeod - 04 - DD Groove.ogg","title":"DD Groove","by":"Kevin MacLeod","lufs":-13.7},
+  {"file":"Kevin MacLeod - 06 - Hustle.ogg","title":"Hustle","by":"Kevin MacLeod","lufs":-9.3},
+  {"file":"Kevin MacLeod - 07 - Dirt Rhodes.ogg","title":"Dirt Rhodes","by":"Kevin MacLeod","lufs":-14.7}
+ ],
+ "miamibass": [
+  {"file":"Moon Veil - 04 - Scorpio.ogg","title":"Scorpio","by":"Moon Veil","lufs":-13.9},
+  {"file":"Moon Veil - 01 - Mantilla.ogg","title":"Mantilla","by":"Moon Veil","lufs":-17.7},
+  {"file":"Broke For Free - 07 - At The Count.ogg","title":"At The Count","by":"Broke For Free","lufs":-11}
+ ],
+ "gfunk": [
+  {"file":"Fork and Spoon (MacLeod, Kevin) (ISRC USUAN1100226).oga","title":"Fork and Spoon","by":"Kevin MacLeod","lufs":-17.6},
+  {"file":"Kevin MacLeod - Clean Soul.ogg","title":"Clean Soul","by":"Kevin MacLeod","lufs":-30.4},
+  {"file":"Kevin MacLeod - Vibe Ace.ogg","title":"Vibe Ace","by":"Kevin MacLeod","lufs":-16.7}
+ ],
+ "crunk": [
+  {"file":"Broke For Free - 11 - Simple Hop.ogg","title":"Simple Hop","by":"Broke For Free","lufs":-10.2},
+  {"file":"Nangdo - Just Begun.ogg","title":"Just Begun","by":"Nangdo","lufs":-12.9},
+  {"file":"Drake Stafford - Rolla.ogg","title":"Rolla","by":"Drake Stafford","lufs":-9.9}
+ ],
+ "trapmusic": [
+  {"file":"Drake Stafford - World Take.ogg","title":"World Take","by":"Drake Stafford","lufs":-9.8},
+  {"file":"Soulker - Calm (Cloud Rap Instrumental).opus","title":"Calm","by":"Soulker","lufs":-12},
+  {"file":"Soulker - Clouds (Cloud Rap Instrumental).opus","title":"Clouds","by":"Soulker","lufs":-14.4}
+ ],
+ "drill": [
+  {"file":"Offbeatninja - The Hunt Is On ( Hunter X Hunter Bump ).ogg","title":"The Hunt Is On","by":"Offbeatninja","lufs":-12.2},
+  {"file":"Jesse Spillane - 05 - Cityscape Backdrop.ogg","title":"Cityscape Backdrop","by":"Jesse Spillane","lufs":-15.1},
+  {"file":"Broke For Free - 01 - Nothing Like Captain Crunch.ogg","title":"Nothing Like Captain Crunch","by":"Broke For Free","lufs":-8.6}
+ ],
+ "footwork": [
+  {"file":"Moon Veil - 05 - Up There.ogg","title":"Up There","by":"Moon Veil","lufs":-16.2},
+  {"file":"Moon Veil - 06 - Ivory.ogg","title":"Ivory","by":"Moon Veil","lufs":-16.7},
+  {"file":"Broke For Free - 05 - Hella.ogg","title":"Hella","by":"Broke For Free","lufs":-9.7}
+ ],
+ "bebop": [
+  {"file":"US Army Blues - 07 - Bayou Farewell.ogg","title":"Bayou Farewell","by":"U.S. Army Blues","lufs":-18},
+  {"file":"Kevin MacLeod - Off to Osaka.ogg","title":"Off to Osaka","by":"Kevin MacLeod","lufs":-18.9},
+  {"file":"Kevin MacLeod - Backed Vibes Clean.ogg","title":"Backed Vibes","by":"Kevin MacLeod","lufs":-13.9}
+ ],
+ "hardbop": [
+  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6},
+  {"file":"Kevin MacLeod - Vibe Ace.ogg","title":"Vibe Ace","by":"Kevin MacLeod","lufs":-16.7},
+  {"file":"US Army Blues - 07 - Bayou Farewell.ogg","title":"Bayou Farewell","by":"U.S. Army Blues","lufs":-18}
+ ],
+ "freejazz": [
+  {"file":"Kevin MacLeod - Off to Osaka.ogg","title":"Off to Osaka","by":"Kevin MacLeod","lufs":-18.9},
+  {"file":"Kevin MacLeod - As I Figure.ogg","title":"As I Figure","by":"Kevin MacLeod","lufs":-18.6},
+  {"file":"Kevin MacLeod - Backed Vibes Clean.ogg","title":"Backed Vibes","by":"Kevin MacLeod","lufs":-13.9}
+ ],
+ "minimalism": [
+  {"file":"Kevin MacLeod - 01 - Meditation Impromptu 01.ogg","title":"Meditation Impromptu 01","by":"Kevin MacLeod","lufs":-23.4},
+  {"file":"Kevin MacLeod - Windswept.ogg","title":"Windswept","by":"Kevin MacLeod","lufs":-16.3},
+  {"file":"Purrple Cat - Alley Cat.ogg","title":"Alley Cat","by":"Purrple Cat","lufs":-12.7}
+ ],
+ "riotgrrrl": [
+  {"file":"Punk Rock Opera - 02 - Guitar Lessons.ogg","title":"Guitar Lessons","by":"Punk Rock Opera","lufs":-11.7},
+  {"file":"Punk Rock Opera - 03 - Aftermath.ogg","title":"Aftermath","by":"Punk Rock Opera","lufs":-17.9},
+  {"file":"Punk Rock Opera - 05 - In the Driving Wheel.ogg","title":"In the Driving Wheel","by":"Punk Rock Opera","lufs":-10.7}
+ ],
+ "nowave": [
+  {"file":"Punk Rock Opera - 06 - Alone.ogg","title":"Alone","by":"Punk Rock Opera","lufs":-11.9},
+  {"file":"Punk Rock Opera - 07 - The Deal.ogg","title":"The Deal","by":"Punk Rock Opera","lufs":-14.4},
+  {"file":"Punk Rock Opera - 08 - The Road.ogg","title":"The Road","by":"Punk Rock Opera","lufs":-10.1}
+ ],
+ "emo": [
+  {"file":"Punk Rock Opera - 10 - Acetate.ogg","title":"Acetate","by":"Punk Rock Opera","lufs":-10.3},
+  {"file":"Punk Rock Opera - 11 - War is Won.ogg","title":"War is Won","by":"Punk Rock Opera","lufs":-15.5},
+  {"file":"Punk Rock Opera - 12 - The Debt.ogg","title":"The Debt","by":"Punk Rock Opera","lufs":-8.6}
+ ],
+ "dchc": [
+  {"file":"Punk Rock Opera - 14 - 1945.ogg","title":"1945","by":"Punk Rock Opera","lufs":-14.4},
+  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6},
+  {"file":"Lame Drivers - 02 - Silent Fire.ogg","title":"Silent Fire","by":"Lame Drivers","lufs":-9.8}
+ ],
+ "thrash": [
+  {"file":"Falconer - From a Dying Ember - 02 - Desert Dreams.ogg","title":"Desert Dreams","by":"Falconer","lufs":-8.7},
+  {"file":"Falconer - From a Dying Ember - 03 - Redeem And Repent.ogg","title":"Redeem And Repent","by":"Falconer","lufs":-9.3},
+  {"file":"Falconer - From a Dying Ember - 04 - Bland Sump Och Dy.ogg","title":"Bland Sump Och Dy","by":"Falconer","lufs":-10.9}
+ ],
+ "phillysoul": [
+  {"file":"Infraction - Sax Beat (Funk Retro Upbeat).opus","title":"Sax Beat","by":"Infraction","lufs":-8.7},
+  {"file":"Jesse Spillane - 01 - Super Bubbly.ogg","title":"Super Bubbly","by":"Jesse Spillane","lufs":-13.5},
+  {"file":"Jesse Spillane - 06 - Groove Tank.ogg","title":"Groove Tank","by":"Jesse Spillane","lufs":-16.2}
+ ],
+ "newjack": [
+  {"file":"Pierlo - 02 - Profi 70s.ogg","title":"Profi 70s","by":"Pierlo","lufs":-9.2},
+  {"file":"Pierlo - 05 - San Diego Cruisin.ogg","title":"San Diego Cruisin'","by":"Pierlo","lufs":-10.2},
+  {"file":"Kevin MacLeod - 04 - DD Groove.ogg","title":"DD Groove","by":"Kevin MacLeod","lufs":-13.7}
+ ],
+ "funkcarioca": [
+  {"file":"MokkaMusic - Infinity Spin (Deep Future Garage).ogg","title":"Infinity Spin","by":"MokkaMusic","lufs":-12.6},
+  {"file":"KAZUUKO - Cherish (Future Garage Music).ogg","title":"Cherish","by":"KAZUUKO","lufs":-11.6},
+  {"file":"Broke For Free - 07 - At The Count.ogg","title":"At The Count","by":"Broke For Free","lufs":-11}
+ ],
+ "sertanejo": [
+  {"file":"Samba de novembre avec piano (accompagnement)-en wav.wav","title":"Samba de novembre (accompagnement)","by":"Claude Reid","lufs":-15.2},
+  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1},
+  {"file":"Samba Rock Samba.ogg","title":"Samba Rock Samba","by":"RuydoJB","lufs":-13.1}
+ ],
+ "pagode": [
+  {"file":"53704 reinsamba samba-batucada1.wav","title":"Samba batucada","by":"reinsamba","lufs":-19},
+  {"file":"Extrait d'une Samba Funk jouée par une batucada.ogg","title":"Samba funk","by":"Pulsabatouk","lufs":-13},
+  {"file":"Trio Capitu - Ó Abre Alas ogg.ogg","title":"Ó abre alas","by":"Trio Capitu","lufs":-20.6}
+ ],
+ "timba": [
+  {"file":"US Army Blues - 09 - Barbara.ogg","title":"Barbara","by":"U.S. Army Blues","lufs":-15.9},
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7},
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9}
+ ],
+ "ranchera": [
+  {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3},
+  {"file":"El Noi de la Mare (guitar).ogg","title":"El Noi de la Mare","by":"Jujutacular","lufs":-21.4},
+  {"file":"Jesse Spillane - 04 - Torchlight Tango Main Theme.ogg","title":"Torchlight Tango Main Theme","by":"Jesse Spillane","lufs":-16.4}
+ ],
+ "glamrock": [
+  {"file":"Portrayal - 02 - Sea.ogg","title":"Sea","by":"Portrayal","lufs":-11.3},
+  {"file":"Portrayal - 01 - Departures.ogg","title":"Departures","by":"Portrayal","lufs":-9.7},
+  {"file":"Monplaisir - 03 - Sur Tout Le Retour.ogg","title":"Sur tout le retour","by":"Monplaisir","lufs":-24.1}
+ ],
+ "progressiverock": [
+  {"file":"Scroach - 02 - Baby Boys summer jam.ogg","title":"Baby Boys' summer (jam)","by":"Scroach","lufs":-18},
+  {"file":"Black Math - 01 - This Loves Got to Change.ogg","title":"This Love's Got to Change","by":"Black Math","lufs":-6.7},
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
+ ],
+ "psychobilly": [
+  {"file":"Punk Rock Opera - 02 - Guitar Lessons.ogg","title":"Guitar Lessons","by":"Punk Rock Opera","lufs":-11.7},
+  {"file":"Punk Rock Opera - 03 - Aftermath.ogg","title":"Aftermath","by":"Punk Rock Opera","lufs":-17.9},
+  {"file":"Punk Rock Opera - 05 - In the Driving Wheel.ogg","title":"In the Driving Wheel","by":"Punk Rock Opera","lufs":-10.7}
+ ],
+ "shoegaze": [
+  {"file":"Kevin MacLeod - Winter Reflections.ogg","title":"Winter Reflections","by":"Kevin MacLeod","lufs":-15.8},
+  {"file":"Himalayan Atmosphere (MacLeod, Kevin) (ISRC USUAN1100204).oga","title":"Himalayan Atmosphere","by":"Kevin MacLeod","lufs":-22.6},
+  {"file":"Kai Engel - 01 - Somnolence.ogg","title":"Somnolence","by":"Kai Engel","lufs":-15.6}
+ ],
+ "britpop": [
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6},
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2},
+  {"file":"Soft and Furious - 04 - Next Time.ogg","title":"Next Time","by":"Soft and Furious","lufs":-19.2}
+ ],
+ "madchester": [
+  {"file":"Epsilon not - 02 - shmoove.ogg","title":"shmoove","by":"epsilon not","lufs":-9.5},
+  {"file":"Epsilon not - 05 - space funk systems 199X.ogg","title":"space funk systems 199X","by":"epsilon not","lufs":-11.2},
+  {"file":"Jon Worthy and the Bends - 09 - So Alive.ogg","title":"So Alive","by":"Jon Worthy and the Bends","lufs":-11.5}
+ ],
+ "triphop": [
+  {"file":"Broke For Free - 11 - Simple Hop.ogg","title":"Simple Hop","by":"Broke For Free","lufs":-10.2},
+  {"file":"Nangdo - Just Begun.ogg","title":"Just Begun","by":"Nangdo","lufs":-12.9},
+  {"file":"Drake Stafford - Rolla.ogg","title":"Rolla","by":"Drake Stafford","lufs":-9.9}
+ ],
+ "dnb": [
+  {"file":"KAZUUKO - Haze (Future garage).opus","title":"Haze (Future garage)","by":"KAZUUKO","lufs":-11.8},
+  {"file":"Andrew Codeman - 06 - Sunset.ogg","title":"Sunset","by":"Andrew Codeman","lufs":-18.6},
+  {"file":"Moon Veil - 03 - Slow Moving.ogg","title":"Slow Moving","by":"Moon Veil","lufs":-13.6}
+ ],
+ "grime": [
+  {"file":"Drake Stafford - World Take.ogg","title":"World Take","by":"Drake Stafford","lufs":-9.8},
+  {"file":"Soulker - Calm (Cloud Rap Instrumental).opus","title":"Calm","by":"Soulker","lufs":-12},
+  {"file":"Soulker - Clouds (Cloud Rap Instrumental).opus","title":"Clouds","by":"Soulker","lufs":-14.4}
+ ],
+ "dubstep": [
+  {"file":"Moon Veil - 04 - Scorpio.ogg","title":"Scorpio","by":"Moon Veil","lufs":-13.9},
+  {"file":"Moon Veil - 02 - Snake Charm.ogg","title":"Snake Charm","by":"Moon Veil","lufs":-17.1},
+  {"file":"Moon Veil - 01 - Mantilla.ogg","title":"Mantilla","by":"Moon Veil","lufs":-17.7}
+ ],
+ "northernsoul": [
+  {"file":"Kevin MacLeod - 06 - Hustle.ogg","title":"Hustle","by":"Kevin MacLeod","lufs":-9.3},
+  {"file":"Kevin MacLeod - 07 - Dirt Rhodes.ogg","title":"Dirt Rhodes","by":"Kevin MacLeod","lufs":-14.7},
+  {"file":"The Joy Drops - 07 - RollJordanRoll-stem-GtrSolo.ogg","title":"Roll, Jordan, Roll (guitare)","by":"The Joy Drops","lufs":-24.3}
+ ],
+ "twotone": [
+  {"file":"CrookedCop.ogg","title":"Crooked Cop","by":"The Seed","lufs":-16.8},
+  {"file":"Tea Roots (MacLeod, Kevin) (ISRC USUAN1100472).oga","title":"Tea Roots","by":"Kevin MacLeod","lufs":-18.4},
+  {"file":"Frederic Lardon - 30 - Kaotik ice cream truck reggae.ogg","title":"Kaotik Ice Cream Truck Reggae","by":"Frederic Lardon","lufs":-16.8}
+ ],
+ "loversrock": [
+  {"file":"Endless Dub.ogg","title":"Endless Dub","by":"Kocha","lufs":-19.7},
+  {"file":"Dub Techno music.opus","title":"Dub Techno","by":"Oskars Upenieks","lufs":-21.6},
+  {"file":"Stickfigure - 01 - Crack in Time.ogg","title":"Crack in Time","by":"Stickfigure","lufs":-9}
+ ],
+ "merseybeat": [
+  {"file":"Jon Worthy and the Bends - 03 - Have It Your Way.ogg","title":"Have It Your Way","by":"Jon Worthy and the Bends","lufs":-9},
+  {"file":"Jon Worthy and the Bends - 06 - A Life I Believe.ogg","title":"A Life I Believe","by":"Jon Worthy and the Bends","lufs":-6.3},
+  {"file":"Jon Worthy and the Bends - 01 - You Drive Me Insane.ogg","title":"You Drive Me Insane","by":"Jon Worthy and the Bends","lufs":-6.7}
+ ],
+ "skiffle": [
+  {"file":"Hesitation blues - Al Bernard 1919.ogg","title":"Hesitation Blues","by":"Al Bernard","year":1919,"lufs":-17.8},
+  {"file":"Doctor Turtle - 05 - Dorcas Breaks The Surface.ogg","title":"Dorcas Breaks The Surface","by":"Doctor Turtle","lufs":-21},
+  {"file":"Recuerdos de la Alhambra.ogg","title":"Recuerdos de la Alhambra (Francisco Tárrega)","by":"Carlo Alberto Boni","lufs":-16.3}
+ ],
+ "ambientmusic": [
+  {"file":"Fingers In The Noise - Lost in the Freezing Fog.ogg","title":"Lost in the Freezing Fog","by":"Fingers In The Noise","lufs":-14.7},
+  {"file":"Bbatv - 08 - isnt the rain nice today.ogg","title":"isn't the rain nice today?","by":"bbatv","lufs":-32.2},
+  {"file":"Done with fish - Broken Radio (post-rock).opus","title":"Broken Radio","by":"done with fish","lufs":-8.9}
+ ],
+ "industrialmusic": [
+  {"file":"Nctrnm - Golden.ogg","title":"Golden","by":"Nctrnm","lufs":-11.9},
+  {"file":"Nctrnm - Vert.ogg","title":"Vert","by":"Nctrnm","lufs":-16},
+  {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4}
+ ],
+ "seashanty": [
+  {"file":"Haul Away, Joe.ogg","title":"Haul Away, Joe","by":"X-beliebig, chœur de Berlin","lufs":-17.6},
+  {"file":"Mingulay Boat Song.ogg","title":"Mingulay Boat Song","by":"CambridgeBayWeather","lufs":-13.4},
+  {"file":"Romance Anónimo (Jeux interdits).ogg","title":"Romance anónimo","by":"Jim Greeninger","lufs":-16.5}
+ ],
+ "vaporwave": [
+  {"file":"Monplaisir - 02 - Sunset Pink Clouds.ogg","title":"Sunset Pink Clouds","by":"Monplaisir","lufs":-8.9},
+  {"file":"Kevin MacLeod - 01 - Meditation Impromptu 01.ogg","title":"Meditation Impromptu 01","by":"Kevin MacLeod","lufs":-23.4},
+  {"file":"Purrple Cat - Box of Kittens.ogg","title":"Box of Kittens","by":"Purrple Cat","lufs":-12.7}
+ ],
+ "acidhouse": [
+  {"file":"UltraCat - 03 - Unexpected Little Happenings.ogg","title":"Unexpected Little Happenings","by":"UltraCat","lufs":-11.3},
+  {"file":"UltraCat - 01 - Disco High.ogg","title":"Disco High","by":"UltraCat","lufs":-14.3},
+  {"file":"Nctrnm - 01 - Workdaze.ogg","title":"Workdaze","by":"Nctrnm","lufs":-16.4}
+ ],
+ "blackmetal": [
+  {"file":"Falconer - From a Dying Ember - 05 - Fool’s Crusade.ogg","title":"Fool’s Crusade","by":"Falconer","lufs":-9.8},
+  {"file":"Falconer - From a Dying Ember - 06 - Garnets And A Gilded Rose (Instrumental).ogg","title":"Garnets and a Gilded Rose","by":"Falconer","lufs":-12.6},
+  {"file":"Falconer - From a Dying Ember - 07 - In Regal Attire.ogg","title":"In Regal Attire","by":"Falconer","lufs":-9.2}
+ ],
+ "palmwine": [
+  {"file":"Romanza española.ogg","title":"Romanza española","by":"Alisa Gladyseva","lufs":-29.3},
+  {"file":"Enrique Granados - danza espanola, op. 37, h. 142 - xii. arabesca.ogg","title":"Danza española n° 12, Arabesca","by":"Enrique Granados","lufs":-27.2},
+  {"file":"Nangdo - Rattan Joint.ogg","title":"Rattan Joint","by":"Nangdo","lufs":-13.7}
+ ],
+ "singeli": [
+  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7},
+  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9},
+  {"file":"Nangdo - Skaffa Flute.ogg","title":"Skaffa Flute","by":"Nangdo","lufs":-13.1}
+ ],
+ "burundi": [
+  {"file":"Loyalty Freak Music - 06 - Take A Break.ogg","title":"Take A Break","by":"Loyalty Freak Music","lufs":-11.8},
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7},
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9}
+ ],
+ "salegy": [
+  {"file":"KingRadamaIIIzahaysyMalalaSteelStringValiha.ogg","title":"Izahaysy Malala, à la valiha","by":"Kaluvau","lufs":-22.8},
+  {"file":"RazafindriantsoaAfindrafindraoSteelStringValiha.ogg","title":"Afindrafindrao, à la valiha","by":"Kaluvau","lufs":-23.5},
+  {"file":"NyAntsalySombambisambySodina.ogg","title":"Ny Antsaly, à la flûte sodina","by":"Kaluvau","lufs":-12.9}
+ ],
+ "tuareg": [
+  {"file":"Luis de Narvaez - Diferencia para guitarra sobre Guárdame las vacas.ogg","title":"Guárdame las vacas","by":"Luis de Narváez","lufs":-17.4},
+  {"file":"Schubert's Daphne am Bach, D.411 (guitar) - Bert Alink.ogg","title":"Schubert, Daphne am Bach","by":"Bert Alink","lufs":-13.1},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
+ ],
+ "laiko": [
+  {"file":"Turku Nomads of the Silk Road - -Agri Dagindan Uctum.ogg","title":"Ağrı Dağı'ndan uçtum","by":"Turku Nomads of the Silk Road","lufs":-16.6},
+  {"file":"Turku Nomads of the Silk Road - 01 - -Uskudara Gideriken.ogg","title":"Üsküdar'a gider iken","by":"Turku, Nomads of the Silk Road","lufs":-26.9},
+  {"file":"Turku Nomads of the Silk Road - 02 - -Agri Dagindan Uctum.ogg","title":"Ağrı Dağı'ndan uçtum","by":"Turku Nomads of the Silk Road","lufs":-16.6}
+ ],
+ "georgia": [
+  {"file":"Shen khar venakhi1.ogg","title":"Shen khar venakhi","by":"Chœur géorgien","lufs":-15.7},
+  {"file":"Turku Nomads of the Silk Road - 02 - Fidayda.ogg","title":"Fidayda","by":"Turku, Nomads of the Silk Road","lufs":-20.4},
+  {"file":"Turku Nomads of the Silk Road - 04 - -Anadolu Kavagi.ogg","title":"Anadolu kavağı","by":"Turku Nomads of the Silk Road","lufs":-18.8}
+ ],
+ "shashmaqam": [
+  {"file":"Turku Nomads of the Silk Road - 05 - -Rampi Rampi.ogg","title":"Rampi Rampi","by":"Turku Nomads of the Silk Road","lufs":-17.5},
+  {"file":"Turku Nomads of the Silk Road - 06 - -Misket.ogg","title":"Misket","by":"Turku, Nomads of the Silk Road","lufs":-15.2},
+  {"file":"Turku Nomads of the Silk Road - 08 - -Yesilim.ogg","title":"Yeşilim","by":"Turku, Nomads of the Silk Road","lufs":-14}
+ ]
+}

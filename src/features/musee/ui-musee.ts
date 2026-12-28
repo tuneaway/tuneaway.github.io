@@ -7,7 +7,7 @@ import "./musee.css";
 import {el, btn, svgBtn, ICON, toast, sheetIsOpen} from "../../core/dom";
 import {t as T, tn, nb, getLang} from "../../i18n/i18n";
 import {CARDS, ZONES} from "../../data/musee";
-import type {Brief, BriefText, Card, Zone} from "../../data/musee/types";
+import type {Brief, Card, Zone} from "../../data/musee/types";
 import {museeMem, roomMem, neighbours, markAt, markLine, markRead, picsOf, markSeen, readCount, resumeAt, totalMinutes} from "./musee";
 import {art, caption, credit, find, when, lightbox, picture, watchIn, type Shown} from "./cadre";
 import {hush, listenAll, onExtract} from "./ecoute";
@@ -35,7 +35,7 @@ export function openMusee() {
   const top = el("header", "mu-top"), body = el("div", "mu-body"), foot = el("footer", "mu-foot"); w.append(top, body, foot); watchIn(body);
   /** change d'écran : en-tête, contenu, bas ; le titre prend le focus pour les lecteurs d'écran */
   const screen = (cls: string, head: Node[], content: Node[], bottom: Node[]) => {
-    leave(); leave = () => {}; hush(); if (cls !== "book" && cls !== "walk" && cls !== "recap") silence(); body.className = "mu-body in-" + cls; top.replaceChildren(...head); body.replaceChildren(...content); foot.replaceChildren(...bottom); foot.hidden = !bottom.length; body.scrollTop = 0;
+    leave(); leave = () => {}; hush(); if (cls !== "book" && cls !== "walk" && cls !== "recap" && cls !== "bref") silence(); body.className = "mu-body in-" + cls; top.replaceChildren(...head); body.replaceChildren(...content); foot.replaceChildren(...bottom); foot.hidden = !bottom.length; body.scrollTop = 0;
     const h = body.querySelector<HTMLElement>("h2"); if (h) { h.tabIndex = -1; h.focus({preventScroll: true}); }
   };
   /** fait défiler le contenu, et lui seul (scrollIntoView déplacerait aussi l'écran entier) */
@@ -81,9 +81,9 @@ export function openMusee() {
 
   /* ---------- une histoire courte ---------- */
   const brief = async (x: Brief, list: Brief[], b: HTMLElement) => {
-    b.classList.add("wait"); let tx: BriefText | null = null; try { tx = await loadBrief(x); } catch { /* sans réseau */ } b.classList.remove("wait"); if (layer !== w) return; if (!tx) { toast(T("Cette salle n'a pas pu s'ouvrir : vérifie ta connexion.")); return; }
+    b.classList.add("wait"); let tx: Awaited<ReturnType<typeof loadBrief>> | null = null; try { tx = await loadBrief(x); } catch { /* sans réseau */ } b.classList.remove("wait"); if (layer !== w) return; if (!tx) { toast(T("Cette salle n'a pas pu s'ouvrir : vérifie ta connexion.")); return; }
     const next = list[list.indexOf(x) + 1], p = briefPage(x, tx, {look: (s, ids, id) => look(s, ids, id), bac: () => { close(); NAV.bac(x.id); }, next: next ? {b: next, go: n => void brief(next, list, n)} : null, root: body}); back = hall;
-    screen("bref", [backBtn(T("Tous les genres"), hall), tt("", briefName(x))], p.nodes, []); leave = p.end;
+    screen("bref", [backBtn(T("Tous les genres"), hall), tt("", briefName(x)), p.small], p.nodes, []); leave = p.end;
   };
 
   /* ---------- la page d'un genre : comprendre où on est, puis choisir comment visiter ---------- */

@@ -1,8 +1,8 @@
 {
  "folkpark": [
   {"file":"Allvalsen från Grodda - SMV - SVA BB 5355 04.wav","title":"Allvalsen från Grodda","by":"Radio suédoise, un violoniste de Gotland","year":1956,"lufs":-31.4},
-  {"file":"Lövstabrukspolskan - SMV - MMF7 0691 08.wav","title":"SMV - MMF7 0691 08","by":"Lövstabrukspolskan","lufs":-18.3},
-  {"file":"Lövstavalsen - SMV - MMF7 0697 07.wav","title":"SMV - MMF7 0697 07","by":"Lövstavalsen","lufs":-23.5}
+  {"file":"Lövstabrukspolskan - SMV - MMF7 0691 08.wav","title":"Lövstabrukspolskan","by":"Archives musicales suédoises","lufs":-18.3},
+  {"file":"Lövstavalsen - SMV - MMF7 0697 07.wav","title":"Lövstavalsen","by":"Archives musicales suédoises","lufs":-23.5}
  ],
  "twist": [
   {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6},

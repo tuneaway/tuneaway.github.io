@@ -7,11 +7,11 @@
  "guitare": [
   {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3},
   {"file":"Romanza española.ogg","title":"Romanza española","by":"Alisa Gladyseva","lufs":-29.3},
-  {"file":"Enrique Granados - danza espanola, op. 37, h. 142 - xii. arabesca.ogg","title":"danza espanola, op. 37, h. 142 - xii. arabesca","by":"Enrique Granados","lufs":-27.2}
+  {"file":"Enrique Granados - danza espanola, op. 37, h. 142 - xii. arabesca.ogg","title":"Danza española n° 12, Arabesca","by":"Enrique Granados","lufs":-27.2}
  ],
  "dictature": [
-  {"file":"Luis de Narvaez - Diferencia para guitarra sobre Guárdame las vacas.ogg","title":"Diferencia para guitarra sobre Guárdame las vacas","by":"Luis de Narvaez","lufs":-17.4},
-  {"file":"Schubert's Daphne am Bach, D.411 (guitar) - Bert Alink.ogg","title":"Bert Alink","by":"Schubert's Daphne am Bach, D.411 (guitar)","lufs":-13.1},
+  {"file":"Luis de Narvaez - Diferencia para guitarra sobre Guárdame las vacas.ogg","title":"Guárdame las vacas","by":"Luis de Narváez","lufs":-17.4},
+  {"file":"Schubert's Daphne am Bach, D.411 (guitar) - Bert Alink.ogg","title":"Schubert, Daphne am Bach","by":"Bert Alink","lufs":-13.1},
   {"file":"Jesse Spillane - 08 - Dreaming with Feedback.ogg","title":"Dreaming with Feedback","by":"Jesse Spillane","lufs":-15.6}
  ],
  "amalia": [

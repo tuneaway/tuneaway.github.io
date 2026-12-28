@@ -2,7 +2,8 @@
      liste.ts            ce que montre le hall : genre, lieu, époque, titre, petite image
      a.ts e.ts f.ts s.ts les histoires, par coin du monde (chargées en ouvrant la première)
    node tools/musee/courts.mjs
-   courts.json : une ligne = {id (le genre de l'Atlas), zone, place, when, title, story: [paragraphes], keep, pics: [[fichier Commons exact, légende]], wiki: article anglais qui sert de source}.
+   courts.json : une ligne = {id (le genre de l'Atlas), zone, place, when, title, heads: [titres des trois parties], story: [trois paragraphes], more: [la suite de chacun], dates: [[quand, quoi]], listen: [{apple, title, artist, year?}], keep, pics: [[fichier Commons exact, légende]], wiki: article anglais qui sert de source}.
+   Musiques d'ambiance : courts.musique.json (trois par histoire), puis node tools/musee/musique.mjs courts.
    Images déjà vérifiées : gardées dans courts.images.json, on ne redemande que les nouvelles. Absente ou pas libre → retirée, jamais d'adresse inventée. */
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from "node:fs";
 const at = f => new URL(f, import.meta.url), J = f => JSON.parse(readFileSync(at(f), "utf8")), LIST = J("./courts.json"), KNOWN = existsSync(at("./courts.images.json")) ? J("./courts.images.json") : {};
@@ -25,5 +26,5 @@ const S = JSON.stringify, pic = k => `{status: "ok", src: ${S(k.src)}, small: ${
 const head = `/* écrit par tools/musee/courts.mjs depuis tools/musee/courts.json : ne pas modifier à la main */\n`, ok = x => x.pics.filter(p => KNOWN[p[0]] || console.log("✗ " + x.id + " : " + p[0]));
 const good = new Map(LIST.map(x => [x.id, ok(x)]));
 writeFileSync(new URL("liste.ts", dir), head + `import type {Brief} from "../types";\nexport const BRIEFS: Brief[] = [\n` + LIST.map(x => { const p = good.get(x.id)[0]; return `  {id: ${S(x.id)}, zone: ${S(x.zone)}, place: ${S(x.place)}, when: ${S(x.when)}, title: ${S(x.title)}, small: ${p ? S(KNOWN[p[0]].small) : "null"}}`; }).join(",\n") + "\n];\n");
-for (const z of ["A", "E", "F", "S"]) writeFileSync(new URL(z.toLowerCase() + ".ts", dir), head + `import type {BriefText} from "../types";\nexport const TEXTS: Record<string, BriefText> = {\n` + LIST.filter(x => x.zone === z).map(x => `  ${S(x.id)}: {story: [\n${x.story.map(p => "    " + S(p)).join(",\n")}],\n    keep: ${S(x.keep)}, wiki: ${S(x.wiki)}, pics: [${good.get(x.id).map(p => `\n    {text: ${S(p[1])}, pic: ${pic(KNOWN[p[0]])}}`).join(",")}]}`).join(",\n") + "\n};\n");
+for (const z of ["A", "E", "F", "S"]) writeFileSync(new URL(z.toLowerCase() + ".ts", dir), head + `import type {BriefText} from "../types";\nexport const TEXTS: Record<string, BriefText> = {\n` + LIST.filter(x => x.zone === z).map(x => `  ${S(x.id)}: {heads: ${S(x.heads)}, story: [\n${x.story.map(p => "    " + S(p)).join(",\n")}], more: [\n${x.more.map(p => "    " + S(p)).join(",\n")}],\n    dates: ${S(x.dates)},\n    listen: [${x.listen.map(l => `{apple: ${S(String(l.apple))}, title: ${S(l.title)}, artist: ${S(l.artist)}${l.year ? `, year: ${l.year}` : ""}}`).join(", ")}],\n    keep: ${S(x.keep)}, wiki: ${S(x.wiki)}, pics: [${good.get(x.id).map(p => `\n    {text: ${S(p[1])}, pic: ${pic(KNOWN[p[0]])}}`).join(",")}]}`).join(",\n") + "\n};\n");
 console.log(LIST.length + " histoires, " + [...good.values()].flat().length + " images");

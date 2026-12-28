@@ -1,7 +1,7 @@
 {
  "origines": [
   {"file":"JCZA - JCzarnecki-Flamenco.ogg","title":"Flamenco","by":"J. Czarnecki","lufs":-22.5},
-  {"file":"Fundación Joaquín Díaz - ATO 00799 25 - Soleá.ogg","title":"ATO 00799 25 - Soleá","by":"Fundación Joaquín Díaz","lufs":-16.1},
+  {"file":"Fundación Joaquín Díaz - ATO 00799 25 - Soleá.ogg","title":"Soleá","by":"Fundación Joaquín Díaz","lufs":-16.1},
   {"file":"Farruca.ogg","title":"Farruca","by":"Pachinko","lufs":-13.9}
  ],
  "grenade": [
@@ -20,8 +20,8 @@
   {"file":"Romanza española.ogg","title":"Romanza española","by":"Alisa Gladyseva","lufs":-29.3}
  ],
  "nuevo": [
-  {"file":"Isaac Albeniz - suite espanola op. 47 - leyenda.ogg","title":"suite espanola op. 47 - leyenda","by":"Isaac Albeniz","lufs":-25.1},
-  {"file":"Enrique Granados - danza espanola, op. 37, h. 142 - xii. arabesca.ogg","title":"danza espanola, op. 37, h. 142 - xii. arabesca","by":"Enrique Granados","lufs":-27.2},
+  {"file":"Isaac Albeniz - suite espanola op. 47 - leyenda.ogg","title":"Leyenda (Suite española)","by":"Isaac Albéniz","lufs":-25.1},
+  {"file":"Enrique Granados - danza espanola, op. 37, h. 142 - xii. arabesca.ogg","title":"Danza española n° 12, Arabesca","by":"Enrique Granados","lufs":-27.2},
   {"file":"VerdialesSerak.ogg","title":"Verdiales","by":"Serak","lufs":-27.1}
  ],
  "aujourdhui": [

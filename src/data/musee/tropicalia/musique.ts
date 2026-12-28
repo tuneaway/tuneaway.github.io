@@ -29,6 +29,6 @@ export const MUSIC: Record<string, Tune[]> = {
   aujourdhui: [
     {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/Emerel_Gray%2C_Alexi_Action_-_Mete_Brasa_%28Brazilian_Funk%29.opus/Emerel_Gray%2C_Alexi_Action_-_Mete_Brasa_%28Brazilian_Funk%29.opus.mp3", title: "Mete Brasa", by: "Emerel Gray et Alexi Action", page: "https://commons.wikimedia.org/wiki/File:Emerel_Gray,_Alexi_Action_-_Mete_Brasa_(Brazilian_Funk).opus", licence: "CC BY 3.0", lufs: -5.6},
     {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e2/Extrait_d%27une_Samba_Funk_jou%C3%A9e_par_une_batucada.ogg/Extrait_d%27une_Samba_Funk_jou%C3%A9e_par_une_batucada.ogg.mp3", title: "Samba funk", by: "Pulsabatouk", page: "https://commons.wikimedia.org/wiki/File:Extrait_d%27une_Samba_Funk_jou%C3%A9e_par_une_batucada.ogg", licence: "CC BY 3.0", lufs: -13},
-    {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/de/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg.mp3", title: "Ó Abre Alas ogg", by: "Trio Capitu", page: "https://commons.wikimedia.org/wiki/File:Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg", licence: "CC BY 3.0", lufs: -20.6}
+    {src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/de/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg/Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg.mp3", title: "Ó abre alas", by: "Trio Capitu", page: "https://commons.wikimedia.org/wiki/File:Trio_Capitu_-_%C3%93_Abre_Alas_ogg.ogg", licence: "CC BY 3.0", lufs: -20.6}
   ]
 };
