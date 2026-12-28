@@ -202,6 +202,19 @@
 .mu-ambn{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px 10px;background:var(--card)}
 .mu-ambn[hidden]{display:none}
 
+/* norme 2 : toute l'histoire en résumé */
+.mu-rc{background:var(--cop);color:var(--on-cop)}
+.mu-rcb{margin-bottom:12px}
+.mu-rcd{margin-top:16px}
+.mu-steps{list-style:none;margin-top:26px}
+.mu-steps li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:0 14px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
+.mu-steps .mu-frame{padding:4px;border-width:3px}
+.mu-steps .mu-pic{aspect-ratio:1/1!important}
+.mu-steps .mu-pic img{object-fit:cover;object-position:50% 20%}
+.mu-steps .mu-nt{display:none}
+.mu-steps h3{margin-top:4px;font:750 var(--fs-lg)/1.15 var(--disp);letter-spacing:-.02em;text-wrap:balance}
+.mu-steps p{grid-column:1/-1;margin-top:12px;font-size:calc(var(--fs-md) + 1px);line-height:1.56}
+
 /* la musique d'ambiance : l'interrupteur dans la page, et en petit dans l'en-tête */
 .mu-amb{margin-top:20px;-webkit-user-select:none;user-select:none}
 .in-walk>.mu-amb{max-width:1060px;margin:12px 20px 0}

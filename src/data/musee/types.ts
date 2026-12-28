@@ -60,6 +60,8 @@ export interface GenreText {
   /** la mise en contexte, avant de choisir comment visiter */ intro: string;
   /** « Ce que tu vas comprendre » */ learn: string[];
   chapters: Record<string, ChapterText>;
+  /** norme 2 : toute l'histoire en résumé, proposée après le dernier chapitre : une étape par chapitre (pic = une archive de ce chapitre), et l'idée à garder */
+  recap?: {lead: string; steps: {ch: string; title: string; pic: string; p: string}[]; end: string};
   archives: Record<string, {title: string; place: string; text: string}>;
   quiz: Record<string, QuestionText>;
 }
