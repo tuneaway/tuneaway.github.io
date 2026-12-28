@@ -70,6 +70,32 @@
 .mu-card .mu-meta{font-size:var(--fs-xs)}
 }
 
+/* chercher, et choisir entre les grands parcours et les histoires courtes */
+.mu-find{max-width:1040px;margin:0 auto;padding:0 20px 10px}
+.mu-find .gs-in{margin-top:0}
+.mu-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px}
+.mu-tabs[hidden]{display:none}
+.mu-tab{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:58px;padding:9px 14px;background:var(--card2);text-align:left;transition:background-color .2s,color .2s}
+.mu-tab b{font:750 var(--fs-md)/1.15 var(--disp);letter-spacing:-.01em}
+.mu-tab i{font:650 var(--fs-sm) var(--mono);font-style:normal}
+.mu-tab.on{background:var(--cop);color:var(--on-cop)}
+.mu-void{padding-top:12px}
+/* les histoires courtes : une ligne par genre */
+.mu-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px;max-width:1040px;margin:0 auto;padding:4px 20px 0}
+.mu-hall+.mu-rows{padding-top:20px}
+.mu-row{display:flex;align-items:center;gap:14px;min-height:96px;padding:8px 14px 8px 8px;background:var(--card);text-align:left;transition:transform var(--dur-press) var(--ease-out)}
+.mu-row:active{transform:scale(.985)}
+.mu-row.wait,.mu-go.wait{opacity:.6}
+.mu-row-pic{flex:none;width:80px;height:80px;overflow:hidden}
+.mu-row-pic .mu-pic{width:100%;height:100%}
+.mu-row-pic .mu-pic img{object-fit:cover;object-position:50% 20%}
+.mu-row-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mu-row-tx b{font:800 var(--fs-lg)/1.08 var(--disp);letter-spacing:-.02em;overflow-wrap:anywhere}
+.mu-row-tx span{font-size:var(--fs-sm);line-height:1.3}
+.mu-row-tx i{font:500 var(--fs-xs)/1.3 var(--mono);font-style:normal;color:var(--copt)}
+.mu-bsrc{margin-top:14px}
+.mu-next .mu-crate+.mu-go{margin-top:12px}
+
 /* la page d'un genre */
 .mu-lead{margin-top:10px;font-size:calc(var(--fs-md) + 2px);line-height:1.5}
 .mu-lang{margin-bottom:12px;padding:10px 12px;background:var(--card);font-size:var(--fs-sm)}
@@ -249,7 +275,7 @@
 .mu-end h2{margin-top:20px}
 
 @media (min-width:760px){.mu-top{padding-left:max(12px,calc((100vw - 700px) / 2));padding-right:max(20px,calc((100vw - 700px) / 2))}.mu-foot{padding-left:max(20px,calc((100vw - 640px) / 2));padding-right:max(20px,calc((100vw - 640px) / 2))}}
-@media (hover:hover) and (pointer:fine){.mu-act:not(.on):hover,.mu-sq:not(:disabled):hover,.mu-opt:not(:disabled):not(.ok):hover,.mu-toc button:hover,.mu-go:hover{background:var(--card3)}.mu-piece:hover .mu-lab b,.mu-card:hover .mu-name{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}}
+@media (hover:hover) and (pointer:fine){.mu-act:not(.on):hover,.mu-sq:not(:disabled):hover,.mu-opt:not(:disabled):not(.ok):hover,.mu-toc button:hover,.mu-go:hover{background:var(--card3)}.mu-piece:hover .mu-lab b,.mu-card:hover .mu-name,.mu-row:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}}
 @media (prefers-reduced-motion:reduce){.musee,.mu-zoom{animation-duration:.01s}}
 
 .musee .big{white-space:normal;overflow-wrap:anywhere;line-height:1.2}

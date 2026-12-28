@@ -1,8 +1,11 @@
 import {describe, it, expect, beforeEach} from "vitest";
 import {CARDS} from "../src/data/musee";
+import {BRIEFS} from "../src/data/musee/courts/liste";
+import {worldById} from "../src/data/mondial";
+import {briefName, briefs, fold} from "../src/features/musee/bref";
 import type {Card, Genre, GenreText} from "../src/data/musee/types";
 import {cleanMusee, joinMusee} from "../src/features/musee/join";
-import {ambianceOn, markAt, markLine, markRead, markSeen, minutesOf, museeMem, neighbours, picsOf, readCount, resumeAt, roomMem, roomsDone, saveAmbiance, sameTime, saveScore, shuffle, totalMinutes, whenText, wordsOf} from "../src/features/musee/musee";
+import {ambianceOn, markAt, markBrief, markLine, markRead, markSeen, minutesOf, museeMem, neighbours, picsOf, readCount, resumeAt, roomMem, roomsDone, saveAmbiance, sameTime, saveScore, shuffle, totalMinutes, whenText, wordsOf} from "../src/features/musee/musee";
 import {gainOf, LEVEL} from "../src/features/musee/ambiance";
 import {sceneById} from "../src/features/discovery/discover";
 import {mergeData, baseOf} from "../src/features/account/merge";
@@ -64,4 +67,22 @@ describe("deux appareils", () => {
   const a = {rooms: {jazz: {seen: ["congo", "bolden"], chap: ["racines", "nord"], at: "nord"}}, days: {"2026-12-25": 1}}, b = {rooms: {jazz: {seen: ["congo"], chap: ["racines", "orleans"], done: "2026-12-26", best: 4, n: 1}}, days: {"2026-12-26": 1}};
   it("réunis sans rien perdre, dans les deux sens", () => { [joinMusee(a, b), joinMusee(b, a)].forEach(m => { expect(m.rooms.jazz).toMatchObject({done: "2026-12-26", best: 4, n: 1}); expect([...m.rooms.jazz.seen].sort()).toEqual(["bolden", "congo"]); expect([...m.rooms.jazz.chap!].sort()).toEqual(["nord", "orleans", "racines"]); expect(Object.keys(m.days).length).toBe(2); }); expect(joinMusee(a, a)).toEqual(a); });
   it("la fusion du compte passe par cette règle", () => { const base = baseOf("u", {}), out = mergeData(base, {"ph17:musee": a}, {"ph17:musee": b}); expect(out["ph17:musee"]).toEqual(joinMusee(b, a)); expect(mergeData(base, {"ph17:musee": a}, {})["ph17:musee"]).toEqual(a); });
+});
+
+/* Les histoires courtes : chaque genre existe dans l'Atlas, n'a pas déjà son grand parcours, et chaque image est libre et créditée */
+describe("histoires courtes", () => {
+  const load = {A: () => import("../src/data/musee/courts/a"), E: () => import("../src/data/musee/courts/e"), F: () => import("../src/data/musee/courts/f"), S: () => import("../src/data/musee/courts/s")};
+  it("toutes complètes", async () => {
+    expect(BRIEFS.length).toBeGreaterThanOrEqual(190); expect(new Set(BRIEFS.map(b => b.id)).size).toBe(BRIEFS.length); let n = 0;
+    for (const z of ["A", "E", "F", "S"] as const) {
+      const {TEXTS} = await load[z](); expect(Object.keys(TEXTS)).toEqual(BRIEFS.filter(b => b.zone === z).map(b => b.id)); n += Object.keys(TEXTS).length;
+      Object.entries(TEXTS).forEach(([id, t]) => {
+        expect(t.story.length, id).toBe(3); const words = t.story.join(" ").split(/\s+/).length; expect(words, id).toBeGreaterThan(75); expect(words, id).toBeLessThan(190); expect(t.keep.length, id).toBeGreaterThan(25); expect(t.wiki.length, id).toBeGreaterThan(1); expect(JSON.stringify(t), id).not.toMatch(/—|undefined|TODO/);
+        expect(t.pics.length, id).toBeGreaterThan(0); expect(t.pics.length, id).toBeLessThanOrEqual(3); expect(new Set(t.pics.map(p => p.text)).size, id).toBe(t.pics.length);
+        t.pics.forEach(({text, pic}) => { expect(text.length, id).toBeGreaterThan(5); if (pic.status !== "ok") throw new Error(id); [pic.src, pic.small!].forEach(u => expect(u).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/[^?]+$/)); expect(pic.page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/); expect(pic.licence).toMatch(/^(Public domain|CC0|CC BY(-SA)? \d)/i); expect(pic.author || "").not.toMatch(/@/); });
+      });
+    } expect(n).toBe(BRIEFS.length);
+  });
+  it("un genre de l'Atlas, sans doublon avec les grands parcours", () => { BRIEFS.forEach(b => { expect(worldById.get(b.id)?.nom, b.id).toBeTruthy(); expect(CARDS.some(c => c.id === b.id || c.bac === b.id), b.id).toBe(false); expect(b.title.length, b.id).toBeLessThan(60); expect(briefName(b).length).toBeGreaterThan(1); }); expect(briefs().length).toBe(BRIEFS.length); });
+  it("recherche sans accents ; lue = retenue", () => { expect(fold("Forró & Séga")).toBe("forro sega"); localStorage.clear(); markBrief("ska"); expect(readCount(museeMem(), [])("ska")).toBe(1); expect(roomsDone()).toBe(0); });
 });

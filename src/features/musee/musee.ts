@@ -29,6 +29,8 @@ export function markRead(g: Pick<Genre, "id" | "chapters">, chapter: string, day
     if (!r.done && g.chapters.every(x => c.includes(x.id))) { r.done = day; first = true; }
   }); return first;
 }
+/** une histoire courte vient d'être lue jusqu'au bout */
+export const markBrief = (id: string) => edit(id, r => { r.chap = ["bref"]; });
 export const saveScore = (genre: string, score: number) => edit(genre, r => { r.best = Math.max(r.best || 0, score); r.n = (r.n || 0) + 1; });
 export const roomsDone = (m = museeMem()) => Object.values(m.rooms).filter(r => r.done).length;
 

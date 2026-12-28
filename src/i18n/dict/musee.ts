@@ -5,6 +5,8 @@ export const MUSEE: Dict = {
   "Jazz": ["Jazz", "Jazz", "Jazz", "Jazz", "ジャズ"],
   "Hip-hop": ["Hip-hop", "Hip-hop", "Hip-Hop", "Hip-hop", "ヒップホップ"],
   "Comment une fête d'immeuble, dans le Bronx, a changé la musique du monde entier.": ["How a party in a Bronx apartment building changed music all over the world.", "Cómo una fiesta en un edificio del Bronx cambió la música del mundo entero.", "Wie eine Hausparty in der Bronx die Musik der ganzen Welt veränderte.", "Come una festa in un palazzo del Bronx ha cambiato la musica del mondo intero.", "ブロンクスのアパートの一つのパーティーが、世界の音楽を変えるまで。"],
+  "Histoires courtes": ["Short reads", "Historias cortas", "Kurze Geschichten", "Storie brevi", "短い物語"],
+  "Grands parcours": ["Full journeys", "Grandes recorridos", "Große Rundgänge", "Grandi percorsi", "じっくり読む"],
   "Au même moment": ["Meanwhile", "Mientras tanto", "Zur selben Zeit", "Nello stesso momento", "そのころ"],
   "French Touch": ["French Touch", "French Touch", "French Touch", "French Touch", "フレンチ・タッチ"],
   "Blues": ["Blues", "Blues", "Blues", "Blues", "ブルース"],

@@ -66,6 +66,9 @@ export interface Genre {
   /** musique d'ambiance, par chapitre */ music?: Record<string, Tune[]>;
   text: Partial<Record<Lang, () => Promise<{default: GenreText}>>> & {fr: () => Promise<{default: GenreText}>};
 }
+/** Une histoire courte (« En bref ») : trois paragraphes et deux ou trois images, pour un genre qui n'a pas de grand parcours. Le nom vient de l'Atlas (id). Écrites par tools/musee/courts.mjs, en français seulement. */
+export interface Brief { id: string; zone: Zone; place: string; when: string; title: string; /** petite image, pour la liste */ small: string | null }
+export interface BriefText { story: string[]; keep: string; /** l'article (Wikipédia en anglais) qui sert de source */ wiki: string; pics: {text: string; pic: Picture}[] }
 /** le coin du monde, pour trier le hall : Amériques, Europe, Afrique, Asie et Océanie */
 export type Zone = "A" | "E" | "F" | "S";
 /** début et fin d'un chapitre ; une seule année = jusqu'à aujourd'hui */

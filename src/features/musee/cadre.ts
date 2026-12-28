@@ -33,13 +33,13 @@ export function picture(pic: Picture, draw: Genre["motif"], o: {title?: string; 
   if (pic.status === "ok") { box.style.aspectRatio = `${pic.w} / ${pic.h}`; box.style.setProperty("--r", (pic.w / pic.h).toFixed(3)); fill(box, (o.small && pic.small) || pic.src, o.alt || (o.mute ? T("Image d'archive") : o.title || ""), !!o.now, o.lost); } else box.classList.add("no");
   return box;
 }
-export const art = (s: Shown, a: Archive, o: {mute?: boolean; small?: boolean; now?: boolean; lost?: () => void} = {}) => { const x = s.tx.archives[a.id]; return picture(a.pic, s.g.motif, {title: x.title, sub: `${x.place}, ${when(a.when)}`, ...o}); };
+export const art = (s: Shown, a: Archive, o: {mute?: boolean; small?: boolean; now?: boolean; lost?: () => void} = {}) => { const x = s.tx.archives[a.id]; return picture(a.pic, s.g.motif, {title: x.title, sub: a.when.y ? `${x.place}, ${when(a.when)}` : "", ...o}); };
 /** « Domaine public · Wikimedia Commons », toujours en lien vers la page de l'image */
 export const source = (a: Archive) => (a.pic.status === "ok" ? link("", `${LIC[a.pic.licence] ? T(LIC[a.pic.licence]) : a.pic.licence} · Wikimedia Commons`, a.pic.page) : null);
 export const author = (a: Archive) => (a.pic.status === "ok" ? a.pic.author || T("Auteur inconnu") : "");
 /** le cartel d'une image dans le récit : titre, lieu, année, crédit */
 export function caption(s: Shown, a: Archive) {
-  const x = s.tx.archives[a.id], c = el("figcaption", "mu-cartel"), l = source(a); c.append(el("b", "", nb(x.title)), el("span", "", `${x.place} · ${when(a.when)}`)); if (l) { const m = el("span", "mu-src"); m.append(author(a) + " · ", l); c.appendChild(m); } return c;
+  const x = s.tx.archives[a.id], c = el("figcaption", "mu-cartel"), l = source(a); c.append(el("b", "", nb(x.title))); if (a.when.y) c.append(el("span", "", `${x.place} · ${when(a.when)}`)); if (l) { const m = el("span", "mu-src"); m.append(author(a) + " · ", l); c.appendChild(m); } return c;
 }
 
 /* ---------- en grand : l'archive, son cartel complet, la suivante ---------- */
@@ -54,7 +54,7 @@ export function lightbox(host: HTMLElement, s: Shown, ids: string[], start: stri
     const a = find(s.g, ids[i]), t = s.tx.archives[a.id], l = source(a); o.seen(a.id); grow(false);
     const b = btn("mu-zi", null, () => { if (a.pic.status === "ok") grow(!big); }); b.setAttribute("aria-label", T("Agrandir l'image")); b.appendChild(art(s, a, {now: true})); pan.replaceChildren(b);
     const rd = o.read?.(a.id), h = el("h2", "", nb(t.title)), m = el("p", "mu-src"); h.tabIndex = -1; if (l) m.append(author(a) + " · ", l);
-    txt.replaceChildren(el("span", "kick", `${t.place} · ${when(a.when)}`), h, el("p", "", nb(t.text)), ...(rd ? [btn("mu-rd", T("Lire ce passage"), () => { close(); rd(); })] : []), m); txt.scrollTop = 0;
+    txt.replaceChildren(el("span", "kick", a.when.y ? `${t.place} · ${when(a.when)}` : t.place), h, ...(t.text ? [el("p", "", nb(t.text))] : []), ...(rd ? [btn("mu-rd", T("Lire ce passage"), () => { close(); rd(); })] : []), m); txt.scrollTop = 0;
     n.textContent = `${i + 1} / ${ids.length}`; prev.disabled = i === 0; next.disabled = i === ids.length - 1; h.focus({preventScroll: true});
     const nx = ids[i + 1] ? find(s.g, ids[i + 1]) : null; if (nx?.pic.status === "ok") { const im = new Image(); im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer"; im.src = nx.pic.src; }
   };
