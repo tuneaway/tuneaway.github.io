@@ -1,30 +1,37 @@
 {
  "newyork": [
   {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6},
-  {"file":"Black Math - 01 - This Loves Got to Change.ogg","title":"This Love's Got to Change","by":"Black Math","lufs":-6.7}
+  {"file":"Black Math - 01 - This Loves Got to Change.ogg","title":"This Love's Got to Change","by":"Black Math","lufs":-6.7},
+  {"file":"Punk Rock Opera - 02 - Guitar Lessons.ogg","title":"Guitar Lessons","by":"Punk Rock Opera","lufs":-11.7}
  ],
  "londres": [
   {"file":"Portrayal - Lost Souls.ogg","title":"Lost Souls","by":"Portrayal","lufs":-8.9},
-  {"file":"Black Math - 01 - This Loves Got to Change.ogg","title":"This Love's Got to Change","by":"Black Math","lufs":-6.7}
+  {"file":"Punk Rock Opera - 03 - Aftermath.ogg","title":"Aftermath","by":"Punk Rock Opera","lufs":-17.9},
+  {"file":"Punk Rock Opera - 05 - In the Driving Wheel.ogg","title":"In the Driving Wheel","by":"Punk Rock Opera","lufs":-10.7}
  ],
  "machines": [
   {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5},
-  {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3}
+  {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3},
+  {"file":"Airglow - 02 - Cepheid Disk.ogg","title":"Cepheid Disk","by":"Airglow","lufs":-10.2}
  ],
  "blitz": [
   {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4},
-  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5}
+  {"file":"Airglow - 03 - Electrifying Landscape.ogg","title":"Electrifying Landscape","by":"Airglow","lufs":-11.7},
+  {"file":"Airglow - 05 - Far Apart.ogg","title":"Far Apart","by":"Airglow","lufs":-15.7}
  ],
  "clips": [
   {"file":"Soft and Furious - 09 - Horizon Ending.ogg","title":"Horizon Ending","by":"Soft and Furious","lufs":-12.6},
-  {"file":"Airglow - 06 - Lisa.ogg","title":"Lisa","by":"Airglow","lufs":-9.3}
+  {"file":"Airglow - 06 - Lisa.ogg","title":"Lisa","by":"Airglow","lufs":-9.3},
+  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8}
  ],
  "europe": [
   {"file":"Dancefloor is Lava - 05 - Souvenir de La Boum avec Sophie Marceau.ogg","title":"Souvenir de La Boum","by":"Dancefloor is Lava","lufs":-10.2},
-  {"file":"Computer Music All-stars - May the Chords Be with You.ogg","title":"May the Chords Be with You","by":"Computer Music All-stars","lufs":-8.4}
+  {"file":"Computer Music All-stars - May the Chords Be with You.ogg","title":"May the Chords Be with You","by":"Computer Music All-stars","lufs":-8.4},
+  {"file":"Soft and Furious - 04 - Next Time.ogg","title":"Next Time","by":"Soft and Furious","lufs":-19.2}
  ],
  "aujourdhui": [
   {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8},
-  {"file":"Soft and Furious - 09 - Horizon Ending.ogg","title":"Horizon Ending","by":"Soft and Furious","lufs":-12.6}
+  {"file":"Infraction - Dance (Upbeat Creative Future Pop).ogg","title":"Dance","by":"Infraction","lufs":-9.7},
+  {"file":"Nolan Čapek - Radiant Gift.ogg","title":"Radiant Gift","by":"Nolan Čapek","lufs":-8.7}
  ]
 }

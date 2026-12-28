@@ -1,25 +1,32 @@
 {
  "racines": [
   {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7},
-  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5}
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5},
+  {"file":"Pierlo - 01 - Promo Mix Vocal Edit Luv Dub Mix.ogg","title":"Promo Mix","by":"Pierlo","lufs":-9.2}
  ],
  "townships": [
-  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9}
+  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9},
+  {"file":"Pierlo - 02 - Passion Unlimited Beat to the Feeling 94 Version.ogg","title":"Passion Unlimited","by":"Pierlo","lufs":-9.8},
+  {"file":"Pierlo - 04 - Everybody Dance All Night Luv Garage Edit feat Alexia Dees.ogg","title":"Everybody Dance (All Night Luv Garage Edit)","by":"Pierlo","lufs":-9.6}
  ],
  "tambour": [
-  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9},
-  {"file":"Stoto - Still Can't Sleep.opus","title":"Still Can't Sleep","by":"Stoto","lufs":-10.3}
+  {"file":"Stoto - Still Can't Sleep.opus","title":"Still Can't Sleep","by":"Stoto","lufs":-10.3},
+  {"file":"D SMILEZ - 03 - Hit The Dance Floor.ogg","title":"Hit The Dance Floor","by":"D SMILEZ","lufs":-8.1},
+  {"file":"D SMILEZ - 04 - Lost In The Music.ogg","title":"Lost In The Music","by":"D SMILEZ","lufs":-14.4}
  ],
  "confinement": [
-  {"file":"Stoto - Still Can't Sleep.opus","title":"Still Can't Sleep","by":"Stoto","lufs":-10.3},
-  {"file":"Oleg Mazur - Fantastic Atmosphere (Ambient Deep House Background Music).opus","title":"Fantastic Atmosphere","by":"Oleg Mazur","lufs":-15.3}
+  {"file":"Oleg Mazur - Fantastic Atmosphere (Ambient Deep House Background Music).opus","title":"Fantastic Atmosphere","by":"Oleg Mazur","lufs":-15.3},
+  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6},
+  {"file":"Nctrnm - 01 - Cactus.ogg","title":"Cactus","by":"Nctrnm","lufs":-13.4}
  ],
  "monde": [
-  {"file":"Oleg Mazur - Fantastic Atmosphere (Ambient Deep House Background Music).opus","title":"Fantastic Atmosphere","by":"Oleg Mazur","lufs":-15.3},
-  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9}
+  {"file":"Nctrnm - 01 - Friction.ogg","title":"Friction","by":"Nctrnm","lufs":-17.2},
+  {"file":"Nctrnm - 02 - Bubble.ogg","title":"Bubble","by":"Nctrnm","lufs":-18.3},
+  {"file":"Nctrnm - Queue.ogg","title":"Queue","by":"Nctrnm","lufs":-15.4}
  ],
  "aujourdhui": [
-  {"file":"Oleg Mazur - Fantastic Atmosphere (Ambient Deep House Background Music).opus","title":"Fantastic Atmosphere","by":"Oleg Mazur","lufs":-15.3},
-  {"file":"Stoto - Still Can't Sleep.opus","title":"Still Can't Sleep","by":"Stoto","lufs":-10.3}
+  {"file":"Nctrnm - Cutting It.ogg","title":"Cutting It","by":"Nctrnm","lufs":-14.4},
+  {"file":"Epsilon not - 02 - shmoove.ogg","title":"shmoove","by":"epsilon not","lufs":-9.5},
+  {"file":"Epsilon not - 05 - space funk systems 199X.ogg","title":"space funk systems 199X","by":"epsilon not","lufs":-11.2}
  ]
 }

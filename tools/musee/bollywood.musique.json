@@ -1,23 +1,32 @@
 {
  "parole": [
-  {"file":"Nimisha Shankar - 02 - Evening Raga.ogg","title":"Evening Raga","by":"Nimisha Shankar","lufs":-10.7}
+  {"file":"Nimisha Shankar - 02 - Evening Raga.ogg","title":"Evening Raga","by":"Nimisha Shankar","lufs":-10.7},
+  {"file":"Nimisha Shankar - 04 - Quiet Raga.ogg","title":"Quiet Raga","by":"Nimisha Shankar","lufs":-12.2},
+  {"file":"Samuel Corwin - 02 - A Man Plays Trekking Song on Fewa Lake Pokhara.ogg","title":"A Man Plays Trekking Song on Fewa Lake Pokhara","by":"Samuel Corwin","lufs":-18.7}
  ],
  "ageor": [
   {"file":"Nimisha Shankar - 03 - Sunset Raga.ogg","title":"Sunset Raga","by":"Nimisha Shankar","lufs":-13.3},
-  {"file":"Nimisha Shankar - 01 - Gold A Holi Song.ogg","title":"Gold: A Holi Song","by":"Nimisha Shankar","lufs":-14}
+  {"file":"Nimisha Shankar - 01 - Gold A Holi Song.ogg","title":"Gold: A Holi Song","by":"Nimisha Shankar","lufs":-14},
+  {"file":"Samuel Corwin - 04 - Chitiya Kalaiya Sung by Three Children Jodhpur.ogg","title":"Chitiya Kalaiya Sung by Three Children Jodhpur","by":"Samuel Corwin","lufs":-24.1}
  ],
  "couleur": [
-  {"file":"Nimisha Shankar - 01 - Gold A Holi Song.ogg","title":"Gold: A Holi Song","by":"Nimisha Shankar","lufs":-14}
+  {"file":"Samuel Corwin - 05 - Snakecharmer Jaipur.ogg","title":"Snakecharmer Jaipur","by":"Samuel Corwin","lufs":-16.9},
+  {"file":"Samuel Corwin - 06 - Harmonium and Drum at the Karni Mata Temple Deshnoke.ogg","title":"Harmonium and Drum at the Karni Mata Temple Deshnoke","by":"Samuel Corwin","lufs":-19.5},
+  {"file":"Samuel Corwin - 09 - Street Performer En Route to Vittala Temple Hampi.ogg","title":"Street Performer En Route to Vittala Temple Hampi","by":"Samuel Corwin","lufs":-22.9}
  ],
  "rd": [
-  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14},
+  {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7},
+  {"file":"Demoiselle Döner - 06 - 300.oga","title":"300","by":"Demoiselle Döner","lufs":-13.1}
  ],
  "disco": [
   {"file":"Stringed Disco (MacLeod, Kevin) (ISRC USUAN1100059).oga","title":"Stringed Disco","by":"Kevin MacLeod","lufs":-10.6},
-  {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8}
+  {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8},
+  {"file":"Loyalty Freak Music - 02 - Dance Robot ACTIVATE.ogg","title":"Dance Robot ACTIVATE","by":"Loyalty Freak Music","lufs":-12.5}
  ],
  "aujourdhui": [
-  {"file":"Nimisha Shankar - 01 - Gold A Holi Song.ogg","title":"Gold: A Holi Song","by":"Nimisha Shankar","lufs":-14},
-  {"file":"Infraction - Dance (Upbeat Creative Future Pop).ogg","title":"Dance","by":"Infraction","lufs":-9.7}
+  {"file":"Infraction - Dance (Upbeat Creative Future Pop).ogg","title":"Dance","by":"Infraction","lufs":-9.7},
+  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8},
+  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8}
  ]
 }

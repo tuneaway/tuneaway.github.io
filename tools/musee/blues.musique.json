@@ -1,30 +1,37 @@
 {
  "racines": [
   {"file":"Hesitation blues - Victor Military Band.ogg","title":"Hesitation Blues","by":"Victor Military Band","year":1916,"lufs":-17.2},
-  {"file":"Blues Slow by Michael Huber.ogg","title":"Blues Slow","by":"Michael Huber","lufs":-17.4}
+  {"file":"Blues Slow by Michael Huber.ogg","title":"Blues Slow","by":"Michael Huber","lufs":-17.4},
+  {"file":"Blues No2 by Michael Huber.ogg","title":"Blues No 2","by":"Michael Huber","lufs":-18.8}
  ],
  "carrefour": [
-  {"file":"Blues Slow by Michael Huber.ogg","title":"Blues Slow","by":"Michael Huber","lufs":-17.4},
-  {"file":"Blues No1 by Michael Huber.ogg","title":"Blues No 1","by":"Michael Huber","lufs":-17.9}
+  {"file":"Blues No1 by Michael Huber.ogg","title":"Blues No 1","by":"Michael Huber","lufs":-17.9},
+  {"file":"Blues No 2 by Michael Huber Trio.ogg","title":"Blues No 2 (en trio)","by":"Michael Huber","lufs":-18.8},
+  {"file":"Ballade of July Mikees Blues Express Michael Huber.ogg","title":"Ballade of July","by":"Michael Huber","lufs":-19.3}
  ],
  "chicago": [
-  {"file":"Blues No1 by Michael Huber.ogg","title":"Blues No 1","by":"Michael Huber","lufs":-17.9},
-  {"file":"Blues No3 by Michael Huber.ogg","title":"Blues No 3","by":"Michael Huber","lufs":-19.7}
+  {"file":"Blues No3 by Michael Huber.ogg","title":"Blues No 3","by":"Michael Huber","lufs":-19.7},
+  {"file":"Kevin MacLeod - Long Trail.ogg","title":"Long Trail","by":"Kevin MacLeod","lufs":-18.3},
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17}
  ],
  "europe": [
-  {"file":"Blues No3 by Michael Huber.ogg","title":"Blues No 3","by":"Michael Huber","lufs":-19.7},
-  {"file":"Arne Huseby - Warm Duck Shuffle.ogg","title":"Warm Duck Shuffle","by":"Arne Huseby","lufs":-10.7}
+  {"file":"Arne Huseby - Warm Duck Shuffle.ogg","title":"Warm Duck Shuffle","by":"Arne Huseby","lufs":-10.7},
+  {"file":"Doctor Turtle - 05 - New Boots Rag.ogg","title":"New Boots Rag","by":"Doctor Turtle","lufs":-16.5},
+  {"file":"Doctor Turtle - 01 - Flush Your Rolex.ogg","title":"Flush Your Rolex","by":"Doctor Turtle","lufs":-17.2}
  ],
  "rois": [
   {"file":"Kevin MacLeod - 08 - Slow Burn.ogg","title":"Slow Burn","by":"Kevin MacLeod","lufs":-11.1},
-  {"file":"Kevin MacLeod - 04 - DD Groove.ogg","title":"DD Groove","by":"Kevin MacLeod","lufs":-13.7}
+  {"file":"Kevin MacLeod - 04 - DD Groove.ogg","title":"DD Groove","by":"Kevin MacLeod","lufs":-13.7},
+  {"file":"Doctor Turtle - 10 - Wherever I Lay My Hat Thats My Wife.ogg","title":"Wherever I Lay My Hat Thats My Wife","by":"Doctor Turtle","lufs":-19}
  ],
  "renouveau": [
-  {"file":"Arne Huseby - Warm Duck Shuffle.ogg","title":"Warm Duck Shuffle","by":"Arne Huseby","lufs":-10.7},
-  {"file":"Blues No1 by Michael Huber.ogg","title":"Blues No 1","by":"Michael Huber","lufs":-17.9}
+  {"file":"Lucas Gonze - 06 - Talk About Suffering.ogg","title":"Talk About Suffering","by":"Lucas Gonze","lufs":-10.8},
+  {"file":"Lucas Gonze - Ghost Solos.ogg","title":"Ghost Solos","by":"Lucas Gonze","lufs":-15.3},
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6}
  ],
  "aujourdhui": [
   {"file":"Kevin MacLeod - 07 - Dirt Rhodes.ogg","title":"Dirt Rhodes","by":"Kevin MacLeod","lufs":-14.7},
-  {"file":"Kevin MacLeod - 06 - Hustle.ogg","title":"Hustle","by":"Kevin MacLeod","lufs":-9.3}
+  {"file":"Kevin MacLeod - 06 - Hustle.ogg","title":"Hustle","by":"Kevin MacLeod","lufs":-9.3},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
  ]
 }

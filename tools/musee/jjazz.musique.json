@@ -1,22 +1,32 @@
 {
  "moga": [
-  {"file":"\"The Japanese Sandman\" (1920), by Paul Whiteman and His Ambassador Orchestra.oga","title":"The Japanese Sandman","by":"Paul Whiteman and His Ambassador Orchestra","year":1920,"lufs":-15.5}
+  {"file":"\"The Japanese Sandman\" (1920), by Paul Whiteman and His Ambassador Orchestra.oga","title":"The Japanese Sandman","by":"Paul Whiteman and His Ambassador Orchestra","year":1920,"lufs":-15.5},
+  {"file":"Tri-Tachyon - 01 - Little Lily Swing.ogg","title":"Little Lily Swing","by":"Tri-Tachyon","lufs":-9.6},
+  {"file":"US Army Blues - 02 - Main Stem.ogg","title":"Main Stem","by":"US Army Blues","lufs":-13.1}
  ],
  "occupation": [
-  {"file":"Kevin MacLeod - Faster Does It.ogg","title":"Faster Does It","by":"Kevin MacLeod","lufs":-11.8}
+  {"file":"Kevin MacLeod - Faster Does It.ogg","title":"Faster Does It","by":"Kevin MacLeod","lufs":-11.8},
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5},
+  {"file":"US Army Blues - 03 - Dance Of The Stargazer.ogg","title":"Dance Of The Stargazer","by":"US Army Blues","lufs":-17.2}
  ],
  "funky": [
-  {"file":"US Army Blues - 09 - Barbara.ogg","title":"Barbara","by":"U.S. Army Blues","lufs":-15.9}
+  {"file":"US Army Blues - 09 - Barbara.ogg","title":"Barbara","by":"U.S. Army Blues","lufs":-15.9},
+  {"file":"Kevin MacLeod - Off to Osaka.ogg","title":"Off to Osaka","by":"Kevin MacLeod","lufs":-18.9},
+  {"file":"Kevin MacLeod - As I Figure.ogg","title":"As I Figure","by":"Kevin MacLeod","lufs":-18.6}
  ],
  "elan": [
-  {"file":"US Army Blues - 07 - Bayou Farewell.ogg","title":"Bayou Farewell","by":"U.S. Army Blues","lufs":-18}
+  {"file":"US Army Blues - 07 - Bayou Farewell.ogg","title":"Bayou Farewell","by":"U.S. Army Blues","lufs":-18},
+  {"file":"Kevin MacLeod - Backed Vibes Clean.ogg","title":"Backed Vibes","by":"Kevin MacLeod","lufs":-13.9},
+  {"file":"Kevin MacLeod - Vibe Ace.ogg","title":"Vibe Ace","by":"Kevin MacLeod","lufs":-16.7}
  ],
  "fusion": [
   {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
-  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6}
+  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
  ],
  "aujourdhui": [
   {"file":"Purrple Cat - Alley Cat.ogg","title":"Alley Cat","by":"Purrple Cat","lufs":-12.7},
-  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3}
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3},
+  {"file":"Purrple Cat - Box of Kittens.ogg","title":"Box of Kittens","by":"Purrple Cat","lufs":-12.7}
  ]
 }

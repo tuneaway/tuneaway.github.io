@@ -1,23 +1,32 @@
 {
  "naples": [
   {"file":"Torna-a-surriento-Enrico-Caruso.ogg","title":"Torna a Surriento","by":"Enrico Caruso","year":1904,"lufs":-22.7},
-  {"file":"Funiculì Funiculà Daddi 3569e.ogg","title":"Funiculì, funiculà","by":"Francesco Daddi","year":1906,"lufs":-18.3}
+  {"file":"Funiculì Funiculà Daddi 3569e.ogg","title":"Funiculì, funiculà","by":"Francesco Daddi","year":1906,"lufs":-18.3},
+  {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3}
  ],
  "sanremo": [
   {"file":"Bushwick Tarantella (MacLeod, Kevin) (ISRC USUAN1300002).oga","title":"Bushwick Tarantella","by":"Kevin MacLeod","lufs":-14.5},
-  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5}
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5},
+  {"file":"Tri-Tachyon - 01 - Little Lily Swing.ogg","title":"Little Lily Swing","by":"Tri-Tachyon","lufs":-9.6}
  ],
  "cinema": [
-  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6}
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6},
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14},
+  {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7}
  ],
  "cantautori": [
-  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17}
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17},
+  {"file":"Doctor Turtle - 01 - Always The Teasmade Never The Tease.ogg","title":"Always The Teasmade Never The Tease","by":"Doctor Turtle","lufs":-19.5},
+  {"file":"Doctor Turtle - 01 - Lullaby For Democracy.ogg","title":"Lullaby For Democracy","by":"Doctor Turtle","lufs":-21.6}
  ],
  "disco": [
   {"file":"Stringed Disco (MacLeod, Kevin) (ISRC USUAN1100059).oga","title":"Stringed Disco","by":"Kevin MacLeod","lufs":-10.6},
-  {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4}
+  {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4},
+  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5}
  ],
  "aujourdhui": [
-  {"file":"Monplaisir - 02 - Sunset Pink Clouds.ogg","title":"Sunset Pink Clouds","by":"Monplaisir","lufs":-8.9}
+  {"file":"Monplaisir - 02 - Sunset Pink Clouds.ogg","title":"Sunset Pink Clouds","by":"Monplaisir","lufs":-8.9},
+  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8},
+  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8}
  ]
 }

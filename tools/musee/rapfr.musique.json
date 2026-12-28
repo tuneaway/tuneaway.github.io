@@ -1,30 +1,37 @@
 {
  "sidney": [
   {"file":"Epsilon not - 05 - space funk systems 199X.ogg","title":"space funk systems 199X","by":"epsilon not","lufs":-11.2},
-  {"file":"Jesse Spillane - 01 - Super Bubbly.ogg","title":"Super Bubbly","by":"Jesse Spillane","lufs":-13.5}
+  {"file":"Jesse Spillane - 01 - Super Bubbly.ogg","title":"Super Bubbly","by":"Jesse Spillane","lufs":-13.5},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
  ],
  "solaar": [
   {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6},
-  {"file":"Nangdo - Just Begun.ogg","title":"Just Begun","by":"Nangdo","lufs":-12.9}
+  {"file":"Nangdo - Just Begun.ogg","title":"Just Begun","by":"Nangdo","lufs":-12.9},
+  {"file":"Broke For Free - 01 - Nothing Like Captain Crunch.ogg","title":"Nothing Like Captain Crunch","by":"Broke For Free","lufs":-8.6}
  ],
  "agedor": [
   {"file":"Broke For Free - 11 - Simple Hop.ogg","title":"Simple Hop","by":"Broke For Free","lufs":-10.2},
-  {"file":"Jesse Spillane - 05 - Cityscape Backdrop.ogg","title":"Cityscape Backdrop","by":"Jesse Spillane","lufs":-15.1}
+  {"file":"Jesse Spillane - 05 - Cityscape Backdrop.ogg","title":"Cityscape Backdrop","by":"Jesse Spillane","lufs":-15.1},
+  {"file":"Nangdo - Rattan Joint.ogg","title":"Rattan Joint","by":"Nangdo","lufs":-13.7}
  ],
  "princes": [
   {"file":"Broke For Free - 07 - At The Count.ogg","title":"At The Count","by":"Broke For Free","lufs":-11},
-  {"file":"Broke For Free - 05 - Hella.ogg","title":"Hella","by":"Broke For Free","lufs":-9.7}
+  {"file":"Broke For Free - 05 - Hella.ogg","title":"Hella","by":"Broke For Free","lufs":-9.7},
+  {"file":"Nangdo - Skaffa Flute.ogg","title":"Skaffa Flute","by":"Nangdo","lufs":-13.1}
  ],
  "feu": [
   {"file":"Drake Stafford - Rolla.ogg","title":"Rolla","by":"Drake Stafford","lufs":-9.9},
-  {"file":"Broke For Free - 07 - At The Count.ogg","title":"At The Count","by":"Broke For Free","lufs":-11}
+  {"file":"Soulker - Clouds (Cloud Rap Instrumental).opus","title":"Clouds","by":"Soulker","lufs":-14.4},
+  {"file":"Offbeatninja - The Hunt Is On ( Hunter X Hunter Bump ).ogg","title":"The Hunt Is On","by":"Offbeatninja","lufs":-12.2}
  ],
  "ecoles": [
   {"file":"Soulker - Calm (Cloud Rap Instrumental).opus","title":"Calm","by":"Soulker","lufs":-12},
-  {"file":"Drake Stafford - World Take.ogg","title":"World Take","by":"Drake Stafford","lufs":-9.8}
+  {"file":"Drake Stafford - World Take.ogg","title":"World Take","by":"Drake Stafford","lufs":-9.8},
+  {"file":"Purrple Cat - Alley Cat.ogg","title":"Alley Cat","by":"Purrple Cat","lufs":-12.7}
  ],
  "aujourdhui": [
-  {"file":"Drake Stafford - World Take.ogg","title":"World Take","by":"Drake Stafford","lufs":-9.8},
-  {"file":"Soulker - Calm (Cloud Rap Instrumental).opus","title":"Calm","by":"Soulker","lufs":-12}
+  {"file":"Purrple Cat - Box of Kittens.ogg","title":"Box of Kittens","by":"Purrple Cat","lufs":-12.7},
+  {"file":"Purrple Cat - Loading Screen.ogg","title":"Loading Screen","by":"Purrple Cat","lufs":-14.5},
+  {"file":"Raspberrymusic - Lofi Hip Hop Upbeat.ogg","title":"Lofi Hip Hop Upbeat","by":"Raspberrymusic","lufs":-11.4}
  ]
 }

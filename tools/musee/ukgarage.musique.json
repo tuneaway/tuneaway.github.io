@@ -1,25 +1,32 @@
 {
  "basse": [
   {"file":"CrookedCop.ogg","title":"Crooked Cop","by":"The Seed","lufs":-16.8},
-  {"file":"Frederic Lardon - 30 - Kaotik ice cream truck reggae.ogg","title":"Kaotik Ice Cream Truck Reggae","by":"Frederic Lardon","lufs":-16.8}
+  {"file":"Frederic Lardon - 30 - Kaotik ice cream truck reggae.ogg","title":"Kaotik Ice Cream Truck Reggae","by":"Frederic Lardon","lufs":-16.8},
+  {"file":"Tea Roots (MacLeod, Kevin) (ISRC USUAN1100472).oga","title":"Tea Roots","by":"Kevin MacLeod","lufs":-18.4}
  ],
  "jungle": [
   {"file":"Andrew Codeman - 01 - Woken up from a cold.ogg","title":"Woken Up from a Cold","by":"Andrew Codeman","lufs":-9.7},
-  {"file":"Andrew Codeman - 06 - Sunset.ogg","title":"Sunset","by":"Andrew Codeman","lufs":-18.6}
+  {"file":"Andrew Codeman - 06 - Sunset.ogg","title":"Sunset","by":"Andrew Codeman","lufs":-18.6},
+  {"file":"Moon Veil - 02 - Snake Charm.ogg","title":"Snake Charm","by":"Moon Veil","lufs":-17.1}
  ],
  "twostep": [
-  {"file":"Pierlo - 04 - Everybody Dance All Night Luv Garage Edit feat Alexia Dees.ogg","title":"Everybody Dance (All Night Luv Garage Edit)","by":"Pierlo","lufs":-9.6}
+  {"file":"Pierlo - 04 - Everybody Dance All Night Luv Garage Edit feat Alexia Dees.ogg","title":"Everybody Dance (All Night Luv Garage Edit)","by":"Pierlo","lufs":-9.6},
+  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7},
+  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9}
  ],
  "grime": [
   {"file":"Moon Veil - 03 - Slow Moving.ogg","title":"Slow Moving","by":"Moon Veil","lufs":-13.6},
-  {"file":"Moon Veil - 04 - Scorpio.ogg","title":"Scorpio","by":"Moon Veil","lufs":-13.9}
+  {"file":"Moon Veil - 04 - Scorpio.ogg","title":"Scorpio","by":"Moon Veil","lufs":-13.9},
+  {"file":"Moon Veil - 01 - Mantilla.ogg","title":"Mantilla","by":"Moon Veil","lufs":-17.7}
  ],
  "retour": [
   {"file":"MokkaMusic - Infinity Spin (Deep Future Garage).ogg","title":"Infinity Spin","by":"MokkaMusic","lufs":-12.6},
-  {"file":"Nctrnm - 02 - Bubble.ogg","title":"Bubble","by":"Nctrnm","lufs":-18.3}
+  {"file":"Nctrnm - 02 - Bubble.ogg","title":"Bubble","by":"Nctrnm","lufs":-18.3},
+  {"file":"Moon Veil - 05 - Up There.ogg","title":"Up There","by":"Moon Veil","lufs":-16.2}
  ],
  "aujourdhui": [
   {"file":"KAZUUKO - Cherish (Future Garage Music).ogg","title":"Cherish","by":"KAZUUKO","lufs":-11.6},
-  {"file":"Andrew Codeman - 06 - Sunset.ogg","title":"Sunset","by":"Andrew Codeman","lufs":-18.6}
+  {"file":"Moon Veil - 06 - Ivory.ogg","title":"Ivory","by":"Moon Veil","lufs":-16.7},
+  {"file":"KAZUUKO - Haze (Future garage).opus","title":"Haze (Future garage)","by":"KAZUUKO","lufs":-11.8}
  ]
 }

@@ -1,29 +1,37 @@
 {
  "avant": [
   {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6},
-  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2}
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2},
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
  ],
  "newyork": [
-  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6}
+  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6},
+  {"file":"Punk Rock Opera - 03 - Aftermath.ogg","title":"Aftermath","by":"Punk Rock Opera","lufs":-17.9},
+  {"file":"Punk Rock Opera - 05 - In the Driving Wheel.ogg","title":"In the Driving Wheel","by":"Punk Rock Opera","lufs":-10.7}
  ],
  "londres": [
   {"file":"Punk Rock Opera - 02 - Guitar Lessons.ogg","title":"Guitar Lessons","by":"Punk Rock Opera","lufs":-11.7},
-  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6}
+  {"file":"Punk Rock Opera - 06 - Alone.ogg","title":"Alone","by":"Punk Rock Opera","lufs":-11.9},
+  {"file":"Punk Rock Opera - 07 - The Deal.ogg","title":"The Deal","by":"Punk Rock Opera","lufs":-14.4}
  ],
  "eclats": [
   {"file":"Portrayal - Lost Souls.ogg","title":"Lost Souls","by":"Portrayal","lufs":-8.9},
-  {"file":"Lame Drivers - 02 - Silent Fire.ogg","title":"Silent Fire","by":"Lame Drivers","lufs":-9.8}
+  {"file":"Lame Drivers - 02 - Silent Fire.ogg","title":"Silent Fire","by":"Lame Drivers","lufs":-9.8},
+  {"file":"Punk Rock Opera - 08 - The Road.ogg","title":"The Road","by":"Punk Rock Opera","lufs":-10.1}
  ],
  "hardcore": [
-  {"file":"Lame Drivers - 02 - Silent Fire.ogg","title":"Silent Fire","by":"Lame Drivers","lufs":-9.8},
-  {"file":"Punk Rock Opera - 11 - War is Won.ogg","title":"War is Won","by":"Punk Rock Opera","lufs":-15.5}
+  {"file":"Punk Rock Opera - 11 - War is Won.ogg","title":"War is Won","by":"Punk Rock Opera","lufs":-15.5},
+  {"file":"Punk Rock Opera - 10 - Acetate.ogg","title":"Acetate","by":"Punk Rock Opera","lufs":-10.3},
+  {"file":"Punk Rock Opera - 12 - The Debt.ogg","title":"The Debt","by":"Punk Rock Opera","lufs":-8.6}
  ],
  "radio": [
-  {"file":"Punk Rock Opera - 11 - War is Won.ogg","title":"War is Won","by":"Punk Rock Opera","lufs":-15.5},
-  {"file":"Punk Rock Opera - 14 - 1945.ogg","title":"1945","by":"Punk Rock Opera","lufs":-14.4}
+  {"file":"Punk Rock Opera - 14 - 1945.ogg","title":"1945","by":"Punk Rock Opera","lufs":-14.4},
+  {"file":"Black Math - 01 - This Loves Got to Change.ogg","title":"This Love's Got to Change","by":"Black Math","lufs":-6.7},
+  {"file":"Mild Wild - Alright Okay.ogg","title":"Alright Okay","by":"Mild Wild","lufs":-19.9}
  ],
  "aujourdhui": [
-  {"file":"Punk Rock Opera - 14 - 1945.ogg","title":"1945","by":"Punk Rock Opera","lufs":-14.4},
-  {"file":"Punk Rock Opera - 02 - Guitar Lessons.ogg","title":"Guitar Lessons","by":"Punk Rock Opera","lufs":-11.7}
+  {"file":"Mild Wild - 01 - Chain-Link Fence .ogg","title":"Chain-Link Fence","by":"Mild Wild","lufs":-21.1},
+  {"file":"Jon Worthy and the Bends - 09 - So Alive.ogg","title":"So Alive","by":"Jon Worthy and the Bends","lufs":-11.5},
+  {"file":"Jon Worthy and the Bends - 03 - Have It Your Way.ogg","title":"Have It Your Way","by":"Jon Worthy and the Bends","lufs":-9}
  ]
 }

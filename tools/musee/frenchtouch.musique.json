@@ -1,25 +1,37 @@
 {
  "disco": [
   {"file":"Kevin MacLeod - 04 - Presenterator.ogg","title":"Presenterator","by":"Kevin MacLeod","lufs":-11.9},
-  {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8}
+  {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8},
+  {"file":"Loyalty Freak Music - 03 - IM ON FIRE.ogg","title":"I'M ON FIRE","by":"Loyalty Freak Music","lufs":-13}
  ],
  "usa": [
-  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7}
+  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7},
+  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9},
+  {"file":"Stoto - Still Can't Sleep.opus","title":"Still Can't Sleep","by":"Stoto","lufs":-10.3}
  ],
  "rave": [
-  {"file":"Pierlo - 02 - Passion Unlimited Beat to the Feeling 94 Version.ogg","title":"Passion Unlimited","by":"Pierlo","lufs":-9.8}
+  {"file":"Pierlo - 02 - Passion Unlimited Beat to the Feeling 94 Version.ogg","title":"Passion Unlimited","by":"Pierlo","lufs":-9.8},
+  {"file":"Nctrnm - Golden.ogg","title":"Golden","by":"Nctrnm","lufs":-11.9},
+  {"file":"Nctrnm - Vert.ogg","title":"Vert","by":"Nctrnm","lufs":-16}
  ],
  "filtre": [
-  {"file":"Dream french house track.ogg","title":"Dream French House","by":"Anatoliy6463","lufs":-25.9}
+  {"file":"Dream french house track.ogg","title":"Dream French House","by":"Anatoliy6463","lufs":-25.9},
+  {"file":"Pierlo - 01 - Promo Mix Vocal Edit Luv Dub Mix.ogg","title":"Promo Mix","by":"Pierlo","lufs":-9.2},
+  {"file":"Pierlo - 04 - Everybody Dance All Night Luv Garage Edit feat Alexia Dees.ogg","title":"Everybody Dance (All Night Luv Garage Edit)","by":"Pierlo","lufs":-9.6}
  ],
  "monde": [
-  {"file":"UltraCat - 01 - Disco High.ogg","title":"Disco High","by":"UltraCat","lufs":-14.3}
+  {"file":"UltraCat - 01 - Disco High.ogg","title":"Disco High","by":"UltraCat","lufs":-14.3},
+  {"file":"D SMILEZ - 03 - Hit The Dance Floor.ogg","title":"Hit The Dance Floor","by":"D SMILEZ","lufs":-8.1},
+  {"file":"D SMILEZ - 04 - Lost In The Music.ogg","title":"Lost In The Music","by":"D SMILEZ","lufs":-14.4}
  ],
  "edbanger": [
   {"file":"Dancefloor is Lava - 03 - Tinnitus Dance.ogg","title":"Tinnitus Dance","by":"Dancefloor is Lava","lufs":-11.3},
-  {"file":"Loyalty Freak Music - 02 - Dance Robot ACTIVATE.ogg","title":"Dance Robot Activate","by":"Loyalty Freak Music","lufs":-12.5}
+  {"file":"Loyalty Freak Music - 02 - Dance Robot ACTIVATE.ogg","title":"Dance Robot ACTIVATE","by":"Loyalty Freak Music","lufs":-12.5},
+  {"file":"Nctrnm - 01 - Workdaze.ogg","title":"Workdaze","by":"Nctrnm","lufs":-16.4}
  ],
  "aujourdhui": [
-  {"file":"Nolan Čapek - Radiant Gift.ogg","title":"Radiant Gift","by":"Nolan Čapek","lufs":-8.7}
+  {"file":"Nolan Čapek - Radiant Gift.ogg","title":"Radiant Gift","by":"Nolan Čapek","lufs":-8.7},
+  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6},
+  {"file":"Nctrnm - 01 - Cactus.ogg","title":"Cactus","by":"Nctrnm","lufs":-13.4}
  ]
 }

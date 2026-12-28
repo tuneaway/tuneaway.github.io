@@ -1,23 +1,32 @@
 {
  "ska": [
-  {"file":"Yao & Prince lion.ogg","title":"Rythmique reggae","by":"Yao & Prince Lion","lufs":-13.4}
+  {"file":"Yao & Prince lion.ogg","title":"Rythmique reggae","by":"Yao & Prince Lion","lufs":-13.4},
+  {"file":"Endless Dub.ogg","title":"Endless Dub","by":"Kocha","lufs":-19.7},
+  {"file":"Dub Techno music.opus","title":"Dub Techno","by":"Oskars Upenieks","lufs":-21.6}
  ],
  "rocksteady": [
-  {"file":"Tea Roots (MacLeod, Kevin) (ISRC USUAN1100472).oga","title":"Tea Roots","by":"Kevin MacLeod","lufs":-18.4}
+  {"file":"Tea Roots (MacLeod, Kevin) (ISRC USUAN1100472).oga","title":"Tea Roots","by":"Kevin MacLeod","lufs":-18.4},
+  {"file":"Stickfigure - 01 - Crack in Time.ogg","title":"Crack in Time","by":"Stickfigure","lufs":-9},
+  {"file":"Stickfigure - 05 - Spaghetti Western.ogg","title":"Spaghetti Western","by":"Stickfigure","lufs":-13.9}
  ],
  "roots": [
-  {"file":"Tea Roots (MacLeod, Kevin) (ISRC USUAN1100472).oga","title":"Tea Roots","by":"Kevin MacLeod","lufs":-18.4},
-  {"file":"CrookedCop.ogg","title":"Crooked Cop","by":"The Seed","lufs":-16.8}
+  {"file":"CrookedCop.ogg","title":"Crooked Cop","by":"The Seed","lufs":-16.8},
+  {"file":"Stickfigure - 03 - Ready For War.ogg","title":"Ready For War","by":"Stickfigure","lufs":-11.7},
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9}
  ],
  "monde": [
-  {"file":"CrookedCop.ogg","title":"Crooked Cop","by":"The Seed","lufs":-16.8},
-  {"file":"Yao & Prince lion.ogg","title":"Rythmique reggae","by":"Yao & Prince Lion","lufs":-13.4}
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Moon Veil - 03 - Slow Moving.ogg","title":"Slow Moving","by":"Moon Veil","lufs":-13.6}
  ],
  "dancehall": [
-  {"file":"Frederic Lardon - 30 - Kaotik ice cream truck reggae.ogg","title":"Kaotik Ice Cream Truck Reggae","by":"Frederic Lardon","lufs":-16.8}
+  {"file":"Frederic Lardon - 30 - Kaotik ice cream truck reggae.ogg","title":"Kaotik Ice Cream Truck Reggae","by":"Frederic Lardon","lufs":-16.8},
+  {"file":"Moon Veil - 02 - Snake Charm.ogg","title":"Snake Charm","by":"Moon Veil","lufs":-17.1},
+  {"file":"Moon Veil - 01 - Mantilla.ogg","title":"Mantilla","by":"Moon Veil","lufs":-17.7}
  ],
  "aujourdhui": [
-  {"file":"Tea Roots (MacLeod, Kevin) (ISRC USUAN1100472).oga","title":"Tea Roots","by":"Kevin MacLeod","lufs":-18.4},
-  {"file":"Frederic Lardon - 30 - Kaotik ice cream truck reggae.ogg","title":"Kaotik Ice Cream Truck Reggae","by":"Frederic Lardon","lufs":-16.8}
+  {"file":"Nctrnm - Lipid.ogg","title":"Lipid","by":"Nctrnm","lufs":-14.8},
+  {"file":"Moon Veil - 04 - Scorpio.ogg","title":"Scorpio","by":"Moon Veil","lufs":-13.9},
+  {"file":"Moon Veil - 05 - Up There.ogg","title":"Up There","by":"Moon Veil","lufs":-16.2}
  ]
 }

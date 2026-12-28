@@ -1,30 +1,37 @@
 {
  "racines": [
   {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
-  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9}
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9},
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7}
  ],
  "independance": [
   {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
-  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12}
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8},
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7}
  ],
  "guitares": [
-  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
-  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17}
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17},
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9},
+  {"file":"Jesse Spillane - 04 - Torchlight Tango Main Theme.ogg","title":"Torchlight Tango Main Theme","by":"Jesse Spillane","lufs":-16.4}
  ],
  "zaire": [
   {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8},
-  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5}
+  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5},
+  {"file":"Kevin MacLeod - Danse Morialta.ogg","title":"Danse Morialta","by":"Kevin MacLeod","lufs":-15.9}
  ],
  "reines": [
   {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9},
-  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3}
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
+  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8}
  ],
  "ndombolo": [
-  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
-  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
+  {"file":"US Army Blues - 03 - Dance Of The Stargazer.ogg","title":"Dance Of The Stargazer","by":"US Army Blues","lufs":-17.2},
+  {"file":"Doctor Turtle - 02 - Ladies Take Me With You.ogg","title":"Ladies Take Me With You","by":"Doctor Turtle","lufs":-16.9},
+  {"file":"Doctor Turtle - 01 - Lullaby For Democracy.ogg","title":"Lullaby For Democracy","by":"Doctor Turtle","lufs":-21.6}
  ],
  "aujourdhui": [
-  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9},
-  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+  {"file":"Nangdo - Rattan Joint.ogg","title":"Rattan Joint","by":"Nangdo","lufs":-13.7},
+  {"file":"Nangdo - Skaffa Flute.ogg","title":"Skaffa Flute","by":"Nangdo","lufs":-13.1},
+  {"file":"Loyalty Freak Music - 06 - Take A Break.ogg","title":"Take A Break","by":"Loyalty Freak Music","lufs":-11.8}
  ]
 }

@@ -1,30 +1,37 @@
 {
  "bristol": [
   {"file":"SallieJohnson&BillyInTheLowground.ogg","title":"Sallie Johnson / Billy in the Low Ground","by":"Eck Robertson","year":1922,"lufs":-11.5},
-  {"file":"WhenTheWorksAllDoneThisFall(Carl T. Sprague).ogg","title":"When the Work's All Done This Fall","by":"Carl T. Sprague","year":1925,"lufs":-18.2}
+  {"file":"WhenTheWorksAllDoneThisFall(Carl T. Sprague).ogg","title":"When the Work's All Done This Fall","by":"Carl T. Sprague","year":1925,"lufs":-18.2},
+  {"file":"Lucas Gonze - 03 - Horace Westons Old Time Jig March 3 2010.ogg","title":"Horace Westons Old Time Jig March 3 2010","by":"Lucas Gonze","lufs":-18.1}
  ],
  "cowboys": [
   {"file":"Lucas Gonze - 01 - Death Valley Waltz.ogg","title":"Death Valley Waltz","by":"Lucas Gonze","lufs":-18.3},
-  {"file":"Rp cherokeeshuffle vbr.ogg","title":"Cherokee Shuffle","by":"The Rogue Bluegrass Band","lufs":-13.7}
+  {"file":"Rp cherokeeshuffle vbr.ogg","title":"Cherokee Shuffle","by":"The Rogue Bluegrass Band","lufs":-13.7},
+  {"file":"Lucas Gonze - 05 - Dodworths Five Step October 22 2010.ogg","title":"Dodworths Five Step October 22 2010","by":"Lucas Gonze","lufs":-6.8}
  ],
  "honkytonk": [
   {"file":"Rockabilly labo (exploration)-en wav.wav","title":"Rockabilly labo","by":"Claude Reid","lufs":-14.8},
-  {"file":"Mahogany Marie - Kick Back.ogg","title":"Kick Back","by":"Mahogany Marie","lufs":-20}
+  {"file":"Mahogany Marie - Kick Back.ogg","title":"Kick Back","by":"Mahogany Marie","lufs":-20},
+  {"file":"Lucas Gonze - 06 - Talk About Suffering.ogg","title":"Talk About Suffering","by":"Lucas Gonze","lufs":-10.8}
  ],
  "nashville": [
-  {"file":"Mahogany Marie - Kick Back.ogg","title":"Kick Back","by":"Mahogany Marie","lufs":-20},
-  {"file":"Bryan Mathys - 02 - Hard Miles.ogg","title":"Hard Miles","by":"Bryan Mathys","lufs":-15.2}
+  {"file":"Bryan Mathys - 02 - Hard Miles.ogg","title":"Hard Miles","by":"Bryan Mathys","lufs":-15.2},
+  {"file":"Lucas Gonze - 07 - Frog In The Well.ogg","title":"Frog In The Well","by":"Lucas Gonze","lufs":-20},
+  {"file":"Lucas Gonze - Ghost Solos.ogg","title":"Ghost Solos","by":"Lucas Gonze","lufs":-15.3}
  ],
  "outlaws": [
   {"file":"Papa B Blu - 01 - Backwards Country Song.ogg","title":"Backwards Country Song","by":"Papa B Blu","lufs":-11.5},
-  {"file":"Mahogany Marie - Kick Back.ogg","title":"Kick Back","by":"Mahogany Marie","lufs":-20}
+  {"file":"Bryan Mathys - 03 - Its Not Hard to Get Lost.ogg","title":"It's Not Hard to Get Lost","by":"Bryan Mathys","lufs":-11.3},
+  {"file":"Doctor Turtle - 05 - New Boots Rag.ogg","title":"New Boots Rag","by":"Doctor Turtle","lufs":-16.5}
  ],
  "stades": [
   {"file":"Bryan Mathys - 01 - Daydreaming of The South.ogg","title":"Daydreaming of The South","by":"Bryan Mathys","lufs":-8.7},
-  {"file":"Bryan Mathys - 02 - Hard Miles.ogg","title":"Hard Miles","by":"Bryan Mathys","lufs":-15.2}
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17},
+  {"file":"Kevin MacLeod - Long Trail.ogg","title":"Long Trail","by":"Kevin MacLeod","lufs":-18.3}
  ],
  "aujourdhui": [
   {"file":"Papa B Blu - 10 - Lost on the Mountain.ogg","title":"Lost on the Mountain","by":"Papa B Blu","lufs":-12.5},
-  {"file":"Salt Creek vbr.ogg","title":"Salt Creek","by":"The Rogue Bluegrass Band","lufs":-10.6}
+  {"file":"Salt Creek vbr.ogg","title":"Salt Creek","by":"The Rogue Bluegrass Band","lufs":-10.6},
+  {"file":"Doctor Turtle - 01 - Always The Teasmade Never The Tease.ogg","title":"Always The Teasmade Never The Tease","by":"Doctor Turtle","lufs":-19.5}
  ]
 }

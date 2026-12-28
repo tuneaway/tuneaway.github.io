@@ -1,27 +1,37 @@
 {
  "naissance": [
   {"file":"Rockabilly labo (exploration)-en wav.wav","title":"Rockabilly labo","by":"Claude Reid","lufs":-14.8},
-  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2}
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2},
+  {"file":"Jon Worthy and the Bends - 03 - Have It Your Way.ogg","title":"Have It Your Way","by":"Jon Worthy and the Bends","lufs":-9}
  ],
  "invasion": [
-  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2},
-  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6}
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6},
+  {"file":"Jon Worthy and the Bends - 06 - A Life I Believe.ogg","title":"A Life I Believe","by":"Jon Worthy and the Bends","lufs":-6.3},
+  {"file":"Jon Worthy and the Bends - 01 - You Drive Me Insane.ogg","title":"You Drive Me Insane","by":"Jon Worthy and the Bends","lufs":-6.7}
  ],
  "revolution": [
   {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14},
-  {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7}
+  {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7},
+  {"file":"Demoiselle Döner - 06 - 300.oga","title":"300","by":"Demoiselle Döner","lufs":-13.1}
  ],
  "punk": [
-  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6}
+  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6},
+  {"file":"Punk Rock Opera - 02 - Guitar Lessons.ogg","title":"Guitar Lessons","by":"Punk Rock Opera","lufs":-11.7},
+  {"file":"Punk Rock Opera - 03 - Aftermath.ogg","title":"Aftermath","by":"Punk Rock Opera","lufs":-17.9}
  ],
  "stades": [
-  {"file":"Jon Worthy and the Bends - 09 - So Alive.ogg","title":"So Alive","by":"Jon Worthy and the Bends","lufs":-11.5}
+  {"file":"Jon Worthy and the Bends - 09 - So Alive.ogg","title":"So Alive","by":"Jon Worthy and the Bends","lufs":-11.5},
+  {"file":"Mild Wild - See Through .ogg","title":"See Through","by":"Mild Wild","lufs":-16.6},
+  {"file":"Mild Wild - 01 - Chain-Link Fence .ogg","title":"Chain-Link Fence","by":"Mild Wild","lufs":-21.1}
  ],
  "grunge": [
-  {"file":"Mild Wild - Alright Okay.ogg","title":"Alright Okay","by":"Mild Wild","lufs":-19.9}
+  {"file":"Mild Wild - Alright Okay.ogg","title":"Alright Okay","by":"Mild Wild","lufs":-19.9},
+  {"file":"Mild Wild - 01 - Line Spacing.ogg","title":"Line Spacing","by":"Mild Wild","lufs":-15.9},
+  {"file":"Mild Wild - 02 - Crooked Straight.ogg","title":"Crooked Straight","by":"Mild Wild","lufs":-16.1}
  ],
  "aujourdhui": [
   {"file":"Portrayal - 02 - Sea.ogg","title":"Sea","by":"Portrayal","lufs":-11.3},
-  {"file":"Mild Wild - Alright Okay.ogg","title":"Alright Okay","by":"Mild Wild","lufs":-19.9}
+  {"file":"Mild Wild - 02 - Neighbors Yard.ogg","title":"Neighbors Yard","by":"Mild Wild","lufs":-19.5},
+  {"file":"Portrayal - Lost Souls.ogg","title":"Lost Souls","by":"Portrayal","lufs":-8.9}
  ]
 }

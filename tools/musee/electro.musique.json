@@ -1,24 +1,32 @@
 {
  "pionniers": [
-  {"file":"Himalayan Atmosphere (MacLeod, Kevin) (ISRC USUAN1100204).oga","title":"Himalayan Atmosphere","by":"Kevin MacLeod","lufs":-22.6}
+  {"file":"Himalayan Atmosphere (MacLeod, Kevin) (ISRC USUAN1100204).oga","title":"Himalayan Atmosphere","by":"Kevin MacLeod","lufs":-22.6},
+  {"file":"Airglow - 02 - Cepheid Disk.ogg","title":"Cepheid Disk","by":"Airglow","lufs":-10.2},
+  {"file":"Airglow - 03 - Electrifying Landscape.ogg","title":"Electrifying Landscape","by":"Airglow","lufs":-11.7}
  ],
  "synthes": [
   {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3},
-  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5}
+  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5},
+  {"file":"Airglow - 05 - Far Apart.ogg","title":"Far Apart","by":"Airglow","lufs":-15.7}
  ],
  "house": [
   {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7},
-  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6}
+  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6},
+  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9}
  ],
  "rave": [
   {"file":"Pierlo - 02 - Passion Unlimited Beat to the Feeling 94 Version.ogg","title":"Passion Unlimited","by":"Pierlo","lufs":-9.8},
-  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7}
+  {"file":"Stoto - Still Can't Sleep.opus","title":"Still Can't Sleep","by":"Stoto","lufs":-10.3},
+  {"file":"Pierlo - 01 - Promo Mix Vocal Edit Luv Dub Mix.ogg","title":"Promo Mix","by":"Pierlo","lufs":-9.2}
  ],
  "stades": [
-  {"file":"Loyalty Freak Music - 02 - High Technologic Beat Explosion.ogg","title":"High Technologic Beat Explosion","by":"Loyalty Freak Music","lufs":-20.1}
+  {"file":"Loyalty Freak Music - 02 - High Technologic Beat Explosion.ogg","title":"High Technologic Beat Explosion","by":"Loyalty Freak Music","lufs":-20.1},
+  {"file":"Nctrnm - Golden.ogg","title":"Golden","by":"Nctrnm","lufs":-11.9},
+  {"file":"Nctrnm - Vert.ogg","title":"Vert","by":"Nctrnm","lufs":-16}
  ],
  "aujourdhui": [
   {"file":"Nolan Čapek - Radiant Gift.ogg","title":"Radiant Gift","by":"Nolan Čapek","lufs":-8.7},
-  {"file":"Nctrnm - Cutting It.ogg","title":"Cutting It","by":"Nctrnm","lufs":-14.4}
+  {"file":"Nctrnm - Cutting It.ogg","title":"Cutting It","by":"Nctrnm","lufs":-14.4},
+  {"file":"Pierlo - 04 - Everybody Dance All Night Luv Garage Edit feat Alexia Dees.ogg","title":"Everybody Dance (All Night Luv Garage Edit)","by":"Pierlo","lufs":-9.6}
  ]
 }

@@ -21,7 +21,7 @@ export type Theme = "portrait" | "scene" | "lieu" | "objet";
 export interface Archive { id: string; ch: string; theme: Theme; when: When; pic: Picture }
 
 /** un extrait de 30 s : numéro du morceau chez Apple (le lien est redemandé à chaque fois) */
-export interface Listen { apple: string; title: string; artist: string; year: number }
+export interface Listen { apple: string; title: string; artist: string; year: number; /** enregistré hors des années du chapitre : aucun extrait d'époque chez Apple */ late?: true }
 /** Musique d'ambiance : un enregistrement libre, écrit par tools/musee/musique.mjs. year = un vrai enregistrement de l'époque (rouleau de piano compris ; to = entre deux années, si la date exacte n'est pas connue) ; wrote = une partition de l'époque, jouée depuis ; ni l'un ni l'autre = un morceau libre récent dans le même style. L'écran dit toujours lequel.
     lufs = son volume mesuré, pour que tous s'entendent pareil */
 export interface Tune { src: string; title: string; by: string; year?: number; to?: number; wrote?: number; page: string; licence: string; lufs: number }

@@ -1,26 +1,37 @@
 {
  "bronx": [
   {"file":"Fork and Spoon (MacLeod, Kevin) (ISRC USUAN1100226).oga","title":"Fork and Spoon","by":"Kevin MacLeod","lufs":-17.6},
-  {"file":"Kevin MacLeod - Vibe Ace.ogg","title":"Vibe Ace","by":"Kevin MacLeod","lufs":-16.7}
+  {"file":"Kevin MacLeod - Vibe Ace.ogg","title":"Vibe Ace","by":"Kevin MacLeod","lufs":-16.7},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
  ],
  "disque": [
-  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8}
+  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8},
+  {"file":"Kevin MacLeod - 04 - DD Groove.ogg","title":"DD Groove","by":"Kevin MacLeod","lufs":-13.7},
+  {"file":"Kevin MacLeod - 06 - Hustle.ogg","title":"Hustle","by":"Kevin MacLeod","lufs":-9.3}
  ],
  "agedor": [
-  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6}
+  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6},
+  {"file":"Broke For Free - 01 - Nothing Like Captain Crunch.ogg","title":"Nothing Like Captain Crunch","by":"Broke For Free","lufs":-8.6},
+  {"file":"Broke For Free - 05 - Hella.ogg","title":"Hella","by":"Broke For Free","lufs":-9.7}
  ],
  "cotes": [
-  {"file":"Offbeatninja - The Hunt Is On ( Hunter X Hunter Bump ).ogg","title":"The Hunt Is On","by":"Offbeatninja","lufs":-12.2}
+  {"file":"Offbeatninja - The Hunt Is On ( Hunter X Hunter Bump ).ogg","title":"The Hunt Is On","by":"Offbeatninja","lufs":-12.2},
+  {"file":"Broke For Free - 07 - At The Count.ogg","title":"At The Count","by":"Broke For Free","lufs":-11},
+  {"file":"Broke For Free - 11 - Simple Hop.ogg","title":"Simple Hop","by":"Broke For Free","lufs":-10.2}
  ],
  "monde": [
   {"file":"Purrple Cat - Box of Kittens.ogg","title":"Box of Kittens","by":"Purrple Cat","lufs":-12.7},
-  {"file":"Purrple Cat - Loading Screen.ogg","title":"Loading Screen","by":"Purrple Cat","lufs":-14.5}
+  {"file":"Purrple Cat - Loading Screen.ogg","title":"Loading Screen","by":"Purrple Cat","lufs":-14.5},
+  {"file":"Nangdo - Rattan Joint.ogg","title":"Rattan Joint","by":"Nangdo","lufs":-13.7}
  ],
  "ecrans": [
   {"file":"Soulker - Clouds (Cloud Rap Instrumental).opus","title":"Clouds","by":"Soulker","lufs":-14.4},
-  {"file":"Soulker - Calm (Cloud Rap Instrumental).opus","title":"Calm","by":"Soulker","lufs":-12}
+  {"file":"Soulker - Calm (Cloud Rap Instrumental).opus","title":"Calm","by":"Soulker","lufs":-12},
+  {"file":"Purrple Cat - Alley Cat.ogg","title":"Alley Cat","by":"Purrple Cat","lufs":-12.7}
  ],
  "aujourdhui": [
-  {"file":"Raspberrymusic - Lofi Hip Hop Upbeat.ogg","title":"Lofi Hip Hop Upbeat","by":"Raspberrymusic","lufs":-11.4}
+  {"file":"Raspberrymusic - Lofi Hip Hop Upbeat.ogg","title":"Lofi Hip Hop Upbeat","by":"Raspberrymusic","lufs":-11.4},
+  {"file":"Nangdo - Skaffa Flute.ogg","title":"Skaffa Flute","by":"Nangdo","lufs":-13.1},
+  {"file":"Nangdo - Just Begun.ogg","title":"Just Begun","by":"Nangdo","lufs":-12.9}
  ]
 }

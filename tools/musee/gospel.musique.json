@@ -1,30 +1,37 @@
 {
  "spirituals": [
   {"file":"Swing Low, Sweet Chariot - Fisk Jubilee Singers.ogg","title":"Swing Low, Sweet Chariot","by":"Fisk Jubilee Singers","year":1915,"to":1920,"lufs":-16.6},
-  {"file":"The Joy Drops - 09 - RollJordanRoll-mix-full-band-no-vocal.ogg","title":"Roll, Jordan, Roll","by":"The Joy Drops","lufs":-21.5}
+  {"file":"The Joy Drops - 09 - RollJordanRoll-mix-full-band-no-vocal.ogg","title":"Roll, Jordan, Roll","by":"The Joy Drops","lufs":-21.5},
+  {"file":"The Joy Drops - 07 - RollJordanRoll-stem-GtrSolo.ogg","title":"RollJordanRoll-stem-GtrSolo","by":"The Joy Drops","lufs":-24.3}
  ],
  "dorsey": [
-  {"file":"The Joy Drops - 09 - RollJordanRoll-mix-full-band-no-vocal.ogg","title":"Roll, Jordan, Roll","by":"The Joy Drops","lufs":-21.5},
-  {"file":"Blues Slow by Michael Huber.ogg","title":"Blues Slow","by":"Michael Huber","lufs":-17.4}
+  {"file":"Blues Slow by Michael Huber.ogg","title":"Blues Slow","by":"Michael Huber","lufs":-17.4},
+  {"file":"The Joy Drops - 17 - NotDrunk-stem-leadGtr-mando.ogg","title":"NotDrunk-stem-leadGtr-mando","by":"The Joy Drops","lufs":-21.9},
+  {"file":"Angel Band - Autoharp.ogg","title":"Angel Band","by":"Chiacomo","lufs":-18.9}
  ],
  "electrique": [
   {"file":"The Joy Drops - 23 - NotDrunk-mix-full-band-no-vocal.ogg","title":"Not Drunk","by":"The Joy Drops","lufs":-17.8},
-  {"file":"The Joy Drops - 09 - RollJordanRoll-mix-full-band-no-vocal.ogg","title":"Roll, Jordan, Roll","by":"The Joy Drops","lufs":-21.5}
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5},
+  {"file":"Blues No3 by Michael Huber.ogg","title":"Blues No 3","by":"Michael Huber","lufs":-19.7}
  ],
  "mahalia": [
-  {"file":"The Joy Drops - 23 - NotDrunk-mix-full-band-no-vocal.ogg","title":"Not Drunk","by":"The Joy Drops","lufs":-17.8},
-  {"file":"Kevin MacLeod - 08 - Slow Burn.ogg","title":"Slow Burn","by":"Kevin MacLeod","lufs":-11.1}
+  {"file":"Kevin MacLeod - 08 - Slow Burn.ogg","title":"Slow Burn","by":"Kevin MacLeod","lufs":-11.1},
+  {"file":"Ballade of July Mikees Blues Express Michael Huber.ogg","title":"Ballade of July","by":"Michael Huber","lufs":-19.3},
+  {"file":"Lucas Gonze - 06 - Talk About Suffering.ogg","title":"Talk About Suffering","by":"Lucas Gonze","lufs":-10.8}
  ],
  "marche": [
-  {"file":"The Joy Drops - 09 - RollJordanRoll-mix-full-band-no-vocal.ogg","title":"Roll, Jordan, Roll","by":"The Joy Drops","lufs":-21.5},
-  {"file":"The Joy Drops - 23 - NotDrunk-mix-full-band-no-vocal.ogg","title":"Not Drunk","by":"The Joy Drops","lufs":-17.8}
+  {"file":"Lucas Gonze - Ghost Solos.ogg","title":"Ghost Solos","by":"Lucas Gonze","lufs":-15.3},
+  {"file":"Doctor Turtle - 01 - Lullaby For Democracy.ogg","title":"Lullaby For Democracy","by":"Doctor Turtle","lufs":-21.6},
+  {"file":"US Army Blues - 07 - Bayou Farewell.ogg","title":"Bayou Farewell","by":"U.S. Army Blues","lufs":-18}
  ],
  "joie": [
   {"file":"Kevin MacLeod - Clean Soul.ogg","title":"Clean Soul","by":"Kevin MacLeod","lufs":-30.4},
-  {"file":"Timeless Jesus - Joseph LB.ogg","title":"Timeless Jesus","by":"Joseph LB","lufs":-12}
+  {"file":"Timeless Jesus - Joseph LB.ogg","title":"Timeless Jesus","by":"Joseph LB","lufs":-12},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
  ],
  "aujourdhui": [
-  {"file":"Timeless Jesus - Joseph LB.ogg","title":"Timeless Jesus","by":"Joseph LB","lufs":-12},
-  {"file":"Kevin MacLeod - Clean Soul.ogg","title":"Clean Soul","by":"Kevin MacLeod","lufs":-30.4}
+  {"file":"Broke For Free - 01 - Nothing Like Captain Crunch.ogg","title":"Nothing Like Captain Crunch","by":"Broke For Free","lufs":-8.6},
+  {"file":"Broke For Free - 05 - Hella.ogg","title":"Hella","by":"Broke For Free","lufs":-9.7},
+  {"file":"Broke For Free - 07 - At The Count.ogg","title":"At The Count","by":"Broke For Free","lufs":-11}
  ]
 }

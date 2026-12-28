@@ -1,22 +1,32 @@
 {
  "trot": [
-  {"file":"Old Arirang.wav","title":"Arirang","by":"Commission coréenne du droit d'auteur","lufs":-13.3}
+  {"file":"Old Arirang.wav","title":"Arirang","by":"Commission coréenne du droit d'auteur","lufs":-13.3},
+  {"file":"Gangwondo Arirang.wav","title":"Gangwondo Arirang","by":"Commission coréenne du droit d'auteur","lufs":-12.9},
+  {"file":"Gyeonggi Arirang.wav","title":"Gyeonggi Arirang","by":"Commission coréenne du droit d'auteur","lufs":-13.2}
  ],
  "folk": [
-  {"file":"Pierce Mu - 04 - -04- Nightingales.ogg","title":"Nightingales","by":"Pierce Murphy","lufs":-16}
+  {"file":"Pierce Mu - 04 - -04- Nightingales.ogg","title":"Nightingales","by":"Pierce Murphy","lufs":-16},
+  {"file":"Doctor Turtle - 01 - Always The Teasmade Never The Tease.ogg","title":"Always The Teasmade Never The Tease","by":"Doctor Turtle","lufs":-19.5},
+  {"file":"Doctor Turtle - 01 - Lullaby For Democracy.ogg","title":"Lullaby For Democracy","by":"Doctor Turtle","lufs":-21.6}
  ],
  "taiji": [
   {"file":"Nctrnm - 02 - Bubble.ogg","title":"Bubble","by":"Nctrnm","lufs":-18.3},
-  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6}
+  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6},
+  {"file":"Broke For Free - 01 - Nothing Like Captain Crunch.ogg","title":"Nothing Like Captain Crunch","by":"Broke For Free","lufs":-8.6}
  ],
  "hallyu": [
-  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8}
+  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8},
+  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8},
+  {"file":"Soft and Furious - 09 - Horizon Ending.ogg","title":"Horizon Ending","by":"Soft and Furious","lufs":-12.6}
  ],
  "gangnam": [
-  {"file":"Infraction - Dance (Upbeat Creative Future Pop).ogg","title":"Dance","by":"Infraction","lufs":-9.7}
+  {"file":"Infraction - Dance (Upbeat Creative Future Pop).ogg","title":"Dance","by":"Infraction","lufs":-9.7},
+  {"file":"Soft and Furious - 04 - Next Time.ogg","title":"Next Time","by":"Soft and Furious","lufs":-19.2},
+  {"file":"Dancefloor is Lava - 05 - Souvenir de La Boum avec Sophie Marceau.ogg","title":"Souvenir de La Boum","by":"Dancefloor is Lava","lufs":-10.2}
  ],
  "aujourdhui": [
   {"file":"Mise - 02 - Alive Doing It Right Instrumental.ogg","title":"Alive (Doing It Right)","by":"Mise Darling","lufs":-14.4},
-  {"file":"Mise - 04 - Its Not Me Instrumental.ogg","title":"It's Not Me!","by":"Mise Darling","lufs":-20.8}
+  {"file":"Mise - 04 - Its Not Me Instrumental.ogg","title":"It's Not Me!","by":"Mise Darling","lufs":-20.8},
+  {"file":"Computer Music All-stars - May the Chords Be with You.ogg","title":"May the Chords Be with You","by":"Computer Music All-stars","lufs":-8.4}
  ]
 }

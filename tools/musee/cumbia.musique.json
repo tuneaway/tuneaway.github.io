@@ -1,24 +1,32 @@
 {
  "cote": [
-  {"file":"Cumbia Panameña.ogg","title":"Cumbia panaméenne","by":"José Augusto Broce","lufs":-18}
+  {"file":"Cumbia Panameña.ogg","title":"Cumbia panaméenne","by":"José Augusto Broce","lufs":-18},
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3}
  ],
  "bigband": [
-  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8},
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7}
  ],
  "medellin": [
   {"file":"Rebajada Campanera.ogg","title":"Rebajada campanera","by":"ProtoplasmaKid","lufs":-19.7},
-  {"file":"Cumbia Panameña.ogg","title":"Cumbia panaméenne","by":"José Augusto Broce","lufs":-18}
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9},
+  {"file":"Jesse Spillane - 04 - Torchlight Tango Main Theme.ogg","title":"Torchlight Tango Main Theme","by":"Jesse Spillane","lufs":-16.4}
  ],
  "voyage": [
-  {"file":"Rebajada Campanera.ogg","title":"Rebajada campanera","by":"ProtoplasmaKid","lufs":-19.7},
-  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14},
+  {"file":"Frank Ferera, Helen Louise - Hawaiian Portuguese Tango.ogg","title":"Hawaiian Portuguese Tango","by":"Frank Ferera, Helen Louise","lufs":-18.6},
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
  ],
  "villera": [
   {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8},
-  {"file":"Rebajada Campanera.ogg","title":"Rebajada campanera","by":"ProtoplasmaKid","lufs":-19.7}
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9},
+  {"file":"Kevin MacLeod - Danse Morialta.ogg","title":"Danse Morialta","by":"Kevin MacLeod","lufs":-15.9}
  ],
  "aujourdhui": [
   {"file":"Cumbia en el tianguis de los muertitos.wav","title":"Cumbia au marché des morts","by":"KONTRA.PKC","lufs":-17.5},
-  {"file":"El zombi flash - 01 - Resiste.ogg","title":"Resiste!","by":"el zombi flash","lufs":-12.8}
+  {"file":"El zombi flash - 01 - Resiste.ogg","title":"Resiste!","by":"el zombi flash","lufs":-12.8},
+  {"file":"Bushwick Tarantella (MacLeod, Kevin) (ISRC USUAN1300002).oga","title":"Bushwick Tarantella","by":"Kevin MacLeod","lufs":-14.5}
  ]
 }

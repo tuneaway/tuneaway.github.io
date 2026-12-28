@@ -1,26 +1,32 @@
 {
  "one": [
   {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8},
-  {"file":"Kevin MacLeod - 04 - DD Groove.ogg","title":"DD Groove","by":"Kevin MacLeod","lufs":-13.7}
+  {"file":"Kevin MacLeod - 04 - DD Groove.ogg","title":"DD Groove","by":"Kevin MacLeod","lufs":-13.7},
+  {"file":"Kevin MacLeod - 06 - Hustle.ogg","title":"Hustle","by":"Kevin MacLeod","lufs":-9.3}
  ],
  "famille": [
   {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5},
-  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
+  {"file":"Kevin MacLeod - 07 - Dirt Rhodes.ogg","title":"Dirt Rhodes","by":"Kevin MacLeod","lufs":-14.7},
+  {"file":"Fork and Spoon (MacLeod, Kevin) (ISRC USUAN1100226).oga","title":"Fork and Spoon","by":"Kevin MacLeod","lufs":-17.6}
  ],
  "vaisseau": [
   {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8},
-  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5}
+  {"file":"Kevin MacLeod - Clean Soul.ogg","title":"Clean Soul","by":"Kevin MacLeod","lufs":-30.4},
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5}
  ],
  "machines": [
   {"file":"Epsilon not - 05 - space funk systems 199X.ogg","title":"space funk systems 199X","by":"epsilon not","lufs":-11.2},
-  {"file":"Infraction - Sax Beat (Funk Retro Upbeat).opus","title":"Sax Beat","by":"Infraction","lufs":-8.7}
+  {"file":"Infraction - Sax Beat (Funk Retro Upbeat).opus","title":"Sax Beat","by":"Infraction","lufs":-8.7},
+  {"file":"Kevin MacLeod - Vibe Ace.ogg","title":"Vibe Ace","by":"Kevin MacLeod","lufs":-16.7}
  ],
  "echantillon": [
   {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6},
-  {"file":"Jesse Spillane - 01 - Super Bubbly.ogg","title":"Super Bubbly","by":"Jesse Spillane","lufs":-13.5}
+  {"file":"Jesse Spillane - 01 - Super Bubbly.ogg","title":"Super Bubbly","by":"Jesse Spillane","lufs":-13.5},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
  ],
  "aujourdhui": [
-  {"file":"Infraction - Sax Beat (Funk Retro Upbeat).opus","title":"Sax Beat","by":"Infraction","lufs":-8.7},
-  {"file":"Funkorama (MacLeod, Kevin) (ISRC USUAN1100474).oga","title":"Funkorama","by":"Kevin MacLeod","lufs":-15.8}
+  {"file":"Jesse Spillane - 06 - Groove Tank.ogg","title":"Groove Tank","by":"Jesse Spillane","lufs":-16.2},
+  {"file":"Jesse Spillane - 05 - Cityscape Backdrop.ogg","title":"Cityscape Backdrop","by":"Jesse Spillane","lufs":-15.1},
+  {"file":"Monroeville Music Center - 01 - A001.ogg","title":"A001","by":"Monroeville Music Center","lufs":-9.8}
  ]
 }

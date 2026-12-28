@@ -1,25 +1,32 @@
 {
  "biguine": [
   {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9},
-  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9},
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8}
  ],
  "tambours": [
   {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9},
-  {"file":"53704 reinsamba samba-batucada1.wav","title":"Samba batucada","by":"reinsamba","lufs":-19}
+  {"file":"53704 reinsamba samba-batucada1.wav","title":"Samba batucada","by":"reinsamba","lufs":-19},
+  {"file":"17 - Cinus Laurent - Kora.ogg","title":"Kora","by":"Laurent Cinus","lufs":-12.7}
  ],
  "kassav": [
-  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9},
-  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12}
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7},
+  {"file":"Jesse Spillane - 04 - Torchlight Tango Main Theme.ogg","title":"Torchlight Tango Main Theme","by":"Jesse Spillane","lufs":-16.4}
  ],
  "zenith": [
   {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
-  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
+  {"file":"Frank Ferera, Helen Louise - Hawaiian Portuguese Tango.ogg","title":"Hawaiian Portuguese Tango","by":"Frank Ferera, Helen Louise","lufs":-18.6},
+  {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8}
  ],
  "voyage": [
-  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Kevin MacLeod - Danse Morialta.ogg","title":"Danse Morialta","by":"Kevin MacLeod","lufs":-15.9},
+  {"file":"Bushwick Tarantella (MacLeod, Kevin) (ISRC USUAN1300002).oga","title":"Bushwick Tarantella","by":"Kevin MacLeod","lufs":-14.5}
  ],
  "aujourdhui": [
-  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
-  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5},
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3},
+  {"file":"El zombi flash - 01 - Resiste.ogg","title":"Resiste!","by":"el zombi flash","lufs":-12.8}
  ]
 }

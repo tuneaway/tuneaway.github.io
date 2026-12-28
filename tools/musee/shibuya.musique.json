@@ -1,22 +1,32 @@
 {
  "avant": [
-  {"file":"Monroeville Music Center - 04 - A004.ogg","title":"A004","by":"Monroeville Music Center","lufs":-13.1}
+  {"file":"Monroeville Music Center - 04 - A004.ogg","title":"A004","by":"Monroeville Music Center","lufs":-13.1},
+  {"file":"Monroeville Music Center - 01 - A001.ogg","title":"A001","by":"Monroeville Music Center","lufs":-9.8},
+  {"file":"Monroeville Music Center - 02 - A002.ogg","title":"A002","by":"Monroeville Music Center","lufs":-13.5}
  ],
  "flippers": [
-  {"file":"Komiku - 03 - Interview in a pub.ogg","title":"Interview in a Pub","by":"Komiku","lufs":-15.1}
+  {"file":"Komiku - 03 - Interview in a pub.ogg","title":"Interview in a Pub","by":"Komiku","lufs":-15.1},
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9},
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3}
  ],
  "disquaires": [
   {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
-  {"file":"Monroeville Music Center - 04 - A004.ogg","title":"A004","by":"Monroeville Music Center","lufs":-13.1}
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
  ],
  "export": [
-  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8}
+  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8},
+  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8},
+  {"file":"Soft and Furious - 09 - Horizon Ending.ogg","title":"Horizon Ending","by":"Soft and Furious","lufs":-12.6}
  ],
  "apres": [
-  {"file":"UltraCat - 03 - Unexpected Little Happenings.ogg","title":"Unexpected Little Happenings","by":"UltraCat","lufs":-11.3}
+  {"file":"UltraCat - 03 - Unexpected Little Happenings.ogg","title":"Unexpected Little Happenings","by":"UltraCat","lufs":-11.3},
+  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7},
+  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9}
  ],
  "aujourdhui": [
   {"file":"Ian Alex Mac - 08 - Neon Koto.ogg","title":"Neon Koto","by":"Ian Alex Mac","lufs":-10.2},
-  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8}
+  {"file":"Soft and Furious - 04 - Next Time.ogg","title":"Next Time","by":"Soft and Furious","lufs":-19.2},
+  {"file":"Dancefloor is Lava - 05 - Souvenir de La Boum avec Sophie Marceau.ogg","title":"Souvenir de La Boum","by":"Dancefloor is Lava","lufs":-10.2}
  ]
 }

@@ -1,24 +1,32 @@
 {
  "zero": [
-  {"file":"Himalayan Atmosphere (MacLeod, Kevin) (ISRC USUAN1100204).oga","title":"Himalayan Atmosphere","by":"Kevin MacLeod","lufs":-22.6}
+  {"file":"Himalayan Atmosphere (MacLeod, Kevin) (ISRC USUAN1100204).oga","title":"Himalayan Atmosphere","by":"Kevin MacLeod","lufs":-22.6},
+  {"file":"Airglow - 02 - Cepheid Disk.ogg","title":"Cepheid Disk","by":"Airglow","lufs":-10.2},
+  {"file":"Airglow - 03 - Electrifying Landscape.ogg","title":"Electrifying Landscape","by":"Airglow","lufs":-11.7}
  ],
  "communes": [
   {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7},
-  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14},
+  {"file":"Demoiselle Döner - 06 - 300.oga","title":"300","by":"Demoiselle Döner","lufs":-13.1}
  ],
  "motorik": [
-  {"file":"Monplaisir - 01 - Sur Tout Le Trajet.ogg","title":"Sur tout le trajet","by":"Monplaisir","lufs":-15.8}
+  {"file":"Monplaisir - 01 - Sur Tout Le Trajet.ogg","title":"Sur tout le trajet","by":"Monplaisir","lufs":-15.8},
+  {"file":"Monplaisir - 02 - Sunset Pink Clouds.ogg","title":"Sunset Pink Clouds","by":"Monplaisir","lufs":-8.9},
+  {"file":"Scroach - 02 - Baby Boys summer jam.ogg","title":"Baby Boys' summer (jam)","by":"Scroach","lufs":-18}
  ],
  "autobahn": [
   {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5},
-  {"file":"Anenon - 06 - Kosmiche Slop.ogg","title":"Kosmiche Slop","by":"Anenon","lufs":-11.4}
+  {"file":"Anenon - 06 - Kosmiche Slop.ogg","title":"Kosmiche Slop","by":"Anenon","lufs":-11.4},
+  {"file":"Airglow - 05 - Far Apart.ogg","title":"Far Apart","by":"Airglow","lufs":-15.7}
  ],
  "berlin": [
   {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3},
-  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6}
+  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6},
+  {"file":"Airglow - 06 - Lisa.ogg","title":"Lisa","by":"Airglow","lufs":-9.3}
  ],
  "aujourdhui": [
   {"file":"Monplaisir - 03 - Sur Tout Le Retour.ogg","title":"Sur tout le retour","by":"Monplaisir","lufs":-24.1},
-  {"file":"Anenon - 06 - Kosmiche Slop.ogg","title":"Kosmiche Slop","by":"Anenon","lufs":-11.4}
+  {"file":"Airglow - 07 - New Touch.ogg","title":"New Touch","by":"Airglow","lufs":-13.8},
+  {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4}
  ]
 }

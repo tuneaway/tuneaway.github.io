@@ -1,22 +1,32 @@
 {
  "origines": [
-  {"file":"JCZA - JCzarnecki-Flamenco.ogg","title":"Flamenco","by":"J. Czarnecki","lufs":-22.5}
+  {"file":"JCZA - JCzarnecki-Flamenco.ogg","title":"Flamenco","by":"J. Czarnecki","lufs":-22.5},
+  {"file":"Fundación Joaquín Díaz - ATO 00799 25 - Soleá.ogg","title":"ATO 00799 25 - Soleá","by":"Fundación Joaquín Díaz","lufs":-16.1},
+  {"file":"Farruca.ogg","title":"Farruca","by":"Pachinko","lufs":-13.9}
  ],
  "grenade": [
-  {"file":"\"La Farruca\" interpretada por El Mochuelo - restaurado.wav","title":"La Farruca","by":"El Mochuelo","year":1910,"lufs":-29.3}
+  {"file":"\"La Farruca\" interpretada por El Mochuelo - restaurado.wav","title":"La Farruca","by":"El Mochuelo","year":1910,"lufs":-29.3},
+  {"file":"Guajira.ogg","title":"Guajira","by":"Pachinko","lufs":-13.8},
+  {"file":"Tango de triana.ogg","title":"Tango de Triana","by":"Pachinko","lufs":-13.7}
  ],
  "exil": [
-  {"file":"JCZA - JCzarnecki-Flamenco.ogg","title":"Flamenco","by":"J. Czarnecki","lufs":-22.5},
-  {"file":"Alegrias silencio.ogg","title":"Alegrías, silencio","by":"Pachinko","lufs":-14.2}
+  {"file":"Alegrias silencio.ogg","title":"Alegrías, silencio","by":"Pachinko","lufs":-14.2},
+  {"file":"Tango del titi de triana.ogg","title":"Tango del Titi de Triana","by":"Pachinko","lufs":-13.1},
+  {"file":"Recuerdos de la Alhambra.ogg","title":"Recuerdos de la Alhambra (Francisco Tárrega)","by":"Carlo Alberto Boni","lufs":-16.3}
  ],
  "camaron": [
-  {"file":"Flamenco.oga","title":"Flamenco","by":"Copyright Libre","lufs":-19.3}
+  {"file":"Flamenco.oga","title":"Flamenco","by":"Copyright Libre","lufs":-19.3},
+  {"file":"Romance Anónimo (Jeux interdits).ogg","title":"Romance anónimo","by":"Jim Greeninger","lufs":-16.5},
+  {"file":"Romanza española.ogg","title":"Romanza española","by":"Alisa Gladyseva","lufs":-29.3}
  ],
  "nuevo": [
-  {"file":"Alegrias silencio.ogg","title":"Alegrías, silencio","by":"Pachinko","lufs":-14.2}
+  {"file":"Isaac Albeniz - suite espanola op. 47 - leyenda.ogg","title":"suite espanola op. 47 - leyenda","by":"Isaac Albeniz","lufs":-25.1},
+  {"file":"Enrique Granados - danza espanola, op. 37, h. 142 - xii. arabesca.ogg","title":"danza espanola, op. 37, h. 142 - xii. arabesca","by":"Enrique Granados","lufs":-27.2},
+  {"file":"VerdialesSerak.ogg","title":"Verdiales","by":"Serak","lufs":-27.1}
  ],
  "aujourdhui": [
-  {"file":"JCZA - JCzarnecki-Flamenco.ogg","title":"Flamenco","by":"J. Czarnecki","lufs":-22.5},
-  {"file":"Flamenco.oga","title":"Flamenco","by":"Copyright Libre","lufs":-19.3}
+  {"file":"Legend (Leyenda) performed by Michael Laucke.flac","title":"Legend (Leyenda)","by":"Michael Laucke","lufs":-18.6},
+  {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3},
+  {"file":"El Noi de la Mare (guitar).ogg","title":"El Noi de la Mare","by":"Jujutacular","lufs":-21.4}
  ]
 }

@@ -6,6 +6,17 @@ const FR: GenreText = {
   intro: "On croit la connaître : un chapeau, un pick-up, un cœur brisé. Mais son banjo vient d'Afrique, son plus grand poète a appris la guitare avec un musicien de rue noir, et ses reines parlaient de contraception quand la radio l'interdisait.",
   learn: ["D'où vient vraiment le banjo", "Ce qui s'est passé en dix jours dans une ville de frontière", "Qui a appris la guitare à Hank Williams", "Pourquoi Johnny Cash chantait en prison", "Comment Dolly Parton a dit non à Elvis"],
   chapters: RECIT, archives: CARTELS,
+  recap: {lead: "On raconte souvent la country comme une musique de cow-boys blancs. En réalité, elle est née d'un mélange, et elle recommence à s'en souvenir.",
+    steps: [
+      {ch: "bristol", title: "Dix jours à Bristol", pic: "rodgers", p: "Les violons d'Europe et le banjo venu d'Afrique se rencontrent dans les Appalaches. En 1927, Ralph Peer enregistre la famille Carter et Jimmie Rodgers. Derrière eux, des musiciens noirs restent sans nom. On les appellera un jour les premières vedettes du genre."},
+      {ch: "cowboys", title: "La radio et le chapeau", pic: "autry", p: "Le Grand Ole Opry réunit le Sud chaque samedi soir. Hollywood invente le cow-boy chantant, Woody Guthrie raconte les fermiers ruinés, et Bob Wills fait danser le Texas."},
+      {ch: "honkytonk", title: "Des bars et des larmes", pic: "hank", p: "Hank Williams met sa vie en chansons et meurt à 29 ans. Kitty Wells répond aux hommes et devient la première femme numéro un. Bill Monroe donne son nom au bluegrass. Dans les bars, il faut jouer fort : la guitare devient électrique."},
+      {ch: "nashville", title: "Des violons et des barreaux", pic: "patsy", p: "Nashville adoucit le son pour plaire à tous. Patsy Cline chante Crazy, Loretta Lynn dit ce que l'on taisait, Charley Pride s'impose malgré le racisme. Johnny Cash chante pour des prisonniers. Le disque enregistré à Folsom relance sa carrière."},
+      {ch: "outlaws", title: "Reprendre sa liberté", pic: "waylon", p: "Willie Nelson et Waylon Jennings quittent les règles de Nashville. Dolly Parton écrit des milliers de chansons et refuse de céder ses droits à Elvis."},
+      {ch: "stades", title: "Le chapeau en grand", pic: "shania", p: "Garth Brooks et Shania Twain remplissent les stades et battent des records. En 2003, les Dixie Chicks payent cher une phrase contre la guerre. Johnny Cash fait ses adieux avec Hurt. On danse en ligne, avec des chapeaux neufs."},
+      {ch: "aujourdhui", title: "À qui est ce chapeau ?", pic: "giddens", p: "Taylor Swift part vers la pop. Lil Nas X, Rhiannon Giddens, Beyoncé et Shaboozey rappellent que cette musique est aussi la leur. On en discute beaucoup, et on l'écoute plus que jamais."}
+    ],
+    end: "Retiens une chose : le banjo vient d'Afrique, le violon d'Europe. La country, c'est le bruit que font deux mondes quand ils finissent par jouer ensemble. C'est vrai depuis cent ans."},
   quiz: {
     banjo: {ask: "D'où vient cet instrument ?", options: ["D'Afrique de l'Ouest", "D'Irlande", "Du Mexique", "De Hawaï"], why: "Les esclaves l'ont apporté en Amérique.", proof: "un instrument à peau venu d'Afrique de l'Ouest"},
     opry: {ask: "D'où vient le nom Grand Ole Opry ?", options: ["D'une plaisanterie sur l'opéra", "D'un village", "D'une marque de radio", "D'un cheval célèbre"], why: "L'émission passait juste après de l'opéra.", proof: "Un soir, l'émission passe juste après de l'opéra."},

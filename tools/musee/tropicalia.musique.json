@@ -1,23 +1,32 @@
 {
  "bahia": [
-  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1}
+  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1},
+  {"file":"Samba de novembre (exploration avec piano et guitare)-en wav.wav","title":"Samba de novembre (piano et guitare)","by":"Claude Reid","lufs":-14.1},
+  {"file":"Samba de novembre avec piano (accompagnement)-en wav.wav","title":"Samba de novembre (accompagnement)","by":"Claude Reid","lufs":-15.2}
  ],
  "explosion": [
   {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14},
-  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12}
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7}
  ],
  "exil": [
-  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12}
+  {"file":"Doctor Turtle - 01 - Always The Teasmade Never The Tease.ogg","title":"Always The Teasmade Never The Tease","by":"Doctor Turtle","lufs":-19.5},
+  {"file":"Doctor Turtle - 01 - Lullaby For Democracy.ogg","title":"Lullaby For Democracy","by":"Doctor Turtle","lufs":-21.6},
+  {"file":"Doctor Turtle - 02 - Ladies Take Me With You.ogg","title":"Ladies Take Me With You","by":"Doctor Turtle","lufs":-16.9}
  ],
  "sambafunk": [
-  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8}
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8},
+  {"file":"Kevin MacLeod - 04 - DD Groove.ogg","title":"DD Groove","by":"Kevin MacLeod","lufs":-13.7}
  ],
  "heritiers": [
   {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
-  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8}
+  {"file":"Samba Rock Samba.ogg","title":"Samba Rock Samba","by":"RuydoJB","lufs":-13.1},
+  {"file":"53704 reinsamba samba-batucada1.wav","title":"Samba batucada","by":"reinsamba","lufs":-19}
  ],
  "aujourdhui": [
   {"file":"Emerel Gray, Alexi Action - Mete Brasa (Brazilian Funk).opus","title":"Mete Brasa","by":"Emerel Gray et Alexi Action","lufs":-5.6},
-  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3}
+  {"file":"Extrait d'une Samba Funk jouée par une batucada.ogg","title":"Samba funk","by":"Pulsabatouk","lufs":-13},
+  {"file":"Trio Capitu - Ó Abre Alas ogg.ogg","title":"Ó Abre Alas ogg","by":"Trio Capitu","lufs":-20.6}
  ]
 }

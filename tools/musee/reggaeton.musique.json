@@ -1,26 +1,32 @@
 {
  "panama": [
   {"file":"CrookedCop.ogg","title":"Crooked Cop","by":"The Seed","lufs":-16.8},
-  {"file":"Yao & Prince lion.ogg","title":"Rythmique reggae","by":"Yao & Prince Lion","lufs":-13.4}
+  {"file":"Yao & Prince lion.ogg","title":"Rythmique reggae","by":"Yao & Prince Lion","lufs":-13.4},
+  {"file":"Endless Dub.ogg","title":"Endless Dub","by":"Kocha","lufs":-19.7}
  ],
  "underground": [
   {"file":"Frederic Lardon - 30 - Kaotik ice cream truck reggae.ogg","title":"Kaotik Ice Cream Truck Reggae","by":"Frederic Lardon","lufs":-16.8},
-  {"file":"Tea Roots (MacLeod, Kevin) (ISRC USUAN1100472).oga","title":"Tea Roots","by":"Kevin MacLeod","lufs":-18.4}
+  {"file":"Tea Roots (MacLeod, Kevin) (ISRC USUAN1100472).oga","title":"Tea Roots","by":"Kevin MacLeod","lufs":-18.4},
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12}
  ],
  "gasolina": [
   {"file":"Perreo Wiki.wav","title":"Perreo Wiki","by":"ProtoplasmaKid","lufs":-13.1},
-  {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8}
+  {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8},
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3}
  ],
  "medellin": [
-  {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8},
-  {"file":"Perreo Wiki.wav","title":"Perreo Wiki","by":"ProtoplasmaKid","lufs":-13.1}
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8},
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7},
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9}
  ],
  "despacito": [
-  {"file":"Perreo Wiki.wav","title":"Perreo Wiki","by":"ProtoplasmaKid","lufs":-13.1},
-  {"file":"El zombi flash - 01 - Resiste.ogg","title":"Resiste!","by":"el zombi flash","lufs":-12.8}
+  {"file":"El zombi flash - 01 - Resiste.ogg","title":"Resiste!","by":"el zombi flash","lufs":-12.8},
+  {"file":"Jesse Spillane - 04 - Torchlight Tango Main Theme.ogg","title":"Torchlight Tango Main Theme","by":"Jesse Spillane","lufs":-16.4},
+  {"file":"Frank Ferera, Helen Louise - Hawaiian Portuguese Tango.ogg","title":"Hawaiian Portuguese Tango","by":"Frank Ferera, Helen Louise","lufs":-18.6}
  ],
  "aujourdhui": [
-  {"file":"Perreo Wiki.wav","title":"Perreo Wiki","by":"ProtoplasmaKid","lufs":-13.1},
-  {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8}
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9}
  ]
 }

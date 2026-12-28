@@ -1,30 +1,37 @@
 {
  "motor": [
   {"file":"Kevin MacLeod - Clean Soul.ogg","title":"Clean Soul","by":"Kevin MacLeod","lufs":-30.4},
-  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5}
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5},
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8}
  ],
  "belleville": [
   {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3},
-  {"file":"Epsilon not - 05 - space funk systems 199X.ogg","title":"space funk systems 199X","by":"epsilon not","lufs":-11.2}
+  {"file":"Epsilon not - 05 - space funk systems 199X.ogg","title":"space funk systems 199X","by":"epsilon not","lufs":-11.2},
+  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5}
  ],
  "techno": [
   {"file":"Nctrnm - Golden.ogg","title":"Golden","by":"Nctrnm","lufs":-11.9},
-  {"file":"Nctrnm - Vert.ogg","title":"Vert","by":"Nctrnm","lufs":-16}
+  {"file":"Nctrnm - Vert.ogg","title":"Vert","by":"Nctrnm","lufs":-16},
+  {"file":"Nctrnm - Cutting It.ogg","title":"Cutting It","by":"Nctrnm","lufs":-14.4}
  ],
  "resistance": [
   {"file":"Nctrnm - 01 - Workdaze.ogg","title":"Workdaze","by":"Nctrnm","lufs":-16.4},
-  {"file":"Nctrnm - 01 - Friction.ogg","title":"Friction","by":"Nctrnm","lufs":-17.2}
+  {"file":"Nctrnm - 01 - Friction.ogg","title":"Friction","by":"Nctrnm","lufs":-17.2},
+  {"file":"Nctrnm - 04 - Cool It.ogg","title":"Cool It","by":"Nctrnm","lufs":-14.5}
  ],
  "ruines": [
   {"file":"Soft and Furious - 01 - Rumbling Roof.ogg","title":"Rumbling Roof","by":"Soft and Furious","lufs":-12.7},
-  {"file":"Boris Morozoff - 03 - UFO.ogg","title":"UFO","by":"Boris Morozoff","lufs":-8}
+  {"file":"Boris Morozoff - 03 - UFO.ogg","title":"UFO","by":"Boris Morozoff","lufs":-8},
+  {"file":"Nctrnm - Lipid.ogg","title":"Lipid","by":"Nctrnm","lufs":-14.8}
  ],
  "festival": [
-  {"file":"Boris Morozoff - 03 - UFO.ogg","title":"UFO","by":"Boris Morozoff","lufs":-8},
-  {"file":"Nctrnm - Golden.ogg","title":"Golden","by":"Nctrnm","lufs":-11.9}
+  {"file":"Nctrnm - 01 - Cactus.ogg","title":"Cactus","by":"Nctrnm","lufs":-13.4},
+  {"file":"Boris Morozoff - 02 - Tundra.ogg","title":"Tundra","by":"Boris Morozoff","lufs":-19.4},
+  {"file":"Andrew Codeman - 01 - Woken up from a cold.ogg","title":"Woken Up from a Cold","by":"Andrew Codeman","lufs":-9.7}
  ],
  "aujourdhui": [
-  {"file":"Nctrnm - Vert.ogg","title":"Vert","by":"Nctrnm","lufs":-16},
-  {"file":"Nctrnm - 01 - Workdaze.ogg","title":"Workdaze","by":"Nctrnm","lufs":-16.4}
+  {"file":"Loyalty Freak Music - 02 - High Technologic Beat Explosion.ogg","title":"High Technologic Beat Explosion","by":"Loyalty Freak Music","lufs":-20.1},
+  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6},
+  {"file":"Dancefloor is Lava - 03 - Tinnitus Dance.ogg","title":"Tinnitus Dance","by":"Dancefloor is Lava","lufs":-11.3}
  ]
 }

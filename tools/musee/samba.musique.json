@@ -6,26 +6,32 @@
  ],
  "estacio": [
   {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1},
-  {"file":"Bossa nova - tempo 80 à 160.ogg","title":"Bossa nova, accompagnement","by":"Thierry613","lufs":-14.7}
+  {"file":"Bossa nova - tempo 80 à 160.ogg","title":"Bossa nova, accompagnement","by":"Thierry613","lufs":-14.7},
+  {"file":"Samba de novembre (exploration avec piano et guitare)-en wav.wav","title":"Samba de novembre (piano et guitare)","by":"Claude Reid","lufs":-14.1}
  ],
  "radio": [
-  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1},
-  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12}
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"Samba de novembre avec piano (accompagnement)-en wav.wav","title":"Samba de novembre (accompagnement)","by":"Claude Reid","lufs":-15.2},
+  {"file":"Trio Capitu - Ó Abre Alas ogg.ogg","title":"Ó Abre Alas ogg","by":"Trio Capitu","lufs":-20.6}
  ],
  "zicartola": [
-  {"file":"Bossa nova - tempo 80 à 160.ogg","title":"Bossa nova, accompagnement","by":"Thierry613","lufs":-14.7},
-  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1}
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8},
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
+  {"file":"Kevin MacLeod - Danse Morialta.ogg","title":"Danse Morialta","by":"Kevin MacLeod","lufs":-15.9}
  ],
  "voix": [
-  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1},
-  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9},
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3}
  ],
  "pagode": [
   {"file":"Samba Rock Samba.ogg","title":"Samba Rock Samba","by":"RuydoJB","lufs":-13.1},
-  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1}
+  {"file":"US Army Blues - 09 - Barbara.ogg","title":"Barbara","by":"U.S. Army Blues","lufs":-15.9},
+  {"file":"US Army Blues - 03 - Dance Of The Stargazer.ogg","title":"Dance Of The Stargazer","by":"US Army Blues","lufs":-17.2}
  ],
  "aujourdhui": [
   {"file":"53704 reinsamba samba-batucada1.wav","title":"Samba batucada","by":"reinsamba","lufs":-19},
-  {"file":"Extrait d'une Samba Funk jouée par une batucada.ogg","title":"Samba funk","by":"Pulsabatouk","lufs":-13}
+  {"file":"Extrait d'une Samba Funk jouée par une batucada.ogg","title":"Samba funk","by":"Pulsabatouk","lufs":-13},
+  {"file":"US Army Blues - 07 - Bayou Farewell.ogg","title":"Bayou Farewell","by":"U.S. Army Blues","lufs":-18}
  ]
 }

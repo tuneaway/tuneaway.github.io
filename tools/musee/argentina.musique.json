@@ -5,23 +5,33 @@
   {"file":"ElEnterriano-TanoGenaro(1913).ogg","title":"El Entrerriano","by":"Quinteto Criollo Tano Genaro","year":1913,"lufs":-17.5}
  ],
  "gardel": [
+  {"file":"Gardel-Razzano-El carretero (1922).ogg","title":"El carretero","by":"Carlos Gardel et José Razzano","year":1922,"lufs":-14.7},
   {"file":"CarlosGardel-MiNocheTriste(1917).ogg","title":"Mi noche triste","by":"Carlos Gardel","year":1917,"lufs":-16},
   {"file":"Arolas-AdiosBsAs-(1917).ogg","title":"Adiós Buenos Aires","by":"Eduardo Arolas","year":1917,"lufs":-24.3}
  ],
  "orchestres": [
-  {"file":"Ciudad perdida (1).ogg","title":"Ciudad perdida","by":"Pablogpena","lufs":-16.6}
+  {"file":"Ciudad perdida (1).ogg","title":"Ciudad perdida","by":"Pablogpena","lufs":-16.6},
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3}
  ],
  "piazzolla": [
-  {"file":"Ciudad perdida (1).ogg","title":"Ciudad perdida","by":"Pablogpena","lufs":-16.6}
+  {"file":"US Army Blues - 02 - Main Stem.ogg","title":"Main Stem","by":"US Army Blues","lufs":-13.1},
+  {"file":"US Army Blues - 03 - Dance Of The Stargazer.ogg","title":"Dance Of The Stargazer","by":"US Army Blues","lufs":-17.2},
+  {"file":"US Army Blues - 07 - Bayou Farewell.ogg","title":"Bayou Farewell","by":"U.S. Army Blues","lufs":-18}
  ],
  "rocknacional": [
-  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14},
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6},
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2}
  ],
  "democratie": [
-  {"file":"Jon Worthy and the Bends - 09 - So Alive.ogg","title":"So Alive","by":"Jon Worthy and the Bends","lufs":-11.5}
+  {"file":"Jon Worthy and the Bends - 09 - So Alive.ogg","title":"So Alive","by":"Jon Worthy and the Bends","lufs":-11.5},
+  {"file":"Jon Worthy and the Bends - 03 - Have It Your Way.ogg","title":"Have It Your Way","by":"Jon Worthy and the Bends","lufs":-9},
+  {"file":"Jon Worthy and the Bends - 06 - A Life I Believe.ogg","title":"A Life I Believe","by":"Jon Worthy and the Bends","lufs":-6.3}
  ],
  "aujourdhui": [
   {"file":"Zigo - 03 - trodal.ogg","title":"trodal","by":".zigo","lufs":-10.8},
-  {"file":"Ciudad perdida (1).ogg","title":"Ciudad perdida","by":"Pablogpena","lufs":-16.6}
+  {"file":"Juanitos - 03 - Black Samba.ogg","title":"Black Samba","by":"Juanitos","lufs":-6.8},
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7}
  ]
 }

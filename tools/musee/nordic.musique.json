@@ -1,22 +1,32 @@
 {
  "folkpark": [
-  {"file":"Allvalsen från Grodda - SMV - SVA BB 5355 04.wav","title":"Allvalsen från Grodda","by":"Radio suédoise, un violoniste de Gotland","year":1956,"lufs":-31.4}
+  {"file":"Allvalsen från Grodda - SMV - SVA BB 5355 04.wav","title":"Allvalsen från Grodda","by":"Radio suédoise, un violoniste de Gotland","year":1956,"lufs":-31.4},
+  {"file":"Lövstabrukspolskan - SMV - MMF7 0691 08.wav","title":"SMV - MMF7 0691 08","by":"Lövstabrukspolskan","lufs":-18.3},
+  {"file":"Lövstavalsen - SMV - MMF7 0697 07.wav","title":"SMV - MMF7 0697 07","by":"Lövstavalsen","lufs":-23.5}
  ],
  "twist": [
   {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6},
-  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2}
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2},
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
  ],
  "abba": [
   {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8},
-  {"file":"Stringed Disco (MacLeod, Kevin) (ISRC USUAN1100059).oga","title":"Stringed Disco","by":"Kevin MacLeod","lufs":-10.6}
+  {"file":"Stringed Disco (MacLeod, Kevin) (ISRC USUAN1100059).oga","title":"Stringed Disco","by":"Kevin MacLeod","lufs":-10.6},
+  {"file":"Loyalty Freak Music - 02 - Dance Robot ACTIVATE.ogg","title":"Dance Robot ACTIVATE","by":"Loyalty Freak Music","lufs":-12.5}
  ],
  "cheiron": [
-  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8}
+  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8},
+  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8},
+  {"file":"Soft and Furious - 09 - Horizon Ending.ogg","title":"Horizon Ending","by":"Soft and Furious","lufs":-12.6}
  ],
  "indie": [
-  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5}
+  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5},
+  {"file":"Airglow - 02 - Cepheid Disk.ogg","title":"Cepheid Disk","by":"Airglow","lufs":-10.2},
+  {"file":"Airglow - 03 - Electrifying Landscape.ogg","title":"Electrifying Landscape","by":"Airglow","lufs":-11.7}
  ],
  "aujourdhui": [
-  {"file":"Nolan Čapek - Radiant Gift.ogg","title":"Radiant Gift","by":"Nolan Čapek","lufs":-8.7}
+  {"file":"Nolan Čapek - Radiant Gift.ogg","title":"Radiant Gift","by":"Nolan Čapek","lufs":-8.7},
+  {"file":"Soft and Furious - 04 - Next Time.ogg","title":"Next Time","by":"Soft and Furious","lufs":-19.2},
+  {"file":"Dancefloor is Lava - 05 - Souvenir de La Boum avec Sophie Marceau.ogg","title":"Souvenir de La Boum","by":"Dancefloor is Lava","lufs":-10.2}
  ]
 }

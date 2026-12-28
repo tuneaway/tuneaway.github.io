@@ -1,24 +1,32 @@
 {
  "rock": [
   {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6},
-  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2}
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2},
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14}
  ],
  "groove": [
-  {"file":"Pierlo - 02 - Profi 70s.ogg","title":"Profi 70s","by":"Pierlo","lufs":-9.2}
+  {"file":"Pierlo - 02 - Profi 70s.ogg","title":"Profi 70s","by":"Pierlo","lufs":-9.2},
+  {"file":"Loyalty Freak Music - 02 - Dance Robot ACTIVATE.ogg","title":"Dance Robot ACTIVATE","by":"Loyalty Freak Music","lufs":-12.5},
+  {"file":"Loyalty Freak Music - 03 - IM ON FIRE.ogg","title":"I'M ON FIRE","by":"Loyalty Freak Music","lufs":-13}
  ],
  "walkman": [
   {"file":"Pierlo - 05 - San Diego Cruisin.ogg","title":"San Diego Cruisin'","by":"Pierlo","lufs":-10.2},
-  {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8}
+  {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8},
+  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5}
  ],
  "bulle": [
   {"file":"Airglow - 06 - Lisa.ogg","title":"Lisa","by":"Airglow","lufs":-9.3},
-  {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4}
+  {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4},
+  {"file":"Airglow - 02 - Cepheid Disk.ogg","title":"Cepheid Disk","by":"Airglow","lufs":-10.2}
  ],
  "oubli": [
-  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3}
+  {"file":"Study And Relax by Kevin MacLeod.ogg","title":"Study and Relax","by":"Kevin MacLeod","lufs":-18.3},
+  {"file":"Purrple Cat - Alley Cat.ogg","title":"Alley Cat","by":"Purrple Cat","lufs":-12.7},
+  {"file":"Purrple Cat - Box of Kittens.ogg","title":"Box of Kittens","by":"Purrple Cat","lufs":-12.7}
  ],
  "aujourdhui": [
   {"file":"Epsilon not - 02 - shmoove.ogg","title":"shmoove","by":"epsilon not","lufs":-9.5},
-  {"file":"Pierlo - 05 - San Diego Cruisin.ogg","title":"San Diego Cruisin'","by":"Pierlo","lufs":-10.2}
+  {"file":"Airglow - 03 - Electrifying Landscape.ogg","title":"Electrifying Landscape","by":"Airglow","lufs":-11.7},
+  {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3}
  ]
 }

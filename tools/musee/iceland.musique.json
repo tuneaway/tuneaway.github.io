@@ -1,25 +1,32 @@
 {
  "sagas": [
   {"file":"Bjort mey og hrein.ogg","title":"Björt mey og hrein","by":"Chant traditionnel islandais","lufs":-16.6},
-  {"file":"Kevin MacLeod - Winter Reflections.ogg","title":"Winter Reflections","by":"Kevin MacLeod","lufs":-15.8}
+  {"file":"Kevin MacLeod - Winter Reflections.ogg","title":"Winter Reflections","by":"Kevin MacLeod","lufs":-15.8},
+  {"file":"Doctor Turtle - 01 - Always The Teasmade Never The Tease.ogg","title":"Always The Teasmade Never The Tease","by":"Doctor Turtle","lufs":-19.5}
  ],
  "base": [
   {"file":"Rockabilly labo (exploration)-en wav.wav","title":"Rockabilly labo","by":"Claude Reid","lufs":-14.8},
-  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2}
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2},
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6}
  ],
  "punk": [
-  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6}
+  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6},
+  {"file":"Punk Rock Opera - 02 - Guitar Lessons.ogg","title":"Guitar Lessons","by":"Punk Rock Opera","lufs":-11.7},
+  {"file":"Punk Rock Opera - 03 - Aftermath.ogg","title":"Aftermath","by":"Punk Rock Opera","lufs":-17.9}
  ],
  "bjork": [
   {"file":"Fingers In The Noise - Lost in the Freezing Fog.ogg","title":"Lost in the Freezing Fog","by":"Fingers In The Noise","lufs":-14.7},
-  {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3}
+  {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3},
+  {"file":"Kevin MacLeod - 01 - Meditation Impromptu 01.ogg","title":"Meditation Impromptu 01","by":"Kevin MacLeod","lufs":-23.4}
  ],
  "brume": [
   {"file":"Done with fish - Broken Radio (post-rock).opus","title":"Broken Radio","by":"done with fish","lufs":-8.9},
-  {"file":"Kai Engel - 01 - Somnolence.ogg","title":"Somnolence","by":"Kai Engel","lufs":-15.6}
+  {"file":"Kai Engel - 01 - Somnolence.ogg","title":"Somnolence","by":"Kai Engel","lufs":-15.6},
+  {"file":"Himalayan Atmosphere (MacLeod, Kevin) (ISRC USUAN1100204).oga","title":"Himalayan Atmosphere","by":"Kevin MacLeod","lufs":-22.6}
  ],
  "aujourdhui": [
   {"file":"Bbatv - 08 - isnt the rain nice today.ogg","title":"isn't the rain nice today?","by":"bbatv","lufs":-32.2},
-  {"file":"Kevin MacLeod - Windswept.ogg","title":"Windswept","by":"Kevin MacLeod","lufs":-16.3}
+  {"file":"Kevin MacLeod - Windswept.ogg","title":"Windswept","by":"Kevin MacLeod","lufs":-16.3},
+  {"file":"Monplaisir - 02 - Sunset Pink Clouds.ogg","title":"Sunset Pink Clouds","by":"Monplaisir","lufs":-8.9}
  ]
 }
