@@ -1,0 +1,98 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "bristol": [
+   "cat:Carter Family",
+   "cat:Jimmie Rodgers (country singer)",
+   "cat:Bristol Sessions",
+   "cat:Fiddlin' John Carson",
+   "cat:Uncle Dave Macon",
+   "cat:Appalachian Mountains",
+   "cat:Fiddles",
+   "cat:Ralph Peer",
+   "cat:Banjos",
+   "cat:Birthplace of Country Music Museum"
+  ],
+  "cowboys": [
+   "cat:Gene Autry",
+   "cat:Roy Rogers",
+   "cat:Bob Wills",
+   "cat:Patsy Montana",
+   "cat:Grand Ole Opry",
+   "cat:Woody Guthrie",
+   "cat:Dust Bowl",
+   "cat:Roy Acuff",
+   "cat:Texas Playboys",
+   "cat:Dale Evans"
+  ],
+  "honkytonk": [
+   "cat:Hank Williams",
+   "cat:Ryman Auditorium",
+   "cat:Kitty Wells",
+   "cat:Ernest Tubb",
+   "cat:Pedal steel guitars",
+   "cat:Lefty Frizzell",
+   "cat:Webb Pierce",
+   "cat:Johnny Cash in the 1950s",
+   "cat:Hank Snow",
+   "cat:Bill Monroe"
+  ],
+  "nashville": [
+   "cat:Patsy Cline",
+   "cat:Chet Atkins",
+   "cat:RCA Studio B",
+   "cat:Loretta Lynn",
+   "cat:Jim Reeves",
+   "cat:Charley Pride",
+   "cat:Buck Owens",
+   "cat:Merle Haggard",
+   "cat:Johnny Cash",
+   "cat:George Jones",
+   "cat:Tammy Wynette"
+  ],
+  "outlaws": [
+   "cat:Willie Nelson",
+   "cat:Waylon Jennings",
+   "cat:Kris Kristofferson",
+   "cat:Dolly Parton",
+   "cat:Dolly Parton in the 1970s",
+   "cat:Emmylou Harris",
+   "cat:Armadillo World Headquarters",
+   "cat:Johnny Cash in the 1970s",
+   "cat:Townes Van Zandt",
+   "cat:Kenny Rogers"
+  ],
+  "stades": [
+   "cat:Garth Brooks",
+   "cat:Shania Twain",
+   "cat:Reba McEntire",
+   "cat:George Strait",
+   "cat:The Chicks",
+   "cat:Alan Jackson",
+   "cat:Johnny Cash in 2002",
+   "cat:Line dance",
+   "cat:Trisha Yearwood",
+   "cat:Randy Travis",
+   "cat:Alison Krauss"
+  ],
+  "aujourdhui": [
+   "cat:Taylor Swift in 2008",
+   "cat:Chris Stapleton",
+   "cat:Kacey Musgraves",
+   "cat:Lil Nas X",
+   "cat:Mickey Guyton",
+   "cat:Beyoncé in 2025",
+   "cat:Luke Combs",
+   "cat:Morgan Wallen",
+   "cat:Zach Bryan",
+   "cat:Rhiannon Giddens",
+   "cat:Lainey Wilson",
+   "cat:Shaboozey",
+   "cat:Tanner Adell"
+  ]
+ }
+}

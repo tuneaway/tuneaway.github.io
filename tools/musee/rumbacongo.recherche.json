@@ -1,0 +1,109 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "port": [
+   "cat:Léopoldville",
+   "cat:Kinshasa in the 1930s",
+   "cat:Brazzaville",
+   "cat:Léopoldville in the 1940s",
+   "cat:Congo River ports",
+   "cat:Wendo Kolosoy",
+   "cat:Likembe",
+   "cat:Paul Kamba",
+   "cat:Belgian Congo in the 1940s",
+   "cat:Matadi",
+   "cat:Matonge (Kinshasa)",
+   "cat:Phonographs in Africa"
+  ],
+  "african": [
+   "cat:Franco Luambo",
+   "cat:Joseph Kabasele",
+   "cat:Grand Kallé",
+   "cat:OK Jazz",
+   "cat:Dr. Nico",
+   "cat:Léopoldville in the 1950s",
+   "cat:Tino Baroza",
+   "cat:Antoine Wendo",
+   "cat:Expo 58",
+   "cat:Les Bantous de la Capitale",
+   "cat:Jean Serge Essous"
+  ],
+  "independance": [
+   "cat:Independence of the Democratic Republic of the Congo",
+   "cat:Patrice Lumumba",
+   "cat:Joseph Kasavubu",
+   "cat:Round Table Conference (Belgium-Congo)",
+   "cat:Tabu Ley Rochereau",
+   "cat:African Jazz",
+   "cat:Manu Dibango",
+   "cat:Les Bantous de la Capitale",
+   "cat:Independence of the Republic of the Congo",
+   "cat:African Fiesta",
+   "cat:Docteur Nico"
+  ],
+  "mobutu": [
+   "cat:Mobutu Sese Seko",
+   "cat:Zaïko Langa Langa",
+   "cat:Abeti Masikini",
+   "cat:Verckys",
+   "cat:Papa Wemba",
+   "cat:Tabu Ley Rochereau",
+   "cat:Olympia (Paris)",
+   "cat:Mpongo Love",
+   "cat:Franco Luambo",
+   "cat:Stade Tata Raphaël",
+   "cat:Zaire in the 1970s"
+  ],
+  "sebene": [
+   "cat:The Rumble in the Jungle",
+   "cat:Papa Wemba",
+   "cat:Franco et le TP OK Jazz",
+   "cat:M'bilia Bel",
+   "cat:Tshala Muana",
+   "cat:La Sape",
+   "cat:Zaiko Langa Langa",
+   "cat:Sapeurs",
+   "cat:Kanda Bongo Man",
+   "cat:Mbilia Bel",
+   "cat:Koffi Olomide",
+   "cat:Pepe Kalle"
+  ],
+  "diaspora": [
+   "cat:Papa Wemba in concert",
+   "cat:Koffi Olomidé",
+   "cat:Werrason",
+   "cat:Wenge Musica",
+   "cat:JB Mpiana",
+   "cat:Wendo Kolosoy",
+   "cat:Awilo Longomba",
+   "cat:Lokua Kanza",
+   "cat:Château Rouge",
+   "cat:Ray Lema",
+   "cat:Fally Ipupa",
+   "cat:Ferré Gola",
+   "cat:Matonge (Ixelles)"
+  ],
+  "aujourdhui": [
+   "cat:Fally Ipupa in concert",
+   "cat:Papa Wemba in 2016",
+   "cat:Franco Luambo statue",
+   "cat:Mbilia Bel in concert",
+   "cat:Innoss'B",
+   "cat:Ferre Gola",
+   "cat:Stade de France",
+   "cat:Gims",
+   "cat:Kinshasa in 2020",
+   "cat:Orchestre Les Bantous de la Capitale",
+   "cat:Brazzaville in 2020",
+   "cat:Musée de la rumba",
+   "cat:Fally Ipupa",
+   "cat:Jupiter Bokondji",
+   "cat:Barbara Kanam",
+   "cat:Koffi Olomide in 2022"
+  ]
+ }
+}

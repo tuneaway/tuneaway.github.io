@@ -1,0 +1,30 @@
+{
+ "sidney": [
+  {"file":"Epsilon not - 05 - space funk systems 199X.ogg","title":"space funk systems 199X","by":"epsilon not","lufs":-11.2},
+  {"file":"Jesse Spillane - 01 - Super Bubbly.ogg","title":"Super Bubbly","by":"Jesse Spillane","lufs":-13.5}
+ ],
+ "solaar": [
+  {"file":"Kevin MacLeod - AcidJazz.ogg","title":"AcidJazz","by":"Kevin MacLeod","lufs":-17.6},
+  {"file":"Nangdo - Just Begun.ogg","title":"Just Begun","by":"Nangdo","lufs":-12.9}
+ ],
+ "agedor": [
+  {"file":"Broke For Free - 11 - Simple Hop.ogg","title":"Simple Hop","by":"Broke For Free","lufs":-10.2},
+  {"file":"Jesse Spillane - 05 - Cityscape Backdrop.ogg","title":"Cityscape Backdrop","by":"Jesse Spillane","lufs":-15.1}
+ ],
+ "princes": [
+  {"file":"Broke For Free - 07 - At The Count.ogg","title":"At The Count","by":"Broke For Free","lufs":-11},
+  {"file":"Broke For Free - 05 - Hella.ogg","title":"Hella","by":"Broke For Free","lufs":-9.7}
+ ],
+ "feu": [
+  {"file":"Drake Stafford - Rolla.ogg","title":"Rolla","by":"Drake Stafford","lufs":-9.9},
+  {"file":"Broke For Free - 07 - At The Count.ogg","title":"At The Count","by":"Broke For Free","lufs":-11}
+ ],
+ "ecoles": [
+  {"file":"Soulker - Calm (Cloud Rap Instrumental).opus","title":"Calm","by":"Soulker","lufs":-12},
+  {"file":"Drake Stafford - World Take.ogg","title":"World Take","by":"Drake Stafford","lufs":-9.8}
+ ],
+ "aujourdhui": [
+  {"file":"Drake Stafford - World Take.ogg","title":"World Take","by":"Drake Stafford","lufs":-9.8},
+  {"file":"Soulker - Calm (Cloud Rap Instrumental).opus","title":"Calm","by":"Soulker","lufs":-12}
+ ]
+}

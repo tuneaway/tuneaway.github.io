@@ -1,0 +1,91 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "loft": [
+   "cat:David Mancuso",
+   "cat:Nicky Siano",
+   "cat:Stonewall Inn",
+   "cat:Discotheques in New York City",
+   "cat:Manu Dibango",
+   "cat:Eddie Kendricks",
+   "cat:Mirror balls",
+   "cat:Gay pride 1970s",
+   "cat:Christopher Street"
+  ],
+  "philly": [
+   "cat:Gloria Gaynor",
+   "cat:The O'Jays",
+   "cat:Barry White",
+   "cat:The Three Degrees",
+   "cat:Sigma Sound Studios",
+   "cat:KC and the Sunshine Band",
+   "cat:Van McCoy",
+   "cat:Donna Summer in the 1970s",
+   "cat:Donna Summer",
+   "cat:Tom Moulton",
+   "cat:12-inch singles"
+  ],
+  "machine": [
+   "cat:Giorgio Moroder",
+   "cat:Cerrone",
+   "cat:Moog modular synthesizers",
+   "cat:Marc Cerrone",
+   "cat:Grace Jones",
+   "cat:Boney M.",
+   "cat:Sheila (chanteuse)",
+   "cat:Patrick Juvet",
+   "cat:Amanda Lear",
+   "cat:ABBA in 1977"
+  ],
+  "fievre": [
+   "cat:Bee Gees",
+   "cat:John Travolta",
+   "cat:Studio 54",
+   "cat:Chic (band)",
+   "cat:Nile Rodgers",
+   "cat:Village People",
+   "cat:Sylvester (singer)",
+   "cat:Andy Warhol in the 1970s",
+   "cat:Bianca Jagger",
+   "cat:Roller disco"
+  ],
+  "rejet": [
+   "cat:Disco Demolition Night",
+   "cat:Comiskey Park",
+   "cat:Steve Dahl",
+   "cat:Sister Sledge",
+   "cat:Diana Ross",
+   "cat:Michael Jackson in the 1970s",
+   "cat:Paradise Garage",
+   "cat:Larry Levan",
+   "cat:Earth, Wind & Fire"
+  ],
+  "heritage": [
+   "cat:Frankie Knuckles",
+   "cat:The Warehouse (Chicago)",
+   "cat:Patrick Cowley",
+   "cat:Madonna in the 1980s",
+   "cat:Dalida",
+   "cat:Gloria Gaynor in 2000",
+   "cat:Jocelyn Brown",
+   "cat:Chaka Khan",
+   "cat:Daft Punk"
+  ],
+  "aujourdhui": [
+   "cat:Sophie Ellis-Bextor",
+   "cat:Dua Lipa",
+   "cat:Kylie Minogue",
+   "cat:Jessie Ware",
+   "cat:Róisín Murphy",
+   "cat:Purple Disco Machine",
+   "cat:Nile Rodgers in 2013",
+   "cat:Chic (band) in 2017",
+   "cat:Lizzo",
+   "cat:L'Impératrice (band)"
+  ]
+ }
+}

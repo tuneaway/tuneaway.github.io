@@ -1,0 +1,97 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "warehouse": [
+   "cat:Frankie Knuckles",
+   "cat:Chicago in the 1970s",
+   "cat:Disco Demolition Night",
+   "cat:The Warehouse (nightclub)",
+   "cat:Chicago in the 1980s",
+   "cat:Technics SL-1200",
+   "cat:Reel-to-reel audio tape recorders",
+   "cat:Larry Levan",
+   "cat:South Jefferson Street (Chicago)"
+  ],
+  "machines": [
+   "cat:Roland TR-808",
+   "cat:Roland TR-909",
+   "cat:Roland TB-303",
+   "cat:Ron Hardy",
+   "cat:Jesse Saunders",
+   "cat:Chip E.",
+   "cat:Roland TR-707",
+   "cat:Akai samplers",
+   "cat:Korg Poly-61",
+   "cat:Steve Hurley"
+  ],
+  "jack": [
+   "cat:Marshall Jefferson",
+   "cat:Farley Jackmaster Funk",
+   "cat:Larry Heard",
+   "cat:Mr. Fingers",
+   "cat:DJ Pierre",
+   "cat:Phuture",
+   "cat:Darryl Pandy",
+   "cat:Robert Owens (musician)",
+   "cat:Yamaha DX7",
+   "cat:Roland Juno-60"
+  ],
+  "europe": [
+   "cat:The Haçienda",
+   "cat:Acid house",
+   "cat:Smiley",
+   "cat:Inner City (band)",
+   "cat:Ten City",
+   "cat:Crystal Waters",
+   "cat:Ibiza",
+   "cat:Madonna in 1990",
+   "cat:Black Box (band)",
+   "cat:Technotronic",
+   "cat:Raves",
+   "cat:Byron Stingily"
+  ],
+  "dancemania": [
+   "cat:Green Velvet",
+   "cat:DJ Sneak",
+   "cat:Daft Punk in 1997",
+   "cat:Derrick Carter",
+   "cat:Paul Johnson (musician)",
+   "cat:Roy Davis Jr.",
+   "cat:Felix da Housecat",
+   "cat:DJ Funk",
+   "cat:Cajmere",
+   "cat:Lil' Louis",
+   "cat:Masters at Work"
+  ],
+  "heritage": [
+   "cat:Frankie Knuckles in concert",
+   "cat:Honorary street signs in Chicago",
+   "cat:Chosen Few Picnic",
+   "cat:Jesse Saunders in concert",
+   "cat:Chip E",
+   "cat:Marshall Jefferson in concert",
+   "cat:Theo Parrish",
+   "cat:Kerri Chandler",
+   "cat:Smart Bar",
+   "cat:Barack Obama in Chicago"
+  ],
+  "aujourdhui": [
+   "cat:Honey Dijon",
+   "cat:The Black Madonna",
+   "cat:Beyoncé in 2023",
+   "cat:Millennium Park",
+   "cat:Chicago House Music Festival",
+   "cat:Drake in 2022",
+   "cat:Mr. Fingers live",
+   "cat:Felix da Housecat in concert",
+   "cat:DJ Pierre in concert",
+   "cat:Terry Hunter",
+   "cat:Green Velvet in concert",
+   "cat:Chicago skyline"
+  ]
+ }
+}

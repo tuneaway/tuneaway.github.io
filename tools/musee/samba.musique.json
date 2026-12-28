@@ -1,0 +1,31 @@
+{
+ "ciata": [
+  {"file":"Corta jaca 1912.ogg","title":"Corta-jaca","by":"Grupo Chiquinha Gonzaga","year":1912,"lufs":-14.3},
+  {"file":"Chiquinha gonzaga - sultana 1908.ogg","title":"Sultana","by":"Grupo Chiquinha Gonzaga","year":1908,"lufs":-13.1},
+  {"file":"Odeon.ogg","title":"Odeon","by":"Ernesto Nazareth","year":1913,"lufs":-17.1}
+ ],
+ "estacio": [
+  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1},
+  {"file":"Bossa nova - tempo 80 à 160.ogg","title":"Bossa nova, accompagnement","by":"Thierry613","lufs":-14.7}
+ ],
+ "radio": [
+  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1},
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12}
+ ],
+ "zicartola": [
+  {"file":"Bossa nova - tempo 80 à 160.ogg","title":"Bossa nova, accompagnement","by":"Thierry613","lufs":-14.7},
+  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1}
+ ],
+ "voix": [
+  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+ ],
+ "pagode": [
+  {"file":"Samba Rock Samba.ogg","title":"Samba Rock Samba","by":"RuydoJB","lufs":-13.1},
+  {"file":"Samba de novembre avec piano (exploration).flac","title":"Samba de novembre","by":"Claude Reid","lufs":-14.1}
+ ],
+ "aujourdhui": [
+  {"file":"53704 reinsamba samba-batucada1.wav","title":"Samba batucada","by":"reinsamba","lufs":-19},
+  {"file":"Extrait d'une Samba Funk jouée par une batucada.ogg","title":"Samba funk","by":"Pulsabatouk","lufs":-13}
+ ]
+}

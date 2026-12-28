@@ -1,0 +1,29 @@
+{
+ "warehouse": [
+  {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8},
+  {"file":"Loyalty Freak Music - 04 - Cant Stop My Feet .ogg","title":"Can't Stop My Feet!","by":"Loyalty Freak Music","lufs":-12.2}
+ ],
+ "maison": [
+  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7}
+ ],
+ "jack": [
+  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7},
+  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6}
+ ],
+ "acid": [
+  {"file":"Monkey Warhol - 01 - The Berlin Jade.ogg","title":"The Berlin Jade","by":"Monkey Warhol","lufs":-10.6},
+  {"file":"Pierlo - 02 - Passion Unlimited Beat to the Feeling 94 Version.ogg","title":"Passion Unlimited","by":"Pierlo","lufs":-9.8}
+ ],
+ "quatrevingtdix": [
+  {"file":"Pierlo - 02 - Passion Unlimited Beat to the Feeling 94 Version.ogg","title":"Passion Unlimited","by":"Pierlo","lufs":-9.8},
+  {"file":"D SMILEZ - 03 - Hit The Dance Floor.ogg","title":"Hit The Dance Floor","by":"D SMILEZ","lufs":-8.1}
+ ],
+ "footwork": [
+  {"file":"Nctrnm - Cutting It.ogg","title":"Cutting It","by":"Nctrnm","lufs":-14.4},
+  {"file":"Nctrnm - 01 - Friction.ogg","title":"Friction","by":"Nctrnm","lufs":-17.2}
+ ],
+ "aujourdhui": [
+  {"file":"D SMILEZ - 04 - Lost In The Music.ogg","title":"Lost In The Music","by":"D SMILEZ","lufs":-14.4},
+  {"file":"Pierlo - 01 - Promo Mix Vocal Edit Luv Dub Mix.ogg","title":"Promo Mix","by":"Pierlo","lufs":-9.2}
+ ]
+}

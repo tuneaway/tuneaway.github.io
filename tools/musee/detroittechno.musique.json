@@ -1,0 +1,30 @@
+{
+ "motor": [
+  {"file":"Kevin MacLeod - Clean Soul.ogg","title":"Clean Soul","by":"Kevin MacLeod","lufs":-30.4},
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5}
+ ],
+ "belleville": [
+  {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3},
+  {"file":"Epsilon not - 05 - space funk systems 199X.ogg","title":"space funk systems 199X","by":"epsilon not","lufs":-11.2}
+ ],
+ "techno": [
+  {"file":"Nctrnm - Golden.ogg","title":"Golden","by":"Nctrnm","lufs":-11.9},
+  {"file":"Nctrnm - Vert.ogg","title":"Vert","by":"Nctrnm","lufs":-16}
+ ],
+ "resistance": [
+  {"file":"Nctrnm - 01 - Workdaze.ogg","title":"Workdaze","by":"Nctrnm","lufs":-16.4},
+  {"file":"Nctrnm - 01 - Friction.ogg","title":"Friction","by":"Nctrnm","lufs":-17.2}
+ ],
+ "ruines": [
+  {"file":"Soft and Furious - 01 - Rumbling Roof.ogg","title":"Rumbling Roof","by":"Soft and Furious","lufs":-12.7},
+  {"file":"Boris Morozoff - 03 - UFO.ogg","title":"UFO","by":"Boris Morozoff","lufs":-8}
+ ],
+ "festival": [
+  {"file":"Boris Morozoff - 03 - UFO.ogg","title":"UFO","by":"Boris Morozoff","lufs":-8},
+  {"file":"Nctrnm - Golden.ogg","title":"Golden","by":"Nctrnm","lufs":-11.9}
+ ],
+ "aujourdhui": [
+  {"file":"Nctrnm - Vert.ogg","title":"Vert","by":"Nctrnm","lufs":-16},
+  {"file":"Nctrnm - 01 - Workdaze.ogg","title":"Workdaze","by":"Nctrnm","lufs":-16.4}
+ ]
+}

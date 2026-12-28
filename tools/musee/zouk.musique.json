@@ -1,0 +1,25 @@
+{
+ "biguine": [
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9},
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
+ ],
+ "tambours": [
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9},
+  {"file":"53704 reinsamba samba-batucada1.wav","title":"Samba batucada","by":"reinsamba","lufs":-19}
+ ],
+ "kassav": [
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9},
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12}
+ ],
+ "zenith": [
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
+ ],
+ "voyage": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+ ],
+ "aujourdhui": [
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+ ]
+}

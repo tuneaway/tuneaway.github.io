@@ -1,0 +1,103 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "bahia": [
+   "cat:Samba de roda",
+   "cat:Tia Ciata",
+   "cat:Pedra do Sal",
+   "cat:Bahian women in the 19th century",
+   "cat:Praça Onze",
+   "cat:João da Baiana",
+   "cat:Candomblé",
+   "cat:Recôncavo Baiano",
+   "cat:Rio de Janeiro in the 1900s",
+   "cat:Pandeiro",
+   "cat:Prato-e-faca"
+  ],
+  "telefone": [
+   "cat:Donga (musician)",
+   "cat:Pixinguinha",
+   "cat:Oito Batutas",
+   "cat:Sinhô",
+   "cat:Casa Edison",
+   "cat:Heitor dos Prazeres",
+   "cat:Rio Carnival in the 1910s",
+   "cat:Rio de Janeiro in the 1920s",
+   "cat:Marc Ferrez",
+   "cat:Augusto Malta"
+  ],
+  "estacio": [
+   "cat:Ismael Silva (sambista)",
+   "cat:Noel Rosa",
+   "cat:Francisco Alves",
+   "cat:Cartola",
+   "cat:Surdo",
+   "cat:Mangueira",
+   "cat:Portela (samba school)",
+   "cat:Cuíca",
+   "cat:Paulo da Portela",
+   "cat:Estácio (Rio de Janeiro)",
+   "cat:Favelas in Rio de Janeiro",
+   "cat:Tamborim"
+  ],
+  "nation": [
+   "cat:Carmen Miranda",
+   "cat:Getúlio Vargas",
+   "cat:Ary Barroso",
+   "cat:Dorival Caymmi",
+   "cat:Orson Welles in Brazil",
+   "cat:Aracy de Almeida",
+   "cat:Ataulfo Alves",
+   "cat:Dalva de Oliveira",
+   "cat:Rádio Nacional",
+   "cat:Adoniran Barbosa",
+   "cat:Walt Disney in Brazil"
+  ],
+  "zicartola": [
+   "cat:Clementina de Jesus",
+   "cat:Nelson Cavaquinho",
+   "cat:Zé Keti",
+   "cat:Paulinho da Viola",
+   "cat:Elza Soares",
+   "cat:Nara Leão",
+   "cat:Rio Carnival in the 1960s",
+   "cat:Martinho da Vila",
+   "cat:Clara Nunes",
+   "cat:Elizeth Cardoso",
+   "cat:Cartola"
+  ],
+  "pagode": [
+   "cat:Beth Carvalho",
+   "cat:Alcione",
+   "cat:Zeca Pagodinho",
+   "cat:Jorge Aragão",
+   "cat:Fundo de Quintal",
+   "cat:Cacique de Ramos",
+   "cat:Sambadrome Marquês de Sapucaí",
+   "cat:Dona Ivone Lara",
+   "cat:Almir Guineto",
+   "cat:Oscar Niemeyer",
+   "cat:Banjo",
+   "cat:Joãosinho Trinta"
+  ],
+  "aujourdhui": [
+   "cat:Estação Primeira de Mangueira",
+   "cat:Samba schools parades",
+   "cat:Teresa Cristina (singer)",
+   "cat:Seu Jorge",
+   "cat:Samba do Trabalhador",
+   "cat:Lapa (Rio de Janeiro)",
+   "cat:Rio Carnival 2020",
+   "cat:Rio Carnival 2023",
+   "cat:Elza Soares in 2016",
+   "cat:Mart'nália",
+   "cat:Notting Hill samba",
+   "cat:Asakusa Samba Carnival",
+   "cat:Diogo Nogueira"
+  ]
+ }
+}

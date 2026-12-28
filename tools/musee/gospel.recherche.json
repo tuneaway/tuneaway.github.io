@@ -1,0 +1,97 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "spirituals": [
+   "cat:Fisk Jubilee Singers",
+   "cat:African American churches in the 1930s",
+   "cat:Harriet Tubman",
+   "cat:Fisk University",
+   "cat:Azusa Street Revival",
+   "cat:Hampton Singers",
+   "cat:Charles Albert Tindley",
+   "cat:Baptism in the United States",
+   "cat:African Methodist Episcopal Church",
+   "cat:Plantation churches"
+  ],
+  "dorsey": [
+   "cat:Thomas A. Dorsey",
+   "cat:Sallie Martin",
+   "cat:Pilgrim Baptist Church (Chicago)",
+   "cat:Golden Gate Quartet",
+   "cat:Sister Rosetta Tharpe",
+   "cat:Roberta Martin",
+   "cat:Church services in Chicago in 1941",
+   "cat:Willie Mae Ford Smith",
+   "cat:Bronzeville, Chicago",
+   "cat:Ebenezer Baptist Church (Chicago)"
+  ],
+  "agedor": [
+   "cat:Mahalia Jackson",
+   "cat:The Dixie Hummingbirds",
+   "cat:Sam Cooke",
+   "cat:The Soul Stirrers",
+   "cat:Clara Ward",
+   "cat:The Staple Singers",
+   "cat:Hammond B-3",
+   "cat:The Blind Boys of Alabama",
+   "cat:James Cleveland",
+   "cat:Marion Williams",
+   "cat:Newport Jazz Festival 1958"
+  ],
+  "droits": [
+   "cat:March on Washington for Jobs and Freedom",
+   "cat:Martin Luther King Jr.",
+   "cat:Fannie Lou Hamer",
+   "cat:Selma to Montgomery marches",
+   "cat:SNCC Freedom Singers",
+   "cat:Bernice Johnson Reagon",
+   "cat:Mavis Staples",
+   "cat:Ebenezer Baptist Church",
+   "cat:16th Street Baptist Church",
+   "cat:Joan Baez in 1963"
+  ],
+  "ohhappy": [
+   "cat:Edwin Hawkins",
+   "cat:Aretha Franklin",
+   "cat:Andraé Crouch",
+   "cat:Al Green",
+   "cat:New Temple Missionary Baptist Church",
+   "cat:Shirley Caesar",
+   "cat:Walter Hawkins",
+   "cat:Wattstax",
+   "cat:Pops Staples",
+   "cat:Sweet Honey in the Rock"
+  ],
+  "kirk": [
+   "cat:Kirk Franklin",
+   "cat:The Winans",
+   "cat:BeBe & CeCe Winans",
+   "cat:Yolanda Adams",
+   "cat:Whitney Houston",
+   "cat:Fred Hammond",
+   "cat:Mary Mary",
+   "cat:Donnie McClurkin",
+   "cat:Take 6",
+   "cat:London Community Gospel Choir",
+   "cat:Soweto Gospel Choir"
+  ],
+  "aujourdhui": [
+   "cat:Tye Tribbett",
+   "cat:Lecrae",
+   "cat:Tasha Cobbs Leonard",
+   "cat:The Kingdom Choir",
+   "cat:Mavis Staples in 2015",
+   "cat:Kanye West Sunday Service",
+   "cat:Kirk Franklin in 2018",
+   "cat:Gospel choirs",
+   "cat:Gospel choirs in France",
+   "cat:CeCe Winans",
+   "cat:Chance the Rapper",
+   "cat:Maverick City Music"
+  ]
+ }
+}

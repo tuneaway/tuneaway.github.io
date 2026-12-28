@@ -1,0 +1,96 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "moteurs": [
+   "cat:Detroit in the 1970s",
+   "cat:Detroit in the 1950s",
+   "cat:Hitsville U.S.A.",
+   "cat:Ford River Rouge Complex",
+   "cat:Kraftwerk in the 1970s",
+   "cat:Kraftwerk",
+   "cat:George Clinton (musician)",
+   "cat:Belleville, Michigan",
+   "cat:Detroit in the 1960s",
+   "cat:1967 Detroit riot"
+  ],
+  "belleville": [
+   "cat:Juan Atkins",
+   "cat:Cybotron (American band)",
+   "cat:Roland TR-808",
+   "cat:Derrick May (musician)",
+   "cat:Kevin Saunderson",
+   "cat:Sequential Circuits Pro-One",
+   "cat:Korg MS-10",
+   "cat:Yamaha DX100",
+   "cat:The Electrifying Mojo",
+   "cat:Roland TR-909"
+  ],
+  "strings": [
+   "cat:Derrick May (musician)",
+   "cat:Kevin Saunderson",
+   "cat:Inner City (band)",
+   "cat:Eastern Market, Detroit",
+   "cat:The Music Institute",
+   "cat:Roland TB-303",
+   "cat:Blake Baxter",
+   "cat:Eddie Fowlkes",
+   "cat:Broadway Avenue Historic District (Detroit, Michigan)"
+  ],
+  "resistance": [
+   "cat:Mike Banks (musician)",
+   "cat:Underground Resistance (band)",
+   "cat:Jeff Mills",
+   "cat:Robert Hood",
+   "cat:Packard Automotive Plant",
+   "cat:Drexciya",
+   "cat:Carl Craig",
+   "cat:Tresor (nightclub)",
+   "cat:Berlin Wall graffiti 1990",
+   "cat:Michigan Central Station",
+   "cat:Technics SL-1200"
+  ],
+  "berlin": [
+   "cat:Tresor (Berlin)",
+   "cat:Love Parade",
+   "cat:Richie Hawtin",
+   "cat:Kenny Larkin",
+   "cat:Moritz von Oswald",
+   "cat:Carl Craig",
+   "cat:Laurent Garnier",
+   "cat:Moodymann",
+   "cat:Stacey Pullen",
+   "cat:Rex Club"
+  ],
+  "festival": [
+   "cat:Movement Electronic Music Festival",
+   "cat:Hart Plaza",
+   "cat:Carl Craig in concert",
+   "cat:Theo Parrish",
+   "cat:Detroit Electronic Music Festival",
+   "cat:Kevin Saunderson in concert",
+   "cat:Juan Atkins in concert",
+   "cat:Omar-S"
+  ],
+  "aujourdhui": [
+   "cat:Movement (festival)",
+   "cat:Jeff Mills in concert",
+   "cat:DJ Stingray",
+   "cat:Carl Craig in 2015",
+   "cat:Underground Resistance",
+   "cat:Derrick May in concert",
+   "cat:Detroit skyline",
+   "cat:Waajeed",
+   "cat:DeForrest Brown",
+   "cat:Hart Plaza in 2019",
+   "cat:Kraftwerk in Detroit",
+   "cat:Movement Detroit 2019",
+   "cat:Robert Hood in concert",
+   "cat:Heidelberg Project",
+   "cat:Spirit of Detroit"
+  ]
+ }
+}

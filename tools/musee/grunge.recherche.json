@@ -1,0 +1,102 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "nordouest": [
+   "cat:Seattle in the 1980s",
+   "cat:Aberdeen, Washington",
+   "cat:Melvins",
+   "cat:The Wipers",
+   "cat:Green River (band)",
+   "cat:U-Men",
+   "cat:Seattle in the 1970s",
+   "cat:Boeing Everett Factory",
+   "cat:The Sonics",
+   "cat:Seattle waterfront",
+   "cat:Buzz Osborne"
+  ],
+  "subpop": [
+   "cat:Sub Pop",
+   "cat:Mudhoney",
+   "cat:Soundgarden",
+   "cat:Tad (band)",
+   "cat:Mark Arm",
+   "cat:Big Muff",
+   "cat:Screaming Trees",
+   "cat:Kim Thayil",
+   "cat:Flannel shirts",
+   "cat:Seattle rain",
+   "cat:Jack Endino",
+   "cat:The Crocodile"
+  ],
+  "veille": [
+   "cat:Mother Love Bone",
+   "cat:Temple of the Dog",
+   "cat:Alice in Chains",
+   "cat:L7 (band)",
+   "cat:Chris Cornell",
+   "cat:Andrew Wood",
+   "cat:Sonic Youth",
+   "cat:Pixies",
+   "cat:The Moore Theatre",
+   "cat:Black Hole Sun sculpture"
+  ],
+  "nevermind": [
+   "cat:Nirvana (band)",
+   "cat:Kurt Cobain",
+   "cat:Pearl Jam",
+   "cat:Krist Novoselic",
+   "cat:Dave Grohl",
+   "cat:Fender Mustang",
+   "cat:Butch Vig",
+   "cat:Paramount Theatre (Seattle, Washington)",
+   "cat:Smells Like Teen Spirit",
+   "cat:Bikini Kill",
+   "cat:Doc Martens"
+  ],
+  "monde": [
+   "cat:Eddie Vedder",
+   "cat:Layne Staley",
+   "cat:Stone Temple Pilots",
+   "cat:Hole (band)",
+   "cat:Courtney Love",
+   "cat:Scott Weiland",
+   "cat:Viretta Park",
+   "cat:Kurt Cobain memorial",
+   "cat:Seattle Center",
+   "cat:The Smashing Pumpkins",
+   "cat:Marc Jacobs"
+  ],
+  "fin": [
+   "cat:Foo Fighters",
+   "cat:Silverchair",
+   "cat:Mark Lanegan",
+   "cat:Alice in Chains in concert",
+   "cat:Pearl Jam in 2000",
+   "cat:Bush (band)",
+   "cat:Audioslave",
+   "cat:Jerry Cantrell",
+   "cat:Creed (band)",
+   "cat:Mudhoney in concert",
+   "cat:Screaming Trees"
+  ],
+  "aujourdhui": [
+   "cat:Museum of Pop Culture",
+   "cat:Pearl Jam in 2018",
+   "cat:Soundgarden in 2012",
+   "cat:Chris Cornell in 2012",
+   "cat:Mudhoney in 2018",
+   "cat:Statue of Chris Cornell",
+   "cat:Melvins in concert",
+   "cat:Alice in Chains in 2018",
+   "cat:Kurt Cobain guitars",
+   "cat:Jimi Hendrix statue",
+   "cat:Brandi Carlile",
+   "cat:Foo Fighters in 2017",
+   "cat:Aberdeen Washington Come As You Are"
+  ]
+ }
+}

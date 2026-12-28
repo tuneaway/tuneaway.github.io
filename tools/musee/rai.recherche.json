@@ -1,0 +1,96 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "oran": [
+   "cat:Oran in the 1900s",
+   "cat:Oran",
+   "cat:Oran in postcards",
+   "cat:Cheikha Rimitti",
+   "cat:Cheikh Hamada",
+   "cat:Gasba",
+   "cat:Relizane",
+   "cat:Sidi El Houari",
+   "cat:Place d'Armes (Oran)",
+   "cat:Port of Oran",
+   "cat:Blaoui Houari"
+  ],
+  "wahrani": [
+   "cat:Ahmed Wahby",
+   "cat:Blaoui El Houari",
+   "cat:Algerian War",
+   "cat:Independence of Algeria",
+   "cat:Algerian independence 1962",
+   "cat:Oran in the 1960s",
+   "cat:Bellemou Messaoud",
+   "cat:Accordions",
+   "cat:Trumpets",
+   "cat:Santa Cruz (Oran)"
+  ],
+  "cheb": [
+   "cat:Khaled (musician)",
+   "cat:Cheb Khaled",
+   "cat:Chaba Fadela",
+   "cat:Cheb Sahraoui",
+   "cat:Rachid Baba Ahmed",
+   "cat:Compact Cassettes",
+   "cat:Yamaha DX7",
+   "cat:Raina Rai",
+   "cat:Sidi Bel Abbès",
+   "cat:Tlemcen",
+   "cat:Boombox"
+  ],
+  "bobigny": [
+   "cat:Cheb Mami",
+   "cat:MC93",
+   "cat:Cheb Hasni",
+   "cat:Barbès",
+   "cat:Martin Meissonnier",
+   "cat:Safy Boutella",
+   "cat:Riadh El Feth",
+   "cat:Belleville (Paris)",
+   "cat:Marché Barbès",
+   "cat:SOS Racisme"
+  ],
+  "nuit": [
+   "cat:Cheb Hasni",
+   "cat:Algerian Civil War",
+   "cat:Gambetta (Oran)",
+   "cat:Oran in the 1990s",
+   "cat:Matoub Lounès",
+   "cat:Faudel",
+   "cat:Cheikha Rimitti in concert",
+   "cat:Rachid Taha",
+   "cat:Goutte d'Or"
+  ],
+  "solei": [
+   "cat:1, 2, 3 Soleils",
+   "cat:Faudel",
+   "cat:Rachid Taha",
+   "cat:Khaled in concert",
+   "cat:Sting (musician)",
+   "cat:AccorHotels Arena",
+   "cat:Magic System",
+   "cat:Reda Taliani",
+   "cat:Cheb Bilal",
+   "cat:Zinedine Zidane 1998"
+  ],
+  "aujourdhui": [
+   "cat:Khaled in 2011",
+   "cat:Cheb Mami in 2013",
+   "cat:DJ Snake",
+   "cat:Soolking",
+   "cat:Sofiane Saidi",
+   "cat:Acid Arab",
+   "cat:Cheba Zahouania",
+   "cat:Oran 2022",
+   "cat:Mediterranean Games 2022",
+   "cat:Cheb Khaled 2022",
+   "cat:Festival du raï",
+   "cat:Oran Rai festival"
+  ]
+ }
+}

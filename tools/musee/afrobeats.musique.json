@@ -1,0 +1,26 @@
+{
+ "racines": [
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8},
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9}
+ ],
+ "naissance": [
+  {"file":"Nctrnm - 02 - Bubble.ogg","title":"Bubble","by":"Nctrnm","lufs":-18.3},
+  {"file":"Nangdo - Rattan Joint.ogg","title":"Rattan Joint","by":"Nangdo","lufs":-13.7}
+ ],
+ "azonto": [
+  {"file":"Infraction - Dance (Upbeat Creative Future Pop).ogg","title":"Dance","by":"Infraction","lufs":-9.7},
+  {"file":"Nctrnm - 02 - Bubble.ogg","title":"Bubble","by":"Nctrnm","lufs":-18.3}
+ ],
+ "etoiles": [
+  {"file":"Nangdo - Rattan Joint.ogg","title":"Rattan Joint","by":"Nangdo","lufs":-13.7},
+  {"file":"Moon Veil - 03 - Slow Moving.ogg","title":"Slow Moving","by":"Moon Veil","lufs":-13.6}
+ ],
+ "geant": [
+  {"file":"Nangdo - Skaffa Flute.ogg","title":"Skaffa Flute","by":"Nangdo","lufs":-13.1},
+  {"file":"Nangdo - Rattan Joint.ogg","title":"Rattan Joint","by":"Nangdo","lufs":-13.7}
+ ],
+ "aujourdhui": [
+  {"file":"Stoto - Still Can't Sleep.opus","title":"Still Can't Sleep","by":"Stoto","lufs":-10.3},
+  {"file":"Nangdo - Skaffa Flute.ogg","title":"Skaffa Flute","by":"Nangdo","lufs":-13.1}
+ ]
+}

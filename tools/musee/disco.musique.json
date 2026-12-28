@@ -1,0 +1,29 @@
+{
+ "loft": [
+  {"file":"Loyalty Freak Music - 01 - Roller Fever.ogg","title":"Roller Fever","by":"Loyalty Freak Music","lufs":-12.8},
+  {"file":"Loyalty Freak Music - 04 - Cant Stop My Feet .ogg","title":"Can't Stop My Feet!","by":"Loyalty Freak Music","lufs":-12.2}
+ ],
+ "philly": [
+  {"file":"Stringed Disco (MacLeod, Kevin) (ISRC USUAN1100059).oga","title":"Stringed Disco","by":"Kevin MacLeod","lufs":-10.6},
+  {"file":"Loyalty Freak Music - 05 - Grab A Partner.ogg","title":"Grab A Partner","by":"Loyalty Freak Music","lufs":-12.2}
+ ],
+ "machine": [
+  {"file":"Loyalty Freak Music - 02 - Dance Robot ACTIVATE.ogg","title":"Dance Robot ACTIVATE","by":"Loyalty Freak Music","lufs":-12.5}
+ ],
+ "fievre": [
+  {"file":"Loyalty Freak Music - 03 - IM ON FIRE.ogg","title":"I'M ON FIRE","by":"Loyalty Freak Music","lufs":-13},
+  {"file":"Kevin MacLeod - 04 - Presenterator.ogg","title":"Presenterator","by":"Kevin MacLeod","lufs":-11.9}
+ ],
+ "rejet": [
+  {"file":"Loyalty Freak Music - 04 - Cant Stop My Feet .ogg","title":"Can't Stop My Feet!","by":"Loyalty Freak Music","lufs":-12.2},
+  {"file":"Loyalty Freak Music - 05 - Grab A Partner.ogg","title":"Grab A Partner","by":"Loyalty Freak Music","lufs":-12.2}
+ ],
+ "heritage": [
+  {"file":"Pierlo - 02 - Passion Unlimited Beat to the Feeling 94 Version.ogg","title":"Passion Unlimited","by":"Pierlo","lufs":-9.8},
+  {"file":"D SMILEZ - 04 - Lost In The Music.ogg","title":"Lost In The Music","by":"D SMILEZ","lufs":-14.4}
+ ],
+ "aujourdhui": [
+  {"file":"Nctrnm - Queue.ogg","title":"Queue","by":"Nctrnm","lufs":-15.4},
+  {"file":"UltraCat - 01 - Disco High.ogg","title":"Disco High","by":"UltraCat","lufs":-14.3}
+ ]
+}

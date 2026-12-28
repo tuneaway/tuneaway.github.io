@@ -1,8 +1,9 @@
 /* un téléphone qui a l'ancienne version (avec ses données) reçoit la nouvelle : node tools/audit/mise-a-jour.mjs ANCIEN_DIST NOUVEAU_DIST SORTIE */
-import http from "node:http"; import {readFileSync, existsSync, mkdtempSync, writeFileSync} from "node:fs"; import {join, extname} from "node:path"; import {spawn} from "node:child_process";
+import http from "node:http"; import {readFileSync, existsSync, mkdtempSync, rmSync, writeFileSync} from "node:fs"; import {join, extname} from "node:path"; import {spawn} from "node:child_process";
 const [old, neu, here] = process.argv.slice(2), MT={".html":"text/html",".js":"text/javascript",".css":"text/css",".json":"application/json",".webmanifest":"application/json",".svg":"image/svg+xml",".png":"image/png",".jpg":"image/jpeg",".woff2":"font/woff2"};
 let dist=old,cut=false;const srv=http.createServer((q,r)=>{if(cut){r.destroy();return;}const p=decodeURIComponent(new URL(q.url,"http://x").pathname),f=join(dist,p==="/"?"index.html":p);if(!existsSync(f)){r.writeHead(404);r.end();return;}r.writeHead(200,{"content-type":MT[extname(f)]||"application/octet-stream"});r.end(readFileSync(f));}).listen(4327,"127.0.0.1");
-const edge=spawn("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",["--headless=new","--remote-debugging-port=9347","--user-data-dir="+mkdtempSync(join(here,"prof-")),"--no-first-run","--mute-audio","about:blank"],{stdio:"ignore"}),W=ms=>new Promise(r=>setTimeout(r,ms));
+const prof=mkdtempSync(join(here,"prof-"));/* dossier du navigateur, effacé à la fin */
+const edge=spawn("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",["--headless=new","--remote-debugging-port=9347","--user-data-dir="+prof,"--no-first-run","--mute-audio","about:blank"],{stdio:"ignore"}),W=ms=>new Promise(r=>setTimeout(r,ms));
 for(let i=0;i<40;i++){try{await fetch("http://127.0.0.1:9347/json/version");break;}catch{await W(250);}}
 let ok=true;const say=(b,t)=>{if(!b)ok=false;console.log((b?"✓ ":"✗ ")+t);};
 try{
@@ -28,4 +29,4 @@ try{
  say(await wait(`caches.keys().then(async ks=>{for(const k of ks)if((await (await caches.open(k)).keys()).some(r=>r.url.includes("${want}")))return true;return false})`),"nouvelle version gardée sur le téléphone");
  cut=true;srv.closeAllConnections();const z=Date.now();say(await open(),"hors ligne : s'ouvre en "+(Date.now()-z)+" ms");
  say(!errs.length,"aucune erreur"+(errs.length?" : "+errs.join(" | "):""));
-}finally{edge.kill();srv.closeAllConnections();srv.close();setTimeout(()=>process.exit(ok?0:1),200);}
+}finally{edge.kill();srv.closeAllConnections();srv.close();setTimeout(()=>{try{rmSync(prof,{recursive:true,force:true,maxRetries:8,retryDelay:250});}catch{}process.exit(ok?0:1);},400);}

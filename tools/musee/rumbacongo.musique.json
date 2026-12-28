@@ -1,0 +1,30 @@
+{
+ "racines": [
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9}
+ ],
+ "independance": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12}
+ ],
+ "guitares": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Doctor Turtle - 01 - Manly Nunn Steps Out.ogg","title":"Manly Nunn Steps Out","by":"Doctor Turtle","lufs":-17}
+ ],
+ "zaire": [
+  {"file":"Kevin MacLeod - 01 - Aces High.ogg","title":"Aces High","by":"Kevin MacLeod","lufs":-10.8},
+  {"file":"Spiedkiks - 12 - Freckles Hairslides.ogg","title":"Freckles & Hairslides","by":"Spiedkiks","lufs":-11.5}
+ ],
+ "reines": [
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9},
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3}
+ ],
+ "ndombolo": [
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
+ ],
+ "aujourdhui": [
+  {"file":"Kevin MacLeod - Tikopia.ogg","title":"Tikopia","by":"Kevin MacLeod","lufs":-17.9},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+ ]
+}

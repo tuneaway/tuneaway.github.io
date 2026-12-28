@@ -1,0 +1,29 @@
+{
+ "pluie": [
+  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6},
+  {"file":"Scroach - 02 - Baby Boys summer jam.ogg","title":"Baby Boys' summer (jam)","by":"Scroach","lufs":-18}
+ ],
+ "subpop": [
+  {"file":"Scroach - 02 - Baby Boys summer jam.ogg","title":"Baby Boys' summer (jam)","by":"Scroach","lufs":-18},
+  {"file":"Mild Wild - Alright Okay.ogg","title":"Alright Okay","by":"Mild Wild","lufs":-19.9}
+ ],
+ "veille": [
+  {"file":"Portrayal - Lost Souls.ogg","title":"Lost Souls","by":"Portrayal","lufs":-8.9},
+  {"file":"Mild Wild - Alright Okay.ogg","title":"Alright Okay","by":"Mild Wild","lufs":-19.9}
+ ],
+ "nevermind": [
+  {"file":"Mild Wild - Alright Okay.ogg","title":"Alright Okay","by":"Mild Wild","lufs":-19.9},
+  {"file":"Jon Worthy and the Bends - 09 - So Alive.ogg","title":"So Alive","by":"Jon Worthy and the Bends","lufs":-11.5}
+ ],
+ "poids": [
+  {"file":"Portrayal - 02 - Sea.ogg","title":"Sea","by":"Portrayal","lufs":-11.3},
+  {"file":"Portrayal - Lost Souls.ogg","title":"Lost Souls","by":"Portrayal","lufs":-8.9}
+ ],
+ "apres": [
+  {"file":"Jon Worthy and the Bends - 09 - So Alive.ogg","title":"So Alive","by":"Jon Worthy and the Bends","lufs":-11.5}
+ ],
+ "aujourdhui": [
+  {"file":"Scroach - 02 - Baby Boys summer jam.ogg","title":"Baby Boys' summer (jam)","by":"Scroach","lufs":-18},
+  {"file":"Portrayal - 02 - Sea.ogg","title":"Sea","by":"Portrayal","lufs":-11.3}
+ ]
+}

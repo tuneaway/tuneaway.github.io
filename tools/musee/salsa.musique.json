@@ -1,0 +1,30 @@
+{
+ "cuba": [
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12},
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9}
+ ],
+ "palladium": [
+  {"file":"Tiki Bar Mixer by Kevin MacLeod.ogg","title":"Tiki Bar Mixer","by":"Kevin MacLeod","lufs":-15.9},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+ ],
+ "barrio": [
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8},
+  {"file":"Kevin MacLeod - Beach Party.ogg","title":"Beach Party","by":"Kevin MacLeod","lufs":-10.9}
+ ],
+ "fania": [
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7},
+  {"file":"Kevin MacLeod - Quasi Motion.ogg","title":"Quasi Motion","by":"Kevin MacLeod","lufs":-9.8}
+ ],
+ "siembra": [
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7},
+  {"file":"Juanitos - 06 - Exotica.ogg","title":"Exotica","by":"Juanitos","lufs":-12}
+ ],
+ "romantica": [
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3},
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7}
+ ],
+ "aujourdhui": [
+  {"file":"PRINCE BARRETO - LA CUENTA.wav","title":"La Cuenta","by":"Prince Barreto","lufs":-7},
+  {"file":"Juanitos - Del Carnaval.ogg","title":"Del Carnaval","by":"Juanitos","lufs":-12.3}
+ ]
+}

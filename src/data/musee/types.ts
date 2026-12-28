@@ -22,9 +22,9 @@ export interface Archive { id: string; ch: string; theme: Theme; when: When; pic
 
 /** un extrait de 30 s : numéro du morceau chez Apple (le lien est redemandé à chaque fois) */
 export interface Listen { apple: string; title: string; artist: string; year: number }
-/** Musique d'ambiance : un enregistrement libre, écrit par tools/musee/musique.mjs. year = un vrai enregistrement de l'époque (rouleau de piano compris) ; wrote = une partition de l'époque, jouée depuis ; ni l'un ni l'autre = un morceau libre récent dans le même style. L'écran dit toujours lequel.
+/** Musique d'ambiance : un enregistrement libre, écrit par tools/musee/musique.mjs. year = un vrai enregistrement de l'époque (rouleau de piano compris ; to = entre deux années, si la date exacte n'est pas connue) ; wrote = une partition de l'époque, jouée depuis ; ni l'un ni l'autre = un morceau libre récent dans le même style. L'écran dit toujours lequel.
     lufs = son volume mesuré, pour que tous s'entendent pareil */
-export interface Tune { src: string; title: string; by: string; year?: number; wrote?: number; page: string; licence: string; lufs: number }
+export interface Tune { src: string; title: string; by: string; year?: number; to?: number; wrote?: number; page: string; licence: string; lufs: number }
 export interface Chapter {
   id: string; from: number; /** absent = jusqu'à aujourd'hui */ to?: number;
   /** à écouter dans le chapitre : un ou deux extraits */ listen?: Listen[];

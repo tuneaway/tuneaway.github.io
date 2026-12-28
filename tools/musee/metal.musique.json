@@ -1,0 +1,30 @@
+{
+ "birmingham": [
+  {"file":"MokkaMusic - Exotic Jam (Psychedelic 70s Rock - Exotic Psychedelic Rock Jam).ogg","title":"Exotic Jam","by":"MokkaMusic","lufs":-14},
+  {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7}
+ ],
+ "cuir": [
+  {"file":"TeknoAXE - Heavy Psychedelic Espionage (Retro-Rock-Funk, psychedelic rock).opus","title":"Heavy Psychedelic Espionage","by":"TeknoAXE","lufs":-12.7},
+  {"file":"Tri-Tachyon - 03 - Digital Mk 2.ogg","title":"Digital Mk. 2","by":"Tri-Tachyon","lufs":-6.5}
+ ],
+ "nwobhm": [
+  {"file":"Tri-Tachyon - 02 - The Spellbreaker.ogg","title":"The Spellbreaker","by":"Tri-Tachyon","lufs":-7.7},
+  {"file":"Falconer - From a Dying Ember - 06 - Garnets And A Gilded Rose (Instrumental).ogg","title":"Garnets and a Gilded Rose","by":"Falconer","lufs":-12.6}
+ ],
+ "thrash": [
+  {"file":"Tri-Tachyon - Enter the Tesla Machine.ogg","title":"Enter the Tesla Machine","by":"Tri-Tachyon","lufs":-6.5},
+  {"file":"Tri-Tachyon - 03 - Digital Mk 2.ogg","title":"Digital Mk. 2","by":"Tri-Tachyon","lufs":-6.5}
+ ],
+ "extreme": [
+  {"file":"VX - Krakatoa (Sense Pietat 2013).ogg","title":"Krakatoa","by":"VX","lufs":-10.9},
+  {"file":"Incineration Millennium.ogg","title":"Incineration Millennium","by":"The New Dominion","lufs":-6.5}
+ ],
+ "masques": [
+  {"file":"Done with fish - Chertovski.opus","title":"Chertovski","by":"done with fish","lufs":-11.8},
+  {"file":"VX - Krakatoa (Sense Pietat 2013).ogg","title":"Krakatoa","by":"VX","lufs":-10.9}
+ ],
+ "aujourdhui": [
+  {"file":"Falconer - From a Dying Ember - 06 - Garnets And A Gilded Rose (Instrumental).ogg","title":"Garnets and a Gilded Rose","by":"Falconer","lufs":-12.6},
+  {"file":"Tri-Tachyon - Enter the Tesla Machine.ogg","title":"Enter the Tesla Machine","by":"Tri-Tachyon","lufs":-6.5}
+ ]
+}

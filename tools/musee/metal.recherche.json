@@ -1,0 +1,110 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "birmingham": [
+   "cat:Black Sabbath",
+   "cat:Tony Iommi",
+   "cat:Led Zeppelin",
+   "cat:Deep Purple",
+   "cat:Ozzy Osbourne",
+   "cat:Birmingham in the 1960s",
+   "cat:Aston, Birmingham",
+   "cat:Geezer Butler",
+   "cat:Gibson SG",
+   "cat:Marshall amplifiers",
+   "cat:Blue Cheer"
+  ],
+  "cuir": [
+   "cat:Judas Priest",
+   "cat:Rob Halford",
+   "cat:Motörhead",
+   "cat:Lemmy Kilmister",
+   "cat:Kiss (band)",
+   "cat:AC/DC",
+   "cat:Rainbow (band)",
+   "cat:Ronnie James Dio",
+   "cat:Scorpions (band)",
+   "cat:Van Halen",
+   "cat:Rickenbacker 4001"
+  ],
+  "nwobhm": [
+   "cat:Iron Maiden",
+   "cat:Saxon (band)",
+   "cat:Def Leppard",
+   "cat:Diamond Head (band)",
+   "cat:Girlschool",
+   "cat:Monsters of Rock",
+   "cat:Bruce Dickinson",
+   "cat:Eddie (Iron Maiden)",
+   "cat:Venom (band)",
+   "cat:Sign of the horns",
+   "cat:Black Sabbath in 1981",
+   "cat:Donington Park"
+  ],
+  "thrash": [
+   "cat:Metallica",
+   "cat:Slayer",
+   "cat:Megadeth",
+   "cat:Anthrax (band)",
+   "cat:Sepultura",
+   "cat:Mötley Crüe",
+   "cat:Doro Pesch",
+   "cat:Kerry King",
+   "cat:Cliff Burton",
+   "cat:Metallica in 1988",
+   "cat:Guns N' Roses",
+   "cat:Dave Mustaine"
+  ],
+  "extreme": [
+   "cat:Pantera",
+   "cat:Mayhem (band)",
+   "cat:Death (band)",
+   "cat:Fantoft Stave Church",
+   "cat:Morbid Angel",
+   "cat:Rage Against the Machine",
+   "cat:Metallica in 1991",
+   "cat:Tushino Airfield",
+   "cat:Burzum",
+   "cat:Emperor (band)",
+   "cat:Cannibal Corpse",
+   "cat:Napalm Death",
+   "cat:Entombed (band)"
+  ],
+  "festivals": [
+   "cat:Wacken Open Air",
+   "cat:Nightwish",
+   "cat:Rammstein",
+   "cat:Slipknot",
+   "cat:System of a Down",
+   "cat:Korn",
+   "cat:Hellfest",
+   "cat:Tarja Turunen",
+   "cat:Opeth",
+   "cat:In Flames",
+   "cat:Ozzfest",
+   "cat:Gojira (band)",
+   "cat:Linkin Park"
+  ],
+  "aujourdhui": [
+   "cat:Gojira in concert",
+   "cat:Hellfest 2019",
+   "cat:Lemmy Kilmister statue",
+   "cat:Black Sabbath in 2016",
+   "cat:Ghost (Swedish band)",
+   "cat:Babymetal",
+   "cat:Iron Maiden in 2018",
+   "cat:Black Sabbath Bridge",
+   "cat:Spiritbox",
+   "cat:Nervosa (band)",
+   "cat:Olympic Games opening ceremony 2024 Conciergerie",
+   "cat:Ozzy Osbourne tributes",
+   "cat:Bloodywood",
+   "cat:Orphaned Land",
+   "cat:Arch Enemy"
+  ]
+ }
+}

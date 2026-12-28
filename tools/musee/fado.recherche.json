@@ -1,0 +1,96 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "severa": [
+   "cat:Maria Severa",
+   "cat:Mouraria",
+   "cat:O Fado (Malhoa)",
+   "cat:José Malhoa",
+   "cat:Alfama",
+   "cat:Lisbon in the 19th century",
+   "cat:Bairro Alto",
+   "cat:Rua do Capelão",
+   "cat:Fado in art",
+   "cat:Constantino Menino"
+  ],
+  "guitare": [
+   "cat:Portuguese guitars",
+   "cat:Fado sheet music",
+   "cat:Lisbon in the 1900s",
+   "cat:Armandinho",
+   "cat:Portuguese guitar",
+   "cat:Coimbra University",
+   "cat:Augusto Hilário",
+   "cat:Coimbra in the 1900s",
+   "cat:Fadistas",
+   "cat:Teatro Avenida"
+  ],
+  "dictature": [
+   "cat:António de Oliveira Salazar",
+   "cat:Alfredo Marceneiro",
+   "cat:Ercília Costa",
+   "cat:Berta Cardoso",
+   "cat:Hermínia Silva",
+   "cat:Adega Machado",
+   "cat:Fado houses in Lisbon",
+   "cat:Café Luso",
+   "cat:Emissora Nacional",
+   "cat:A Severa (1931 film)"
+  ],
+  "amalia": [
+   "cat:Amália Rodrigues",
+   "cat:Olympia (Paris)",
+   "cat:Amália Rodrigues in the 1950s",
+   "cat:Alain Oulman",
+   "cat:Casa-Museu Amália Rodrigues",
+   "cat:Lucília do Carmo",
+   "cat:Carlos Ramos",
+   "cat:Marceneiro",
+   "cat:Celeste Rodrigues"
+  ],
+  "oeillets": [
+   "cat:Carnation Revolution",
+   "cat:Carlos do Carmo",
+   "cat:Carlos Paredes",
+   "cat:José Afonso",
+   "cat:Amália Rodrigues in the 1960s",
+   "cat:Fernando Maurício",
+   "cat:Grândola",
+   "cat:Maria Teresa de Noronha",
+   "cat:Beatriz da Conceição",
+   "cat:Adriano Correia de Oliveira"
+  ],
+  "nouvelles": [
+   "cat:Mísia",
+   "cat:Mariza",
+   "cat:Madredeus",
+   "cat:Camané",
+   "cat:Dulce Pontes",
+   "cat:Ana Moura",
+   "cat:Cristina Branco",
+   "cat:Funeral of Amália Rodrigues",
+   "cat:National Pantheon (Lisbon)",
+   "cat:Kátia Guerreiro",
+   "cat:Museu do Fado"
+  ],
+  "aujourdhui": [
+   "cat:Carminho",
+   "cat:Gisela João",
+   "cat:António Zambujo",
+   "cat:Ricardo Ribeiro",
+   "cat:Ana Moura in 2015",
+   "cat:Salvador Sobral",
+   "cat:Tasca do Chico",
+   "cat:Street art in Mouraria",
+   "cat:Raquel Tavares",
+   "cat:Sara Correia",
+   "cat:Fado in Alfama",
+   "cat:Mariza in 2018",
+   "cat:Cuca Roseta"
+  ]
+ }
+}

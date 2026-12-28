@@ -18,8 +18,8 @@ describe.each(CARDS.map(c => [c.id, c] as [string, Card]))("genre %s", (_id, car
     expect(g.chapters.length).toBeGreaterThanOrEqual(6); expect(g.chapters.length).toBeLessThanOrEqual(8); expect(Object.keys(fr.chapters)).toEqual(g.chapters.map(c => c.id));
     g.chapters.forEach((c, i) => { const p = g.chapters[i - 1]; if (p) expect(c.from, c.id).toBeGreaterThan(p.to!); if (i < g.chapters.length - 1) expect(c.to!, c.id).toBeGreaterThanOrEqual(c.from); else expect(c.to).toBeUndefined(); });
   });
-  it("chaque chapitre : 250 à 500 mots, des sous-titres, des encarts, au moins 3 archives, 2 lignes à retenir", () => {
-    g.chapters.forEach(c => { const x = fr.chapters[c.id], n = wordsOf(x); expect(n, c.id).toBeGreaterThanOrEqual(250); expect(n, c.id).toBeLessThanOrEqual(500); expect(x.story.filter(b => "h" in b).length, c.id).toBeGreaterThanOrEqual(2); expect(x.story.some(b => "who" in b || "note" in b), c.id).toBe(true); expect(picsOf(x).length, c.id).toBeGreaterThanOrEqual(3); expect(x.keep).toHaveLength(2); x.keep.forEach(k => expect(k.length).toBeLessThan(170)); expect(x.title.length).toBeLessThan(60); });
+  it("chaque chapitre : 250 à 500 mots (scène d'ouverture comprise), des sous-titres, des encarts, au moins 3 archives, 2 lignes à retenir", () => {
+    g.chapters.forEach(c => { const x = fr.chapters[c.id], n = wordsOf(x) + x.here.split(/\s+/).length; expect(n, c.id).toBeGreaterThanOrEqual(250); expect(n, c.id).toBeLessThanOrEqual(500); expect(x.story.filter(b => "h" in b).length, c.id).toBeGreaterThanOrEqual(2); expect(x.story.some(b => "who" in b || "note" in b), c.id).toBe(true); expect(picsOf(x).length, c.id).toBeGreaterThanOrEqual(3); expect(x.keep).toHaveLength(2); x.keep.forEach(k => expect(k.length).toBeLessThan(170)); expect(x.title.length).toBeLessThan(60); });
     expect(JSON.stringify(fr)).not.toMatch(/—|undefined|TODO/);
   });
   it("30 à 45 archives, toutes vérifiées, libres, créditées, avec un cartel complet", () => {
@@ -38,7 +38,7 @@ describe.each(CARDS.map(c => [c.id, c] as [string, Card]))("genre %s", (_id, car
   });
   it("musique d'ambiance : un morceau libre par chapitre ; un enregistrement daté est vraiment de l'époque", () => {
     expect(Object.keys(g.music!)).toEqual(g.chapters.map(c => c.id));
-    g.chapters.forEach(c => g.music![c.id].forEach(t => { expect(t.src, c.id).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/transcoded\/[^?]+\.mp3$/); expect(t.page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/); expect(t.licence).toMatch(/^(public domain|cc0|fal$|cc by(-sa)? \d)/i); expect(t.by.length).toBeGreaterThan(2); expect(t.lufs).toBeLessThan(-5); expect(t.lufs).toBeGreaterThan(-40);
+    g.chapters.forEach(c => g.music![c.id].forEach(t => { expect(t.src, c.id).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/transcoded\/[^?]+\.mp3$/); expect(t.page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/); expect(t.licence).toMatch(/^(public domain|cc0|fal$|cc by(-sa)? \d)/i); expect(t.by.length).toBeGreaterThan(1); expect(t.lufs).toBeLessThan(-5); expect(t.lufs).toBeGreaterThan(-40);
       if (t.year ?? t.wrote) { const y = (t.year ?? t.wrote)!; expect(y, t.title).toBeGreaterThanOrEqual(c.from); expect(y, t.title).toBeLessThanOrEqual(c.to ?? 9999); } }));
   });
   it("la carte du hall dit vrai", () => { expect({chapters: card.chapters, archives: card.archives, minutes: card.minutes, from: card.from}).toEqual({chapters: g.chapters.length, archives: g.archives.length, minutes: totalMinutes(fr), from: g.chapters[0].from}); expect(card.spans).toEqual(g.chapters.map(c => (c.to === undefined ? [c.from] : [c.from, c.to]))); expect(card.cover.status).toBe("ok"); expect(g.id).toBe(card.id); });

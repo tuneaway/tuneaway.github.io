@@ -1,0 +1,30 @@
+{
+ "oran": [
+  {"file":"Oud music by Andy R. Jordan 1V2 long.wav","title":"Oud","by":"Andy R. Jordan","lufs":-14.3},
+  {"file":"Oud music by Andy R. Jordan 2v2.wav","title":"Oud, deuxième pièce","by":"Andy R. Jordan","lufs":-14.6}
+ ],
+ "wahrani": [
+  {"file":"Oud music by Andy R. Jordan 2v2.wav","title":"Oud, deuxième pièce","by":"Andy R. Jordan","lufs":-14.6},
+  {"file":"Oud music by Andy R. Jordan 1V2 long.wav","title":"Oud","by":"Andy R. Jordan","lufs":-14.3}
+ ],
+ "cheb": [
+  {"file":"East of Tunesia (MacLeod, Kevin) (ISRC USUAN1100246).oga","title":"East of Tunesia","by":"Kevin MacLeod","lufs":-22.6},
+  {"file":"Oud music by Andy R. Jordan 1V2 long.wav","title":"Oud","by":"Andy R. Jordan","lufs":-14.3}
+ ],
+ "bobigny": [
+  {"file":"East of Tunesia (MacLeod, Kevin) (ISRC USUAN1100246).oga","title":"East of Tunesia","by":"Kevin MacLeod","lufs":-22.6},
+  {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4}
+ ],
+ "nuit": [
+  {"file":"Oud music by Andy R. Jordan 2v2.wav","title":"Oud, deuxième pièce","by":"Andy R. Jordan","lufs":-14.6},
+  {"file":"Miri's Magic Dance (MacLeod, Kevin) (ISRC USUAN1100157).oga","title":"Miri's Magic Dance","by":"Kevin MacLeod","lufs":-15.8}
+ ],
+ "soleils": [
+  {"file":"Miri's Magic Dance (MacLeod, Kevin) (ISRC USUAN1100157).oga","title":"Miri's Magic Dance","by":"Kevin MacLeod","lufs":-15.8},
+  {"file":"East of Tunesia (MacLeod, Kevin) (ISRC USUAN1100246).oga","title":"East of Tunesia","by":"Kevin MacLeod","lufs":-22.6}
+ ],
+ "aujourdhui": [
+  {"file":"Oud music by Andy R. Jordan 1V2 long.wav","title":"Oud","by":"Andy R. Jordan","lufs":-14.3},
+  {"file":"Oud music by Andy R. Jordan 2v2.wav","title":"Oud, deuxième pièce","by":"Andy R. Jordan","lufs":-14.6}
+ ]
+}

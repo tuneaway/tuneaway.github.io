@@ -1,0 +1,112 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "avant": [
+   "cat:The Stooges",
+   "cat:Iggy Pop",
+   "cat:MC5",
+   "cat:New York Dolls",
+   "cat:CBGB",
+   "cat:The Velvet Underground",
+   "cat:Television (band)",
+   "cat:Patti Smith in the 1970s",
+   "cat:Suicide (band)",
+   "cat:Wayne County",
+   "cat:Dr. Feelgood (band)"
+  ],
+  "newyork": [
+   "cat:Ramones",
+   "cat:Johnny Ramone",
+   "cat:CBGB",
+   "cat:Patti Smith",
+   "cat:Richard Hell",
+   "cat:Blondie (band)",
+   "cat:Debbie Harry in the 1970s",
+   "cat:Malcolm McLaren",
+   "cat:Vivienne Westwood",
+   "cat:King's Road",
+   "cat:Sex Pistols",
+   "cat:Mosrite guitars"
+  ],
+  "londres": [
+   "cat:Sex Pistols",
+   "cat:The Clash",
+   "cat:The Damned",
+   "cat:Buzzcocks",
+   "cat:Siouxsie Sioux",
+   "cat:X-Ray Spex",
+   "cat:Silver Jubilee of Elizabeth II",
+   "cat:100 Club",
+   "cat:The Roxy (London)",
+   "cat:Jamie Reid",
+   "cat:Sid Vicious",
+   "cat:Johnny Rotten",
+   "cat:The Slits",
+   "cat:Safety pins"
+  ],
+  "eclats": [
+   "cat:Crass",
+   "cat:Dead Kennedys",
+   "cat:The Clash in 1980",
+   "cat:Stiff Little Fingers",
+   "cat:The Slits in concert",
+   "cat:Rock Against Racism",
+   "cat:Joe Strummer",
+   "cat:The Undertones",
+   "cat:Black Flag (band)",
+   "cat:Métal Urbain",
+   "cat:The Exploited",
+   "cat:UK Subs",
+   "cat:Punk fashion"
+  ],
+  "hardcore": [
+   "cat:Bad Brains",
+   "cat:Minor Threat",
+   "cat:Ian MacKaye",
+   "cat:Black Flag (band)",
+   "cat:Henry Rollins",
+   "cat:Bérurier Noir",
+   "cat:Hüsker Dü",
+   "cat:Fugazi",
+   "cat:Die Toten Hosen",
+   "cat:Punks in East Berlin",
+   "cat:Descendents",
+   "cat:Fanzines"
+  ],
+  "greenday": [
+   "cat:Green Day",
+   "cat:The Offspring",
+   "cat:Bikini Kill",
+   "cat:Kathleen Hanna",
+   "cat:Rancid (band)",
+   "cat:Blink-182",
+   "cat:NOFX",
+   "cat:Warped Tour",
+   "cat:Bad Religion",
+   "cat:Sleater-Kinney",
+   "cat:Green Day in 2005",
+   "cat:924 Gilman Street",
+   "cat:Les Wampas"
+  ],
+  "aujourdhui": [
+   "cat:Pussy Riot",
+   "cat:Idles",
+   "cat:Amyl and the Sniffers",
+   "cat:The Linda Lindas",
+   "cat:Punk fashion",
+   "cat:Marky Ramone",
+   "cat:Viagra Boys",
+   "cat:Green Day in 2024",
+   "cat:The Interrupters",
+   "cat:Lambrini Girls",
+   "cat:Punks in Myanmar",
+   "cat:Joey Ramone Place",
+   "cat:John Varvatos Bowery",
+   "cat:Patti Smith in 2018"
+  ]
+ }
+}

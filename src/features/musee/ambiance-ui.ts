@@ -7,7 +7,7 @@ import {ambiance, onAmbiance, setAmbiance} from "./ambiance";
 const LOUD = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg>', MUTE = '<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></svg>';
 const LIC: Record<string, string> = {"Public domain": tk("Domaine public")};
 /** « Jelly Roll Morton, enregistré en 1926 » ; un morceau récent dit qu'il est dans l'esprit de l'époque */
-const about = (t: Tune) => `${t.by} · ${t.year ? T("Enregistré en {0}", {0: t.year}) : t.wrote ? T("Composé en {0}", {0: t.wrote}) : T("Dans l'esprit de l'époque")}`;
+const about = (t: Tune) => `${t.by} · ${t.year ? T("Enregistré en {0}", {0: t.to ? `${t.year}-${t.to}` : t.year}) : t.wrote ? T("Composé en {0}", {0: t.wrote}) : T("Dans l'esprit de l'époque")}`;
 const deckBusy = () => P.state === "playing" || P.state === "starting";
 const flip = () => { const s = ambiance().state; if (s === "hold" && deckBusy()) { deckToggle(); return; } if (deckBusy() && s === "off") deckToggle(); setAmbiance(s === "off" || s === "ko"); };
 export const deckHolds = deckBusy;

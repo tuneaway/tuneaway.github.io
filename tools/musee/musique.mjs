@@ -17,7 +17,7 @@ for (let n = 0; n < titles.length; n += 40) {
 const row = t => {
   const v = by.get("File:" + t.file), lic = v?.extmetadata?.LicenseShortName?.value || "", src = !v ? "" : /\.mp3$/i.test(bare(v.url)) ? "" : bare((v.derivatives || []).find(d => /audio\/mpeg/.test(d.type || "") && /\/transcoded\//.test(d.src))?.src || "");
   if (!src || !FREE.test(lic) || typeof t.lufs !== "number") { bad++; console.log("✗ " + t.file + " : " + (!v ? "introuvable" : !src ? "pas de MP3" : !FREE.test(lic) ? `licence « ${lic} »` : "volume pas mesuré")); return null; }
-  return `{src: ${JSON.stringify(src)}, title: ${JSON.stringify(t.title)}, by: ${JSON.stringify(t.by)}, ${t.year ? `year: ${t.year}, ` : ""}${t.wrote ? `wrote: ${t.wrote}, ` : ""}page: ${JSON.stringify(v.descriptionurl)}, licence: ${JSON.stringify(lic)}, lufs: ${t.lufs}}`;
+  return `{src: ${JSON.stringify(src)}, title: ${JSON.stringify(t.title)}, by: ${JSON.stringify(t.by)}, ${t.year ? `year: ${t.year}, ` : ""}${t.to ? `to: ${t.to}, ` : ""}${t.wrote ? `wrote: ${t.wrote}, ` : ""}page: ${JSON.stringify(v.descriptionurl)}, licence: ${JSON.stringify(lic)}, lufs: ${t.lufs}}`;
 };
 const files = LISTS.map(([genre, list]) => [genre, list, Object.entries(list).map(([ch, l]) => `  ${ch}: [\n    ${l.map(row).filter(Boolean).join(",\n    ")}\n  ]`)]); if (bad) process.exit(1);
 for (const [genre, list, out] of files) {

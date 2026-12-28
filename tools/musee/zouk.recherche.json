@@ -1,0 +1,98 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "biguine": [
+   "cat:Alexandre Stellio",
+   "cat:Bal Nègre",
+   "cat:Biguine",
+   "cat:Fort-de-France",
+   "cat:Pointe-à-Pitre",
+   "cat:Saint-Pierre (Martinique)",
+   "cat:Exposition coloniale (Paris, 1931)",
+   "cat:Ernest Léardée",
+   "cat:Gwo ka",
+   "cat:Tambour bèlè"
+  ],
+  "cadence": [
+   "cat:Nemours Jean-Baptiste",
+   "cat:Webert Sicot",
+   "cat:Exile One",
+   "cat:Gordon Henderson (musician)",
+   "cat:Kompa",
+   "cat:Tabou Combo",
+   "cat:Les Aiglons",
+   "cat:Chantal Curtis",
+   "cat:Dominica Carnival",
+   "cat:Vélo (musicien)",
+   "cat:Eugène Mona"
+  ],
+  "kassav": [
+   "cat:Kassav'",
+   "cat:Jacob Desvarieux",
+   "cat:Pierre-Edouard Décimus",
+   "cat:Jocelyne Béroard",
+   "cat:Patrick Saint-Éloi",
+   "cat:Georges Décimus",
+   "cat:Jean-Philippe Marthely",
+   "cat:Ti bwa",
+   "cat:Guadeloupe Carnival",
+   "cat:Mas a Sen Jan"
+  ],
+  "zouklase": [
+   "cat:Kassav' in concert",
+   "cat:Jacob Desvarieux in concert",
+   "cat:Zénith de Paris",
+   "cat:Zouk Machine",
+   "cat:Malavoi",
+   "cat:Edith Lefel",
+   "cat:Kali (musician)",
+   "cat:Miles Davis in the 1980s",
+   "cat:Luanda",
+   "cat:Franky Vincent",
+   "cat:Patrick Saint-Eloi"
+  ],
+  "zouklove": [
+   "cat:Zouk Machine",
+   "cat:Tanya St-Val",
+   "cat:Patrick Saint-Éloi in concert",
+   "cat:Edith Lefel",
+   "cat:Jocelyne Labylle",
+   "cat:Slaï",
+   "cat:Perle Lama",
+   "cat:Ralph Thamar",
+   "cat:Jean-Michel Rotin",
+   "cat:Kaoma"
+  ],
+  "lusophone": [
+   "cat:Cesária Évora",
+   "cat:Suzanna Lubrano",
+   "cat:Kizomba",
+   "cat:Gil Semedo",
+   "cat:Philip Monteiro",
+   "cat:Nelson Freitas",
+   "cat:Fanny J",
+   "cat:Admiral T",
+   "cat:Kizomba dancing",
+   "cat:Cabo Verde music",
+   "cat:Stade de France"
+  ],
+  "aujourdhui": [
+   "cat:Jacob Desvarieux in 2019",
+   "cat:Kassav' in 2019",
+   "cat:Paris La Défense Arena",
+   "cat:Joé Dwèt Filé",
+   "cat:Aya Nakamura",
+   "cat:Zouk dancing",
+   "cat:Brazilian zouk",
+   "cat:Rue Jacob-Desvarieux",
+   "cat:Jocelyne Béroard in 2018",
+   "cat:Theodora (singer)",
+   "cat:Kalash (chanteur)",
+   "cat:Memorial ACTe"
+  ]
+ }
+}

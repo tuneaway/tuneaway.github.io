@@ -1,0 +1,30 @@
+{
+ "newyork": [
+  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6},
+  {"file":"Black Math - 01 - This Loves Got to Change.ogg","title":"This Love's Got to Change","by":"Black Math","lufs":-6.7}
+ ],
+ "londres": [
+  {"file":"Portrayal - Lost Souls.ogg","title":"Lost Souls","by":"Portrayal","lufs":-8.9},
+  {"file":"Black Math - 01 - This Loves Got to Change.ogg","title":"This Love's Got to Change","by":"Black Math","lufs":-6.7}
+ ],
+ "machines": [
+  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5},
+  {"file":"Airglow - 04 - Blueshift.ogg","title":"Blueshift","by":"Airglow","lufs":-12.3}
+ ],
+ "blitz": [
+  {"file":"Airglow - 09 - Innermission.ogg","title":"Innermission","by":"Airglow","lufs":-12.4},
+  {"file":"Airglow - 01 - Memory Bank.ogg","title":"Memory Bank","by":"Airglow","lufs":-14.5}
+ ],
+ "clips": [
+  {"file":"Soft and Furious - 09 - Horizon Ending.ogg","title":"Horizon Ending","by":"Soft and Furious","lufs":-12.6},
+  {"file":"Airglow - 06 - Lisa.ogg","title":"Lisa","by":"Airglow","lufs":-9.3}
+ ],
+ "europe": [
+  {"file":"Dancefloor is Lava - 05 - Souvenir de La Boum avec Sophie Marceau.ogg","title":"Souvenir de La Boum","by":"Dancefloor is Lava","lufs":-10.2},
+  {"file":"Computer Music All-stars - May the Chords Be with You.ogg","title":"May the Chords Be with You","by":"Computer Music All-stars","lufs":-8.4}
+ ],
+ "aujourdhui": [
+  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8},
+  {"file":"Soft and Furious - 09 - Horizon Ending.ogg","title":"Horizon Ending","by":"Soft and Furious","lufs":-12.6}
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "kayokyoku": [
+   "cat:Hibari Misora",
+   "cat:Kyu Sakamoto",
+   "cat:Shizuko Kasagi",
+   "cat:Group Sounds",
+   "cat:The Peanuts",
+   "cat:Shibuya in the 1950s",
+   "cat:Tokyo in the 1960s",
+   "cat:Ginza in the 1950s",
+   "cat:Ryoichi Hattori",
+   "cat:The Tigers (band)",
+   "cat:Kyū Sakamoto"
+  ],
+  "idoles": [
+   "cat:Pink Lady (band)",
+   "cat:Seiko Matsuda",
+   "cat:Momoe Yamaguchi",
+   "cat:Akina Nakamori",
+   "cat:Yellow Magic Orchestra",
+   "cat:Southern All Stars",
+   "cat:Yumi Matsutoya",
+   "cat:Nippon Budokan",
+   "cat:Karaoke",
+   "cat:Walkman",
+   "cat:Candies"
+  ],
+  "naissance": [
+   "cat:Dreams Come True (band)",
+   "cat:Tower Records Shibuya",
+   "cat:Shibuya in the 1990s",
+   "cat:X Japan",
+   "cat:Tetsuya Komuro",
+   "cat:TM Network",
+   "cat:Namie Amuro",
+   "cat:B'z",
+   "cat:Mr. Children",
+   "cat:Compact Disc single",
+   "cat:Zard",
+   "cat:J-Wave"
+  ],
+  "million": [
+   "cat:Namie Amuro",
+   "cat:Hikaru Utada",
+   "cat:Ayumi Hamasaki",
+   "cat:Morning Musume",
+   "cat:SMAP",
+   "cat:Speed (band)",
+   "cat:Glay",
+   "cat:L'Arc-en-Ciel",
+   "cat:Shibuya 109",
+   "cat:Globe (band)",
+   "cat:Kogal",
+   "cat:Ringo Sheena"
+  ],
+  "anime": [
+   "cat:Ayumi Hamasaki in concert",
+   "cat:Kumi Koda",
+   "cat:Arashi",
+   "cat:BoA",
+   "cat:Akihabara",
+   "cat:Perfume (group)",
+   "cat:Exile (band)",
+   "cat:Puffy AmiYumi",
+   "cat:Asian Kung-Fu Generation",
+   "cat:Yoko Kanno",
+   "cat:Gwen Stefani Harajuku Girls",
+   "cat:Tokyo Dome"
+  ],
+  "akb": [
+   "cat:AKB48",
+   "cat:Kyary Pamyu Pamyu",
+   "cat:Hatsune Miku",
+   "cat:Babymetal",
+   "cat:AKB48 Theater",
+   "cat:Momoiro Clover Z",
+   "cat:Perfume in concert",
+   "cat:Harajuku",
+   "cat:Hatsune Miku concerts",
+   "cat:Sakanaction",
+   "cat:Takeshita Street",
+   "cat:One Ok Rock"
+  ],
+  "aujourdhui": [
+   "cat:Yoasobi",
+   "cat:Ado (singer)",
+   "cat:Kenshi Yonezu",
+   "cat:Fujii Kaze",
+   "cat:Official Hige Dandism",
+   "cat:Lisa (Japanese musician)",
+   "cat:Atarashii Gakko!",
+   "cat:Creepy Nuts",
+   "cat:King Gnu",
+   "cat:Aimyon",
+   "cat:Hikaru Utada in 2022",
+   "cat:Radwimps",
+   "cat:Vaundy",
+   "cat:XG (group)"
+  ]
+ }
+}

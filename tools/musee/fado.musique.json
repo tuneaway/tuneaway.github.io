@@ -1,0 +1,27 @@
+{
+ "severa": [
+  {"file":"El Noi de la Mare (guitar).ogg","title":"El Noi de la Mare","by":"Jujutacular","lufs":-21.4}
+ ],
+ "guitare": [
+  {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3},
+  {"file":"El Noi de la Mare (guitar).ogg","title":"El Noi de la Mare","by":"Jujutacular","lufs":-21.4}
+ ],
+ "dictature": [
+  {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3}
+ ],
+ "amalia": [
+  {"file":"El Noi de la Mare (guitar).ogg","title":"El Noi de la Mare","by":"Jujutacular","lufs":-21.4},
+  {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3}
+ ],
+ "oeillets": [
+  {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3},
+  {"file":"El Noi de la Mare (guitar).ogg","title":"El Noi de la Mare","by":"Jujutacular","lufs":-21.4}
+ ],
+ "nouvelles": [
+  {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3}
+ ],
+ "aujourdhui": [
+  {"file":"El Noi de la Mare (guitar).ogg","title":"El Noi de la Mare","by":"Jujutacular","lufs":-21.4},
+  {"file":"Tic Tac Fado Instrumental.ogg","title":"Tic Tac Fado","by":"Auteur non précisé","lufs":-22.3}
+ ]
+}

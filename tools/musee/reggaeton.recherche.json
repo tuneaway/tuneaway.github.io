@@ -1,0 +1,83 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "panama": [
+   "cat:El General",
+   "cat:Shabba Ranks",
+   "cat:Panama Canal",
+   "cat:Colón, Panama",
+   "cat:Diablo rojo (bus)",
+   "cat:Nando Boom",
+   "cat:Dennis Bovell",
+   "cat:Jamaican sound systems",
+   "cat:Roland TR-808"
+  ],
+  "underground": [
+   "cat:Vico C",
+   "cat:DJ Playero",
+   "cat:La Perla, San Juan",
+   "cat:Public housing in Puerto Rico",
+   "cat:Ivy Queen",
+   "cat:Tego Calderón",
+   "cat:San Juan, Puerto Rico in the 1990s",
+   "cat:Old San Juan",
+   "cat:DJ Nelson",
+   "cat:Cassette tapes"
+  ],
+  "gasolina": [
+   "cat:Daddy Yankee",
+   "cat:Don Omar",
+   "cat:Luny Tunes",
+   "cat:Wisin & Yandel",
+   "cat:Tito El Bambino",
+   "cat:N.O.R.E.",
+   "cat:Calle 13",
+   "cat:Zion & Lennox",
+   "cat:Héctor el Father",
+   "cat:Residente"
+  ],
+  "medellin": [
+   "cat:J Balvin",
+   "cat:Medellín",
+   "cat:Metrocable (Medellín)",
+   "cat:Nicky Jam",
+   "cat:Maluma",
+   "cat:Reykon",
+   "cat:Karol G",
+   "cat:Plan B (duo)",
+   "cat:Arcángel (singer)",
+   "cat:Pitbull (rapper)",
+   "cat:Enrique Iglesias"
+  ],
+  "despacito": [
+   "cat:Luis Fonsi",
+   "cat:Ozuna",
+   "cat:Bad Bunny",
+   "cat:La Perla (San Juan)",
+   "cat:Rosalía",
+   "cat:Becky G",
+   "cat:Natti Natasha",
+   "cat:Anitta",
+   "cat:Puerto Rico protests 2019",
+   "cat:Telegramgate",
+   "cat:Rauw Alejandro"
+  ],
+  "aujourdhui": [
+   "cat:Bad Bunny in 2022",
+   "cat:Karol G in 2023",
+   "cat:Rauw Alejandro in 2022",
+   "cat:Feid",
+   "cat:Tokischa",
+   "cat:Ivy Queen in 2023",
+   "cat:Young Miko",
+   "cat:Daddy Yankee in 2022",
+   "cat:Bizarrap",
+   "cat:Villano Antillano",
+   "cat:Super Bowl LX halftime show"
+  ]
+ }
+}

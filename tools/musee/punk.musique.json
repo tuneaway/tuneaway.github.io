@@ -1,0 +1,29 @@
+{
+ "avant": [
+  {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6},
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2}
+ ],
+ "newyork": [
+  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6}
+ ],
+ "londres": [
+  {"file":"Punk Rock Opera - 02 - Guitar Lessons.ogg","title":"Guitar Lessons","by":"Punk Rock Opera","lufs":-11.7},
+  {"file":"Sans Nom - 04 - Tongue in Cheek.ogg","title":"Tongue in Cheek","by":"Sans Nom","lufs":-11.6}
+ ],
+ "eclats": [
+  {"file":"Portrayal - Lost Souls.ogg","title":"Lost Souls","by":"Portrayal","lufs":-8.9},
+  {"file":"Lame Drivers - 02 - Silent Fire.ogg","title":"Silent Fire","by":"Lame Drivers","lufs":-9.8}
+ ],
+ "hardcore": [
+  {"file":"Lame Drivers - 02 - Silent Fire.ogg","title":"Silent Fire","by":"Lame Drivers","lufs":-9.8},
+  {"file":"Punk Rock Opera - 11 - War is Won.ogg","title":"War is Won","by":"Punk Rock Opera","lufs":-15.5}
+ ],
+ "radio": [
+  {"file":"Punk Rock Opera - 11 - War is Won.ogg","title":"War is Won","by":"Punk Rock Opera","lufs":-15.5},
+  {"file":"Punk Rock Opera - 14 - 1945.ogg","title":"1945","by":"Punk Rock Opera","lufs":-14.4}
+ ],
+ "aujourdhui": [
+  {"file":"Punk Rock Opera - 14 - 1945.ogg","title":"1945","by":"Punk Rock Opera","lufs":-14.4},
+  {"file":"Punk Rock Opera - 02 - Guitar Lessons.ogg","title":"Guitar Lessons","by":"Punk Rock Opera","lufs":-11.7}
+ ]
+}

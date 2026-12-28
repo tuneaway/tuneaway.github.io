@@ -1,0 +1,93 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "cuba": [
+   "cat:Arsenio Rodríguez",
+   "cat:Benny Moré",
+   "cat:Sonora Matancera",
+   "cat:Tropicana Club",
+   "cat:Celia Cruz",
+   "cat:Sexteto Habanero",
+   "cat:Ignacio Piñeiro",
+   "cat:Beny Moré",
+   "cat:Claves",
+   "cat:Congas"
+  ],
+  "palladium": [
+   "cat:Tito Puente",
+   "cat:Machito",
+   "cat:Tito Rodríguez",
+   "cat:Mario Bauzá",
+   "cat:Palladium Ballroom",
+   "cat:Graciela",
+   "cat:Spanish Harlem",
+   "cat:Puerto Ricans in New York City",
+   "cat:Dámaso Pérez Prado",
+   "cat:Charlie Palmieri"
+  ],
+  "barrio": [
+   "cat:Eddie Palmieri",
+   "cat:Ray Barretto",
+   "cat:Joe Cuba",
+   "cat:Willie Colón",
+   "cat:Larry Harlow",
+   "cat:Young Lords",
+   "cat:South Bronx",
+   "cat:El Barrio",
+   "cat:Johnny Pacheco",
+   "cat:Cheo Feliciano"
+  ],
+  "fania": [
+   "cat:Fania All-Stars",
+   "cat:Héctor Lavoe",
+   "cat:Yankee Stadium (1923)",
+   "cat:Ismael Rivera",
+   "cat:Bobby Valentín",
+   "cat:El Gran Combo de Puerto Rico",
+   "cat:Roberto Roena",
+   "cat:Yomo Toro",
+   "cat:La Lupe",
+   "cat:Richie Ray"
+  ],
+  "siembra": [
+   "cat:Rubén Blades",
+   "cat:Oscar D'León",
+   "cat:Dimensión Latina",
+   "cat:Celia Cruz in the 1980s",
+   "cat:Grupo Niche",
+   "cat:Fruko y sus Tesos",
+   "cat:Joe Arroyo",
+   "cat:Sonora Ponceña",
+   "cat:Luis Perico Ortiz"
+  ],
+  "romantica": [
+   "cat:Gilberto Santa Rosa",
+   "cat:Marc Anthony",
+   "cat:La India",
+   "cat:Eddie Santiago",
+   "cat:Jerry Rivera",
+   "cat:Frankie Ruiz",
+   "cat:Los Van Van",
+   "cat:Víctor Manuelle",
+   "cat:Juan Luis Guerra",
+   "cat:Celia Cruz in 2002"
+  ],
+  "aujourdhui": [
+   "cat:Feria de Cali",
+   "cat:Salsa in Cali",
+   "cat:Salsa dance",
+   "cat:Orquesta de la Luz",
+   "cat:Marc Anthony in 2013",
+   "cat:Luis Enrique (singer)",
+   "cat:Swing Latino",
+   "cat:La Sonora Dinamita",
+   "cat:Rubén Blades in 2015",
+   "cat:Salsa congress",
+   "cat:Willie Colón in 2010"
+  ]
+ }
+}

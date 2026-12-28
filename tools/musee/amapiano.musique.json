@@ -1,0 +1,25 @@
+{
+ "racines": [
+  {"file":"House Music Demo.ogg","title":"House Music Demo","by":"Wickethewok","lufs":-15.7},
+  {"file":"Kool Kats (MacLeod, Kevin) (ISRC USUAN1100601).oga","title":"Kool Kats","by":"Kevin MacLeod","lufs":-16.5}
+ ],
+ "townships": [
+  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9}
+ ],
+ "tambour": [
+  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9},
+  {"file":"Stoto - Still Can't Sleep.opus","title":"Still Can't Sleep","by":"Stoto","lufs":-10.3}
+ ],
+ "confinement": [
+  {"file":"Stoto - Still Can't Sleep.opus","title":"Still Can't Sleep","by":"Stoto","lufs":-10.3},
+  {"file":"Oleg Mazur - Fantastic Atmosphere (Ambient Deep House Background Music).opus","title":"Fantastic Atmosphere","by":"Oleg Mazur","lufs":-15.3}
+ ],
+ "monde": [
+  {"file":"Oleg Mazur - Fantastic Atmosphere (Ambient Deep House Background Music).opus","title":"Fantastic Atmosphere","by":"Oleg Mazur","lufs":-15.3},
+  {"file":"Lukas - Deep.ogg","title":"Deep","by":"Lukas","lufs":-7.9}
+ ],
+ "aujourdhui": [
+  {"file":"Oleg Mazur - Fantastic Atmosphere (Ambient Deep House Background Music).opus","title":"Fantastic Atmosphere","by":"Oleg Mazur","lufs":-15.3},
+  {"file":"Stoto - Still Can't Sleep.opus","title":"Still Can't Sleep","by":"Stoto","lufs":-10.3}
+ ]
+}

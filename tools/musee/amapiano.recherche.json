@@ -1,0 +1,94 @@
+{
+ "exclure": [
+  "cosplay",
+  "stamp",
+  "signature"
+ ],
+ "epoques": {
+  "racines": [
+   "cat:Soweto",
+   "cat:Brenda Fassie",
+   "cat:Nelson Mandela 1994 election",
+   "cat:Black Coffee (DJ)",
+   "cat:Johannesburg in the 1990s",
+   "cat:Kwaito",
+   "cat:Alexandra, Gauteng",
+   "cat:Mamelodi",
+   "cat:Minibus taxis in South Africa",
+   "cat:Shebeens",
+   "cat:Arthur Mafokate",
+   "cat:Oskido"
+  ],
+  "townships": [
+   "cat:Katlehong",
+   "cat:Vosloorus",
+   "cat:Pretoria townships",
+   "cat:Soweto streets",
+   "cat:Tembisa",
+   "cat:Atteridgeville",
+   "cat:Electric pianos",
+   "cat:FL Studio",
+   "cat:Minibus taxis in Johannesburg",
+   "cat:WhatsApp",
+   "cat:Mamelodi streets",
+   "cat:Vilakazi Street"
+  ],
+  "logdrum": [
+   "cat:Kabza De Small",
+   "cat:DJ Maphorisa",
+   "cat:MFR Souls",
+   "cat:JazziDisciples",
+   "cat:Log drums",
+   "cat:Focalistic",
+   "cat:Yanos",
+   "cat:Johannesburg skyline",
+   "cat:Slit drums",
+   "cat:Samthing Soweto",
+   "cat:Soweto Towers"
+  ],
+  "confinement": [
+   "cat:COVID-19 pandemic in South Africa",
+   "cat:Master KG",
+   "cat:DBN Gogo",
+   "cat:Uncle Waffles",
+   "cat:Major League DJz",
+   "cat:Focalistic",
+   "cat:Davido",
+   "cat:Lady Du",
+   "cat:Young Stunna",
+   "cat:Balcony Mix",
+   "cat:Burna Boy",
+   "cat:Kamo Mphela"
+  ],
+  "monde": [
+   "cat:Uncle Waffles",
+   "cat:Tyla (singer)",
+   "cat:Asake",
+   "cat:Wizkid",
+   "cat:Musa Keys",
+   "cat:Ayra Starr",
+   "cat:Boiler Room",
+   "cat:Tyler ICU",
+   "cat:Davido in concert",
+   "cat:Black Coffee in concert",
+   "cat:Drakensberg",
+   "cat:Coachella 2023",
+   "cat:Afro Nation"
+  ],
+  "aujourdhui": [
+   "cat:Tyla in 2024",
+   "cat:Scotts Maphuma",
+   "cat:Kelvin Momo",
+   "cat:Uncle Waffles in 2024",
+   "cat:DJ Maphorisa in 2024",
+   "cat:Amapiano",
+   "cat:Dancers in South Africa",
+   "cat:Kabza De Small in 2024",
+   "cat:Springboks victory parade 2023",
+   "cat:Tyla in 2025",
+   "cat:Soweto dancers",
+   "cat:Moonchild Sanelly",
+   "cat:Sho Madjozi"
+  ]
+ }
+}

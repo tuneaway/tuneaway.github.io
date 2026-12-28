@@ -1,0 +1,30 @@
+{
+ "bristol": [
+  {"file":"SallieJohnson&BillyInTheLowground.ogg","title":"Sallie Johnson / Billy in the Low Ground","by":"Eck Robertson","year":1922,"lufs":-11.5},
+  {"file":"WhenTheWorksAllDoneThisFall(Carl T. Sprague).ogg","title":"When the Work's All Done This Fall","by":"Carl T. Sprague","year":1925,"lufs":-18.2}
+ ],
+ "cowboys": [
+  {"file":"Lucas Gonze - 01 - Death Valley Waltz.ogg","title":"Death Valley Waltz","by":"Lucas Gonze","lufs":-18.3},
+  {"file":"Rp cherokeeshuffle vbr.ogg","title":"Cherokee Shuffle","by":"The Rogue Bluegrass Band","lufs":-13.7}
+ ],
+ "honkytonk": [
+  {"file":"Rockabilly labo (exploration)-en wav.wav","title":"Rockabilly labo","by":"Claude Reid","lufs":-14.8},
+  {"file":"Mahogany Marie - Kick Back.ogg","title":"Kick Back","by":"Mahogany Marie","lufs":-20}
+ ],
+ "nashville": [
+  {"file":"Mahogany Marie - Kick Back.ogg","title":"Kick Back","by":"Mahogany Marie","lufs":-20},
+  {"file":"Bryan Mathys - 02 - Hard Miles.ogg","title":"Hard Miles","by":"Bryan Mathys","lufs":-15.2}
+ ],
+ "outlaws": [
+  {"file":"Papa B Blu - 01 - Backwards Country Song.ogg","title":"Backwards Country Song","by":"Papa B Blu","lufs":-11.5},
+  {"file":"Mahogany Marie - Kick Back.ogg","title":"Kick Back","by":"Mahogany Marie","lufs":-20}
+ ],
+ "stades": [
+  {"file":"Bryan Mathys - 01 - Daydreaming of The South.ogg","title":"Daydreaming of The South","by":"Bryan Mathys","lufs":-8.7},
+  {"file":"Bryan Mathys - 02 - Hard Miles.ogg","title":"Hard Miles","by":"Bryan Mathys","lufs":-15.2}
+ ],
+ "aujourdhui": [
+  {"file":"Papa B Blu - 10 - Lost on the Mountain.ogg","title":"Lost on the Mountain","by":"Papa B Blu","lufs":-12.5},
+  {"file":"Salt Creek vbr.ogg","title":"Salt Creek","by":"The Rogue Bluegrass Band","lufs":-10.6}
+ ]
+}
