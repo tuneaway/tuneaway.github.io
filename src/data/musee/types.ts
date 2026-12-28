@@ -27,7 +27,7 @@ export interface Listen { apple: string; title: string; artist: string; year: nu
 export interface Tune { src: string; title: string; by: string; year?: number; to?: number; wrote?: number; page: string; licence: string; lufs: number }
 export interface Chapter {
   id: string; from: number; /** absent = jusqu'à aujourd'hui */ to?: number;
-  /** à écouter dans le chapitre : un ou deux extraits */ listen?: Listen[];
+  /** à écouter dans le chapitre : un ou deux extraits ; trois, qui s'enchaînent, avec la norme 2 */ listen?: Listen[];
 }
 
 /** Le récit, bloc par bloc. pic = l'archive montrée à partir de là. */
@@ -35,13 +35,17 @@ export type Block =
   | {h: string}
   | {p: string; pic?: string}
   | {who: string; role: string; p: string; pic?: string}
-  | {note: string; p: string; pic?: string};
+  | {note: string; p: string; pic?: string}
+  /** avant / après : deux archives du même endroit, côte à côte ; p = la légende commune */
+  | {pair: [string, string]; p: string};
 export interface ChapterText {
   /** « Années 1920 » : le repère court, partout dans le fil d'Ariane */ when: string;
   place: string; title: string;
   /** « Où sommes-nous ? » : une phrase */ here: string;
+  /** norme 2 : la grande image qui ouvre le chapitre (une archive de ce chapitre) */ open?: string;
   story: Block[];
   /** « Ce qu'il faut retenir » : ce qui s'est passé, ce que ça change pour la suite */ keep: [string, string];
+  /** norme 2 : « Comment on passe à la suite », le pont vers le chapitre suivant (absent au dernier) */ next?: string;
 }
 
 /** Questions. about = le chapitre qui donne la réponse ; proof (dans les textes) = le passage exact de ce chapitre : on n'interroge que sur ce qui a été raconté.
@@ -61,6 +65,7 @@ export interface GenreText {
 }
 export interface Genre {
   id: string;
+  /** la norme du parcours. 2 (28/12/2026, essai sur la J-pop) : 450 à 650 mots par chapitre, grande image d'ouverture, pont vers la suite, trois extraits et trois musiques qui s'enchaînent, toutes les archives dans le récit, questions à quatre réponses. Absente = l'ancienne. */ std?: 2;
   /** dessin du cartel de secours (features/musee/motif.ts) */ motif: "eventail" | "ondes" | "grille";
   chapters: Chapter[]; archives: Archive[]; quiz: Question[];
   /** musique d'ambiance, par chapitre */ music?: Record<string, Tune[]>;

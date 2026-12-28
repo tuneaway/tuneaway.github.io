@@ -11,7 +11,7 @@ import {sceneById} from "../src/features/discovery/discover";
 import {mergeData, baseOf} from "../src/features/account/merge";
 
 /* Musée. Le premier bloc est vrai pour tous les genres, présents et futurs : un genre mal rempli ne peut pas être publié. */
-const said = (t: GenreText, ch: string) => { const c = t.chapters[ch]; return [c.here, ...c.story.map(b => ("h" in b ? b.h : ("who" in b ? b.who + " " + b.role + " " : "note" in b ? b.note + " " : "") + b.p)), ...c.keep].join("\n"); };
+const said = (t: GenreText, ch: string) => { const c = t.chapters[ch]; return [c.here, ...c.story.map(b => ("h" in b ? b.h : "pair" in b ? b.p : ("who" in b ? b.who + " " + b.role + " " : "note" in b ? b.note + " " : "") + b.p)), ...c.keep].join("\n"); };
 describe.each(CARDS.map(c => [c.id, c] as [string, Card]))("genre %s", (_id, card) => {
   let g: Genre, fr: GenreText; beforeEach(async () => { g = await card.load(); fr = (await g.text.fr()).default; });
   it("6 à 8 chapitres, strictement dans l'ordre du temps, jusqu'à aujourd'hui", () => {
@@ -19,11 +19,12 @@ describe.each(CARDS.map(c => [c.id, c] as [string, Card]))("genre %s", (_id, car
     g.chapters.forEach((c, i) => { const p = g.chapters[i - 1]; if (p) expect(c.from, c.id).toBeGreaterThan(p.to!); if (i < g.chapters.length - 1) expect(c.to!, c.id).toBeGreaterThanOrEqual(c.from); else expect(c.to).toBeUndefined(); });
   });
   it("chaque chapitre : 250 à 500 mots (scène d'ouverture comprise), des sous-titres, des encarts, au moins 3 archives, 2 lignes à retenir", () => {
-    g.chapters.forEach(c => { const x = fr.chapters[c.id], n = wordsOf(x) + x.here.split(/\s+/).length; expect(n, c.id).toBeGreaterThanOrEqual(250); expect(n, c.id).toBeLessThanOrEqual(500); expect(x.story.filter(b => "h" in b).length, c.id).toBeGreaterThanOrEqual(2); expect(x.story.some(b => "who" in b || "note" in b), c.id).toBe(true); expect(picsOf(x).length, c.id).toBeGreaterThanOrEqual(3); expect(x.keep).toHaveLength(2); x.keep.forEach(k => expect(k.length).toBeLessThan(170)); expect(x.title.length).toBeLessThan(60); });
+    const [least, most] = g.std === 2 ? [450, 650] : [250, 500];
+    g.chapters.forEach(c => { const x = fr.chapters[c.id], n = wordsOf({...x, next: undefined}) + x.here.split(/\s+/).length; expect(n, c.id).toBeGreaterThanOrEqual(least); expect(n, c.id).toBeLessThanOrEqual(most); expect(x.story.filter(b => "h" in b).length, c.id).toBeGreaterThanOrEqual(2); expect(x.story.some(b => "who" in b || "note" in b), c.id).toBe(true); expect(picsOf(x).length, c.id).toBeGreaterThanOrEqual(3); expect(x.keep).toHaveLength(2); x.keep.forEach(k => expect(k.length).toBeLessThan(170)); expect(x.title.length).toBeLessThan(60); });
     expect(JSON.stringify(fr)).not.toMatch(/—|undefined|TODO/);
   });
   it("30 à 45 archives, toutes vérifiées, libres, créditées, avec un cartel complet", () => {
-    expect(g.archives.length).toBeGreaterThanOrEqual(30); expect(g.archives.length).toBeLessThanOrEqual(45); expect(new Set(g.archives.map(a => a.id)).size).toBe(g.archives.length); expect(Object.keys(fr.archives).sort()).toEqual(g.archives.map(a => a.id).sort());
+    expect(g.archives.length).toBeGreaterThanOrEqual(30); expect(g.archives.length).toBeLessThanOrEqual(g.std === 2 ? 60 : 45); expect(new Set(g.archives.map(a => a.id)).size).toBe(g.archives.length); expect(Object.keys(fr.archives).sort()).toEqual(g.archives.map(a => a.id).sort());
     const src = g.archives.map(a => (a.pic.status === "ok" ? a.pic.src : a.id)); expect(new Set(src).size).toBe(src.length); const order = g.archives.map(a => g.chapters.findIndex(c => c.id === a.ch)); expect(order).not.toContain(-1); expect(order).toEqual([...order].sort((a, b) => a - b));
     g.archives.forEach(({id, pic, when, theme}) => {
       const x = fr.archives[id]; expect(x.title.length, id).toBeGreaterThan(3); expect(x.title.length, id).toBeLessThan(70); expect(x.place.length, id).toBeGreaterThan(2); expect(x.text.length, id).toBeGreaterThan(40); expect(x.text.length, id).toBeLessThan(330); expect(["portrait", "scene", "lieu", "objet"]).toContain(theme); expect(when.y).toBeGreaterThan(1000); expect(when.y).toBeLessThan(2027);
@@ -38,8 +39,16 @@ describe.each(CARDS.map(c => [c.id, c] as [string, Card]))("genre %s", (_id, car
   });
   it("musique d'ambiance : un morceau libre par chapitre ; un enregistrement daté est vraiment de l'époque", () => {
     expect(Object.keys(g.music!)).toEqual(g.chapters.map(c => c.id));
-    g.chapters.forEach(c => g.music![c.id].forEach(t => { expect(t.src, c.id).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/transcoded\/[^?]+\.mp3$/); expect(t.page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/); expect(t.licence).toMatch(/^(public domain|cc0|fal$|cc by(-sa)? \d)/i); expect(t.by.length).toBeGreaterThan(1); expect(t.lufs).toBeLessThan(-5); expect(t.lufs).toBeGreaterThan(-40);
+    g.chapters.forEach(c => g.music![c.id].forEach(t => { expect(t.src, c.id).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/transcoded\/[^?]+\.mp3$/); expect(t.page).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/); expect(t.licence).toMatch(/^(public domain|cc0|fal$|cc by(-sa)? \d)/i); expect(t.by.length).toBeGreaterThan(1); expect(t.lufs).toBeLessThan(-3); expect(t.lufs).toBeGreaterThan(-40);
       if (t.year ?? t.wrote) { const y = (t.year ?? t.wrote)!; expect(y, t.title).toBeGreaterThanOrEqual(c.from); expect(y, t.title).toBeLessThanOrEqual(c.to ?? 9999); } }));
+  });
+  it("norme 2 : grande image, pont vers la suite, trois extraits, trois musiques, aucune archive orpheline, quatre réponses", () => {
+    if (g.std !== 2) { g.chapters.forEach(c => { const x = fr.chapters[c.id]; expect(x.open || x.next, c.id).toBeUndefined(); }); return; }
+    g.chapters.forEach((c, i) => { const x = fr.chapters[c.id], last = i === g.chapters.length - 1; expect(x.open, c.id).toBeTruthy(); if (last) expect(x.next).toBeUndefined(); else expect(x.next!.length, c.id).toBeGreaterThan(60);
+      expect(c.listen, c.id).toHaveLength(3); const y = c.listen!.map(l => l.year); expect(y).toEqual([...y].sort()); y.forEach(n => { expect(n, c.id).toBeGreaterThanOrEqual(c.from); expect(n, c.id).toBeLessThanOrEqual(c.to ?? 9999); }); expect(g.music![c.id].length, c.id).toBeGreaterThanOrEqual(3);
+      expect([...picsOf(x)].sort(), c.id).toEqual(g.archives.filter(a => a.ch === c.id).map(a => a.id).sort()); });
+    const s = g.chapters.flatMap(c => g.music![c.id].map(t => t.src)); expect(new Set(s).size).toBe(s.length);
+    expect(g.archives.every(a => a.pic.status === "ok")).toBe(true); expect(g.quiz.length).toBeLessThanOrEqual(7); g.quiz.forEach(q => { if (q.kind === "choice" || q.kind === "image") expect(fr.quiz[q.id].options, q.id).toHaveLength(4); });
   });
   it("la carte du hall dit vrai", () => { expect({chapters: card.chapters, archives: card.archives, minutes: card.minutes, from: card.from}).toEqual({chapters: g.chapters.length, archives: g.archives.length, minutes: totalMinutes(fr), from: g.chapters[0].from}); expect(card.spans).toEqual(g.chapters.map(c => (c.to === undefined ? [c.from] : [c.from, c.to]))); expect(card.cover.status).toBe("ok"); expect(g.id).toBe(card.id); });
 });

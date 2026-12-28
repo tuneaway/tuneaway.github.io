@@ -1,30 +1,42 @@
 {
+ "racines": [
+  {"file":"\"The Japanese Sandman\" (1920), by Paul Whiteman and His Ambassador Orchestra.oga","title":"The Japanese Sandman","by":"Paul Whiteman and His Ambassador Orchestra","year":1920,"lufs":-15.5},
+  {"file":"Koto performance.ogg","title":"Koto","by":"Torsodog","lufs":-13.8},
+  {"file":"Shamisenwithvocals 2006.ogg","title":"Shamisen et voix","by":"Nesnad","lufs":-20}
+ ],
  "kayo": [
   {"file":"Kevin MacLeod - Faster Does It.ogg","title":"Faster Does It","by":"Kevin MacLeod","lufs":-11.8},
+  {"file":"Kevin MacLeod - Sax, Rock, and Roll.ogg","title":"Sax, Rock, and Roll","by":"Kevin MacLeod","lufs":-15.2},
   {"file":"MokkaMusic - Outlaws (Vintage Surf Rock, Tarantino Style).opus","title":"Outlaws","by":"MokkaMusic","lufs":-9.6}
  ],
  "idoles": [
   {"file":"Pierlo - 05 - San Diego Cruisin.ogg","title":"San Diego Cruisin'","by":"Pierlo","lufs":-10.2},
-  {"file":"Pierlo - 02 - Profi 70s.ogg","title":"Profi 70s","by":"Pierlo","lufs":-9.2}
+  {"file":"Pierlo - 02 - Profi 70s.ogg","title":"Profi 70s","by":"Pierlo","lufs":-9.2},
+  {"file":"Kevin MacLeod - Clean Soul.ogg","title":"Clean Soul","by":"Kevin MacLeod","lufs":-30.4}
+ ],
+ "machines": [
+  {"file":"Ian Alex Mac - 08 - Neon Koto.ogg","title":"Neon Koto","by":"Ian Alex Mac","lufs":-10.2},
+  {"file":"Drozerix - Computer Adventures.wav","title":"Computer Adventures","by":"Drozerix","lufs":-9},
+  {"file":"Tri-Tachyon - 03 - Digital Mk 2.ogg","title":"Digital Mk. 2","by":"Tri-Tachyon","lufs":-6.5}
  ],
  "naissance": [
+  {"file":"Airglow - 06 - Lisa.ogg","title":"Lisa","by":"Airglow","lufs":-9.3},
   {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8},
-  {"file":"Airglow - 06 - Lisa.ogg","title":"Lisa","by":"Airglow","lufs":-9.3}
+  {"file":"Jesse Spillane - 01 - Super Bubbly.ogg","title":"Super Bubbly","by":"Jesse Spillane","lufs":-13.5}
  ],
  "million": [
   {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8},
-  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8}
+  {"file":"D SMILEZ - 04 - Lost In The Music.ogg","title":"Lost In The Music","by":"D SMILEZ","lufs":-14.4},
+  {"file":"D SMILEZ - 03 - Hit The Dance Floor.ogg","title":"Hit The Dance Floor","by":"D SMILEZ","lufs":-8.1}
  ],
  "akiba": [
   {"file":"UltraCat - 03 - Unexpected Little Happenings.ogg","title":"Unexpected Little Happenings","by":"UltraCat","lufs":-11.3},
-  {"file":"Soft and Furious - 02 - Beach Run.ogg","title":"Beach Run","by":"Soft and Furious","lufs":-8}
- ],
- "dehors": [
-  {"file":"Tri-Tachyon - 02 - The Spellbreaker.ogg","title":"The Spellbreaker","by":"Tri-Tachyon","lufs":-7.7},
-  {"file":"Soft and Furious - 01 - You Are Shining.ogg","title":"You Are Shining","by":"Soft and Furious","lufs":-8.8}
+  {"file":"Freely Tomorrow.ogg","title":"Freely Tomorrow","by":"Mitchie M, chanté par Hatsune Miku","lufs":-4.2},
+  {"file":"Computer Music All-stars - May the Chords Be with You.ogg","title":"May the Chords Be with You","by":"Computer Music All-stars","lufs":-8.4}
  ],
  "aujourdhui": [
   {"file":"Soft and Furious - 04 - Next Time.ogg","title":"Next Time","by":"Soft and Furious","lufs":-19.2},
-  {"file":"Ian Alex Mac - 08 - Neon Koto.ogg","title":"Neon Koto","by":"Ian Alex Mac","lufs":-10.2}
+  {"file":"Infraction - Dance (Upbeat Creative Future Pop).ogg","title":"Dance","by":"Infraction","lufs":-9.7},
+  {"file":"Soft and Furious - 09 - Horizon Ending.ogg","title":"Horizon Ending","by":"Soft and Furious","lufs":-12.6}
  ]
 }

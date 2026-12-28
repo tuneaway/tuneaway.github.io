@@ -48,12 +48,12 @@ export function shuffle<T>(list: readonly T[], seed: number): T[] { const r = rn
 export const whenText = (w: When, circa: (y: string) => string) => { const y = w.to ? w.y + "-" + w.to : String(w.y); return w.circa ? circa(y) : y; };
 
 /** mots d'un chapitre, tels qu'ils sont lus */
-export const wordsOf = (c: ChapterText) => c.story.map(b => ("h" in b ? b.h : b.p)).join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+export const wordsOf = (c: ChapterText) => [...c.story.map(b => ("h" in b ? b.h : b.p)), c.next || ""].join(" ").split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
 /** minutes de lecture (environ 165 mots par minute, en regardant les images) */
 export const minutesOf = (words: number) => Math.max(1, Math.round(words / 165));
 export const totalMinutes = (t: GenreText) => minutesOf(Object.values(t.chapters).reduce((n, c) => n + wordsOf(c), 0));
 /** les archives d'un chapitre, dans l'ordre du récit */
-export const picsOf = (c: ChapterText) => c.story.map(b => (b as Extract<Block, {pic?: string}>).pic).filter((x): x is string => !!x);
+export const picsOf = (c: ChapterText) => [c.open, ...c.story.flatMap(b => ("pair" in b ? b.pair : [(b as Extract<Block, {pic?: string}>).pic]))].filter((x): x is string => !!x);
 export type {Card};
 /** « Au même moment » : au plus `max` genres dont un chapitre raconte la même époque, un par coin du monde d'abord ; d'un chapitre à l'autre, on ne montre pas toujours les mêmes */
 export const neighbours = (id: string, i: number, cards: Pick<Card, "id" | "zone" | "spans">[], max = 3) => {

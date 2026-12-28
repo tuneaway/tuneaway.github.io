@@ -38,8 +38,10 @@ export const art = (s: Shown, a: Archive, o: {mute?: boolean; small?: boolean; n
 export const source = (a: Archive) => (a.pic.status === "ok" ? link("", `${LIC[a.pic.licence] ? T(LIC[a.pic.licence]) : a.pic.licence} · Wikimedia Commons`, a.pic.page) : null);
 export const author = (a: Archive) => (a.pic.status === "ok" ? a.pic.author || T("Auteur inconnu") : "");
 /** le cartel d'une image dans le récit : titre, lieu, année, crédit */
+/** l'auteur, la licence et la page de l'image */
+export const credit = (a: Archive) => { const m = el("span", "mu-src"), l = source(a); if (l) m.append(author(a) + " · ", l); return m; };
 export function caption(s: Shown, a: Archive) {
-  const x = s.tx.archives[a.id], c = el("figcaption", "mu-cartel"), l = source(a); c.append(el("b", "", nb(x.title))); if (a.when.y) c.append(el("span", "", `${x.place} · ${when(a.when)}`)); if (l) { const m = el("span", "mu-src"); m.append(author(a) + " · ", l); c.appendChild(m); } return c;
+  const x = s.tx.archives[a.id], c = el("figcaption", "mu-cartel"), l = source(a); c.append(el("b", "", nb(x.title))); if (a.when.y) c.append(el("span", "", `${x.place} · ${when(a.when)}`)); if (l) c.appendChild(credit(a)); return c;
 }
 
 /* ---------- en grand : l'archive, son cartel complet, la suivante ---------- */

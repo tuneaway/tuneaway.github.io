@@ -9,8 +9,8 @@ import {t as T, tn, nb, getLang} from "../../i18n/i18n";
 import {CARDS, ZONES} from "../../data/musee";
 import type {Brief, BriefText, Card, Zone} from "../../data/musee/types";
 import {museeMem, roomMem, neighbours, markAt, markLine, markRead, picsOf, markSeen, readCount, resumeAt, totalMinutes} from "./musee";
-import {art, caption, find, lightbox, picture, watchIn, type Shown} from "./cadre";
-import {hush, listenBtn, onExtract} from "./ecoute";
+import {art, caption, credit, find, when, lightbox, picture, watchIn, type Shown} from "./cadre";
+import {hush, listenAll, onExtract} from "./ecoute";
 import {hold, scene, silence} from "./ambiance";
 import {ambianceUi, deckHolds} from "./ambiance-ui";
 import {P, on as onDeck, toggle as deckToggle} from "../platine/player";
@@ -90,7 +90,7 @@ export function openMusee() {
   const genre = (s: Shown, c: Card) => {
     back = hall; const {g, tx} = s, m = museeMem(), r = resumeAt(g, m), read = roomMem(m, g.id).chap || [], all = g.archives.map(a => a.id), seen = roomMem(m, g.id).seen.filter(x => all.includes(x)).length;
     const home = () => genre(s, c), st: Stage = {body, foot, screen: (a, b, d, e) => screen(a, b, d, e), glide, back: backBtn(T("Retour"), home), home};
-    const doors = {book: (i: number) => book(s, c, i), walk: () => { back = home; const amb = ambianceUi(); gallery(s, {head: [backBtn(T("Retour"), home), tt(T(c.name), T("Promenade libre")), amb.small], extra: amb.box, era: ch => scene(`${s.g.id}/${ch}`, s.g.music?.[ch]), screen: (x, y, z, end) => { screen(x, y, z, []); leave = () => { end(); amb.off(); }; }, look: (ids, id, after) => look(s, ids, id, after, a => { const i = g.chapters.findIndex(h => picsOf(tx.chapters[h.id]).includes(a)); return i < 0 ? null : () => book(s, c, i, a); })}); }, quiz: () => { back = home; quiz(s, st); }}; home2 = {s, c, doors};
+    const doors = {book: (i: number) => book(s, c, i), walk: () => { back = home; const amb = ambianceUi(g.std === 2); gallery(s, {head: [backBtn(T("Retour"), home), tt(T(c.name), T("Promenade libre")), amb.small], extra: amb.box, era: ch => scene(`${s.g.id}/${ch}`, s.g.music?.[ch]), screen: (x, y, z, end) => { screen(x, y, z, []); leave = () => { end(); amb.off(); }; }, look: (ids, id, after) => look(s, ids, id, after, a => { const i = g.chapters.findIndex(h => picsOf(tx.chapters[h.id]).includes(a)); return i < 0 ? null : () => book(s, c, i, a); })}); }, quiz: () => { back = home; quiz(s, st); }}; home2 = {s, c, doors};
 
     const intro = el("section", "mu-text mu-intro"); if (s.lang !== getLang()) intro.appendChild(el("p", "mu-lang", T("Le récit est en français pour l'instant.")));
     const lead = el("p", "mu-lead", nb(tx.intro)), learn = el("ul", "mu-learn"); lead.lang = learn.lang = s.lang; tx.learn.forEach(x => learn.appendChild(el("li", "", nb(x)))); intro.append(el("span", "mu-when", period(c)), lead, el("h3", "", T("Ce que tu vas comprendre")), learn);
@@ -128,20 +128,24 @@ export function openMusee() {
   /** from : true = reprendre à la ligne où on s'était arrêté ; un nom d'archive = aller à ce passage */
   const book = (s: Shown, c: Card, i: number, from?: true | string) => {
     /* lu = « Ce qu'il faut retenir » a été vu, ou le bouton du chapitre suivant (juste en dessous) a été touché */ const done = () => { if (markRead(s.g, s.g.chapters[i].id)) toast(T("Parcours terminé") + " · +30 XP"); };
-    const home = () => genre(s, c); back = home; const h = s.g.chapters[i], x = s.tx.chapters[h.id], last = i === s.g.chapters.length - 1, go = (n: number) => book(s, c, n), order = s.g.archives.map(a => a.id); const m0 = roomMem(museeMem(), s.g.id), line = from === true && m0.at === h.id ? m0.y || 0 : 0; markAt(s.g.id, h.id); scene(`${s.g.id}/${h.id}`, s.g.music?.[h.id]); const amb = ambianceUi();
+    const home = () => genre(s, c); back = home; const h = s.g.chapters[i], x = s.tx.chapters[h.id], last = i === s.g.chapters.length - 1, go = (n: number) => book(s, c, n), order = s.g.archives.map(a => a.id); const m0 = roomMem(museeMem(), s.g.id), line = from === true && m0.at === h.id ? m0.y || 0 : 0; markAt(s.g.id, h.id); scene(`${s.g.id}/${h.id}`, s.g.music?.[h.id]); const amb = ambianceUi(s.g.std === 2);
     const page = el("article", "mu-text mu-book"); page.lang = s.lang;
     const way = el("nav", "mu-way"), cell = (n: number, k: string) => { const y = s.g.chapters[n] && s.tx.chapters[s.g.chapters[n].id], b = btn(n === i ? "here" : "", null, () => { if (n !== i) go(n); }); b.append(el("i", "", k), el("b", "", y ? y.when : "")); if (n === i) b.setAttribute("aria-current", "step"); if (!y) b.className = "none"; b.disabled = !y; return b; };
     way.append(cell(i - 1, "← " + T("Avant")), cell(i, T("Tu es ici")), cell(i + 1, T("Ensuite") + " →")); way.setAttribute("aria-label", T("Où sommes-nous ?"));
     const here = el("p", "mu-here"); here.append(el("b", "", T("Où sommes-nous ?") + " "), nb(x.here));
-    page.append(way, el("span", "kick", x.place), el("h2", "", nb(x.title)), here, amb.box);
+    const frame = (id: string, a = find(s.g, id)) => { const z = btn("mu-frame", null, () => look(s, order, a.id)); z.setAttribute("aria-label", T("Agrandir l'image") + " : " + s.tx.archives[a.id].title); z.appendChild(art(s, a)); return z; };
+    const figure = (id: string, cls = "") => { const f = el("figure", "mu-fig" + cls), a = find(s.g, id); f.dataset.a = a.id; f.append(frame(id), caption(s, a)); return f; };
+    page.append(way, el("span", "kick", x.place), el("h2", "", nb(x.title)), ...(x.open ? [figure(x.open, " mu-open")] : []), here, amb.box);
     x.story.forEach(b => {
+      if ("pair" in b) { const f = el("figure", "mu-fig mu-pair"), row = el("div", "mu-duo"); b.pair.forEach((id, k) => { const d = el("div"), a = find(s.g, id); d.dataset.a = id; d.append(el("b", "", `${k ? T("Après") : T("Avant")} · ${when(a.when)}`), frame(id), credit(a)); row.appendChild(d); }); f.append(row, el("figcaption", "mu-cartel", nb(b.p))); page.appendChild(f); return; }
       const n = "h" in b ? el("h3", "", nb(b.h)) : "who" in b ? el("section", "mu-who") : "note" in b ? el("aside", "mu-note") : el("p", "", nb(b.p));
-      const fig = "pic" in b && b.pic ? (() => { const f = el("figure", "mu-fig"), a = find(s.g, b.pic!), z = btn("mu-frame", null, () => look(s, order, a.id)); f.dataset.a = a.id; z.setAttribute("aria-label", T("Agrandir l'image") + " : " + s.tx.archives[a.id].title); z.appendChild(art(s, a)); f.append(z, caption(s, a)); return f; })() : null;
+      const fig = "pic" in b && b.pic ? figure(b.pic) : null;
       if ("who" in b) { const t = el("div"); t.append(el("b", "", b.who), el("i", "", b.role)); n.append(t); if (fig) n.appendChild(fig); n.appendChild(el("p", "", nb(b.p))); } else if ("note" in b) { n.append(el("b", "", nb(b.note)), el("p", "", nb(b.p))); if (fig) page.appendChild(fig); } else if (fig) page.appendChild(fig);
       page.appendChild(n);
     });
-    if (h.listen?.length) { const d = el("section", "mu-hear"); d.appendChild(el("h3", "", T("À écouter"))); h.listen.forEach(l => d.appendChild(listenBtn(l, () => { if (P.state === "playing" || P.state === "starting") deckToggle(); }))); page.appendChild(d); }
+    if (h.listen?.length) { const d = el("section", "mu-hear"); d.appendChild(el("h3", "", T("À écouter"))); d.append(...listenAll(h.listen, () => { if (P.state === "playing" || P.state === "starting") deckToggle(); }, s.g.std === 2)); page.appendChild(d); }
     const keep = el("section", "mu-keep"); keep.append(el("h3", "", T("Ce qu'il faut retenir")), ...x.keep.map(k => el("p", "", nb(k)))); page.appendChild(keep);
+    if (x.next) { const d = el("section", "mu-bridge"); d.append(el("h3", "", T("Comment on passe à la suite")), el("p", "", nb(x.next))); page.appendChild(d); }
     const end = el("section", "mu-next");
     if (!last) { const y = s.tx.chapters[s.g.chapters[i + 1].id], b = btn("mu-go", null, () => { done(); go(i + 1); }), t = el("span"); t.append(el("i", "", `${T("Chapitre {0}/{1}", {0: i + 2, 1: s.g.chapters.length})} · ${y.when}`), el("b", "", nb(y.title))); const a = el("span", "mu-ic"); a.innerHTML = ICON.right; b.append(t, a); end.appendChild(b); }
     else { const w2 = btn("big ghost", T("Promenade libre") + " · " + T("{0} archives", {0: order.length}), () => home2!.doors.walk()); end.append(w2, bonus(() => home2!.doors.quiz(), roomMem(museeMem(), s.g.id).best, s.g.quiz.length), ...crate(c)); }

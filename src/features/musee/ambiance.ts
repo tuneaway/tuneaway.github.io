@@ -19,7 +19,9 @@ const say = () => subs.forEach(f => f());
 /** prévient à chaque changement (bouton, titre) ; rend la fonction pour arrêter */
 export const onAmbiance = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 /** off : éteinte · hold : elle attend que l'extrait ou la platine se taise · ko : aucun morceau n'a répondu */
-export const ambiance = (): {state: "off" | "on" | "hold" | "ko"; tune: Tune | null} => ({state: !on ? "off" : list.length && bad >= list.length ? "ko" : held.size ? "hold" : "on", tune: list[n] || null});
+export const ambiance = (): {state: "off" | "on" | "hold" | "ko"; tune: Tune | null; i: number; count: number} => ({state: !on ? "off" : list.length && bad >= list.length ? "ko" : held.size ? "hold" : "on", tune: list[n] || null, i: n, count: list.length});
+/** le morceau d'avant ou d'après, en boucle */
+export function step(d: 1 | -1) { if (list.length < 2) return; n = (n + d + list.length) % list.length; bad = 0; if (on) wake(); start(); }
 
 /** à appeler dans le geste (toucher) : prépare le son et réveille les deux lecteurs */
 function wake() {
