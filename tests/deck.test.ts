@@ -273,9 +273,10 @@ describe("textes de la Platine", () => {
     tap("cu"); expect(pl.P.state).toBe("paused"); expect(deck.classList.contains("cue-up")).toBe(false);
     vi.advanceTimersByTime(pl.CUE_DROP_MS); expect(pl.P.state).toBe("playing");
     /* bras levé puis STOP : le plateau s'arrête, et lecture repart normalement */
-    tap("cu"); tap("ss"); expect(deck.classList.contains("spin")).toBe(false); expect(pl.P.state).toBe("paused"); tap("ss"); expect(pl.P.state).toBe("playing"); expect(deck.classList.contains("cue-up")).toBe(false);
+    tap("cu"); tap("ss"); expect(deck.classList.contains("spin")).toBe(false); expect(pl.P.state).toBe("paused"); tap("ss"); expect(deck.classList.contains("cue-up")).toBe(false); expect(pl.P.state).toBe("paused");   // le bras redescend d'abord
+    vi.advanceTimersByTime(pl.CUE_DROP_MS); expect(pl.P.state).toBe("playing");
     /* levier baissé puis STOP aussitôt : la musique ne repart pas toute seule */
-    tap("cu"); tap("cu"); tap("ss"); vi.advanceTimersByTime(pl.CUE_DROP_MS * 2); expect(pl.P.state).toBe("paused"); tap("ss");
+    tap("cu"); tap("cu"); tap("ss"); vi.advanceTimersByTime(pl.CUE_DROP_MS * 2); expect(pl.P.state).toBe("paused"); tap("ss"); vi.advanceTimersByTime(pl.CUE_DROP_MS); expect(pl.P.state).toBe("playing");
     /* POWER : tout s'éteint ; START · STOP ne répond plus ; la lecture rallume */
     tap("pw"); expect(pl.P.state).toBe("paused"); expect(deck.classList.contains("off")).toBe(true); expect(deck.classList.contains("spin")).toBe(false);
     tap("ss"); expect(pl.P.state).toBe("paused"); expect(msg()).toMatch(/touche POWER/); tap("lp"); expect(deck.classList.contains("lamp")).toBe(false);

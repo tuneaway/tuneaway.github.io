@@ -1,5 +1,5 @@
 /* Carte plate du défi : contours Natural Earth (le même fichier que le globe) en Mercator, monde entier visible au départ.
-   Toucher = poser l'épingle (sur téléphone, la carte se rapproche la première fois) · glisser = déplacer · pincer, molette ou « + / − » = zoomer. */
+   Toucher = poser l'épingle (sur téléphone, la carte se rapproche la première fois, l'épingle ne quitte pas le doigt) · glisser = déplacer · pincer, molette ou « + / − » = zoomer. */
 import {geoMercator, geoPath, geoContains, geoInterpolate} from "d3-geo";
 import {feature} from "topojson-client";
 import {COUNTRIES} from "../../data/countries";
@@ -52,7 +52,7 @@ export function quizMap(labels: {plus: string; minus: string}, onPick: (p: {ll: 
     const f = list.find(x => geoContains(x as never, ll)), c = f ? BY_NUM.get(Number(f.id)) : undefined;
     on?.classList.remove("on"); on = c ? paths.get(c.c) || null : null; on?.classList.add("on");
     over.textContent = ""; pin(ll, "me"); const first = !cur; cur = {ll, c: c ? c.c : null};
-    if (first && v.z < 2 && size().w < 700) { smooth(true); view({z: 3, x: m[0], y: m[1]}); }   // petit écran : l'Europe y est minuscule
+    if (first && v.z < 2 && size().w < 700) { smooth(true); zoomAt(3, {x: px, y: py}); }   // petit écran : l'Europe y est minuscule
     onPick({ll, c: cur.c, name: c ? countryName(c.c, c.name) : ""});
   };
   /* ---------- gestes ---------- */
@@ -71,13 +71,14 @@ export function quizMap(labels: {plus: string; minus: string}, onPick: (p: {ll: 
   const up = (e: PointerEvent) => { if (!F.delete(e.pointerId)) return; if (!moved && !locked && e.type === "pointerup") { const p = here(e); set(p.x, p.y); } };
   s.addEventListener("pointerup", up); s.addEventListener("pointercancel", up);
   s.addEventListener("wheel", e => { e.preventDefault(); smooth(false); zoomAt(v.z * Math.exp(-e.deltaY * .0022), here(e)); }, {passive: false});
-  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => { smooth(false); if (locked) frame(false); else view(); }) : null; ro?.observe(box); view();
+  let seen = "";   // cachée pendant les autres questions : rien à recadrer
+  const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => { const n = box.clientWidth + "x" + box.clientHeight; if (n === "0x0" || n === seen) return; seen = n; smooth(false); if (locked) frame(false); else view(); }) : null; ro?.observe(box); view();
   let shown: LL | null = null;
   /* la réponse : l'épingle, le vrai lieu et toute la courbe dans le même cadre */
   const frame = (soft: boolean) => {
     if (!shown) return; const pts = [proj(shown)!, ...(cur ? [proj(cur.ll)!, ...Array.from({length: 19}, (_, i) => proj(geoInterpolate(cur!.ll, shown!)((i + 1) / 20))!)] : [])], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), {w, h} = size();
     const dx = Math.max(...xs) - Math.min(...xs), dy = Math.max(...ys) - Math.min(...ys), k = Math.min((w - 90) / Math.max(dx, 1), (h - 90) / Math.max(dy, 1)) / fit(w, h);
-    smooth(soft); view({z: Math.min(5, k), x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2});
+    seen = box.clientWidth + "x" + box.clientHeight; smooth(soft); view({z: Math.min(5, k), x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2});
   };
   return {
     el: box, point: () => cur,

@@ -11,7 +11,7 @@ body.hasmini #v-bac{padding-bottom:68px}
 .bac-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:calc(var(--st) + 8px) 14px 8px 18px;border-bottom:0}
 .bac-head>div:first-child{min-width:0}
 .bac-title{display:flex;align-items:baseline;gap:7px;max-width:100%;min-height:36px;text-align:left;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.bac-title h1{font:800 var(--fs-xl)/1 var(--disp);letter-spacing:var(--track-tight);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bac-title h1{font:800 var(--fs-xl)/1 var(--disp);letter-spacing:var(--track-tight);margin-top:2px;padding-bottom:.18em;margin-bottom:-.18em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* place sous la ligne : le bas des g, p, y n'est jamais coupé */
 .bac-title i{font-style:normal;font-size:var(--fs-sm);color:var(--cop2);flex:none;transition:transform .12s var(--ease)}
 .bac-title:active i{transform:translateY(2px)}
 /* pastille « disque du jour » : petite pochette ronde (comme un disque) + « Du jour », sur la ligne du titre ;

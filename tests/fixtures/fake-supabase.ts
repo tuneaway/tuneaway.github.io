@@ -2,7 +2,8 @@
    avec la même règle que le vrai serveur (chacun ne touche que SA ligne), rpc delete_my_account.
    L'état est gardé sur globalThis : il survit à vi.resetModules() (un « autre appareil » = des modules rechargés). */
 type Row = Record<string, unknown>;
-interface User { id: string; email: string; password: string }
+interface User { id: string; email: string; password: string; wait?: boolean }
+export const CODE = "123456";
 export interface FakeDB { users: Map<string, User>; profiles: Map<string, Row>; backups: Map<string, Row>; down: boolean; confirm: boolean; created: number }
 const g = globalThis as unknown as {__fakeSb?: FakeDB};
 export const db: FakeDB = g.__fakeSb || (g.__fakeSb = {users: new Map(), profiles: new Map(), backups: new Map(), down: false, confirm: false, created: 0});
@@ -51,17 +52,27 @@ export function createClient(_url: string, _key: string, opts?: {auth?: {storage
   const auth = {
     async signUp({email, password}: {email: string; password: string}) {
       if (db.down) return {data: {user: null, session: null}, error: net()};
+      if (db.confirm && [...db.users.values()].some(u => u.email === email && !u.wait)) return {data: {user: {id: "x", email, identities: []}, session: null}, error: null};
       if ([...db.users.values()].some(u => u.email === email)) return {data: {user: null, session: null}, error: {name: "AuthApiError", code: "user_already_exists", status: 422, message: "User already registered"}};
-      const u: User = {id: "u" + (db.users.size + 1), email, password}; db.users.set(u.id, u);
-      if (db.confirm) return {data: {user: {id: u.id, email}, session: null}, error: null};
+      const u: User = {id: "u" + (db.users.size + 1), email, password, wait: db.confirm}; db.users.set(u.id, u);
+      if (db.confirm) return {data: {user: {id: u.id, email, identities: [{}]}, session: null}, error: null};
       const s = session(u); save(s); return {data: {user: s.user, session: s}, error: null};
     },
     async signInWithPassword({email, password}: {email: string; password: string}) {
       if (db.down) return {data: {user: null, session: null}, error: net()};
       const u = [...db.users.values()].find(x => x.email === email && x.password === password);
       if (!u) return {data: {user: null, session: null}, error: {name: "AuthApiError", code: "invalid_credentials", status: 400, message: "Invalid login credentials"}};
+      if (u.wait) return {data: {user: null, session: null}, error: {name: "AuthApiError", code: "email_not_confirmed", status: 400, message: "Email not confirmed"}};
       const s = session(u); save(s); return {data: {user: s.user, session: s}, error: null};
     },
+    async verifyOtp({email, token}: {email: string; token: string; type: string}) {
+      const u = [...db.users.values()].find(x => x.email === email);
+      if (!u || token !== CODE) return {data: {user: null, session: null}, error: {name: "AuthApiError", code: "otp_expired", status: 403, message: "Token has expired or is invalid"}};
+      u.wait = false; const s = session(u); save(s); return {data: {user: s.user, session: s}, error: null};
+    },
+    async resend() { return {data: {}, error: null}; },
+    async resetPasswordForEmail() { return {data: {}, error: null}; },
+    async updateUser({password}: {password: string}) { const s = cur(), u = s && db.users.get(s.user.id); if (u) u.password = password; return {data: {}, error: null}; },
     async signOut(_o?: {scope?: string}) { save(null); return {error: null}; },
     async getSession() {
       if (db.down) return {data: {session: null}, error: net()};

@@ -14,7 +14,7 @@ import {el, btn, svgBtn, link, ICON, cover, toast, eur, sec, openSheet, closeShe
 import {searchAlbumsAny, resolveItem, findAny, appleCover, appleArtistCover, bareTitle} from "../../services/data";
 import {amazonTag, amazonUrl, shopAff} from "../money/money";
 import {mbAlbum} from "../../services/liner";
-import {versions, price, priceCached, release, classify, byBarcode, searchEditions, otherFormats, pressedCached, sellUrl, CAT, SHOPS, SHOP_KIND, SHOP_SUB, type ClassedEdition, type Cat, type ShopKind, type Price, type BarcodeHit} from "../../services/discogs";
+import {versions, price, priceCached, release, classify, byBarcode, searchEditions, otherFormats, pressedCached, sellUrl, shopTerm, CAT, SHOPS, SHOP_KIND, SHOP_SUB, type ClassedEdition, type Cat, type ShopKind, type Price, type BarcodeHit} from "../../services/discogs";
 import {eanOk, digits, startCamera, type CameraScan, type CamError, releaseCamera} from "./scanner";
 import {isOwned, toggleOwned, isWanted, toggleWanted, wanted, owned, setTarget, onChange, akey, SET, saveSet, side, hearts, viewed, markViewed, recent,
   ownedEntry, wantedEntry, editionOf, setOwnedEdition, setWantedEdition, patchWanted, setCover, crateLink, type VinylEdition, type Wanted} from "../../core/store";
@@ -27,6 +27,7 @@ import {ALL_ITEMS, SC as SC_} from "../discovery/curation";
 import {hashStr, rng, ukey} from "../../core/util";
 import type {CurItem, Scene} from "../discovery/types";
 import {NAV} from "../../app/nav";
+import {hear} from "../../shared/hear";
 import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, fmtNum} from "../../i18n/i18n";
 import {dgsLink, dgsAdd} from "../../services/discogs-user";
@@ -515,10 +516,11 @@ async function withSound(al: Album, b: HTMLButtonElement): Promise<Album | null>
   if (!x) toast(T("Pas trouvé en écoute pour l'instant"));
   return x;
 }
-async function playFromShop(al: Album, b: HTMLButtonElement) { const x = await withSound(al, b); if (x) NAV.play(x, {...SHOP_CTX(), autoplay: true}); }
+/** le disque s'écoute sur place : le mini-lecteur suffit, la platine reste à un appui */
+const fromShop = (al: Album, b: HTMLButtonElement) => async () => { const x = await withSound(al, b); return x && {al: {...x}, ...SHOP_CTX()}; };
 /** ligne de disque + bouton lecture à côté */
 function playRow(row: HTMLElement, al: Album) {
-  const w = el("div", "lplay"), b = svgBtn("rb", ICON.play, T("Écouter {0} sur la platine", {0: al.t}), () => { void playFromShop(al, b as HTMLButtonElement); });
+  const w = el("div", "lplay"), b = btn("rb", null); hear(b, "shop:" + akey(al), al.t, fromShop(al, b));
   w.append(row, b); return w;
 }
 
@@ -547,7 +549,7 @@ async function renderAlbum(al: Album) {
   togs.append(own, want); refresh();
   top.appendChild(m); view.appendChild(top);
   /* le disque sous les yeux : l'écouter, ou ouvrir sa fiche (aussi en touchant la pochette) */
-  const la = btn("big cop", null, () => { void playFromShop(al, la); }); la.innerHTML = ICON.play + "<span>" + T("Écouter") + "</span>";
+  const la = btn("big cop", null), li = el("i", "hic"); la.append(li, el("span", "", T("Écouter"))); hear(la, "shop:" + akey(al), al.t, fromShop(al, la), li);
   const fi = btn("big ghost", T("Fiche du disque"), () => { void withSound(al, fi).then(x => { if (x) albumSheet(x, SHOP_CTX()); }); });
   const la2 = el("div", "sh-acts"); la2.append(la, fi); view.appendChild(la2);
   const cv = top.firstElementChild as HTMLElement; cv.classList.add("tap"); cv.addEventListener("click", () => fi.click());
@@ -560,7 +562,7 @@ async function renderAlbum(al: Album) {
   view.appendChild(el("p", "fine", T("Pas de « prix conseillé » calculé : seules les données Discogs sont accessibles librement. Une moyenne sur une seule source serait trompeuse.")));
 
   /* 1) les éditions : lien MusicBrainz → Discogs ; s'il manque (ou si MusicBrainz ne répond pas), recherche Discogs directe */
-  const term = al.a + " " + al.t;
+  const term = shopTerm(al.a, al.t);
   let m0: Awaited<ReturnType<typeof mbAlbum>> | undefined = null;
   try { m0 = MOCK ? null : await mbAlbum(al); } catch (e) { m0 = undefined; }
   if (!box.isConnected) return;

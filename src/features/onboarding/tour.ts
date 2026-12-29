@@ -3,7 +3,7 @@
    1) un élément est mis en lumière (le reste est voilé) avec une consigne « Touche … » ;
       tant qu'il n'a pas été touché, lui seul répond (le reste de l'écran est inerte) ;
    2) une fois touché pour de vrai, une courte bulle explique l'écran → « Suivant ».
-   « Quitter le tuto » à chaque étape (ou Échap). Relançable dans Collection › Réglages.
+   « Quitter le tuto » à chaque étape (ou Échap). Relançable dans Profil › Réglages.
    ===================================================================== */
 import "./onboarding.css";
 import {el, btn, closeSheet, toast} from "../../core/dom";
@@ -25,7 +25,9 @@ export const TOUR: TourStep[] = [
   {id: "shop", target: tab("shop"), tap: tk("Touche « {0} »"), name: tk("Shop"), title: tk("Le comparateur de prix"),
     text: tk("Les prix vinyle de Discogs en direct, le scanner de code-barres en magasin et ta wishlist avec alertes.")},
   {id: "coll", target: tab("coll"), tap: tk("Touche « {0} »"), name: tk("Collection"), title: tk("Tes coups de cœur"),
-    text: tk("Ici : tes coups de cœur, tes disques mis de côté, ton passeport et tes réglages (langue, installation, visite guidée).")}];
+    text: tk("Ici : tes coups de cœur, tes disques mis de côté, tes vinyles et tes playlists.")},
+  {id: "prof", target: tab("prof"), tap: tk("Touche « {0} »"), name: tk("Profil"), title: tk("Ton profil"),
+    text: tk("Ton grade, ton passeport, tes avis et tes réglages (langue, installation, visite guidée).")}];
 
 /** gestes bloqués hors de l'élément mis en lumière, le temps de la consigne */
 const BLOCK = ["pointerdown", "pointerup", "mousedown", "mouseup", "click", "touchstart", "touchend"];
@@ -107,7 +109,7 @@ export function startTour(onEnd?: (how: How) => void) {
     layer.remove();
     if (how === "replaced") return;
     saveOnb({tour: how});
-    toast(how === "done" ? T("Bonne écoute ! La visite se relance dans Collection › Réglages.") : T("Visite arrêtée : elle se relance dans Collection › Réglages."));
+    toast(how === "done" ? T("Bonne écoute ! La visite se relance dans Profil › Réglages.") : T("Visite arrêtée : elle se relance dans Profil › Réglages."));
     if (onEnd) onEnd(how);
   };
   current = stop;

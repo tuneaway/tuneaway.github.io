@@ -43,13 +43,13 @@
 .qz-low{flex:none;padding:12px 20px 0;display:flex;flex-direction:column;gap:8px}
 .qz-where{font:700 var(--fs-md)/1.3 var(--disp);color:var(--mut);text-align:center;min-height:20px}
 .qz-where.on{color:var(--ink)}
-.qz-decs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.qz-dec{height:44px;background:var(--card2);font:600 var(--fs-sm) var(--mono);color:var(--ink-soft);touch-action:manipulation;transition:transform var(--dur-press) var(--ease-out),background-color .15s,color .15s}
-.qz-dec:active{transform:scale(.97)}.qz-dec.on{background:var(--ink);color:var(--bg)}
+.qz-decs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qz-dec{height:60px;background:var(--card2);font:750 var(--fs-lg) var(--disp);color:var(--ink);touch-action:manipulation;transition:transform var(--dur-press) var(--ease-out),background-color .15s,color .15s}
+.qz-dec:active{transform:scale(.97);background:var(--cop);color:var(--on-cop)}
 .quiz .big{width:100%;flex:none;margin:6px 0 0}
 .quiz .fin>.big{width:calc(100% - 40px);margin:10px 20px 0}
-/* le genre, l'artiste : quatre réponses, couleurs pleines ; la carte ne bouge plus (l'épingle est validée) */
-.asking .qz-map{pointer-events:none}.asking .qz-ctl{display:none}
+/* l'époque, le genre, l'artiste : une question seule à l'écran, couleurs pleines ; la carte revient avec la réponse */
+.asking .qz-map{display:none}.asking .qz-ask{padding-top:26px;padding-bottom:22px}
 .qz-opts{display:grid;gap:6px}
 .qz-opt{min-height:50px;padding:8px 16px;background:var(--card2);color:var(--ink);font:650 var(--fs-md)/1.2 var(--disp);text-align:left;touch-action:manipulation;transition:transform var(--dur-press) var(--ease-out),background-color .15s,color .15s}
 .qz-opt:active{transform:scale(.98);background:var(--cop);color:var(--on-cop)}
@@ -105,6 +105,5 @@
 @media (min-width:700px){.quiz .qz-top,.quiz .qz-ask,.quiz .qz-low,.quiz .fin>*{width:100%;max-width:680px;margin-left:auto;margin-right:auto}.qz-map{max-height:none}
   .quiz .fin>.big{max-width:640px;margin:10px auto 0}                 /* fin de partie : boutons au centre, comme le reste */
   .qz-opts{grid-template-columns:1fr 1fr}
-  .qz-decs{grid-template-columns:repeat(8,1fr)}                         /* les époques sur une ligne : plus de place pour la carte */
 }
-@media (max-height:700px){.qz-opt{min-height:44px;padding:6px 14px}.qz-ask{padding:10px 20px}.qz-disc{width:64px;height:64px}.qz-dec{height:40px}.qz-map{min-height:150px}}
+@media (max-height:700px){.qz-opt{min-height:44px;padding:6px 14px}.qz-ask{padding:10px 20px}.qz-disc{width:64px;height:64px}.qz-dec{height:52px}.qz-map{min-height:150px}}

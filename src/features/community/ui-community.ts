@@ -14,6 +14,7 @@ import {resolveItem, searchAlbumsAny, albumTracks} from "../../services/data";
 import {myProgress} from "../collection/progress";
 import {P, current} from "../platine/player";
 import {NAV} from "../../app/nav";
+import {hear, type Heard} from "../../shared/hear";
 import type {Album, Track} from "../../core/types";
 import {ukey} from "../../core/util";
 import {pubReady, myId, unpublishId, likesOf, setLike, syncGrade, type PubReview, type Likes} from "./public";
@@ -83,9 +84,9 @@ export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = 
   /* la note en grand, à côté du disque : c'est ce qu'on lit en premier */
   const note = el("div", "cm-note"); note.append(el("b", "", noteText(r.note)), el("span", "", "/10"));
   if (!o.compact) {
-    const top = el("div", "cm-top"), disc = btn("cm-disc", null, () => { void listen(r, disc); }), cv = cover({cover: r.cover, a: r.a, t: r.t} as Album);
-    /* toucher le disque = l'écouter (triangle sur la pochette) */
-    disc.setAttribute("aria-label", T("Écouter {0} sur la platine", {0: r.tr || r.t})); const tri = el("i", "cm-tri"); tri.innerHTML = ICON.play; cv.appendChild(tri); disc.appendChild(cv);
+    const top = el("div", "cm-top"), disc = btn("cm-disc", null), cv = cover({cover: r.cover, a: r.a, t: r.t} as Album);
+    /* toucher le disque = l'écouter ici, sans quitter la lecture (triangle sur la pochette) */
+    const tri = el("i", "cm-tri"); hear(disc, "avis:" + r.id, r.tr || r.t, () => soundOf(r), tri); cv.appendChild(tri); disc.appendChild(cv);
     const d = el("div"); d.append(el("b", "", r.tr || r.t), el("span", "", (r.tr ? r.t + " · " : "") + r.a + (r.y ? " · " + r.y : ""))); disc.appendChild(d);
     top.append(disc, note); c.appendChild(top);
     if (r.text) c.appendChild(el("p", "cm-text", r.text));
@@ -99,7 +100,7 @@ export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = 
   if (r.by && !pb) c.appendChild(el("p", "cm-fine", T("Grade et variété calculés sur le téléphone de {0}.", {0: by.name})));
   const acts = el("div", "cm-acts");
   const al = (): Album => (r.al as Album) || {t: r.t, a: r.a, year: r.y, cover: r.cover};
-  acts.appendChild(svgBtn("hb play", ICON.play, T("Écouter sur la platine"), () => { void listen(r); }));
+  acts.appendChild(hear(btn("hb play", null), "avis:" + r.id, r.tr || r.t, () => soundOf(r)));
   /* ⊕ : ajouter le son à MES coups de cœur (sur mon téléphone) */
   const fav0 = isHeart(al(), null);
   const hb = svgBtn("hb fav" + (fav0 ? " on" : ""), fav0 ? ICON.addcOn : ICON.addc, fav0 ? T("Retirer de mes coups de cœur") : T("Ajouter à mes coups de cœur"), () => {
@@ -157,19 +158,14 @@ async function removeMine(r: Review) {
   } else if (!confirm(T("Supprimer ton avis sur « {0} » ?", {0: r.tr || r.t}))) return;
   deleteReview(r.id); toast(T("Avis supprimé"));
 }
-/** écouter le disque d'un avis : la musique part toute seule, au morceau noté s'il y en a un */
-let listening = false;
-async function listen(r: Review, b?: HTMLButtonElement) {
-  if (listening) return; listening = true; b?.classList.add("wait");
-  try {
+/** le disque d'un avis, au morceau noté s'il y en a un */
+async function soundOf(r: Review): Promise<Heard | null> {
     let al = r.al && r.al.id ? r.al as Album : null;
     if (!al) { toast(T("Je cherche le disque…")); al = await resolve({a: r.a, t: r.t, y: r.y}, -6).catch(() => null); }
-    if (!al) { toast(T("Pas trouvé en écoute pour l'instant")); return; }
+    if (!al) { toast(T("Pas trouvé en écoute pour l'instant")); return null; }
     let i = -1;
     if (r.tr) { const k = ukey(r.tr), tr = await (albumTracks as unknown as (x: Album) => Promise<Track[]>)(al).catch(() => [] as Track[]); i = tr.findIndex(x => !!x.src && ukey(x.t) === k); }
-    closeSheet();
-    NAV.play(al, {ctx: {kind: "review", ...lbl(tk("Avis · {0}"), {0: r.by ? r.by.name : T("toi")})}, autoplay: true, ...(i >= 0 ? {at: {i}} : {})});
-  } finally { listening = false; b?.classList.remove("wait"); }
+    return {al: {...al}, ctx: {kind: "review", ...lbl(tk("Avis · {0}"), {0: r.by ? r.by.name : T("toi")})}, ...(i >= 0 ? {at: {i}} : {})};
 }
 
 /* ---------- écrire un avis ---------- */

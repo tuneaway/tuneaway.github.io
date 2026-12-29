@@ -9,7 +9,7 @@ import {fullOn} from "../../data/youtube";
 import {appleAff} from "../money/money";
 import "./platine.css";
 import {el, btn, svgBtn, link, ICON, cover, bigCover, toast, fmtTime, emptyState, openSheet, closeSheet} from "../../core/dom";
-import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, playTrack, seekFrac, time, setCrackle, setSkate, canPlay, onVideo, hideVideo, videoStuck, setListen, playFull, fullState, engineInfo, current, isRadio, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
+import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, pickSide, playTrack, seekFrac, time, setCrackle, setSkate, canPlay, onVideo, hideVideo, videoStuck, setListen, playFull, fullState, engineInfo, current, isRadio, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
 import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
@@ -225,7 +225,7 @@ function render() {
   scrub(tr);
   const tm = el("div", "tm"); R.t1 = el("span", "", "0:00"); R.t2 = el("span", "", "0:30"); R.tt = el("span", "tt", ""); tm.append(R.t1, R.tt, R.t2); prog.append(tr, tm); V.appendChild(prog);
   /* une seule ligne, sous le pouce : ❤ coup de cœur · ⏮ · ⏯ · ⏭ · 🔖 mettre de côté */
-  const ctl = el("div", "dk-ctl"); R.pp = svgBtn("pp", ICON.play, T("Lecture / pause"), () => toggle());
+  const ctl = el("div", "dk-ctl"); R.pp = svgBtn("pp", ICON.play, T("Lecture / pause"), playPause);
   R.heart = svgBtn("rb heart", ICON.heart, T("Coup de cœur"), () => {
     const t = current(); if (!P.al) return;
     const on = toggleHeart(P.al, t ? {i: t.i, t: t.t} : null);
@@ -292,7 +292,7 @@ const eqBars = () => { const u = el("u", "eq"); u.append(el("i"), el("i"), el("i
 function renderTracks() {
   if (!R.list || !R.sides) return;
   R.sides.textContent = "";
-  P.sides.forEach((s, k) => { const b = btn(k === P.side ? "on" : "", T("Face {0}", {0: s.l}), () => { if (k === P.side) return; if (P.state === "ready") { P.side = k; P.i = s.idx[0]; renderTracks(); updState(); } else goSide(k); }); R.sides!.appendChild(b); });
+  P.sides.forEach((s, k) => { const b = btn(k === P.side ? "on" : "", T("Face {0}", {0: s.l}), () => { if (k === P.side) return; if (P.state === "ready") { pickSide(k); renderTracks(); updState(); } else goSide(k); }); R.sides!.appendChild(b); });
   R.sides.hidden = P.sides.length < 2;
   R.list.textContent = "";
   const side = P.sides[P.side]; if (!side) { if (!P.tracks.length) R.list.appendChild(el("li", "empty sm", P.state === "loading" ? T("Je sors la liste des pistes…") : (P.msg || ""))); return; }
@@ -331,8 +331,10 @@ function cueLever() {
   unlock(); setAir("down");
   airT = setTimeout(() => { if (air === "down" && P.state === "paused") toggle(); }, CUE_DROP_MS);
 }
+/** bouton lecture, bras levé : il redescend d'abord, la musique part quand il touche le disque */
+function playPause() { if (P.state === "paused" && (air === "spin" || air === "still")) { unlock(); setAir("down"); airT = setTimeout(() => { if (air === "down" && P.state === "paused") toggle(); }, CUE_DROP_MS); } else if (air === "down") setAir("spin"); else toggle(); }
 /** bras levé et disque qui tourne : START · STOP arrête le plateau ; sinon, comme le bouton lecture */
-function startStop() { if (P.state === "paused" && (air === "spin" || air === "down")) setAir("still"); else toggle(); }
+function startStop() { if (P.state === "paused" && (air === "spin" || air === "down")) setAir("still"); else playPause(); }
 /** touche A/B de la Console : l'autre face, tout de suite */
 function otherSide() {
   if (P.sides.length < 2) { toast(T("Ce disque n'a qu'une face ici")); return; }
@@ -373,5 +375,5 @@ function updTime() {
   if (!P.sides[P.side] || !R.deck) return;
   const down = P.state === "playing" || P.state === "paused" || P.state === "starting";
   /* posé sur le bras seul : sur la platine entière, ses 200 éléments étaient recalculés 4 fois par seconde (micro-saccades) */
-  R.deck.querySelector<SVGElement>(".rg-arm")?.style.setProperty("--arm", armAngle(down, P.state === "starting" ? 0 : sideProgress(P, t, d), ttModel(SET)) + "deg");
+  R.deck.querySelector<SVGElement>(".rg-arm")?.style.setProperty("--arm", armAngle(down, P.state === "starting" ? sideProgress(P, P.pendingSeek || 0, d) : sideProgress(P, t, d), ttModel(SET)) + "deg");
 }

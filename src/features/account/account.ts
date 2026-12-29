@@ -52,7 +52,7 @@ export type Status = "idle" | "sync" | "ok" | "wait" | "behind" | "offline" | "e
 interface Sync { uid: string; rev: number | null; dirty: boolean; at: number; prof: boolean; /** ce téléphone porte encore les données d'un autre compte */ other?: {uid: string; dirty: boolean} }
 export interface Meta { rev: number; saved_at: string; device: string | null }
 type Plan = {kind: "none"} | {kind: "push"} | {kind: "sync"};
-export type AuthResult = {ok: true; fresh: boolean; tutorialSeen: boolean} | {ok: false; why: string};
+export type AuthResult = {ok: true; fresh: boolean; tutorialSeen: boolean} | {ok: false; why: string; /** l'adresse attend le code reçu par e-mail */ confirm?: boolean};
 let user: {id: string; email: string} | null = null;
 let S: Sync | null = null, status: Status = "idle", plan: Plan | null = null;
 /** rien n'est en cours (musique, fiche, défi, saisie) : l'app peut se recharger sans gêner (branché par app.js) */
@@ -94,7 +94,8 @@ export function why(e: Err): string {
   if (c === "user_already_exists" || c === "email_exists" || /already registered/.test(m)) return T("Un compte existe déjà avec cet e-mail : connecte-toi.");
   if (c === "weak_password" || /password should/.test(m)) return T("Mot de passe trop faible : au moins 8 caractères.");
   if (c === "email_address_invalid" || /email.*invalid|invalid.*email/.test(m)) return T("Cet e-mail ne semble pas valide.");
-  if (c === "email_not_confirmed") return T("Confirme ton compte avec l'e-mail reçu, puis connecte-toi.");
+  if (c === "otp_expired" || /token has expired|invalid.*(token|otp)/.test(m)) return T("Ce code n'est pas le bon, ou il a expiré.");
+  if (c === "email_address_not_authorized" || /sending.*email/.test(m)) return T("L'e-mail n'a pas pu partir. Réessaie plus tard.");
   if (c === "signup_disabled" || c === "email_provider_disabled") return T("Les inscriptions sont fermées pour l'instant.");
   if (c === "captcha_failed" || /captcha/.test(m)) return T("La vérification anti-robot n'a pas abouti. Réessaie.");
   if (/rate_limit/.test(c) || s === 429) return T("Trop d'essais : réessaie dans quelques minutes.");
@@ -324,16 +325,46 @@ export async function signUp(email: string, password: string, meta?: Record<stri
     const c = await sb();
     const {data, error} = await c.auth.signUp({email: email.trim(), password, options: {...(meta ? {data: meta} : {}), ...(captchaToken ? {captchaToken} : {})}});
     if (error) return {ok: false, why: why(error)};
-    if (!data.session || !data.user) return {ok: false, why: T("Confirme ton compte avec l'e-mail reçu, puis connecte-toi.")};
+    /* confirmation allumée : Supabase ne dit pas « déjà inscrit », il rend un compte sans identité */
+    if (!data.session && data.user && data.user.identities && !data.user.identities.length) return {ok: false, why: why({code: "user_already_exists"})};
+    if (!data.session || !data.user) return {ok: false, confirm: true, why: ""};
     keepEmail(email);
     return {ok: true, fresh: true, tutorialSeen: await begin(data.user, true)};
   } catch (e) { return {ok: false, why: why(e as Err)}; }
+}
+/* ---------- vérification de l'adresse et mot de passe oublié : un code reçu par e-mail ----------
+   Un code et pas un lien : sur iPhone, un lien ouvrirait Safari au lieu de l'app installée. */
+let mailP: Promise<boolean> | null = null;
+/** Supabase envoie-t-il des e-mails ? (réglage public « Confirm email ») : tant que non, rien n'est proposé qui en dépende */
+export const mailOn = (): Promise<boolean> => mailP ||= fetch(SUPABASE_URL + "/auth/v1/settings", {headers: {apikey: SUPABASE_KEY}})
+  .then(r => r.ok ? r.json() : Promise.reject(new Error("settings"))).then(j => j.mailer_autoconfirm === false).catch(() => { mailP = null; return false; });
+/** newPass : mot de passe oublié (le code le remplace) ; sinon : première vérification de l'adresse */
+export async function useCode(email: string, code: string, newPass?: string): Promise<AuthResult> {
+  try {
+    wire();
+    const c = await sb();
+    const {data, error} = await c.auth.verifyOtp({email: email.trim(), token: code.replace(/\D/g, ""), type: newPass ? "recovery" : "signup"});
+    if (error) return {ok: false, why: why(error)};
+    if (!data.session || !data.user) return {ok: false, why: why(null)};
+    if (newPass) { const u = await c.auth.updateUser({password: newPass}); if (u.error && u.error.code !== "same_password") { await c.auth.signOut({scope: "local"}); return {ok: false, why: why(u.error)}; } }
+    keepEmail(email);
+    return {ok: true, fresh: !newPass, tutorialSeen: await begin(data.user, !newPass)};
+  } catch (e) { return {ok: false, why: why(e as Err)}; }
+}
+/** envoie (ou renvoie) le code ; rend le message d'erreur, ou "" si c'est parti */
+export async function sendCode(email: string, forgot: boolean, captchaToken?: string | null): Promise<string> {
+  try {
+    const c = await sb(), o = captchaToken ? {captchaToken} : {};
+    const {error} = forgot ? await c.auth.resetPasswordForEmail(email.trim(), o) : await c.auth.resend({type: "signup", email: email.trim(), options: o});
+    return error ? why(error) : "";
+  } catch (e) { return why(e as Err); }
 }
 export async function signIn(email: string, password: string, captchaToken?: string | null): Promise<AuthResult> {
   try {
     wire();
     const c = await sb();
     const {data, error} = await c.auth.signInWithPassword({email: email.trim(), password, ...(captchaToken ? {options: {captchaToken}} : {})});
+    if (error && error.code === "email_not_confirmed") return {ok: false, confirm: true, why: ""};
     if (error) return {ok: false, why: why(error)};
     if (!data.session || !data.user) return {ok: false, why: why(null)};
     keepEmail(email);

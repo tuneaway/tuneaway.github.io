@@ -1,7 +1,7 @@
 /* Aiguillage entre écrans (rempli par app.js) : évite les dépendances circulaires. */
 import type {Album} from "../core/types";
 
-export type View = "atlas" | "bac" | "deck" | "heart" | "shop" | "comm" | "coll";
+export type View = "atlas" | "bac" | "deck" | "heart" | "shop" | "comm" | "coll" | "prof";
 /** at = commencer à ce morceau (numéro dans l'album) */
 export interface PlayOpts { queue?: Album[]; ctx?: unknown; autoplay?: boolean; at?: {i: number; t?: number; /** titre du morceau : retrouvé par son nom si l'ordre des pistes a changé */ n?: string} }
 
@@ -11,6 +11,8 @@ export const NAV = {
   view: (): string => "atlas",
   /** charge le disque sur la platine */
   play: (_al: Album, _o?: PlayOpts) => {},
+  /** fait entendre le disque sans changer d'écran (extraits Apple ; la vidéo, elle, doit rester visible) */
+  listen: (_al: Album, _o?: PlayOpts) => {},
   /** éditions et prix du vinyle */
   shop: (_al?: Album | null) => {},
   /** ouvre une scène dans l'Atlas */

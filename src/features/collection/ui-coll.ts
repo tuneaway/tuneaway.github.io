@@ -1,6 +1,7 @@
 /* =====================================================================
-   ÉCRAN COLLECTION : ton espace, sur cet appareil (avec un compte en ligne, une copie suit tes appareils).
-   · Profil : photo, pseudo (= signature des bacs partagés), bio, statut ; grade de collectionneur, XP, variété musicale.
+   ÉCRAN COLLECTION : tes disques (Bibliothèque, Playlists). Depuis le 29/12, « moi » a son écran : profile/ui-profile.ts,
+   qui se sert d'ici de la carte de profil, du Passeport et des Réglages.
+   · Carte de profil : photo, pseudo (= signature des bacs partagés), bio, statut ; grade de collectionneur, XP, variété musicale.
    · Bibliothèque : coups de cœur · mis de côté (consultables hors ligne) · mes vinyles (« Je l'ai »).
    · Passeport Tuneaway : pays visités, genres découverts, tampons mérités ; passeport de la semaine (image à partager).
    · Bacs : tes sélections (créer, écouter, partager par lien, recevoir).
@@ -34,17 +35,17 @@ import {langPicker} from "../../i18n/lang-picker";
 import {textPicker} from "../../app/text-size";
 import {isStandalone, openInstall, onComputer, platform} from "../onboarding/install";
 import {startTour} from "../onboarding/tour";
-import {accountReady, accountUser, onAccount} from "../account/account";
+import {accountReady, accountUser} from "../account/account";
 import {drawAccount} from "../account/ui-account";
-import {drawDiscogs, initDiscogs} from "./ui-discogs";
+import {drawDiscogs} from "./ui-discogs";
 import {recentRow, historySheet, logRow} from "./history";
 import {recapCard} from "./ui-recap";
 import {tastesBar} from "../tastes/ui-tastes";
 import {poster, text, png, shareFile, INK, MUT, COP, MONO} from "../../shared/poster";
 
-type Tab = "bib" | "pass" | "crates" | "set";
+type Tab = "bib" | "crates";
 type Shelf = "hearts" | "side" | "vinyls";
-const TABS: [Tab, string][] = [["bib", tk("Bibliothèque")], ["pass", tk("Passeport")], ["crates", tk("Playlists")], ["set", tk("Réglages")]];
+const TABS: [Tab, string][] = [["bib", tk("Bibliothèque")], ["crates", tk("Playlists")]];
 const resolve = resolveItem as unknown as (it: {a: string; t: string; y?: number | null}, prio?: number) => Promise<Album | null>;
 const probeNet = probe as unknown as () => Promise<[string, string, boolean][]>;
 const sceneName = (id: string) => { const s = (SC as unknown as Map<string, {nom: string}>).get(id); return s ? s.nom : worldById.get(id)?.nom || id; };
@@ -53,30 +54,28 @@ const CNAME: Record<string, string> = Object.fromEntries((COUNTRIES as unknown a
 export const cname = (c: string) => countryName(c, CNAME[c] || c);
 
 let V: HTMLElement | null = null, openId: string | null = null;
-let tab: Tab = (["bib", "pass", "crates", "set"].includes(String(SET.collTab)) ? SET.collTab : "bib") as Tab;
+let tab: Tab = SET.collTab === "crates" ? "crates" : "bib";
 let shelf: Shelf = "hearts";
 export function mountColl(view: HTMLElement) {
   V = view; onChange(() => { if (NAV.view() === "coll") showColl(); });
-  onAccount(() => { if (NAV.view() === "coll" && tab === "set") showColl(); });     // connexion, envoi de la copie…
-  initDiscogs(() => { if (NAV.view() === "coll" && tab === "set") showColl(); });   // compte Discogs lié : retour de Discogs, synchro
 }
 /** ouvre Collection (t : onglet ; les anciens noms « side » et « hearts » ouvrent la Bibliothèque) */
 export function showColl(t?: string) {
   if (!V) return;
   if (t) {
     if (t === "side" || t === "hearts" || t === "vinyls") { tab = "bib"; shelf = t as Shelf; jumpTo = shelf; }
-    else if (["bib", "pass", "crates", "set"].includes(t)) tab = t as Tab;
+    else if (t === "bib" || t === "crates") tab = t;
     openId = null; SET.collTab = tab; saveSet();
   }
   const view = V, st0 = view.scrollTop; view.textContent = "";
-  const h = el("header", "vhead"), tt = el("div"); tt.append(el("div", "kick", accountUser() ? T("Tuneaway · avec ton compte") : T("Tuneaway · sur cet appareil")), el("h1", "", T("Collection"))); h.appendChild(tt); view.appendChild(h);
-  view.appendChild(profileCard());
+  const h = el("header", "vhead"), tt = el("div"); tt.append(el("div", "kick", accountUser() ? T("Tuneaway · avec ton compte") : T("Tuneaway · sur cet appareil")), el("h1", "", T("Collection"))); h.appendChild(tt);
+  const me = btn("co-me", null, () => NAV.go("prof")); me.setAttribute("aria-label", T("Profil")); me.appendChild(avatar()); h.appendChild(me); view.appendChild(h);
   const seg = el("div", "seg coll");
   const n: Partial<Record<Tab, number>> = {bib: hearts().length + side().length + owned().length, crates: crates().length};
   TABS.forEach(([id, lb]) => { const b = btn(tab === id ? "on" : "", null, () => { tab = id; openId = null; SET.collTab = id; saveSet(); showColl(); }); b.append(el("span", "", T(lb))); if (n[id]) b.append(el("i", "", String(n[id]))); seg.appendChild(b); });
   view.appendChild(seg);
   const body = el("div", "cbody"); view.appendChild(body);
-  if (tab === "bib") drawBib(body); else if (tab === "crates") drawCrates(body); else if (tab === "pass") drawPass(body); else drawSet(body);
+  if (tab === "bib") drawBib(body); else drawCrates(body);
   view.scrollTop = st0;
 }
 
@@ -87,7 +86,7 @@ function avatar(cls = "avatar") {
   else a.textContent = (SET.name || "?").trim().slice(0, 1).toUpperCase() || "?";
   return a;
 }
-function profileCard() {
+export function profileCard() {
   const p = profile(), g = myProgress(), c = el("section", "pcard");
   const top = el("div", "ptop"), who = el("div", "pwho");
   who.append(el("b", "", SET.name || T("Ton pseudo")), el("span", "pstatus", p.status || T("Ajoute un statut")));
@@ -173,7 +172,7 @@ export function editProfile(then?: () => void) {
     busy = false;
     const ok = saveProfile({name: nm.value, status: stt.value, bio: bio.value, ...(photo !== undefined ? {photo} : {})});
     if (!ok) { toast(T("Pas assez de place pour la photo sur ce téléphone")); return; }
-    closeSheet(); toast(T("Profil enregistré")); if (NAV.view() === "coll") showColl();
+    closeSheet(); toast(T("Profil enregistré")); NAV.refresh();
     if (photo !== undefined && accountUser()) void import("../community/ui-public").then(m => m.pushPhoto(photo as string | null));
     if (then) setTimeout(then, 320);
   }));
@@ -236,7 +235,7 @@ function drawBib(b: HTMLElement) {
 let jumpTo: Shelf | null = null;
 
 /* ---------- passeport Tuneaway ---------- */
-function drawPass(b: HTMLElement) {
+export function drawPass(b: HTMLElement) {
   const g = myProgress(), ex = explore();
   const card = el("section", "passport");
   const id = el("div", "pp-id"); const who = el("div"); who.append(el("span", "kick", T("Passeport Tuneaway")), el("b", "", SET.name || T("Collectionneur")), el("span", "gbadge g" + g.grade.tier, T(g.grade.name)));
@@ -361,13 +360,13 @@ export function importCrate(d: SharedCrate) {
 }
 
 /* ---------- réglages ---------- */
-function drawSet(b: HTMLElement) {
+export function drawSet(b: HTMLElement) {
   const row = (title: string, sub: string, control: HTMLElement) => { const r = el("div", "srow"); const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.append(d, control); if (control.classList.contains("sw")) control.setAttribute("aria-label", title); b.appendChild(r); };
   const sw = (on: boolean, fn: (v: boolean) => void) => { const s = btn("sw" + (on ? " on" : ""), null, () => { const v = !s.classList.contains("on"); s.classList.toggle("on", v); s.setAttribute("aria-pressed", String(v)); fn(v); }); s.setAttribute("aria-pressed", String(on)); s.appendChild(el("i")); return s; };
   drawAccount(b);                                     // compte en ligne (seulement s'il est configuré)
   /* montrer ou cacher ma collection aux autres (compte seulement, et si la base est prête) */
   if (accountUser()) { const s = el("div"); b.appendChild(s); void import("../community/ui-shared-coll").then(async x => { if (!await x.collReady()) return; const rows = el("div"); s.append(sec("", T("Collection")), rows); await x.shareRows(rows); }).catch(() => {}); }
-  drawDiscogs(b, () => { if (NAV.view() === "coll" && tab === "set") showColl(); });   // compte Discogs (seulement si le relais existe)
+  drawDiscogs(b, () => NAV.refresh());   // compte Discogs (seulement si le relais existe)
   b.appendChild(sec("", T("Langue")));
   b.appendChild(langPicker());
   /* le logo de l'app change tout de suite ; l'icône posée sur l'écran d'accueil d'un iPhone, elle, ne peut qu'être remplacée (guide) */
@@ -391,7 +390,7 @@ function drawSet(b: HTMLElement) {
   b.appendChild(textPicker());
   b.appendChild(sec("", T("Découverte")));
   row(T("Revoir les disques déjà proposés"), T("{0} disques mémorisés · d'habitude, ils ne reviennent jamais.", {0: seenCount()}), sw(!!SET.showSeen, v => { SET.showSeen = v; saveSet(); }));
-  const clr = btn("pill ghost", T("Effacer"), () => { if (clr.dataset.a) { clearSeen(); toast(T("Mémoire des propositions effacée")); showColl(); } else { clr.dataset.a = "1"; clr.textContent = T("Confirmer"); } });
+  const clr = btn("pill ghost", T("Effacer"), () => { if (clr.dataset.a) { clearSeen(); toast(T("Mémoire des propositions effacée")); NAV.refresh(); } else { clr.dataset.a = "1"; clr.textContent = T("Confirmer"); } });
   row(T("Mémoire des propositions"), T("Repartir de zéro : tout pourra être reproposé."), clr);
   /* sauvegarde */
   b.appendChild(sec("", T("Sauvegarde")));

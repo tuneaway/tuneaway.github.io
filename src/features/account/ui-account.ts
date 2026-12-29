@@ -7,11 +7,11 @@ import {el, btn, openSheet, closeSheet, toast, sec} from "../../core/dom";
 import {t as T, nb, locale} from "../../i18n/i18n";
 import {openLegal, LEGAL_VERSION} from "../legal/legal";
 import {mountCaptcha} from "./captcha";
-import {lastEmail, accountReady, accountUser, accountState, signUp, signIn, signOut, deleteAccount, settle, refresh,
+import {EMAIL, fixEmail} from "./mail";
+import {lastEmail, accountReady, accountUser, accountState, signUp, signIn, signOut, mailOn, useCode, sendCode, deleteAccount, settle, refresh,
   type AuthResult, type Status} from "./account";
 
 type Mode = "login" | "signup";
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Chrome / Android : propose d'enregistrer l'identifiant. iPhone : c'est Safari qui le propose, quand le formulaire envoyé disparaît de la page. */
 function offerSave(id: string, password: string) {
@@ -32,6 +32,41 @@ function offerSaved(em: HTMLInputElement, pw: HTMLInputElement) {
     } catch (e) { /* refusé ou non géré : on tape à la main */ }
   };
   em.addEventListener("focus", ask); pw.addEventListener("focus", ask);
+}
+/** le code reçu par e-mail : vérifie l'adresse, ou choisit un nouveau mot de passe (pass null) */
+function codeForm(email: string, pass: string | null, o: {onDone: (r: Extract<AuthResult, {ok: true}>) => void; back: () => void}): HTMLFormElement {
+  const f = el("form", "acc-form"); f.noValidate = true; f.method = "post"; f.action = "#";
+  const head = el("p", "acc-lead"); head.append(T("Code envoyé à") + " ", el("b", "", email)); f.append(head);
+  const inp = el("input", "acc-code"); inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "one-time-code"; inp.maxLength = 10; inp.id = "acc-code"; inp.setAttribute("enterkeyhint", "go");
+  const field = (t: string, i: HTMLElement) => { const l = el("label", "pfield"); l.append(el("span", "", t), i); f.appendChild(l); };
+  field(T("Code reçu par e-mail"), inp);
+  const np = el("input"); np.type = "password"; np.autocomplete = "new-password"; np.maxLength = 72; np.id = "acc-newpass"; np.setAttribute("passwordrules", "minlength: 8; maxlength: 72;");
+  if (pass === null) { const id = el("input"); id.type = "email"; id.autocomplete = "username"; id.value = email; id.readOnly = true; id.hidden = true; f.appendChild(id); field(T("Nouveau mot de passe · 8 caractères minimum"), np); }
+  const capBox = el("div", "acc-cap"), cap = mountCaptcha(capBox), err = el("p", "acc-err"); err.setAttribute("role", "alert");
+  const go = el("button", "big cop", T("Valider")); go.type = "submit"; f.append(capBox, err, go);
+  let left = 0, busy = false;
+  const again = btn("acc-switch", T("Renvoyer le code"), async () => {
+    if (left || busy) return; busy = true; again.disabled = true; err.textContent = "";
+    const bad = await sendCode(email, pass === null, await cap.token()); cap.reset(); busy = false;
+    if (bad) { err.textContent = bad; again.disabled = false; return; }
+    toast(T("Code envoyé")); hold();
+  });
+  /* une minute entre deux envois : la règle du serveur */
+  const hold = () => { left = 60; const tick = () => { if (!left) { again.disabled = false; again.textContent = T("Renvoyer le code"); return; } again.disabled = true; again.textContent = T("Renvoyer dans {0} s", {0: left}); left--; setTimeout(tick, 1000); }; tick(); };
+  hold();
+  f.append(again, btn("acc-switch", T("Changer d'adresse"), o.back), el("p", "acc-fine", nb(T("Rien reçu ? Regarde aussi dans les indésirables."))));
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); if (busy) return; err.textContent = "";
+    if (inp.value.replace(/\D/g, "").length < 6) { err.textContent = T("Écris le code en entier."); inp.focus(); return; }
+    if (pass === null && np.value.length < 8) { err.textContent = T("Mot de passe trop court : au moins 8 caractères."); np.focus(); return; }
+    busy = true; go.disabled = true; go.textContent = T("Un instant…");
+    const r = await useCode(email, inp.value, pass === null ? np.value : undefined);
+    busy = false; go.disabled = false; go.textContent = T("Valider");
+    if (!r.ok) { err.textContent = r.why; return; }
+    offerSave(email, pass ?? np.value); f.remove(); o.onDone(r);
+  });
+  setTimeout(() => inp.focus({preventScroll: true}), 60);
+  return f;
 }
 /** formulaire e-mail + mot de passe (le même à l'accueil et dans Réglages) */
 export function authForm(mode: Mode, o: {onDone: (r: Extract<AuthResult, {ok: true}>) => void; onSwitch?: (m: Mode) => void}): HTMLFormElement {
@@ -68,14 +103,30 @@ export function authForm(mode: Mode, o: {onDone: (r: Extract<AuthResult, {ok: tr
   const err = el("p", "acc-err"); err.setAttribute("role", "alert"); f.appendChild(err);
   const label = mode === "signup" ? T("Créer mon compte") : T("Me connecter");
   const go = el("button", "big cop", label); go.type = "submit"; f.appendChild(go);
-  if (mode === "signup") f.appendChild(el("p", "acc-fine", nb(T("Ton e-mail sert seulement à te connecter. Garde bien ton mot de passe : il ne peut pas encore être réinitialisé par e-mail."))));
+  const toCode = (email: string, pass: string | null) => f.replaceWith(codeForm(email, pass, {onDone: o.onDone, back: () => again()}));
+  const again = () => { const n = authForm(mode, o); document.getElementById("acc-code")?.closest("form")?.replaceWith(n); };
+  if (mode === "signup") {
+    const fine = el("p", "acc-fine", nb(T("Ton e-mail sert seulement à te connecter. Garde bien ton mot de passe : il ne peut pas encore être réinitialisé par e-mail."))); f.appendChild(fine);
+    void mailOn().then(on => { if (on) fine.textContent = nb(T("Ton e-mail sert seulement à te connecter : on t'envoie un code pour le vérifier.")); });
+  } else {
+    const lost = btn("acc-switch", T("Mot de passe oublié ?"), async () => {
+      const email = em.value.trim(); err.textContent = "";
+      if (!EMAIL.test(email)) { err.textContent = T("Écris d'abord ton e-mail."); em.focus(); return; }
+      lost.disabled = true; const bad = await sendCode(email, true, await cap.token()); cap.reset(); lost.disabled = false;
+      if (bad) err.textContent = bad; else toCode(email, null);
+    });
+    lost.hidden = true; f.appendChild(lost); void mailOn().then(on => { lost.hidden = !on; });
+  }
   if (o.onSwitch) { const sw = o.onSwitch; f.appendChild(btn("acc-switch", mode === "signup" ? T("Déjà un compte ? Se connecter") : T("Pas encore de compte ? En créer un"), () => sw(mode === "signup" ? "login" : "signup"))); }
-  let sending = false;
+  let sending = false, sure = "";
   f.addEventListener("submit", async e => {
     e.preventDefault(); if (sending) return;
     const email = em.value.trim(), pass = pw.value;
     err.textContent = "";
     if (!EMAIL.test(email)) { err.textContent = T("Cet e-mail ne semble pas valide."); em.focus(); return; }
+    /* faute de frappe probable : on propose la correction ; la même adresse envoyée une deuxième fois passe */
+    const fix = mode === "signup" && sure !== email ? fixEmail(email) : null;
+    if (fix) { sure = email; err.append(btn("acc-fix", T("Tu voulais dire {0} ?", {0: fix}), () => { em.value = fix; err.textContent = ""; })); return; }
     if (mode === "signup" ? pass.length < 8 : !pass) { err.textContent = mode === "signup" ? T("Mot de passe trop court : au moins 8 caractères.") : T("Écris ton mot de passe."); pw.focus(); return; }
     if (!agreed) { err.textContent = T("Coche la case pour créer ton compte."); chk.focus(); return; }
     pw.type = "password"; eye.textContent = T("Afficher"); eye.setAttribute("aria-pressed", "false");   // champ en clair = pas reconnu comme mot de passe
@@ -84,7 +135,7 @@ export function authForm(mode: Mode, o: {onDone: (r: Extract<AuthResult, {ok: tr
     const r = mode === "signup" ? await signUp(email, pass, {terms: LEGAL_VERSION, terms_at: new Date().toISOString()}, tok) : await signIn(email, pass, tok);
     cap.reset();                                        // un jeton ne sert qu'une fois
     sending = false; go.disabled = false; go.textContent = label; f.classList.remove("busy");
-    if (!r.ok) { err.textContent = r.why; return; }
+    if (!r.ok) { if (r.confirm) { toCode(email, pass); return; } err.textContent = r.why; return; }
     offerSave(email, pass);
     f.remove();                                         // le formulaire disparaît : l'iPhone propose « Enregistrer le mot de passe »
     o.onDone(r);

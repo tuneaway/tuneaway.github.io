@@ -6,7 +6,7 @@ import type {Album} from "../src/core/types";
 const acc = vi.hoisted(() => ({user: null as null | {id: string; email: string}}));
 vi.mock("../src/features/account/account", () => ({accountReady: () => true, accountUser: () => acc.user, accessToken: async () => (acc.user ? "tok-" + acc.user.id : null)}));
 vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, resolveItem: async () => null, searchAlbumsAny: async () => [], loadArtist: async () => [], resolvedSync: () => false, srcOf: () => "apple", itunesDown: () => false}));
-vi.mock("../src/features/platine/player", () => ({P: {al: null}, current: () => null}));
+vi.mock("../src/features/platine/player", () => ({on: () => {}, toggle: () => {}, P: {al: null}, current: () => null}));
 
 const ME = "11111111-1111-1111-1111-111111111111", BEA = "22222222-2222-2222-2222-222222222222";
 const URL0 = "https://aodmbhveepqoltepigtr.supabase.co";

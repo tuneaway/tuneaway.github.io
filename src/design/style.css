@@ -139,7 +139,7 @@ body.hasmini .view:not(#v-atlas){padding-bottom:92px}
 
 /* ---------- onglets & mini-lecteur ---------- */
 #tabs{position:fixed;left:0;right:0;bottom:0;height:calc(var(--tab) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;background:var(--bg);border-top:1px solid var(--line);z-index:40}
-#tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut);transition:color .2s}
+#tabs button{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut);transition:color .2s}
 #tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter;shape-rendering:geometricPrecision}
 #tabs button span{font-size:clamp(9px,2.55vw,10px);font-weight:600;letter-spacing:0;white-space:nowrap}
 #tabs button.on{color:var(--ink);box-shadow:inset 0 2px 0 var(--cop)}
@@ -352,3 +352,8 @@ html[data-pal] .bac-head .db-t{color:var(--cop2)}
 .langs.busy{opacity:.6;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.lang{transition:background-color .2s,color .2s}.lang:active{transform:none}}
 .tsz-m b{font-size:15px}.tsz-l b{font-size:20px}.tsz-xl b{font-size:25px}
+/* écouter sans quitter l'écran (shared/hear.ts) : le triangle devient pause sur ce qu'on entend */
+.hear.wait{opacity:.6}.lrow.hear.live b,.hmain.hear.live b{color:var(--cop2)}
+.as-hear{position:absolute;right:0;bottom:0;width:44px;height:44px;display:grid;place-items:center;background:var(--cop);color:var(--on-cop);touch-action:manipulation;transition:transform var(--dur-press) var(--ease-out)}
+.as-hear:active{transform:scale(.94)}.as-hear svg{width:22px;height:22px;fill:currentColor}
+.hic{display:contents}

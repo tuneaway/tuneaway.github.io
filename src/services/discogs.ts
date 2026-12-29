@@ -271,6 +271,12 @@ export function classify(list: Edition[]): ClassedEdition[] {
 export const CAT: [Cat, string, string][] = [["orig", tk("Originaux"), tk("Pressages d'époque")], ["reis", tk("Rééditions"), tk("Rééditions et remasters")], ["coll", tk("Collector & couleur"), tk("Éditions limitées, couleur, picture disc")], ["live", tk("Live"), tk("Éditions live")]];
 
 const q8 = (s: string) => encodeURIComponent(s);
+/** ce qu'on tape chez une enseigne : « Zombie (Remastered 2013) » n'y trouve rien, « Zombie » si (constaté le 29/12 chez leboncoin et iMusic) */
+export function shopTerm(a: string, t: string): string {
+  const cut = (s: string) => s.replace(/\s*[([][^)\]]*(remaster|edition|édition|deluxe|version|anniversary|expanded|mono|stereo|bonus|reissue|soundtrack|feat\.|ft\.|remix(?:es|ed) by)[^)\]]*[)\]]/gi, "").replace(/\s+-\s+(single|ep|(?:\d{4}\s+)?remaster(?:ed)?(?:\s+\d{4})?)$/i, "").trim();
+  const who = /^(various artists|multi-interprètes|artistes divers|v\.?a\.?)$/i.test(a.trim()) ? "" : a.trim();
+  return (who + " " + (cut(t) || t)).trim();
+}
 /** enseignes : elles ne publient pas leurs prix → Tuneaway ouvre leur recherche */
 export const SHOPS: [string, (t: string) => string][] = [
   ["Discogs", t => `https://www.discogs.com/search/?q=${q8(t)}&type=release&format_exact=Vinyl`],
@@ -280,7 +286,7 @@ export const SHOPS: [string, (t: string) => string][] = [
   ["leboncoin", t => `https://www.leboncoin.fr/recherche?text=${q8(t + " vinyle")}`],
   ["Vinted", t => `https://www.vinted.fr/catalog?search_text=${q8(t + " vinyle")}`],
   ["eBay", t => `https://www.ebay.fr/sch/i.html?_nkw=${q8(t + " vinyle")}`],
-  ["iMusic", t => `https://www.google.com/search?q=${q8("site:imusic.fr " + t + " vinyle")}`],
+  ["iMusic", t => `https://imusic.fr/page/search?query=${q8(t)}`],
   [tk("Disquaires proches"), () => `https://www.google.com/maps/search/${q8("disquaire vinyle")}`]
 ];
 /** type d'enseigne, pour le filtre Neuf / Occasion / Disquaire */

@@ -1,6 +1,6 @@
 /* =====================================================================
    DÉFI « à l'aveugle » : l'écran (plein écran, au-dessus des onglets). Règles et points : quiz.ts · carte : map.ts.
-   Écouter → poser l'épingle et choisir la décennie → le genre → l'artiste → la réponse, avec la pochette (à garder ou à écouter) → au suivant.
+   Écouter → une question à la fois : le lieu (sur la carte), l'époque, le genre, l'artiste → la réponse, avec la pochette (à garder ou à écouter) → au suivant.
    ===================================================================== */
 import "./quiz.css";
 import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, sheetIsOpen, toast} from "../../core/dom";
@@ -106,7 +106,8 @@ export function openQuiz(mode: Mode) {
   top.append(svgBtn("ib qz-x", ICON.x, T("Fermer le défi"), quit)); const tt = el("div"); tt.append(el("span", "kick", T(TITLE[mode])), bar); top.append(tt, pts);
   for (let i = 0; i < ROUNDS; i++) bar.appendChild(el("i"));
   const body = el("div", "qz-body"); w.append(top, body);
-  const drawBar = () => { [...bar.children].forEach((x, i) => { x.className = i < done.length ? "ok" : i === done.length ? "on" : ""; }); pts.textContent = fmtNum(done.reduce((t, r) => t + r.pts, 0)); };
+  const steps = mode === "world" ? 3 : 4, step = (n: number) => T("Étape {0} sur {1}", {0: n, 1: steps});
+  const drawBar = () => { bar.setAttribute("role", "img"); bar.setAttribute("aria-label", T("Disque {0} sur {1}", {0: Math.min(ROUNDS, done.length + 1), 1: ROUNDS})); [...bar.children].forEach((x, i) => { x.className = i < done.length ? "ok" : i === done.length ? "on" : ""; }); pts.textContent = fmtNum(done.reduce((t, r) => t + r.pts, 0)); };
 
   /* ---------- écouter ---------- */
   const disc = btn("qz-disc", null, () => { if (!cur) return; if (a.paused) play(); else a.pause(); });
@@ -125,19 +126,13 @@ export function openQuiz(mode: Mode) {
     const my = ++tok; cur = null; a.pause(); a.ontimeupdate = null; drawBar(); body.textContent = ""; body.className = "qz-body";
     /* le jeu s'ouvre tout de suite, carte comprise : pas d'écran d'attente. Le son suit dès qu'il est trouvé. */
     (ring.firstChild as HTMLElement).style.transform = "scaleX(0)"; paint();
-    const num = T("Disque {0} sur {1}", {0: done.length + 1, 1: ROUNDS}) + " · 1/3", kick = el("span", "kick", num);
+    const num = step(1), kick = el("span", "kick", num);
     const ask = el("div", "qz-ask"), q = el("div", "qz-q"); q.append(kick, el("b", "", T("Où est née cette musique ?")), ring); ask.append(disc, q);
-    const where = el("p", "qz-where", T("Touche la carte pour poser l'épingle")), low = el("div", "qz-low"); let dec: number | null = null;
-    const ok = btn("big cop qz-ok", T("Valider"), () => pickBoth(dec)); ok.disabled = true;
-    const ready = () => { ok.disabled = !cur || !map!.point() || (mode !== "world" && dec == null); };
+    const where = el("p", "qz-where", T("Touche la carte pour poser l'épingle")), low = el("div", "qz-low");
+    const ok = btn("big cop qz-ok", T("Valider"), () => pickRest()); ok.disabled = true;
+    const ready = () => { ok.disabled = !cur || !map!.point(); };
     map?.destroy(); map = quizMap({plus: T("Zoomer"), minus: T("Dézoomer")}, p => { where.textContent = p.name || T("En pleine mer"); where.classList.add("on"); ready(); });
-    low.appendChild(where);
-    if (mode !== "world") {
-      const row = el("div", "qz-decs"); row.setAttribute("role", "radiogroup"); row.setAttribute("aria-label", T("Quelle époque ?"));
-      DECS.forEach(d => { const b = btn("qz-dec", decName(d), () => { dec = d; [...row.children].forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); }); ready(); }); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", "false"); row.appendChild(b); });
-      low.append(el("span", "kick", T("Quelle époque ?")), row);
-    }
-    low.appendChild(ok); body.append(ask, map.el, low);
+    low.append(where, ok); body.append(ask, map.el, low);
     const slow = setTimeout(() => { if (my === tok) kick.textContent = T("Je pose le disque…"); }, 1000);          // réseau lent : on le dit, sans rien cacher
     let r: Round | null = null;
     while (!r && next < plans.length) { r = await prep(next++); if (my !== tok) { clearTimeout(slow); return; } }
@@ -149,15 +144,17 @@ export function openQuiz(mode: Mode) {
     cur = r; void prep(next); ready(); listen(r.tr);                                // la manche suivante se prépare pendant l'écoute
   };
 
-  /* ---------- le genre, puis l'artiste : un appui répond. Le lieu et l'époque sont déjà validés (les genres diraient le pays). ---------- */
-  const pickBoth = (dec: number | null) => {
+  /* ---------- l'époque, le genre, puis l'artiste : un écran chacun, un appui répond (29/12 : la carte et l'époque ensemble, personne ne comprenait).
+     Le lieu passe d'abord : les genres diraient le pays. ---------- */
+  const pickRest = () => {
     const r = cur!, low = body.querySelector<HTMLElement>(".qz-low")!, q = body.querySelector(".qz-q")!; body.classList.add("asking");
-    const ask = (n: number, title: string, list: Choice[], then: (c: Choice) => void) => {
-      q.replaceChildren(el("span", "kick", T("Disque {0} sur {1}", {0: done.length + 1, 1: ROUNDS}) + " · " + n + "/3"), el("b", "", title), ring);
-      const box = el("div", "qz-opts"); box.setAttribute("role", "group"); box.setAttribute("aria-label", title);
-      list.forEach(c => box.appendChild(btn("qz-opt", c.label, () => then(c)))); low.replaceChildren(box); body.scrollTop = 0;
+    const show = (n: number, title: string, box: HTMLElement) => {
+      q.replaceChildren(el("span", "kick", step(n)), el("b", "", title), ring); box.setAttribute("role", "group"); box.setAttribute("aria-label", title); low.replaceChildren(box); body.scrollTop = 0;
     };
-    ask(2, T("Quel genre ?"), genreChoices(r.place, r.pick), g => ask(3, T("Qui joue ?"), artistChoices(r.place, r.who, r.pick), who => answer(dec, g, who)));
+    const ask = (n: number, title: string, list: Choice[], then: (c: Choice) => void) => { const box = el("div", "qz-opts"); list.forEach(c => box.appendChild(btn("qz-opt", c.label, () => then(c)))); show(n, title, box); };
+    const music = (dec: number | null) => ask(steps - 1, T("Quel genre ?"), genreChoices(r.place, r.pick), g => ask(steps, T("Qui joue ?"), artistChoices(r.place, r.who, r.pick), who => answer(dec, g, who)));
+    if (mode === "world") { music(null); return; }
+    const row = el("div", "qz-decs"); DECS.forEach(d => row.appendChild(btn("qz-dec", decName(d), () => music(d)))); show(2, T("Quelle époque ?"), row);
   };
 
   /* ---------- la réponse ---------- */

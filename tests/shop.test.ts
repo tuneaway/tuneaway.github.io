@@ -35,7 +35,7 @@ vi.mock("../src/services/data", () => ({
 }));
 vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY: ""}));   // sans relais : Discogs en direct (le relais a ses propres tests)
 vi.mock("../src/services/liner", () => ({mbAlbum: async () => { if (net.mbFail) throw new Error("mb"); return net.master ? {discogsMaster: net.master} : {discogsMaster: null}; }}));
-vi.mock("../src/features/platine/player", () => ({P: {al: null}}));
+vi.mock("../src/features/platine/player", () => ({on: () => {}, toggle: () => {}, P: {al: null}}));
 vi.mock("../src/shared/ui-common", () => ({typoSleeve: () => document.createElement("div"), albumSheet: (al: {t: string}) => { (net as {sheet?: string}).sheet = al.t; }}));
 
 const SHELL = `<div id="app"><main id="views"><section class="view" id="v-shop"></section></main>
@@ -168,7 +168,9 @@ describe("moteur Discogs", () => {
 
   it("enseignes : recherche directe chez elles (aucun prix inventé)", async () => {
     vi.resetModules();
-    const {SHOPS} = await import("../src/services/discogs");
+    const {SHOPS, shopTerm} = await import("../src/services/discogs");
+    expect([["Fela Kuti", "Zombie (Remastered 2013)"], ["Oasis", "(What's the Story) Morning Glory? [Deluxe Edition]"], ["Anri", "Timely!! - Single"], ["Various Artists", "Drive (Original Motion Picture Soundtrack)"], ["X", "Y - 2011 Remaster"]].map(x => shopTerm(x[0], x[1]))).toEqual(["Fela Kuti Zombie", "Oasis (What's the Story) Morning Glory?", "Anri Timely!!", "Drive", "X Y"]);
+    expect(SHOPS[7][1]("Fela Kuti Zombie")).toBe("https://imusic.fr/page/search?query=Fela%20Kuti%20Zombie");
     expect(SHOPS.map(s => s[0])).toEqual(["Discogs", "Fnac", "Cultura", "E.Leclerc", "leboncoin", "Vinted", "eBay", "iMusic", "Disquaires proches"]);
     expect(SHOPS[1][1]("Anri Timely!!")).toContain(encodeURIComponent("Anri Timely!! vinyle"));
     expect(SHOPS[0][1]("x")).toContain("format_exact=Vinyl");
@@ -304,9 +306,9 @@ describe("écran Shop", () => {
     await vi.advanceTimersByTimeAsync(shop.SEARCH_DEBOUNCE_MS + 20);
     expect(V.querySelector(".shopres .lrow b")!.textContent).toBe("For You");
     /* lecture à côté de la ligne ; sur la fiche : « Écouter », et la pochette ouvre la fiche du disque */
-    const {NAV} = await import("../src/app/nav"); const played: [string, unknown][] = []; NAV.play = (a, o) => { played.push([a.t, o?.autoplay]); };
+    const {NAV} = await import("../src/app/nav"); const played: [string, unknown][] = []; NAV.listen = (a, o) => { played.push([a.t, (o?.ctx as {kind: string}).kind]); };
     V.querySelector<HTMLButtonElement>(".shopres .lplay > .rb")!.click(); await vi.advanceTimersByTimeAsync(20);
-    expect(played).toEqual([["For You", true]]);
+    expect(played).toEqual([["For You", "shop"]]);
     V.querySelector<HTMLButtonElement>(".shopres .lrow")!.click();
     const acts = [...V.querySelectorAll<HTMLButtonElement>(".sh-acts .big")]; expect(acts.map(b => b.textContent)).toEqual(["Écouter", "Fiche du disque"]);
     acts[0].click(); await vi.advanceTimersByTimeAsync(20); expect(played.length).toBe(2);

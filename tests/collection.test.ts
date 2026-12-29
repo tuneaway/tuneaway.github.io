@@ -4,10 +4,10 @@ vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY
 import type {Album} from "../src/core/types";
 
 vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", searchAlbumsAny: async () => [], findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, resolveItem: async () => null, probe: async () => [], loadArtist: async () => [], resolvedSync: () => false, srcOf: () => "apple", itunesDown: () => false}));
-vi.mock("../src/features/platine/player", () => ({setCrackle: () => {}, P: {al: null}}));
+vi.mock("../src/features/platine/player", () => ({on: () => {}, toggle: () => {}, setCrackle: () => {}, P: {al: null}}));
 vi.mock("../src/shared/ui-common", () => ({albumSheet: () => {}, typoSleeve: () => document.createElement("div")}));
 
-const SHELL = `<div id="app"><main id="views"><section class="view" id="v-coll"></section></main>
+const SHELL = `<div id="app"><main id="views"><section class="view" id="v-coll"></section><section class="view" id="v-prof"></section></main>
 <div id="scrim"></div><div id="sheet" aria-hidden="true"><div id="sheetin"></div></div><div id="toast"></div></div>`;
 async function freshColl() {
   vi.resetModules();
@@ -17,10 +17,11 @@ async function freshColl() {
   const pr = await import("../src/features/collection/progress");
   const {NAV} = await import("../src/app/nav");
   const calls: {go: string[]; shop: Album[]} = {go: [], shop: []};
-  NAV.view = () => "coll"; NAV.go = (v: string) => { calls.go.push(v); }; NAV.shop = (al?: Album | null) => { calls.shop.push(al!); };
+  const prof = await import("../src/features/profile/ui-profile"); let at = "coll";
+  NAV.view = () => at; NAV.refresh = () => { if (at === "prof") prof.showProf(); else ui.showColl(); }; NAV.go = (v: string) => { calls.go.push(v); }; NAV.shop = (al?: Album | null) => { calls.shop.push(al!); };
   const V = document.getElementById("v-coll")!;
-  ui.mountColl(V);
-  return {ui, st, pr, V, calls};
+  ui.mountColl(V); const VP = document.getElementById("v-prof")!; prof.mountProf(VP);
+  return {ui, st, pr, V, VP, calls, prof: (t?: string) => { at = "prof"; prof.showProf(t); }};
 }
 const sheet = () => document.getElementById("sheet")!;
 const AL = (t: string, a = "Artiste"): Album => ({id: t, t, a, year: 1980});
@@ -78,22 +79,22 @@ describe("progression : XP, grades, variété, tampons", () => {
 
 describe("écran Collection", () => {
   it("profil : pseudo, statut, bio enregistrés (le pseudo signe aussi les bacs) ; grade et XP affichés", async () => {
-    const {ui, st, V} = await freshColl();
-    ui.showColl();
-    expect(V.querySelector(".pcard .gbadge")!.textContent).toBe("Débutant");
-    (V.querySelector(".pgrade .pinfo") as HTMLButtonElement).click();                                 // « Infos » : tous les grades, en haut de la fiche
+    const {prof, st, VP} = await freshColl();
+    prof();
+    expect(VP.querySelector(".pcard .gbadge")!.textContent).toBe("Débutant");
+    (VP.querySelector(".pgrade .pinfo") as HTMLButtonElement).click();                                 // « Infos » : tous les grades, en haut de la fiche
     expect([...sheet().querySelectorAll(".glist .gbadge")].map(b => b.textContent)).toEqual(["Débutant", "Curieux", "Auditeur", "Amateur", "Habitué", "Passionné", "Explorateur", "Connaisseur", "Chineur", "Mélomane", "Collectionneur", "Spécialiste", "Grand collectionneur", "Expert", "Grand expert", "Virtuose", "Maître", "Grand maître", "Champion", "Disque d'argent", "Disque d'or", "Disque de platine", "Disque de diamant", "Star", "Superstar", "Icône", "Idole", "Légende", "Légende vivante", "Immortel"]);
     expect(sheet().querySelector(".grow.on i")!.textContent).toBe("Ton grade");
     expect(sheet().querySelector(".glist")!.compareDocumentPosition(sheet().querySelector(".xprules")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    (V.querySelector(".pcard .pill") as HTMLButtonElement).click();
+    (VP.querySelector(".pcard .pill") as HTMLButtonElement).click();
     const [nm, stt] = [...sheet().querySelectorAll<HTMLInputElement>(".pfield input")];
     const bio = sheet().querySelector<HTMLTextAreaElement>(".pfield textarea")!;
     nm.value = "Tao"; stt.value = "En train de digger la City Pop"; bio.value = "Vinyles et voyages";
     [...sheet().querySelectorAll<HTMLButtonElement>(".big")].find(b => b.textContent === "Enregistrer")!.click();
     expect(st.SET.name).toBe("Tao");
     expect(JSON.parse(localStorage.getItem("ph17:profile")!)).toMatchObject({status: "En train de digger la City Pop", bio: "Vinyles et voyages"});
-    expect(V.querySelector(".pwho b")!.textContent).toBe("Tao");
-    expect(V.querySelector(".pbio")!.textContent).toBe("Vinyles et voyages");
+    expect(VP.querySelector(".pwho b")!.textContent).toBe("Tao");
+    expect(VP.querySelector(".pbio")!.textContent).toBe("Vinyles et voyages");
   });
 
   it("photo de profil : l'aperçu du réglage la montre en entier dans sa case (aucune bande vide sur les côtés)", async () => {
@@ -119,9 +120,9 @@ describe("écran Collection", () => {
     expect(V.querySelector(".grid3 .am b")!.textContent).toBe("Timely!!");
     expect(V.querySelector(".lrow > div > span")!.textContent).toBe("Daft Punk · 2014 · Europe · Parlophone");
     (V.querySelector(".lrow") as HTMLButtonElement).click(); expect(calls.shop[0].t).toBe("Discovery");
-    [...V.querySelectorAll<HTMLButtonElement>(".seg.coll button")].find(b => b.textContent!.startsWith("Passeport"))!.click();
+    [...V.querySelectorAll<HTMLButtonElement>(".seg.coll button")].find(b => b.textContent!.startsWith("Playlists"))!.click();
     ({ui, V} = await freshColl()); ui.showColl();
-    expect(V.querySelector(".seg.coll button.on")!.textContent).toMatch(/^Passeport/);   // mémorisé (ph17:set)
+    expect(V.querySelector(".seg.coll button.on")!.textContent).toMatch(/^Playlists/);   // mémorisé (ph17:set)
   });
 
   it("bibliothèque : une longue section montre ses premiers disques, « Tout voir » la déplie sur place", async () => {
@@ -154,51 +155,51 @@ describe("écran Collection", () => {
   });
 
   it("passeport : pays visités et genres découverts dans l'Atlas, tampons (obtenus / à gagner)", async () => {
-    const {ui, st, V} = await freshColl();
+    const {prof, st, VP} = await freshColl();
     st.markExplore({sc: "citypop", c: "JP"}); st.markExplore({g: "gnawa", c: "MA"}); st.markFlight(3);
-    ui.showColl("pass");
-    expect([...V.querySelectorAll(".stamps.pad .stamp")].map(s => s.textContent)).toEqual(["Japon", "Maroc"]);
-    expect([...V.querySelectorAll(".gdisc .gchip")].map(s => s.textContent)).toEqual(["Gnawa", "City Pop"]);
-    expect(V.querySelector(".tampon.got b")!.textContent).toBe("Pilote");
-    expect(V.querySelectorAll(".tampon:not(.got)").length).toBeGreaterThan(5);
+    prof("pass");
+    expect([...VP.querySelectorAll(".stamps.pad .stamp")].map(s => s.textContent)).toEqual(["Japon", "Maroc"]);
+    expect([...VP.querySelectorAll(".gdisc .gchip")].map(s => s.textContent)).toEqual(["Gnawa", "City Pop"]);
+    expect(VP.querySelector(".tampon.got b")!.textContent).toBe("Pilote");
+    expect(VP.querySelectorAll(".tampon:not(.got)").length).toBeGreaterThan(5);
     expect(JSON.parse(localStorage.getItem("ph17:explore")!)).toMatchObject({fl: 1, stops: 3});
-    const i18n = await import("../src/i18n/i18n"); await i18n.setLang("en", {save: false, quiet: true}); ui.showColl("pass");   // les tampons aussi changent de langue
-    expect(V.querySelector(".tampon.got b")!.textContent).toBe("Pilot"); await i18n.setLang("fr", {save: false, quiet: true});
+    const i18n = await import("../src/i18n/i18n"); await i18n.setLang("en", {save: false, quiet: true}); prof("pass");   // les tampons aussi changent de langue
+    expect(VP.querySelector(".tampon.got b")!.textContent).toBe("Pilot"); await i18n.setLang("fr", {save: false, quiet: true});
   });
 
   it("réglages : finition de la platine = matériau + couleur, avec aperçu ; « Noyer » seulement en bois ; appliquée tout de suite", async () => {
-    const {ui, st, V} = await freshColl();
+    const {prof, st, VP} = await freshColl();
     document.body.insertAdjacentHTML("beforeend", '<div class="rega" id="deckrega"></div>');   // la platine déjà affichée
-    ui.showColl("set");
-    const rows = () => [...V.querySelectorAll(".ttfinish:not(.vyset) .ttthemes")];
+    prof("set");
+    const rows = () => [...VP.querySelectorAll(".ttfinish:not(.vyset) .ttthemes")];
     const names = (r: Element) => [...r.querySelectorAll(".ttth span")].map(s => s.textContent);
-    expect(V.querySelector(".ttprev .rega")).not.toBeNull();                                   // aperçu de la platine
-    expect([...V.querySelectorAll(".ttfinish:not(.vyset) .ttlab")].map(p => p.textContent)).toEqual(["Modèle", "Matériau", "Couleur"]);
+    expect(VP.querySelector(".ttprev .rega")).not.toBeNull();                                   // aperçu de la platine
+    expect([...VP.querySelectorAll(".ttfinish:not(.vyset) .ttlab")].map(p => p.textContent)).toEqual(["Modèle", "Matériau", "Couleur"]);
     expect(names(rows()[0])).toEqual(["Mat", "Laqué", "Bois", "Aluminium", "Acrylique"]);
     expect(names(rows()[1])).toEqual(["Noir", "Graphite", "Blanc", "Argent", "Rouge", "Bleu nuit", "Vert forêt"]);   // pas de noyer hors bois
     expect(rows()[0].querySelector(".ttth.on span")!.textContent).toBe("Aluminium");
     [...rows()[0].querySelectorAll<HTMLButtonElement>(".ttth")].find(b => b.textContent === "Bois")!.click();
     expect(st.SET.ttFins).toEqual({ref: {mat: "bois", color: "noyer"}});                   // le bois arrive en noyer naturel
     expect(names(rows()[1])[0]).toBe("Noyer");
-    expect(V.querySelector(".ttnote")!.textContent).toMatch(/teinture/);
+    expect(VP.querySelector(".ttnote")!.textContent).toMatch(/teinture/);
     const deck = document.getElementById("deckrega")!;
     expect(deck.dataset.mat).toBe("bois"); expect(deck.dataset.color).toBe("noyer");           // appliqué tout de suite
     [...rows()[1].querySelectorAll<HTMLButtonElement>(".ttth")].find(b => b.textContent === "Bleu nuit")!.click();
     expect(st.SET.ttFins).toEqual({ref: {mat: "bois", color: "bleu"}}); expect(deck.dataset.color).toBe("bleu");
-    expect(V.querySelector(".ttprev .rega")!.getAttribute("data-mat")).toBe("bois");
+    expect(VP.querySelector(".ttprev .rega")!.getAttribute("data-mat")).toBe("bois");
     [...rows()[0].querySelectorAll<HTMLButtonElement>(".ttth")].find(b => b.textContent === "Aluminium")!.click();
     expect(st.SET.ttFins).toEqual({ref: {mat: "alu", color: "bleu"}});                    // la couleur suit le matériau
     expect(deck.style.getPropertyValue("--tt-plinth")).toBe("rgb(46,66,106)");                 // aluminium anodisé bleu
   });
 
   it("réglages : le disque en grand sous la platine, puis Style et Couleur ; changé tout de suite et gardé ; suit le tiroir de la Platine", async () => {
-    const {ui, V} = await freshColl();
+    const {prof, VP} = await freshColl();
     const vs = await import("../src/features/platine/vinyl-style");
-    ui.showColl("set");
-    const box = V.querySelector<HTMLElement>(".vyset")!, lab = () => [...box.querySelectorAll(".ttlab")].map(p => p.textContent);
+    prof("set");
+    const box = VP.querySelector<HTMLElement>(".vyset")!, lab = () => [...box.querySelectorAll(".ttlab")].map(p => p.textContent);
     const tap = (name: string) => [...box.querySelectorAll<HTMLButtonElement>(".ttth")].find(b => b.textContent === name)!.click();
     expect(box.querySelector(".vyprev .rg-disc .rg-label")).not.toBeNull();
-    expect(V.querySelector(".ttprev")!.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();   // juste en dessous de la platine
+    expect(VP.querySelector(".ttprev")!.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();   // juste en dessous de la platine
     expect(lab()).toEqual(["Style"]);                                                            // noir : pas de couleur à choisir
     expect(box.querySelectorAll(".ttthemes")[0].children.length).toBe(vs.FINISHES.length);
     expect(box.querySelector<HTMLElement>(".vyp-ctl")!.hidden).toBe(true);
@@ -215,10 +216,10 @@ describe("écran Collection", () => {
   });
 
   it("réglages : langue, logo, couleur, puis « Prise en main » (tuto d'installation, relancer la visite guidée)", async () => {
-    const {ui, V, calls} = await freshColl();
-    ui.showColl("set");
-    expect([...V.querySelectorAll(".sec h2")].slice(0, 4).map(h => h.textContent)).toEqual(["Langue", "Logo", "Couleur de l'appli", "Prise en main"]);
-    const rows = [...V.querySelectorAll(".srow")];
+    const {prof, VP, calls} = await freshColl();
+    prof("set");
+    expect([...VP.querySelectorAll(".sec h2")].slice(0, 4).map(h => h.textContent)).toEqual(["Langue", "Logo", "Couleur de l'appli", "Prise en main"]);
+    const rows = [...VP.querySelectorAll(".srow")];
     const inst = rows.find(r => r.querySelector("b")!.textContent === "Installer l'app sur l'ordinateur")!;   // les tests tournent « sur ordinateur »
     inst.querySelector<HTMLButtonElement>("button")!.click();
     expect(document.getElementById("sheetin")!.textContent).toContain("Installer Tuneaway");

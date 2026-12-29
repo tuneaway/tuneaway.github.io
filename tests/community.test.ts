@@ -5,7 +5,7 @@ const net = vi.hoisted(() => ({resolved: null as Album | null}));
 vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, resolveItem: async () => net.resolved, albumTracks: async () => [{i: 0, t: "Loveland, Island", src: "x"}, {i: 1, t: "Sparkle", src: "x"}], searchAlbumsAny: async () => [], loadArtist: async () => [], resolvedSync: () => false, srcOf: () => "apple", itunesDown: () => false}));
 /* ici : l'appli sans compte en ligne (config vide) ; la Communauté publique est testée dans public.test.ts */
 vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY: ""}));
-vi.mock("../src/features/platine/player", () => ({P: {al: null}, current: () => null}));
+vi.mock("../src/features/platine/player", () => ({on: () => {}, toggle: () => {}, P: {al: null}, current: () => null}));
 
 const SHELL = `<div id="app"><main id="views"><section class="view" id="v-comm"></section></main>
 <div id="scrim"></div><div id="sheet" aria-hidden="true"><div id="sheetin"></div></div><div id="toast"></div></div>`;
@@ -17,7 +17,7 @@ async function fresh() {
   const pr = await import("../src/features/collection/progress");
   const {NAV} = await import("../src/app/nav");
   const calls: {play: [Album, unknown][]; shop: Album[]; go: string[]} = {play: [], shop: [], go: []};
-  NAV.view = () => "comm"; NAV.play = (al: Album, o?: unknown) => { calls.play.push([al, o]); }; NAV.shop = (al?: Album | null) => { calls.shop.push(al!); }; NAV.go = (v: string) => { calls.go.push(v); };
+  NAV.view = () => "comm"; NAV.listen = (al: Album, o?: unknown) => { calls.play.push([al, o]); }; NAV.shop = (al?: Album | null) => { calls.shop.push(al!); }; NAV.go = (v: string) => { calls.go.push(v); };
   const V = document.getElementById("v-comm")!;
   ui.mountCommunity(V);
   return {ui, st, pr, V, calls};
@@ -111,11 +111,11 @@ describe("onglet Communauté", () => {
     expect(env.calls.play[0][0].t).toBe("Ride on Time");
     /* toucher l'album de l'avis = l'écouter, la musique part toute seule */
     (card.querySelector("button.cm-disc") as HTMLButtonElement).click(); await new Promise(r2 => setTimeout(r2, 5));
-    expect(env.calls.play[1][0].t).toBe("Ride on Time"); expect(env.calls.play[1][1]).toMatchObject({autoplay: true}); expect(env.calls.play[1][1]).not.toHaveProperty("at");
+    expect(env.calls.play[1][0].t).toBe("Ride on Time"); expect(env.calls.play[1][1]).toMatchObject({ctx: {kind: "review"}}); expect((env.calls.play[1][1] as {at?: unknown}).at).toBeUndefined();
     /* avis sur un morceau : on commence par ce morceau */
     const tr = env.ui.reviewCard({id: "q", a: "Tatsuro Yamashita", t: "For You", tr: "Sparkle", y: 1982, cover: null, note: 9, text: "", at: Date.now(), by: null, al: null} as never);
     (tr.querySelector("button.cm-disc") as HTMLButtonElement).click(); await new Promise(r2 => setTimeout(r2, 5));
-    expect(env.calls.play[2][1]).toMatchObject({autoplay: true, at: {i: 1}});
+    expect(env.calls.play[2][1]).toMatchObject({at: {i: 1}});
     (card.querySelector('.hb[aria-label="Fiche vinyle (Shop)"]') as HTMLButtonElement).click();
     expect(env.calls.shop[0].t).toBe("Ride on Time");
     expect(env.st.addReceived(got)).toBe(false);                                         // pas de doublon

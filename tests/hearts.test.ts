@@ -9,7 +9,7 @@ async function freshHearts() {
   const st = await import("../src/core/store");
   const {NAV} = await import("../src/app/nav");
   const calls: {play: [Album, unknown][]; shop: Album[]; go: string[]} = {play: [], shop: [], go: []};
-  NAV.play = (al: Album, o?: unknown) => { calls.play.push([al, o]); };
+  NAV.listen = (al: Album, o?: unknown) => { calls.play.push([al, o]); };
   NAV.shop = (al?: Album | null) => { calls.shop.push(al!); };
   NAV.go = (v: string) => { calls.go.push(v); };
   NAV.view = () => "heart";
@@ -31,7 +31,7 @@ describe("onglet Coups de cœur", () => {
     expect(calls.go).toEqual(["deck"]);
   });
 
-  it("chaque coup de cœur : relancer sur la platine AU BON MORCEAU, fiche vinyle, retirer ; gardé après réouverture", async () => {
+  it("chaque coup de cœur : relancer sur place, AU BON MORCEAU, fiche vinyle, retirer ; gardé après réouverture", async () => {
     let {ui, st, V, calls} = await freshHearts();
     st.toggleHeart(FOR_YOU, {i: 3, t: "Love Talkin'"});
     ({ui, st, V, calls} = await freshHearts());                                       // app rouverte : relu depuis ph17:heart
@@ -39,7 +39,7 @@ describe("onglet Coups de cœur", () => {
     expect(V.querySelector(".kick")!.textContent).toBe("1 morceau aimé");
     expect(V.querySelector(".hmain > div > b")!.textContent).toBe("Love Talkin'");
     expect(V.querySelector(".hmain > div > span")!.textContent).toBe("For You · Tatsuro Yamashita");
-    (V.querySelector(".hb.play") as HTMLButtonElement).click();
+    (V.querySelector(".hb.play") as HTMLButtonElement).click(); await new Promise(r => setTimeout(r, 0));
     expect(calls.play[0][0].t).toBe("For You");
     expect(calls.play[0][1]).toMatchObject({at: {i: 3}, ctx: {kind: "heart"}});
     (V.querySelector('.hb[aria-label="Fiche vinyle (Shop)"]') as HTMLButtonElement).click();

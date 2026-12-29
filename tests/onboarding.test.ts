@@ -5,7 +5,7 @@ vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY
 /* l'écran d'accueil (une fois), le tuto d'installation, la visite guidée */
 const SHELL = `<div id="app"><main id="views"><section class="view on" id="v-atlas"><div class="gholder"></div></section><section class="view" id="v-bac"></section></main>
 <div id="mini" hidden></div>
-<nav id="tabs">${["atlas", "bac", "deck", "shop", "comm", "coll"].map(v => `<button data-v="${v}"><span>${v}</span></button>`).join("")}</nav>
+<nav id="tabs">${["atlas", "bac", "deck", "shop", "comm", "coll", "prof"].map(v => `<button data-v="${v}"><span>${v}</span></button>`).join("")}</nav>
 <div id="scrim"></div><div id="sheet" aria-hidden="true"><div id="sheetin"></div></div><div id="toast"></div></div>`;
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
 const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
@@ -274,7 +274,7 @@ describe("visite guidée", () => {
     tour.startTour();
     const card = () => document.querySelector<HTMLElement>(".tour-card")!;
     expect(tour.tourOn()).toBe(true);
-    expect(txt(card())).toContain("Visite guidée · 1/5");
+    expect(txt(card())).toContain("Visite guidée · 1/6");
     expect(txt(card())).toContain("Touche le globe");
     expect(card().classList.contains("top")).toBe(true);                      // le globe occupe l'écran : la bulle en haut
     document.querySelector<HTMLButtonElement>('#tabs button[data-v="shop"]')!.click();   // ailleurs : rien ne se passe
@@ -294,22 +294,22 @@ describe("visite guidée", () => {
     expect(document.querySelector(".tour")).toBeNull();
     expect(tour.tourOn()).toBe(false);
     expect(onb()).toMatchObject({tour: "left"});
-    expect(document.getElementById("toast")!.textContent).toMatch(/Collection › Réglages/);
+    expect(document.getElementById("toast")!.textContent).toMatch(/Profil › Réglages/);
     document.querySelector<HTMLButtonElement>('#tabs button[data-v="shop"]')!.click();   // tout répond de nouveau
     expect(go).toContain("shop");
   });
 
-  it("parcours complet : globe, bac, platine, shop, collection → « Terminer » ; Échap quitte", async () => {
+  it("parcours complet : globe, bac, platine, shop, collection, profil → « Terminer » ; Échap quitte", async () => {
     const {tour} = await fresh();
     tour.startTour();
     const card = () => document.querySelector<HTMLElement>(".tour-card")!;
     document.querySelector<HTMLElement>(".gholder")!.click();
-    for (const v of ["bac", "deck", "shop", "coll"]) {
+    for (const v of ["bac", "deck", "shop", "coll", "prof"]) {
       button(card(), "Suivant").click();
       document.querySelector<HTMLButtonElement>(`#tabs button[data-v="${v}"]`)!.click();
     }
-    expect(txt(card())).toContain("Visite guidée · 5/5");
-    expect(txt(card())).toContain("Tes coups de cœur");
+    expect(txt(card())).toContain("Visite guidée · 6/6");
+    expect(txt(card())).toContain("Ton profil");
     button(card(), "Terminer").click();
     expect(onb()).toMatchObject({tour: "done"});
     expect(document.querySelector(".tour")).toBeNull();

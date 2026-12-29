@@ -8,7 +8,7 @@ vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "https://test.su
 
 const SHELL = `<div id="app"><main id="views"><section class="view on" id="v-atlas"><div class="gholder"></div></section></main>
 <div id="mini" hidden></div>
-<nav id="tabs">${["atlas", "bac", "deck", "shop", "comm", "coll"].map(v => `<button data-v="${v}"><span>${v}</span></button>`).join("")}</nav>
+<nav id="tabs">${["atlas", "bac", "deck", "shop", "comm", "coll", "prof"].map(v => `<button data-v="${v}"><span>${v}</span></button>`).join("")}</nav>
 <div id="scrim"></div><div id="sheet" aria-hidden="true"><div id="sheetin"></div></div><div id="toast"></div></div>`;
 const MAIL = "disquaire@exemple.fr", PASS = "platine-33-tours";
 
@@ -226,10 +226,25 @@ describe("compte : erreurs, déconnexion, suppression", () => {
     expect(acc.accountUser()).toBeNull();
   });
 
-  it("confirmation par e-mail restée active dans Supabase : on le dit au lieu de faire semblant", async () => {
+  it("vérification de l'adresse : pas de compte ouvert sans le code reçu ; mauvais code refusé ; adresse déjà prise dite clairement", async () => {
     const {acc} = await fresh();
     db.confirm = true;
-    expect(await acc.signUp(MAIL, PASS)).toEqual({ok: false, why: "Confirme ton compte avec l'e-mail reçu, puis connecte-toi."});
+    expect(await acc.signUp(MAIL, PASS)).toEqual({ok: false, confirm: true, why: ""});
+    expect(acc.accountUser()).toBeNull(); expect(localStorage.getItem("ph17auth:session")).toBeNull();
+    expect(await acc.signIn(MAIL, PASS)).toEqual({ok: false, confirm: true, why: ""});
+    expect(await acc.useCode(MAIL, "000000")).toEqual({ok: false, why: "Ce code n'est pas le bon, ou il a expiré."});
+    expect(await acc.useCode(MAIL, "123 456")).toMatchObject({ok: true, fresh: true});
+    expect(acc.accountUser()!.email).toBe(MAIL);
+    await acc.signOut();
+    expect(await acc.signUp(MAIL, PASS)).toEqual({ok: false, why: "Un compte existe déjà avec cet e-mail : connecte-toi."});
+    expect(await acc.useCode(MAIL, "123456", "nouveau-passe-9")).toMatchObject({ok: true, fresh: false}); await acc.signOut();
+    expect(await acc.signIn(MAIL, "nouveau-passe-9")).toMatchObject({ok: true});
+  });
+
+  it("faute de frappe dans l'adresse : correction proposée, jamais sur une vraie messagerie", async () => {
+    const {fixEmail} = await import("../src/features/account/mail");
+    expect(["a@gmial.com", "a@gmail.con", "a@gmai.com", "a@hotmial.fr", "a@outlok.fr", "a@iclould.com"].map(fixEmail)).toEqual(["a@gmail.com", "a@gmail.com", "a@gmail.com", "a@hotmail.fr", "a@outlook.fr", "a@icloud.com"]);
+    expect(["a@gmail.com", "a@ymail.com", "a@mail.com", "a@free.fr", "a@univ-smb.fr", "a@hotmail.it", "a@yahoo.co.jp"].map(fixEmail)).toEqual(Array(7).fill(null));
   });
 
   it("se déconnecter garde tout sur le téléphone ; supprimer le compte efface le compte, ses réglages et sa copie", async () => {
@@ -282,6 +297,26 @@ describe("compte : les écrans", () => {
     expect(db.users.size).toBe(1);
     expect(st.ONB.seen).toBe(true);
     await vi.waitFor(() => expect(sheetText()).toContain("On fait le tour ?"));
+  });
+
+  it("créer un compte quand la vérification est allumée : l'écran du code remplace le formulaire, puis la connexion se fait", async () => {
+    const {acc, ui} = await fresh(); db.confirm = true;
+    vi.stubGlobal("fetch", async () => ({ok: true, json: async () => ({mailer_autoconfirm: false})}));
+    const box = document.createElement("div"); document.body.appendChild(box); let done = 0;
+    box.appendChild(ui.authForm("signup", {onDone: () => { done++; }}));
+    await vi.waitFor(() => expect(txt(box)).toContain("on t'envoie un code pour le vérifier"));
+    const [em, pw] = [...box.querySelectorAll("input")]; box.querySelector<HTMLButtonElement>(".acc-check")!.click();
+    em.value = "lea@gmial.com"; pw.value = PASS; box.querySelector("form")!.requestSubmit();
+    expect(txt(box.querySelector(".acc-fix"))).toMatch(/lea@gmail\.com/); expect(db.users.size).toBe(0);
+    box.querySelector<HTMLButtonElement>(".acc-fix")!.click(); expect(em.value).toBe("lea@gmail.com");
+    box.querySelector("form")!.requestSubmit();
+    await vi.waitFor(() => expect(box.querySelector("#acc-code")).toBeTruthy());
+    expect(txt(box)).toContain("lea@gmail.com"); expect(button(box, "Renvoyer dans 60 s").disabled).toBe(true);
+    const code = box.querySelector<HTMLInputElement>("#acc-code")!; expect(code.autocomplete).toBe("one-time-code");
+    code.value = "12"; box.querySelector("form")!.requestSubmit(); expect(txt(box.querySelector(".acc-err"))).toBe("Écris le code en entier.");
+    code.value = "123456"; box.querySelector("form")!.requestSubmit();
+    await vi.waitFor(() => expect(done).toBe(1)); expect(acc.accountUser()!.email).toBe("lea@gmail.com");
+    vi.unstubAllGlobals(); box.remove();
   });
 
   it("Réglages › Compte : se connecter (fiche), puis e-mail, état de la copie, déconnexion et suppression confirmée", async () => {

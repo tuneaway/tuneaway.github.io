@@ -7,6 +7,7 @@ import "./hearts.css";
 import {el, btn, svgBtn, ICON, cover, toast, emptyState} from "../../core/dom";
 import {hearts, toggleHeart, onChange, type Heart} from "../../core/store";
 import {NAV} from "../../app/nav";
+import {hear} from "../../shared/hear";
 import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, locale} from "../../i18n/i18n";
 
@@ -46,13 +47,13 @@ export function drawHearts(box: HTMLElement, limit?: number, list0?: Heart[]) {
 function row(it: Heart) {
   const al = it as unknown as Album;
   const r = el("div", "hrow");
-  const play = () => { NAV.play(al, {ctx: {kind: "heart", ...lbl(tk("Coup de cœur"))}, at: it.tr ? {i: it.tr.i, n: it.tr.t} : undefined}); };
-  const main = btn("hmain", null, play); main.setAttribute("aria-label", T("Écouter {0} sur la platine", {0: (it.tr ? it.tr.t : it.t)}));
+  const k = "coeur:" + it.a + it.t + (it.tr ? it.tr.i : ""), name = it.tr ? it.tr.t : it.t, get = () => ({al: {...al}, ctx: {kind: "heart", ...lbl(tk("Coup de cœur"))}, at: it.tr ? {i: it.tr.i, n: it.tr.t} : undefined});
+  const main = hear(btn("hmain", null), k, name, get, el("i"));
   const d = el("div"); d.append(el("b", "", it.tr ? it.tr.t : it.t), el("span", "", (it.tr ? it.t + " · " : "") + it.a), el("i", "", when(it.at)));
   main.append(cover(al), d);
   const acts = el("div", "hacts");
   acts.append(
-    svgBtn("hb play", ICON.play, T("Relancer sur la platine"), play),
+    hear(btn("hb play", null), k, name, get),
     svgBtn("hb", ICON.shop, T("Fiche vinyle (Shop)"), () => NAV.shop(al)),
     svgBtn("hb", ICON.x, T("Retirer des coups de cœur"), () => { toggleHeart(al, it.tr); toast(T("Retiré de tes coups de cœur")); }));
   r.append(main, acts);

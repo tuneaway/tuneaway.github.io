@@ -51,7 +51,7 @@ export function openIconSwap(o: {account?: boolean; save?: () => void} = {}) {
   step(T("Copie ce lien, puis ouvre-le dans Safari."), btn("pill", T("Copier le lien"), () => { void copy(); }));
   step(T("Dans Safari : ≡ › Partager › Sur l'écran d'accueil › Ajouter. La nouvelle icône arrive à côté de l'ancienne."));
   if (o.account) step(T("Ouvre-la et connecte-toi à ton compte : tes données reviennent."));
-  else if (o.save) step(T("Ouvre-la, puis Collection › Réglages › Importer : choisis ton fichier."));
+  else if (o.save) step(T("Ouvre-la, puis Profil › Réglages › Importer : choisis ton fichier."));
   step(T("Vérifie que tout est là, puis supprime l'ancienne icône."));
   root.appendChild(ol); openSheet(root, {closeButton: true});
 }

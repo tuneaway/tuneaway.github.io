@@ -158,7 +158,7 @@ export function mountAtlas(view: HTMLElement) {
     onAimWorld: g => { if (g) aimed(() => aimAny(g.id, aim, ret)); },
     onPickWorld: g => openAny(g.id),
     onTouch: () => { touches++; landed(); stopPreview(); },
-    canIdle: () => !sheetIsOpen(),
+    canIdle: () => !sheetIsOpen() && !touches,           // touché une fois, il ne bouge plus tout seul : les points restent sous le doigt
     onFocus: code => { fchip.textContent = ""; fchip.classList.toggle("on", !!code); if (code) { const x = svgBtn("", ICON.x, T("Revenir au monde"), () => G?.reset()); fchip.append(el("span", "", code), x); } }
   }, small);
   G.setDim(sc => { const f = famPick(), w = worldById.get(sc.id); return (!!f && famOf(sc.id) !== f) || (!!SET.dec && (w ? !activeIn(w, SET.dec) : !itemsFor(SC.get(sc.id)!, SET.dec).length)); });

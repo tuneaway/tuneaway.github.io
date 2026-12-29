@@ -6,6 +6,7 @@ import {appleUrl} from "../services/data";
 import {appleAff} from "../features/money/money";
 import * as CUR from "../features/discovery/curation";
 import {NAV, type PlayOpts} from "../app/nav";
+import {hear} from "./hear";
 import type {Album} from "../core/types";
 import type {Scene} from "../features/discovery/types";
 import {reviewsBlock} from "../features/community/ui-community";
@@ -67,7 +68,7 @@ export function albumCard(al: Album, opts: {cls?: string; onClick?: (al: Album) 
 /* fiche album (avant de sortir le disque) */
 export function albumSheet(al: Album, ctx?: PlayOpts) {
   const root = el("div", "albsheet");
-  const top = el("div", "as-top"); top.appendChild(cover(al, true, "as-cov"));
+  const top = el("div", "as-top"); const cv = cover(al, true, "as-cov"); top.appendChild(cv); if (al.id) { const h = btn("as-hear", null); hear(h, "fiche:" + al.id, al.t, () => ({al: {...al}, ctx: ctx?.ctx})); cv.appendChild(h); }
   const m = el("div", "as-meta"); const sc = al.sc ? SC.get(al.sc) : undefined;
   m.append(el("div", "kick", [sc ? sc.nom : null, al.y0 || al.year].filter(Boolean).join(" · ")), el("h2", "", al.t), el("p", "", al.a));
   if (al.why) m.appendChild(el("p", "why", T("Pourquoi ce disque : {0}", {0: al.why})));

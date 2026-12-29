@@ -30,6 +30,7 @@ export const QUIZ: Dict = {
   "Je pose le disque…": ["Putting the record on…", "Poniendo el disco…", "Platte wird aufgelegt…", "Metto il disco…", "レコードをセット中…"],
   "Pas assez d'extraits pour l'instant (réseau ?). Réessaie dans un moment.": ["Not enough clips right now (network?). Try again in a moment.", "No hay suficientes fragmentos ahora (¿red?). Inténtalo en un momento.", "Gerade nicht genug Ausschnitte (Netz?). Versuch es gleich noch einmal.", "Non ci sono abbastanza estratti ora (rete?). Riprova tra poco.", "試聴が足りません（通信？）。少し待ってからもう一度お試しください。"],
   "Disque {0} sur {1}": ["Record {0} of {1}", "Disco {0} de {1}", "Platte {0} von {1}", "Disco {0} di {1}", "{0}枚目 / {1}枚"],
+  "Étape {0} sur {1}": ["Step {0} of {1}", "Paso {0} de {1}", "Schritt {0} von {1}", "Passo {0} di {1}", "ステップ {0} / {1}"],
   "Où est née cette musique ?": ["Where was this music born?", "¿Dónde nació esta música?", "Wo ist diese Musik entstanden?", "Dove è nata questa musica?", "この音楽が生まれた場所は？"],
   "Touche la carte pour poser l'épingle": ["Tap the map to drop the pin", "Toca el mapa para poner la chincheta", "Tippe auf die Karte, um die Nadel zu setzen", "Tocca la mappa per mettere la puntina", "地図をタップしてピンを置こう"],
   "Zoomer": ["Zoom in", "Acercar", "Vergrößern", "Ingrandisci", "拡大"],

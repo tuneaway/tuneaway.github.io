@@ -23,3 +23,9 @@
 /* vérification anti-robot (Turnstile) : n'occupe de place que si elle demande un geste */
 .acc-cap{margin:6px 0 2px}
 .acc-cap:empty{display:none}
+
+/* code reçu par e-mail, et correction proposée d'une faute de frappe */
+.pfield .acc-code{font:500 24px var(--mono);letter-spacing:.24em}
+.acc-switch:disabled{opacity:.6;text-decoration:none}.acc-switch[hidden]{display:none}
+.acc-fix{min-height:44px;color:var(--cop2);font-size:var(--fs-sm);text-align:left;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.acc-lead b{color:var(--ink);overflow-wrap:anywhere}

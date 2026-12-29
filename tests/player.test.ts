@@ -210,9 +210,39 @@ describe("lecteur : faces A/B, dans l'ordre, sans aléatoire", () => {
       pl.goSide(0); pl.toggle();
       expect(pl.P.state).toBe("ready"); expect(pl.time().t).toBe(0);
       vi.advanceTimersByTime(9000); expect(eng.loads.at(-1)).toBe(4);
-      pl.toggle(); vi.advanceTimersByTime(pl.ARM_DROP_MS + 10);
-      expect(eng.loads.at(-1)).toBe(0); expect(pl.P.state).toBe("playing");
+      /* arrêté avant que le disque se retourne : il se retourne d'abord, le son après */
+      pl.toggle(); expect(pl.P.state).toBe("flip"); vi.advanceTimersByTime(pl.DISC_FLIP_MS + pl.ARM_DROP_MS - 10); expect(eng.loads.at(-1)).toBe(4);
+      vi.advanceTimersByTime(20); expect(eng.loads.at(-1)).toBe(0); expect(pl.P.state).toBe("playing");
     } finally { vi.useRealTimers(); }
+  });
+
+  /* 29/12 : quelqu'un qui touche très vite entendait la musique pendant que le bras ou le disque bougeait encore */
+  it("appuis très rapides : jamais de son avant la fin des gestes", async () => {
+    TRACKS["1"] = mkTracks(6);
+    const {pl, eng} = await freshPlayer(); let flips = 0; pl.on("flip", () => { flips++; });
+    await pl.load(album("1"));
+    /* suivant, suivant, pendant que le bras descend : le morceau change, le bras garde son temps */
+    pl.toggle(); vi.advanceTimersByTime(500); pl.next(); vi.advanceTimersByTime(300); pl.next();
+    expect([pl.P.state, pl.P.i, eng.loads.length]).toEqual(["starting", 2, 0]);
+    vi.advanceTimersByTime(pl.ARM_DROP_MS - 810); expect(eng.loads).toEqual([]); vi.advanceTimersByTime(20); expect(eng.loads).toEqual([2]); expect(pl.P.state).toBe("playing");
+    /* fin de face, puis des appuis partout pendant le retournement et la descente du bras */
+    pl.next(); expect([pl.P.state, eng.playing]).toEqual(["flip", false]);
+    vi.advanceTimersByTime(300); pl.toggle(); pl.toggle(); expect(pl.P.state).toBe("flip"); vi.advanceTimersByTime(700); pl.next(); pl.toggle(); pl.toggle();
+    expect([pl.P.state, eng.playing]).toEqual(["flip", false]);
+    vi.advanceTimersByTime(pl.ARM_OUT_MS + pl.DISC_FLIP_MS - 1000 + 5); expect(pl.P.state).toBe("starting"); pl.prev(); pl.playTrack(5);
+    vi.advanceTimersByTime(pl.ARM_DROP_MS - 20); expect(eng.playing).toBe(false); vi.advanceTimersByTime(30);
+    expect([pl.P.state, eng.loads, flips]).toEqual(["playing", [2, 5], 1]);
+    /* A, B, A : le disque revient à sa place, sans tourner pour rien ; puis un seul son */
+    pl.goSide(0); vi.advanceTimersByTime(200); pl.goSide(1); vi.advanceTimersByTime(pl.ARM_OUT_MS - 190); expect([pl.P.state, flips]).toEqual(["starting", 1]);
+    vi.advanceTimersByTime(pl.ARM_DROP_MS); expect([eng.loads.at(-1), pl.P.side]).toEqual([3, 1]);
+    /* disque au repos : toucher un morceau de la liste fait d'abord descendre le bras */
+    await pl.load(album("1")); const n = eng.loads.length; pl.playTrack(1); expect(pl.P.state).toBe("starting"); vi.advanceTimersByTime(pl.ARM_DROP_MS - 10); expect(eng.loads.length).toBe(n);
+    vi.advanceTimersByTime(20); expect(eng.loads.at(-1)).toBe(1);
+  });
+  it("platine pas sous les yeux : le son part tout de suite", async () => {
+    TRACKS["1"] = mkTracks(6); const {pl, eng} = await freshPlayer(); pl.stage.seen = () => false;
+    await pl.load(album("1")); pl.toggle(); expect([pl.P.state, eng.loads]).toEqual(["playing", [0]]); pl.toggle();
+    await pl.load(album("1")); pl.playTrack(2); expect([pl.P.state, eng.loads]).toEqual(["playing", [0, 2]]);
   });
 
   it("saute les pistes sans extrait", async () => {
