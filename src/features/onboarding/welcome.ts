@@ -51,7 +51,7 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
     w.appendChild(hero);
     const ol = el("ol", "w-list");
     [T("Un globe : {0} genres du monde entier.", {0: SCENES10.length + WORLD.length}), T("Un bac à feuilleter et une platine : extraits de 30 s."), T("Un shop : les prix vinyle de Discogs, en direct.")]
-      .forEach((s, k) => { const li = el("li"); li.append(el("i", "", String(k + 1).padStart(2, "0")), el("span", "", nb(s))); ol.appendChild(li); });
+      .forEach(s => { const li = el("li"); li.append(el("span", "", nb(s).replace(/(\d) s\b/, "$1\u00a0s"))); ol.appendChild(li); });
     w.appendChild(ol);
     if (accountReady()) foot(btn("big cop", T("Créer un compte"), () => { page = "signup"; draw(); }), btn("big ghost", T("Se connecter"), () => { page = "login"; draw(); }),
       btn("w-skip", T("Continuer sans compte"), () => { leave(); next(); }), el("p", "w-fine", nb(T("Sans compte : tout reste sur ce téléphone."))));
@@ -100,7 +100,7 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
 export function offerTour() {
   let chose = false;
   const root = el("div", "sh-pad tour-offer");
-  root.append(el("div", "kick", T("Visite guidée")), el("h2", "sh-h", nb(T("On fait le tour ?"))),
+  root.append(el("h2", "sh-h", nb(T("On fait le tour ?"))),
     el("p", "inst-lead", nb(T("Une minute pour découvrir les écrans, sur la vraie interface. Tu peux la quitter à tout moment."))));
   const two = el("div", "w-two");
   two.append(btn("big ghost", T("Faire la visite guidée"), () => { chose = true; closeSheet(); startTour(); }),

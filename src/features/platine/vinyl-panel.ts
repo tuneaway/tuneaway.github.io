@@ -98,7 +98,7 @@ export function vinylPanel() {
   let s = loadVinyl(), saveT: ReturnType<typeof setTimeout> | undefined;
   const root = el("div", "sh-pad vyp");
   const head = el("div", "vyp-head"), ttl = el("div");
-  ttl.append(el("div", "kick", T("Pressage du vinyle")), el("h2", "sh-h", T("Style du disque")));
+  ttl.append(el("h2", "sh-h", T("Style du disque")));
   const reset = btn("lnk vyp-reset", T("Réinitialiser"), () => { set({...VINYL_DEFAULT}); toast(T("Retour au noir classique")); });
   head.append(ttl, reset); root.appendChild(head);
 

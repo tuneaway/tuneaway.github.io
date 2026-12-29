@@ -33,7 +33,7 @@ export function showProf(t?: string) {
   if (!V) return;
   if (known(t)) { tab = t; SET.profTab = t; saveSet(); }
   const view = V, top = view.scrollTop, u = accountUser(); was = u?.id || ""; view.textContent = "";
-  const h = el("header", "vhead"), tt = el("div"); tt.append(el("div", "kick", u ? T("Tuneaway · avec ton compte") : T("Tuneaway · sur cet appareil")), el("h1", "", T("Profil"))); h.appendChild(tt); view.appendChild(h);
+  const h = el("header", "vhead"), tt = el("div"); tt.append(el("h1", "", T("Profil"))); h.appendChild(tt); view.appendChild(h);
   if (accountReady() && !u) {
     const j = el("section", "pr-join"), two = el("div", "pr-two");
     two.append(btn("big cop", T("Créer un compte"), () => openAuth("signup")), btn("big ghost", T("Se connecter"), () => openAuth("login")));
@@ -47,7 +47,7 @@ export function showProf(t?: string) {
   if (accountReady()) { const f = num(u ? "…" : "0", T("Amis"), () => friendsSheet()); if (u) void following().then(s => { f.textContent = String(s.size); }).catch(() => { f.textContent = "0"; }); }
   view.appendChild(n);
   if (accountReady()) {
-    const two = el("div", "pr-two pr-acts"), inv = btn("big cop", null, () => friendsSheet()); inv.innerHTML = ICON.friends; inv.appendChild(el("span", "", T("Inviter un ami")));
+    const two = el("div", "pr-two pr-acts"), inv = btn("big ghost", T("Inviter un ami"), () => friendsSheet());
     two.append(inv, btn("big ghost", T("Profil public"), () => { if (!u) { profileSetup(); return; } void myProfile().then(p => { if (p) openProfile(p.id); else profileSetup(x => openProfile(x.id)); }).catch(() => profileSetup()); }));
     view.appendChild(two);
   }

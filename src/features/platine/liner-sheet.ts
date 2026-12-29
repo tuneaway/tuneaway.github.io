@@ -15,7 +15,7 @@ export function linerSheet(al: Album) {
   const root = el("div", "liner");
   const top = el("div", "ln-top"); top.appendChild(cover(al, true, "ln-cov"));
   const sc = al.sc ? SC.get(al.sc) : null, m = el("div");
-  m.append(el("div", "kick", T("Notes de pochette")), el("h2", "", al.t), el("p", "", al.a + (al.y0 || al.year ? " · " + (al.y0 || al.year) : "")));
+  m.append(el("h2", "", al.t), el("p", "", al.a + (al.y0 || al.year ? " · " + (al.y0 || al.year) : "")));
   top.appendChild(m); root.appendChild(top);
   const block = (t: string) => { const b = el("section", "ln-b"); b.appendChild(el("h3", "", t)); root.appendChild(b); return b; };
   const hist = block(T("Histoire")), hp = el("p", "", T("Recherche dans Wikipédia…")); hist.appendChild(hp);

@@ -40,20 +40,18 @@ export function showCommunity() {
   if (!V) return;
   const view = V; view.textContent = "";
   const mine = myReviews(), got = receivedReviews();
-  const h = el("header", "vhead"), t = el("div"); t.append(el("div", "kick", T("Avis notés sur 10")), el("h1", "", T("Communauté"))); h.appendChild(t); view.appendChild(h);
+  const h = el("header", "vhead"), t = el("div"); t.append(el("h1", "", T("Communauté"))); h.appendChild(t); view.appendChild(h);
   const pub = pubReady();
   if (!filter || ((filter === "pub" || filter === "fr") && !pub) || (filter === "all" && pub)) filter = pub ? "pub" : "all";
-  view.appendChild(pub
-    ? infoNote(T("Tout le monde peut lire les avis publiés."), T("Avec un compte, tu publies tes avis dans « Tout le monde » : chacun peut les lire, même sans compte. Sinon, ils restent sur ton téléphone et voyagent par lien. Un avis signalé par 3 personnes est masqué."))
-    : infoNote(T("Sans compte : tes avis restent ici et voyagent par lien."),
+  if (!pub) view.appendChild(infoNote(T("Sans compte : tes avis restent ici et voyagent par lien."),
       T("Pas de serveur ni de compte : tes avis restent sur ton téléphone et voyagent par lien. Ceux que tes proches t'envoient s'ajoutent ici, avec leur grade.")));
   const w = btn("big cop write", null, () => pickForReview()); w.innerHTML = ICON.plus + "<span>" + T("Écrire un avis") + "</span>";
   if (pub) { const two = el("div", "cm-two"), f = btn("big ghost", null, () => friendsSheet()); f.innerHTML = ICON.friends + "<span>" + T("Amis") + "</span>"; const nb = el("i", "cm-nb"); nb.hidden = true; f.appendChild(nb); two.append(w, f); view.appendChild(two); void checkNews(); void syncColl().catch(() => {}); } else view.appendChild(w);
   if (pub) { view.appendChild(meRow()); const b = myBy(); void syncGrade({grade: b.grade, gi: b.gi, v: b.v}).catch(() => {}); checkPhoto(); checkName(); }
-  const chips = el("div", "sc-decs cm-chips");
+  const chips = el("div", "seg cm-chips");
   const C: [Filter, string, number][] = pub ? [["pub", tk("Tout le monde"), 0], ["fr", tk("Amis"), 0], ["mine", tk("Mes avis"), mine.length], ["in", tk("Reçus"), got.length]]
     : [["all", tk("Tout"), mine.length + got.length], ["mine", tk("Mes avis"), mine.length], ["in", tk("Reçus"), got.length]];
-  C.forEach(([id, name, n]) => chips.appendChild(btn("dchip" + (filter === id ? " on" : ""), T(name) + (n ? " · " + n : ""), () => { filter = id; showCommunity(); })));
+  C.forEach(([id, name, n]) => { const b = btn(filter === id ? "on" : "", T(name), () => { filter = id; showCommunity(); }); if (n) b.appendChild(el("i", "", String(n))); chips.appendChild(b); });
   view.appendChild(chips);
   if (filter === "pub" || filter === "fr") { const box = el("div"), me = filter; view.appendChild(box); publicFeed(box, () => { if (V === view && NAV.view() === "comm" && filter === me) showCommunity(); }, me === "fr"); return; }
   const list = (filter === "mine" ? mine : filter === "in" ? got : mine.concat(got)).slice().sort((x, y) => y.at - x.at);
@@ -79,7 +77,7 @@ export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = 
   const by = me ? {...myBy(), ...(pb && r.by ? {name: r.by.name} : {})} : r.by || myBy(), c = el("article", "cm-card" + (me ? " mine" : "") + (o.compact ? " compact" : ""));
   const head = el("div", "cm-head"), who = el("div", "cm-who");
   const name = pb ? btn("cm-name", by.name + (me ? T(" (toi)") : ""), () => openProfile(pb.user_id)) : el("b", "", by.name + (r.by ? "" : T(" (toi)")));
-  who.append(name, (() => { const l = el("div", "cm-line"); l.append(el("span", "gbadge g" + by.gi, T(by.grade)), el("span", "cm-var", T("variété {0}/100", {0: by.v})), el("span", "cm-when", when(r.at)));
+  who.append(name, (() => { const l = el("div", "cm-line"); l.append(el("span", "gbadge g" + by.gi, T(by.grade)), el("span", "cm-when", when(r.at)));
     if (!pb && !r.by && r.pub && pubReady()) l.appendChild(el("span", "cm-pub", T("Public"))); return l; })());
   /* la note en grand, à côté du disque : c'est ce qu'on lit en premier */
   const note = el("div", "cm-note"); note.append(el("b", "", noteText(r.note)), el("span", "", "/10"));
@@ -100,7 +98,7 @@ export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = 
   if (r.by && !pb) c.appendChild(el("p", "cm-fine", T("Grade et variété calculés sur le téléphone de {0}.", {0: by.name})));
   const acts = el("div", "cm-acts");
   const al = (): Album => (r.al as Album) || {t: r.t, a: r.a, year: r.y, cover: r.cover};
-  acts.appendChild(hear(btn("hb play", null), "avis:" + r.id, r.tr || r.t, () => soundOf(r)));
+  if (o.compact) acts.appendChild(hear(btn("hb play", null), "avis:" + r.id, r.tr || r.t, () => soundOf(r)));   // carte entière : on écoute en touchant la pochette
   /* ⊕ : ajouter le son à MES coups de cœur (sur mon téléphone) */
   const fav0 = isHeart(al(), null);
   const hb = svgBtn("hb fav" + (fav0 ? " on" : ""), fav0 ? ICON.addcOn : ICON.addc, fav0 ? T("Retirer de mes coups de cœur") : T("Ajouter à mes coups de cœur"), () => {
@@ -172,7 +170,7 @@ async function soundOf(r: Review): Promise<Heard | null> {
 /** choisir quoi noter : le disque sur la platine (ou son morceau en cours), un coup de cœur, un disque mis de côté, une recherche */
 export function pickForReview() {
   const root = el("div", "sh-pad");
-  root.append(el("div", "kick", T("Écrire un avis")), el("h2", "sh-h", T("Quel disque ?")));
+  root.append(el("h2", "sh-h", T("Quel disque ?")));
   const row = (cv: Album, title: string, sub: string, fn: () => void) => { const r = btn("lrow", null, fn); const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.append(cover(cv), d); return r; };
   const sb = el("label", "search"); sb.innerHTML = ICON.search; const inp = el("input"); inp.type = "search"; inp.placeholder = T("Artiste ou album…"); inp.enterKeyHint = "search"; inp.setAttribute("aria-label", T("Chercher un disque à noter")); sb.appendChild(inp);
   const stick = el("div", "stick"); stick.appendChild(sb); root.appendChild(stick);
@@ -233,11 +231,12 @@ export function reviewEditor(al: Album, tr: string | null) {
     setTimeout(() => sharePrompt(r), 300);
   }));
   updF(); root.appendChild(fine);
+  if (pubReady()) root.appendChild(infoNote(T("Tout le monde peut lire les avis publiés."), T("Avec un compte, tu publies tes avis dans « Tout le monde » : chacun peut les lire, même sans compte. Sinon, ils restent sur ton téléphone et voyagent par lien. Un avis signalé par 3 personnes est masqué.")));
   openSheet(root, {tall: true, closeButton: true});
 }
 function sharePrompt(r: Review) {
   const root = el("div", "sh-pad");
-  root.append(el("div", "kick", T("Avis publié")), el("h2", "sh-h", T("Le partager ?")), el("p", "sh-sub", T("Tes proches reçoivent un lien : ils voient ta note, ta chronique, ton pseudo et ton grade, et peuvent l'ajouter à leur fil.")));
+  root.append(el("h2", "sh-h", T("Le partager ?")), el("p", "sh-sub", T("Tes proches reçoivent un lien : ils voient ta note, ta chronique, ton pseudo et ton grade, et peuvent l'ajouter à leur fil.")));
   root.appendChild(reviewCard(r, {compact: true}));
   root.append(btn("big cop", T("Partager le lien"), () => { closeSheet(); shareReview(r); }), btn("big ghost", T("Plus tard"), () => closeSheet()));
   openSheet(root, {closeButton: true});
@@ -251,7 +250,7 @@ async function shareReview(r: Review) {
 /* ---------- avis reçu par lien ---------- */
 export function importReview(r: Review) {
   const root = el("div", "sh-pad");
-  root.append(el("div", "kick", T("Avis partagé par {0}", {0: r.by ? r.by.name : T("un proche")})), el("h2", "sh-h", (r.tr || r.t)));
+  root.append(el("h2", "sh-h", (r.tr || r.t)), el("div", "kick", T("Avis partagé par {0}", {0: r.by ? r.by.name : T("un proche")})));
   root.appendChild(reviewCard(r));
   const already = receivedReviews().some(x => x.id === r.id) || myReviews().some(x => x.id === r.id);
   root.appendChild(btn("big cop", already ? T("Déjà dans ton fil") : T("Ajouter à mon fil"), () => { if (addReceived(r)) toast(T("Avis ajouté à ton fil Communauté")); closeSheet(); NAV.go("comm"); }));

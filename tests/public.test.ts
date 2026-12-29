@@ -195,16 +195,16 @@ const sheet = () => document.getElementById("sheetin")!;
 const button = (root: Element, txt: string | RegExp) => [...root.querySelectorAll("button")].find(b => (typeof txt === "string" ? b.textContent === txt || b.getAttribute("aria-label") === txt : txt.test(b.textContent || ""))) as HTMLButtonElement;
 
 describe("Communauté publique : l'écran", () => {
-  it("« Tout le monde » par défaut : le fil se lit sans compte, avec pseudo et grade ; « Se connecter pour publier »", async () => {
+  it("« Tout le monde » par défaut : le fil se lit sans compte, avec pseudo et grade ; la connexion est proposée au moment de publier", async () => {
     route = c => c.url.includes("pub_reviews") ? [200, [rev("r1", BEA, "Bea", {body: "<img src=x onerror=alert(1)>"})]] : [200, []];
     const {V} = await screen();
-    expect(V.querySelector(".dchip.on")!.textContent).toBe("Tout le monde");
+    expect(V.querySelector(".cm-chips .on")!.textContent).toBe("Tout le monde");
     await tick(); await tick();
     const card = V.querySelector(".cm-card")!;
     expect(card.querySelector(".cm-name")!.textContent).toBe("Bea");
     expect(card.querySelector(".cm-text")!.textContent).toBe("<img src=x onerror=alert(1)>");      // texte brut, jamais du HTML
     expect(card.querySelector("img[src='x']")).toBeNull();
-    expect(button(V, "Se connecter pour publier")).toBeTruthy();
+    expect(button(V, "Se connecter pour publier")).toBeFalsy(); expect(button(V, "Écrire un avis")).toBeTruthy();
     button(card, "Plus d'options").click();
     button(sheet(), "Signaler l'avis").click();
     expect(sheet().textContent).toContain("Un compte Tuneaway est nécessaire");              // signaler = compte

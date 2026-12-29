@@ -1,15 +1,16 @@
 /* PROFIL : compte à créer, compteurs, actions (la carte, le passeport et les réglages sont dans collection/coll.css) */
 #v-prof .ptop .avatar{width:88px;height:88px;font-size:var(--fs-num)}
-.pr-join{margin:0 20px 22px;padding:16px;background:var(--card)}
+@media (max-width:374px){#v-prof .ptop .avatar{width:64px;height:64px;font-size:var(--fs-xl)}}
+.pr-join{margin:0 20px 24px;padding:0 0 24px;border-bottom:1px solid var(--line)}
 .pr-join p{color:var(--ink-soft);font-size:var(--fs-sm);line-height:1.45}
 .pr-two{display:flex;gap:8px}
-.pr-two .big{flex:1 1 0;min-width:0;margin:0;padding-left:10px;padding-right:10px}
+.pr-two .big{flex:1 1 0;min-width:0;margin:0;padding-left:12px;padding-right:12px}
 .pr-join .pr-two{margin-top:12px}
-.pr-nums{display:flex;margin:0 20px 10px;background:var(--card)}
-.pr-num{flex:1 1 0;min-width:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;touch-action:manipulation}
-.pr-num b{font:800 var(--fs-xl)/1 var(--disp);letter-spacing:var(--track-tight)}
-.pr-num span{font-size:var(--fs-sm);color:var(--ink-soft)}
-.pr-num:active{background:var(--card2)}
+.pr-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 20px 16px}
+.pr-num{flex:1 1 0;min-width:0;min-height:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;touch-action:manipulation}
+.pr-num b{font:650 var(--fs-2xl)/1 var(--disp);letter-spacing:var(--track-tight)}
+.pr-num span{font-size:var(--fs-sm);color:var(--mut)}
+.pr-num:active{opacity:.6}
 .pr-acts{margin:0 20px 20px}
 /* Collection : ma photo en haut à droite mène au Profil */
 .co-me{flex:none;margin-left:auto;touch-action:manipulation}.co-me .avatar{width:44px;height:44px}

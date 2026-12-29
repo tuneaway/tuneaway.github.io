@@ -63,7 +63,7 @@ export async function openFriends() {
   let inv = false;
   try { if (!await ready(() => void openFriends())) return; inv = await inviteReady(); } catch (e) { toast(err(e)); return; }
   const root = el("div", "sh-pad qz-fr"), list = el("div"), asks = el("div"), on = joined();
-  root.append(el("div", "kick", fmtDate(new Date(), {weekday: "long", day: "numeric", month: "long"})), el("h2", "sh-h", T("Amis")));
+  root.append(el("h2", "sh-h", T("Amis")), el("div", "kick", fmtDate(new Date(), {weekday: "long", day: "numeric", month: "long"})));
   if (!on) root.appendChild(el("p", "sh-sub", T("Tes amis voient ton score du défi du jour, et tu vois le leur.")));
   if (inv) {
     /* le lien est prêt avant l'appui : l'iPhone n'ouvre le partage que tout de suite après le doigt */

@@ -5,7 +5,7 @@ import {SET} from "../../core/store";
 import {ukey} from "../../core/util";
 import {sceneById} from "../discovery/discover";
 import {COUNTRIES} from "../../data/countries";
-import {drawMap, loadLand, poster, text, png, shareFile, INK, MUT, COP, MONO, type LL} from "../../shared/poster";
+import {drawMap, loadLand, poster, text, png, shareFile, INK, MUT, type LL} from "../../shared/poster";
 import {t as T, tn, nb, countryName} from "../../i18n/i18n";
 import {portrait, ofYear, posterPick, questionById, type Answer} from "./tastes";
 import {answerPic, answerText} from "./ui-tastes";
@@ -64,6 +64,6 @@ export function openPortrait(year: number) {
 /** l'affiche : tes réponses, en toutes lettres */
 async function tastesPNG(L: Answer[], year: number) {
   const W = 1080, H = 1920, {cv, c} = await poster(W, H, "Tuneaway" + (SET.name ? " · " + SET.name : ""), T("Mes goûts") + " " + year), step = Math.min(215, 1500 / Math.max(1, L.length));
-  L.forEach((a, k) => { const y = 345 + k * step; if (k) { c.fillStyle = "#26262B"; c.fillRect(80, y - 58, W - 160, 2); } text(c, label(a).toUpperCase(), 80, y, 500, 27, COP, {font: MONO, max: W - 160}); text(c, answerText(a), 77, y + 68, 800, 62, INK, {max: W - 160}); if (a.a) text(c, a.a, 80, y + 112, 600, 34, MUT, {max: W - 160}); });
-  text(c, "TUNEAWAY.GITHUB.IO", 80, H - 60, 500, 26, COP, {font: MONO}); return png(cv);
+  L.forEach((a, k) => { const y = 345 + k * step; if (k) { c.fillStyle = "#2A2A2A"; c.fillRect(80, y - 58, W - 160, 2); } text(c, label(a), 80, y, 500, 30, MUT, {max: W - 160}); text(c, answerText(a), 77, y + 68, 700, 62, INK, {max: W - 160}); if (a.a) text(c, a.a, 80, y + 112, 600, 34, MUT, {max: W - 160}); });
+  text(c, "tuneaway.github.io", 80, H - 60, 500, 30, MUT); return png(cv);
 }

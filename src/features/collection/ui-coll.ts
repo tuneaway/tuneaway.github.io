@@ -41,7 +41,7 @@ import {drawDiscogs} from "./ui-discogs";
 import {recentRow, historySheet, logRow} from "./history";
 import {recapCard} from "./ui-recap";
 import {tastesBar} from "../tastes/ui-tastes";
-import {poster, text, png, shareFile, INK, MUT, COP, MONO} from "../../shared/poster";
+import {poster, text, png, shareFile, INK, MUT, DISP} from "../../shared/poster";
 
 type Tab = "bib" | "crates";
 type Shelf = "hearts" | "side" | "vinyls";
@@ -68,7 +68,7 @@ export function showColl(t?: string) {
     openId = null; SET.collTab = tab; saveSet();
   }
   const view = V, st0 = view.scrollTop; view.textContent = "";
-  const h = el("header", "vhead"), tt = el("div"); tt.append(el("div", "kick", accountUser() ? T("Tuneaway · avec ton compte") : T("Tuneaway · sur cet appareil")), el("h1", "", T("Collection"))); h.appendChild(tt);
+  const h = el("header", "vhead"), tt = el("div"); tt.append(el("h1", "", T("Collection"))); h.appendChild(tt);
   const me = btn("co-me", null, () => NAV.go("prof")); me.setAttribute("aria-label", T("Profil")); me.appendChild(avatar()); h.appendChild(me); view.appendChild(h);
   const seg = el("div", "seg coll");
   const n: Partial<Record<Tab, number>> = {bib: hearts().length + side().length + owned().length, crates: crates().length};
@@ -112,7 +112,7 @@ export function profileCard() {
 /** grades et XP ; gradesFirst = ouverte depuis « Infos » : la liste des grades en haut */
 function xpSheet(gradesFirst = false) {
   const g = myProgress(), root = el("div", "sh-pad xpsh");
-  root.append(el("div", "kick", T("Grade de collectionneur")), el("h2", "sh-h", T(g.grade.name) + " · " + g.xp.toLocaleString(locale()) + " XP"));
+  root.append(el("h2", "sh-h", T(g.grade.name) + " · " + g.xp.toLocaleString(locale()) + " XP"));
   const how = el("div"), ranks = el("div"); root.append(...(gradesFirst ? [ranks, how] : [how, ranks]));
   if (gradesFirst) how.appendChild(sec("", T("Comment gagner de l'XP")));
   how.appendChild(el("p", "fine", T("Calculé à partir de ce que tu fais vraiment dans Tuneaway, sur ton téléphone. Chaque chose ne compte qu'une fois (un même disque réécouté ne rapporte rien de plus).")));
@@ -144,7 +144,7 @@ export function squarePhoto(file: Blob, size = 256): Promise<string> {
 /** LE profil (un seul pseudo, une seule photo, ici et dans la Communauté) ; then = après l'enregistrement */
 export function editProfile(then?: () => void) {
   const p = profile(), root = el("div", "sh-pad pedit");
-  root.append(el("div", "kick", accountUser() ? T("Profil") : T("Profil · sur cet appareil")), el("h2", "sh-h", T("Modifier mon profil")));
+  root.append(el("h2", "sh-h", T("Modifier mon profil")));
   const ph = el("div", "pphoto"), av = el("div"); av.appendChild(avatar("avatar big")); ph.appendChild(av);
   const file = el("input"); file.type = "file"; file.accept = "image/*"; file.hidden = true;
   let photo: string | null | undefined;
@@ -292,13 +292,13 @@ type Week = ReturnType<typeof weekStats>;
 async function passPNG(w: Week): Promise<Blob | null> {
   const W = 1080, H = 1350, f = (d: Date) => fmtDate(d, {day: "numeric", month: "short"}), {cv, c} = await poster(W, H, T("Semaine du {0} au {1}", {0: f(w.from), 1: f(w.to)}), T("Passeport Tuneaway"));
   if (SET.name) text(c, SET.name + " · " + T(myProgress().grade.name), 80, 330, 650, 36, INK, {max: W - 160});
-  ([[w.countries.length, T("pays")], [w.decades.length, T("décennies")], [w.fresh.length, T("genres nouveaux")]] as [number, string][]).forEach(([n, l], i) => { const x = 80 + i * 320; text(c, String(n), x - 6, 530, 800, 180, COP); text(c, l.toUpperCase(), x, 580, 500, 25, MUT, {font: MONO, max: 300}); });
-  let x = 80, y = 690; c.font = `500 28px ${MONO}`;
-  w.countries.slice(0, 14).forEach(cc => { const t = cname(cc).toUpperCase(); c.font = `500 28px ${MONO}`; const tw = c.measureText(t).width + 44; if (x + tw > W - 80) { x = 80; y += 80; } c.fillStyle = "#1A1A1F"; c.fillRect(x, y - 42, tw, 64); text(c, t, x + 22, y, 500, 28, INK, {font: MONO}); x += tw + 14; });
+  ([[w.countries.length, T("pays")], [w.decades.length, T("décennies")], [w.fresh.length, T("genres nouveaux")]] as [number, string][]).forEach(([n, l], i) => { const x = 80 + i * 320; text(c, String(n), x - 6, 530, 700, 180, INK); text(c, l, x, 580, 500, 30, MUT, {max: 300}); });
+  let x = 80, y = 690; c.font = `500 30px ${DISP}`;
+  w.countries.slice(0, 14).forEach(cc => { const t = cname(cc); c.font = `500 30px ${DISP}`; const tw = c.measureText(t).width + 44; if (x + tw > W - 80) { x = 80; y += 80; } c.fillStyle = "#1E1E1E"; c.fillRect(x, y - 42, tw, 64); text(c, t, x + 22, y, 500, 30, INK); x += tw + 14; });
   y += 110;
   if (w.decades.length) { text(c, T("Époques : {0}", {0: w.decades.map(decName).join(" · ")}), 80, y, 650, 36, INK, {max: W - 160}); y += 62; }
   if (w.fresh.length) text(c, T("Nouveau : {0}", {0: w.fresh.slice(0, 4).map(sceneName).join(" · ")}), 80, y, 650, 36, INK, {max: W - 160});
-  text(c, T("ATLAS MUSICAL · LIEU × ÉPOQUE × GENRE"), 80, H - 70, 500, 25, MUT, {font: MONO, max: W - 160});
+  text(c, "tuneaway.github.io", 80, H - 70, 500, 30, MUT);
   return png(cv);
 }
 async function sharePass(w: Week) {
@@ -347,7 +347,7 @@ async function shareCrate(c: Crate) {
 /** bac reçu par lien */
 export function importCrate(d: SharedCrate) {
   const root = el("div", "sh-pad");
-  root.append(el("div", "kick", T("Playlist partagée") + (d.by ? T(" par {0}", {0: d.by}) : "")), el("h2", "sh-h", d.name), el("p", "sh-sub", tn(d.items.length, "{n} disque", "{n} disques")));
+  root.append(el("h2", "sh-h", d.name), el("div", "kick", T("Playlist partagée") + (d.by ? T(" par {0}", {0: d.by}) : "")), el("p", "sh-sub", tn(d.items.length, "{n} disque", "{n} disques")));
   const g = el("div", "grid3"); root.appendChild(g);
   const resolved: (Album | null)[] = new Array(d.items.length).fill(null);
   d.items.forEach((it, k) => {
@@ -440,7 +440,7 @@ function askImport(text: string) {
   const c = checkBackup(x); if (!c.ok) { toast(c.why); return; }
   const at = String((x as {at?: string}).at || "").slice(0, 10);
   const root = el("div", "sh-pad");
-  root.append(el("div", "kick", T("Importer une sauvegarde")), el("h2", "sh-h", T("Remplacer tes données ?")),
+  root.append(el("h2", "sh-h", T("Remplacer tes données ?")),
     el("p", "sh-sub", (at ? T("Sauvegarde du {0}", {0: fmtDate(at)}) : T("Sauvegarde")) + " · " + T("{0} éléments. Les données actuelles de ce téléphone seront remplacées (pense à exporter d'abord si besoin).", {0: c.keys.length})));
   root.append(btn("big cop", T("Remplacer et recharger"), () => { try { importData(x); toast(T("Sauvegarde importée")); setTimeout(() => location.reload(), 600); } catch (e) { toast((e as Error).message); } }), btn("big ghost", T("Annuler"), () => closeSheet()));
   openSheet(root, {closeButton: true});

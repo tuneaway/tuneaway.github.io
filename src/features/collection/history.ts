@@ -39,7 +39,7 @@ function dayName(d: number) {
 }
 export function historySheet() {
   const L = log(), root = el("div", "hs"), pad = el("div", "sh-pad");
-  pad.append(el("div", "kick", tn(L.length, "{n} écoute", "{n} écoutes")), el("h2", "sh-h", T("Journal d'écoute")));
+  pad.append(el("h2", "sh-h", T("Journal d'écoute")), el("div", "kick", tn(L.length, "{n} écoute", "{n} écoutes")));
   const inp = el("input"); inp.type = "search"; inp.placeholder = T("Artiste, disque, pays, année…"); inp.setAttribute("aria-label", inp.placeholder); inp.enterKeyHint = "search"; inp.autocomplete = "off"; const f = el("div", "inrow"); f.appendChild(inp); pad.appendChild(f);
   const box = el("div"); root.append(pad, box); let shown = 60;
   const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

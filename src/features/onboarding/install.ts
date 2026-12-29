@@ -173,7 +173,7 @@ export function installView(o: {onDone?: () => void; again?: boolean} = {}): HTM
 export function openInstall(o: {again?: boolean} = {}) {
   const root = el("div", "sh-pad");
   const pc = onComputer();
-  root.append(el("div", "kick", pc ? T("Ordinateur") : T("Écran d'accueil")), el("h2", "sh-h", T("Installer Tuneaway")),
+  root.append(el("h2", "sh-h", T("Installer Tuneaway")),
     el("p", "inst-lead", pc ? T("Tuneaway dans sa propre fenêtre, avec son icône dans le menu Démarrer ou le Dock, comme un vrai logiciel. Gratuit.") : T("Une icône sur ton écran d'accueil, et Tuneaway s'ouvre en plein écran, comme une vraie application. Gratuit, sans App Store.")));
   /* déjà installée : « Revoir le tuto » (pour le retester, ou aider quelqu'un) */
   if (o.again && isStandalone()) root.appendChild(el("p", "inst-tip", T("Tuneaway est déjà installée ici : voici le tuto pour le revoir ou aider quelqu'un.")));

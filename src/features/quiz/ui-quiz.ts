@@ -64,7 +64,7 @@ const marks = (r: number[]) => { const d = el("div", "qz-sq"); d.setAttribute("a
 /* ---------- le menu du défi (fiche) ---------- */
 export function quizMenu() {
   const M = quizMem(), today = M.days[dayKey()], s = streak(), root = el("div", "sh-pad qz-menu");
-  root.append(el("div", "kick", T("Défi")), el("h2", "sh-h", T("Reconnais-tu d'où ça vient ?")),
+  root.append(el("h2", "sh-h", T("Reconnais-tu d'où ça vient ?")),
     el("p", "qz-how", nb(T("Écoute 30 secondes sans rien voir. Pose l'épingle là où cette musique est née, puis devine l'époque, le genre et l'artiste. {0} disques, {1} points.", {0: ROUNDS, 1: fmtNum(TOTAL)}))));
   const day = btn("qz-day" + (today ? " done" : ""), null, () => { closeSheet(); if (today) openResult(myDay()!, true); else openQuiz("day"); });
   const d = el("div"); d.append(el("span", "kick", fmtDate(new Date(), {weekday: "long", day: "numeric", month: "long"})), el("b", "", T("Défi du jour")), el("span", "qz-sub", today ? T("Fait : {0} points. Reviens demain.", {0: fmtNum(today.s)}) : T("Les mêmes 5 disques pour tout le monde")));

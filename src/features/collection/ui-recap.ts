@@ -6,7 +6,7 @@ import {SC, decLabel} from "../discovery/curation";
 import {worldById} from "../../data/mondial";
 import {NAV} from "../../app/nav";
 import {t as T, tk, tn, lbl, nb, fmtNum, fmtDate} from "../../i18n/i18n";
-import {drawMap, loadLand, poster, text, png, shareFile, INK, MUT, COP, MONO} from "../../shared/poster";
+import {drawMap, loadLand, poster, text, png, shareFile, INK, MUT} from "../../shared/poster";
 import {recap, recapYears, RECAP_MIN, type Recap, type Count} from "./recap";
 import {entryAlbum} from "./history";
 import {cname} from "./ui-coll";
@@ -77,9 +77,9 @@ export function openRecap(year: number) {
 async function yearPNG(R: Recap) {
   const W = 1080, H = 1920, {cv, c} = await poster(W, H, "Tuneaway" + (SET.name ? " · " + SET.name : ""), T("Mon année {0}", {0: R.year}));
   drawMap(c, await loadLand().catch(() => null), 40, 338, W - 80, R.route, 2.4);
-  const Y = 1040; text(c, fmtNum(R.km) + " km", 76, Y, 800, 132, INK, {max: W - 150}); text(c, T("d'un disque à l'autre").toUpperCase(), 80, Y + 50, 500, 28, MUT, {font: MONO, max: W - 160});
-  ([[R.discs, R.discs > 1 ? T("disques") : T("disque")], [R.countries.length, T("pays")], [R.genres.length, T("genres")]] as [number, string][]).forEach(([n, l], k) => { const x = 80 + k * 320; text(c, fmtNum(n), x - 4, Y + 210, 800, 110, COP, {max: 300}); text(c, l.toUpperCase(), x, Y + 254, 500, 26, MUT, {font: MONO, max: 300}); });
+  const Y = 1040; text(c, fmtNum(R.km) + " km", 76, Y, 700, 132, INK, {max: W - 150}); text(c, T("d'un disque à l'autre"), 80, Y + 50, 500, 30, MUT, {max: W - 160});
+  ([[R.discs, R.discs > 1 ? T("disques") : T("disque")], [R.countries.length, T("pays")], [R.genres.length, T("genres")]] as [number, string][]).forEach(([n, l], k) => { const x = 80 + k * 320; text(c, fmtNum(n), x - 4, Y + 210, 700, 110, INK, {max: 300}); text(c, l, x, Y + 254, 500, 30, MUT, {max: 300}); });
   const top = R.decades.length ? R.decades.reduce((a, b) => (b.n > a.n ? b : a)) : null;
-  ([[T("Pays"), R.countries[0] && cname(R.countries[0].v)], [T("Genre"), R.genres[0] && gname(R.genres[0].v)], [T("Époque"), top && dname(top.v)], [T("Artiste"), R.artists[0]?.v]] as [string, string | null | undefined][]).filter(x => x[1]).forEach(([l, v], k) => { const y = Y + 370 + k * 104; c.fillStyle = "#26262B"; c.fillRect(80, y - 62, W - 160, 2); text(c, l.toUpperCase(), 80, y, 500, 26, MUT, {font: MONO}); text(c, String(v), 330, y + 6, 800, 48, INK, {max: W - 410}); });
-  text(c, "TUNEAWAY.GITHUB.IO", 80, H - 70, 500, 26, COP, {font: MONO}); return png(cv);
+  ([[T("Pays"), R.countries[0] && cname(R.countries[0].v)], [T("Genre"), R.genres[0] && gname(R.genres[0].v)], [T("Époque"), top && dname(top.v)], [T("Artiste"), R.artists[0]?.v]] as [string, string | null | undefined][]).filter(x => x[1]).forEach(([l, v], k) => { const y = Y + 370 + k * 104; c.fillStyle = "#2A2A2A"; c.fillRect(80, y - 62, W - 160, 2); text(c, l, 80, y, 500, 30, MUT); text(c, String(v), 330, y + 6, 700, 48, INK, {max: W - 410}); });
+  text(c, "tuneaway.github.io", 80, H - 70, 500, 30, MUT); return png(cv);
 }

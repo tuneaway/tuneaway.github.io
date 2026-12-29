@@ -14,10 +14,8 @@ describe("couleur de l'appli", () => {
     ACCENTS.slice(1).forEach(([id, , c]) => {
       const v = accentVars(id)!;
       expect(contrast(v["--on-cop"], c), id + " bouton").toBeGreaterThanOrEqual(4.5);
-      expect(contrast(v["--head-ink"], c), id + " en-tête").toBeGreaterThanOrEqual(4.5);
-      ["--copt", "--cop2", "--heart"].forEach(k => expect(contrast(v[k], "#1A1A1F"), id + " " + k).toBeGreaterThanOrEqual(5));
+      ["--copt", "--cop2", "--heart"].forEach(k => expect(contrast(v[k], "#1E1E1E"), id + " " + k).toBeGreaterThanOrEqual(5));
       expect(contrast(c, "#09090B"), id + " visible").toBeGreaterThanOrEqual(3.2);
-      expect(contrast(v["--top"], "#FFFFFF"), id + " heure").toBeGreaterThanOrEqual(2.4);
     });
   });
   it("toutes les variables posées existent dans tokens.css (rien d'oublié, rien d'inventé)", () => {

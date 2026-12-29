@@ -68,7 +68,7 @@ export function openFinish() {
   const V = document.getElementById("v-deck");
   if (V && V.scrollTop > 0) { try { V.scrollTo({top: 0, behavior: "smooth"}); } catch (e) { V.scrollTop = 0; } }
   const root = el("div", "sh-pad vyp ttsheet"), head = el("div");
-  head.append(el("div", "kick", T("Finition de la platine")), el("h2", "sh-h", T("Modèle, matériau et couleur")));
+  head.append(el("h2", "sh-h", T("Modèle, matériau et couleur")));
   root.append(head, finishPicker());
   openSheet(root, {clear: true, closeButton: true});
 }

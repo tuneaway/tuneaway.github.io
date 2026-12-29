@@ -148,7 +148,7 @@ export function openAuth(mode: Mode = "login") {
   const root = el("div", "sh-pad acc-sheet");
   const draw = (m: Mode) => {
     root.textContent = "";
-    root.append(el("div", "kick", T("Compte Tuneaway")), el("h2", "sh-h", m === "signup" ? T("Créer un compte") : T("Se connecter")),
+    root.append(el("h2", "sh-h", m === "signup" ? T("Créer un compte") : T("Se connecter")),
       el("p", "acc-lead", nb(T("Tout est gardé dans ton compte, le même sur tous tes appareils."))),
       authForm(m, {onSwitch: draw, onDone: r => { closeSheet(); toast(r.fresh ? T("Compte créé") : T("Connecté")); setTimeout(() => { void settle("auto"); }, 350); }}));
   };
@@ -176,7 +176,7 @@ export function drawAccount(b: HTMLElement) {
   b.appendChild(sec("", T("Compte")));
   const row = (title: string, sub: string, control: HTMLElement) => { const r = el("div", "srow"); const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.append(d, control); b.appendChild(r); return r; };
   const u = accountUser();
-  if (!u) { row(T("Compte Tuneaway"), T("Retrouve tes réglages et ta collection sur tous tes appareils."), btn("pill cop", T("Se connecter"), () => openAuth("login"))); return; }
+  if (!u) { row(T("Compte Tuneaway"), T("Retrouve tes réglages et ta collection sur tous tes appareils."), btn("pill", T("Se connecter"), () => openAuth("login"))); return; }
   row(u.email || T("Compte Tuneaway"), T("Connecté · réglages synchronisés"), btn("pill ghost", T("Se déconnecter"), async e => {
     (e.currentTarget as HTMLButtonElement).disabled = true; await signOut(); toast(T("Déconnecté · tes données restent sur ce téléphone"));
   })).classList.add("acc-me");
@@ -194,7 +194,7 @@ function confirmDelete() {
     if (!r.ok) { del.disabled = false; err.textContent = r.why; return; }
     closeSheet(); toast(T("Compte supprimé · tes données restent sur ce téléphone"));
   });
-  root.append(el("div", "kick", T("Compte Tuneaway")), el("h2", "sh-h", nb(T("Supprimer ton compte ?"))),
+  root.append(el("h2", "sh-h", nb(T("Supprimer ton compte ?"))),
     el("p", "acc-lead", nb(T("Ton e-mail, tes réglages et la copie de tes données seront effacés du serveur, pour de bon. Ce qui est sur ce téléphone reste."))),
     err, del, btn("big ghost", T("Annuler"), () => closeSheet()));
   openSheet(root, {closeButton: true});

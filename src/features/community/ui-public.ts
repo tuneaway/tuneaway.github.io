@@ -29,7 +29,7 @@ export function pubAvatar(p: Pick<PubProfile, "id" | "photo_v" | "photo_hidden" 
 /* ---------- se connecter d'abord ---------- */
 export function needLogin(why: string) {
   const root = el("div", "sh-pad");
-  root.append(el("div", "kick", T("Communauté")), el("h2", "sh-h", T("Un compte Tuneaway est nécessaire")), el("p", "sh-sub", why));
+  root.append(el("h2", "sh-h", T("Un compte Tuneaway est nécessaire")), el("p", "sh-sub", why));
   root.append(btn("big cop", T("Créer un compte"), () => openAuth("signup")), btn("big ghost", T("Se connecter"), () => openAuth("login")));
   openSheet(root, {closeButton: true});
 }
@@ -96,7 +96,7 @@ export function pubCard(p: PubReview, o: {compact?: boolean} = {}) {
 /** « ⋯ » sur l'avis de quelqu'un d'autre */
 export function moreSheet(p: PubReview) {
   const who = p.author ? p.author.pseudo : T("Anonyme"), root = el("div", "sh-pad cm-menu");
-  root.append(el("div", "kick", T("Avis de {0}", {0: who})), el("h2", "sh-h", p.track || p.title));
+  root.append(el("h2", "sh-h", p.track || p.title), el("div", "kick", T("Avis de {0}", {0: who})));
   root.append(
     btn("cm-mrow", T("Voir le profil"), () => openProfile(p.user_id)),
     btn("cm-mrow", T("Signaler l'avis"), () => reportSheet({review: p.id}, who)),
@@ -110,7 +110,7 @@ const REASONS: [Reason, string][] = [["spam", tk("Spam ou pub")], ["offensive", 
 export function reportSheet(target: {review?: string; profile?: string}, who: string) {
   if (!accountUser()) { needLogin(loginWhy()); return; }
   const root = el("div", "sh-pad cm-menu");
-  root.append(el("div", "kick", target.review ? T("Signaler l'avis") : T("Signaler le profil")), el("h2", "sh-h", T("Qu'est-ce qui ne va pas ?")),
+  root.append(el("h2", "sh-h", T("Qu'est-ce qui ne va pas ?")), el("div", "kick", target.review ? T("Signaler l'avis") : T("Signaler le profil")),
     el("p", "sh-sub", T("Ton signalement est anonyme pour {0}. Au bout de 3 signalements de personnes différentes, c'est masqué en attendant la modération.", {0: who})));
   REASONS.forEach(([r, name]) => root.appendChild(btn("cm-mrow", T(name), async () => {
     try { await report(target, r); closeSheet(); toast(T("Merci, c'est signalé.")); } catch (e) { toast(err(e)); }
@@ -126,7 +126,7 @@ export async function blockUser(uid: string, who: string) {
 }
 function blockedSheet() {
   const root = el("div", "sh-pad cm-menu");
-  root.append(el("div", "kick", T("Mon profil public")), el("h2", "sh-h", T("Personnes bloquées")));
+  root.append(el("h2", "sh-h", T("Personnes bloquées")));
   const list = el("div"); list.appendChild(el("p", "cm-wait", T("Chargement…"))); root.appendChild(list);
   openSheet(root, {closeButton: true});
   myBlocks().then(L => {
@@ -180,7 +180,7 @@ export function profileSetup(then?: (p: PubProfile) => void) {
   if (!accountUser()) { needLogin(loginWhy()); return; }
   const had = knownProfile(); if (had) { editMine(() => { const p = knownProfile() || had; if (then) then(p); else redraw(); }); return; }
   const root = el("div", "sh-pad pedit cm-setup");
-  root.append(el("div", "kick", T("Communauté")), el("h2", "sh-h", T("Ton profil public")),
+  root.append(el("h2", "sh-h", T("Ton profil public")),
     el("p", "sh-sub", T("Visible par tous : ton pseudo, ta photo, ton grade et tes avis publiés. Ton e-mail reste privé.")));
   /* le pseudo et la photo du profil ; un pseudo n'est demandé que s'il manque, s'il est refusé ou déjà pris */
   const me = el("div", "cm-ptop"), av = el("div", "avatar big"), id = el("div", "cm-pid"), ph = profile().photo;
@@ -239,7 +239,7 @@ export const localOf = (p: PubReview) => myReviews().find(x => itemKey(x) === p.
 /* ---------- en haut de l'écran : moi (profil public, connexion) + modération ---------- */
 export function meRow(): HTMLElement {
   const row = el("div", "cm-me");
-  if (!accountUser()) { row.appendChild(btn("pill", T("Se connecter pour publier"), () => needLogin(loginWhy()))); return row; }
+  if (!accountUser()) { row.hidden = true; return row; }                    // sans compte : « Écrire un avis » propose de se connecter au moment de publier
   const fill = (p: PubProfile | null) => {
     row.textContent = "";
     if (p) { const b = btn("cm-meb", null, () => openProfile(p.id)); b.append(pubAvatar(p), el("span", "", T("Mon profil public"))); row.appendChild(b); }
@@ -255,7 +255,7 @@ export function meRow(): HTMLElement {
 const REASON_NAME: Record<string, string> = Object.fromEntries(REASONS);
 export function openModeration() {
   const root = el("div", "sh-pad cm-mod");
-  root.append(el("div", "kick", T("Communauté")), el("h2", "sh-h", T("Modération")));
+  root.append(el("h2", "sh-h", T("Modération")));
   const list = el("div"); root.appendChild(list);
   openSheet(root, {tall: true, closeButton: true});
   const draw = () => {

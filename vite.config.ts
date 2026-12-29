@@ -15,7 +15,7 @@ function serviceWorker(): Plugin {
       /* + les polices de l'interface en alphabet latin (les autres alphabets ne se chargent que si besoin) : l'app garde son allure hors ligne */
       /* les salles du musée (un récit par genre) : pas à l'installation, trente genres pèseraient plus lourd que l'app ; chacune est gardée sur le téléphone dès qu'elle est ouverte */
       const room = (f: string) => { const c = bundle[f], ids = c.type === "chunk" ? c.moduleIds : []; return ids.length > 0 && ids.every(m => /[\\/]data[\\/]musee[\\/][a-z]+[\\/]/.test(m)); };
-      const built = Object.keys(bundle).filter(f => (/\.(js|css)$/.test(f) && !room(f)) || /(inter-tight|jetbrains-mono)-latin(-ext)?-wght-normal-.*\.woff2$/.test(f));
+      const built = Object.keys(bundle).filter(f => (/\.(js|css)$/.test(f) && !room(f)) || /inter-tight-latin(-ext)?-wght-normal-.*\.woff2$/.test(f));
       const shell = ["./", "index.html", ...built, "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png", "favicon.svg",
         "tex/earth-day.jpg", "tex/earth-night.jpg", "tex/earth-ocean.png", "geo/countries-110m.json"];
       const build = new Date().toISOString().replace(/\D/g, "").slice(0, 14);

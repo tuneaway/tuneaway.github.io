@@ -104,10 +104,10 @@ describe("onglet Communauté", () => {
     const card = env.V.querySelector(".cm-card")!;
     expect(card.querySelector(".cm-who > b")!.textContent).toBe("Léa");
     expect(card.querySelector(".gbadge")!.textContent).toBe("Expert");
-    expect(card.querySelector(".cm-var")!.textContent).toBe("variété 77/100");
+    expect(card.querySelector(".cm-var")).toBeNull();                                        // la variété se lit sur le profil, plus dans le fil
     expect(card.textContent).toMatch(/calculés sur le téléphone de Léa/);
     net.resolved = {id: "z", t: "Ride on Time", a: "Tatsuro Yamashita"};
-    (card.querySelector(".hb.play") as HTMLButtonElement).click(); await new Promise(r2 => setTimeout(r2, 0)); await new Promise(r2 => setTimeout(r2, 0));
+    (card.querySelector(".cm-disc") as HTMLButtonElement).click(); await new Promise(r2 => setTimeout(r2, 0)); await new Promise(r2 => setTimeout(r2, 0));
     expect(env.calls.play[0][0].t).toBe("Ride on Time");
     /* toucher l'album de l'avis = l'écouter, la musique part toute seule */
     (card.querySelector("button.cm-disc") as HTMLButtonElement).click(); await new Promise(r2 => setTimeout(r2, 5));

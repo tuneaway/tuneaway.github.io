@@ -150,7 +150,7 @@ export function mountAtlas(view: HTMLElement) {
   G = createGlobe(gh, big, {
     onPick: sc => openAny(sc.id),
     onPickMany: list => {
-      const root = el("div", "sh-pad"); root.append(el("div", "kick", T("Même ville")), el("h2", "sh-h", T("Quel genre ?")));
+      const root = el("div", "sh-pad"); root.append(el("h2", "sh-h", T("Quel genre ?")));
       list.forEach(sc => { const b = btn("scbtn wide", null, () => { closeSheet(); setTimeout(() => openAny(sc.id), 280); }); b.style.setProperty("--a", sc.acc); b.append(el("b", "", sc.nom), el("span", "", sc.lieu + " · " + sc.annees)); root.appendChild(b); });
       openSheet(root, {closeButton: true});
     },
@@ -315,7 +315,7 @@ export function openWorld(id: string, o: {artist?: string} = {}) {
   const hero = el("div", "sc-hero"); const u = worldPhoto(g, 900);
   if (u) { const im = new Image(); im.alt = ""; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.onload = () => hero.classList.add("ok"); im.onerror = () => im.remove(); im.src = u; hero.appendChild(im); }
   hero.appendChild(el("i", "tint"));
-  const ht = el("div", "sc-ht"); ht.append(el("div", "kick", where(g) + " · " + g.annees), el("h2", "", g.nom)); hero.appendChild(ht); root.appendChild(hero);
+  const ht = el("div", "sc-ht"); ht.append(el("h2", "", g.nom), el("div", "kick", where(g) + " · " + g.annees)); hero.appendChild(ht); root.appendChild(hero);
   const meta = el("div", "wg-meta");
   if (fam) { const f = el("span", "wg-fam", fam[1]); f.style.setProperty("--f", fam[2]); meta.appendChild(f); }
   g.adn.forEach(x => meta.appendChild(el("span", "wg-adn", x)));
@@ -380,7 +380,7 @@ const find = findAny as unknown as (q: string) => Promise<WebFound>;
 let lastQ = "";
 function searchSheet() {
   const root = el("div", "sh-pad gsearch"), stick = el("div", "stick");
-  root.append(el("div", "kick", T("Atlas")), el("h2", "sh-h", T("Rechercher")), stick);
+  root.append(el("h2", "sh-h", T("Rechercher")), stick);
   const inp = el("input", "gs-in"); inp.type = "search"; inp.placeholder = T("Artiste, titre, album, genre, pays…"); inp.enterKeyHint = "search"; inp.autocapitalize = "none"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("aria-label", T("Rechercher"));
   stick.appendChild(inp);
   const fams = el("div", "sc-decs gs-fams"); root.appendChild(fams);
@@ -482,7 +482,7 @@ export function openScene(id: string, o: {dec?: number | null; banner?: HTMLElem
   const hero = el("div", "sc-hero"); const u = photoUrl(sc.photo, 900);
   if (u) { const im = new Image(); im.alt = ""; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.onload = () => hero.classList.add("ok"); im.onerror = () => im.remove(); im.src = u; hero.appendChild(im); }
   hero.appendChild(el("i", "tint"));
-  const ht = el("div", "sc-ht"); ht.append(el("div", "kick", sc.lieu + " · " + sc.annees), el("h2", "", sc.nom)); hero.appendChild(ht); root.appendChild(hero);
+  const ht = el("div", "sc-ht"); ht.append(el("h2", "", sc.nom), el("div", "kick", sc.lieu + " · " + sc.annees)); hero.appendChild(ht); root.appendChild(hero);
   if (o.banner) root.appendChild(o.banner);
   const hist = el("div", "sc-hist"); sc.histoire.forEach(t => hist.appendChild(el("p", "", t))); root.appendChild(hist);
   root.appendChild(el("p", "curator", T("Sélection Tuneaway · albums de référence, puis tout le catalogue")));
@@ -545,7 +545,7 @@ function radioBtn(id: string, dec: () => number | null) {
 }
 async function flightSheet() {
   const root = el("div", "vol");
-  root.append(el("div", "kick", T("Embarquement")), el("h2", "sh-h", T("Trois escales, trois époques")), el("p", "sh-sub", T("L'avion choisit trois scènes éloignées et un disque à chaque escale. Tu écoutes, il vole.")));
+  root.append(el("h2", "sh-h", T("Trois escales, trois époques")), el("p", "sh-sub", T("L'avion choisit trois scènes éloignées et un disque à chaque escale. Tu écoutes, il vole.")));
   const tk = el("div", "ticket"); tk.appendChild(el("p", "muted", T("Préparation du vol…"))); root.appendChild(tk);
   const go = btn("big cop", T("Embarquer")); go.disabled = true; root.appendChild(go);
   root.appendChild(btn("big ghost", T("Autre itinéraire"), () => flightSheet()));

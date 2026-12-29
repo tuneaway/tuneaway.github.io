@@ -1,5 +1,4 @@
 /* Petits outils d'interface partagés : éléments, icônes, logo, pochettes, feuille, toast. */
-import {hashStr} from "./util";
 import type {Album} from "./types";
 import {logoImg} from "./logo";
 import {t as T, fmtEur} from "../i18n/i18n";
@@ -86,11 +85,9 @@ let tt: ReturnType<typeof setTimeout> | undefined;
 export function toast(msg: string) { const e = document.getElementById("toast"); if (!e) return; e.textContent = msg; const v = document.querySelector("#v-deck.on.hasvideo .dk-video"); e.classList.toggle("low", !!v && v.getBoundingClientRect().top < 130);   /* jamais sur la vidéo */ e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2800); }
 
 /* ---------- pochettes ---------- */
-const PAIRS = [["#c8553d", "#f2b36b"], ["#2f6f73", "#9fd6c4"], ["#6a4c93", "#f28fad"], ["#1d3557", "#a8c7e7"], ["#b8860b", "#f6e27a"], ["#3b6e3b", "#d4e79e"], ["#0f4c5c", "#e36414"], ["#9a031e", "#fb8b24"], ["#5f0f40", "#e9b44c"], ["#264653", "#e9c46a"]];
 type CoverLike = Pick<Album, "a" | "t"> & {cover?: string | null};
 export function artFallback(d: HTMLElement, al: CoverLike) {
-  const [c1, c2] = PAIRS[hashStr(String(al.a) + al.t) % PAIRS.length];
-  d.classList.add("fb"); d.style.background = `linear-gradient(135deg,${c1},${c2})`;
+  d.classList.add("fb");                                                  // pas de pochette : un carré neutre avec le titre, sans fausse couleur
   const t = el("em"); t.append(el("b", "", al.t || ""), el("span", "", al.a || "")); d.appendChild(t);
 }
 export const bigCover = (u?: string | null) => u ? u.replace(/\/\d+x\d+bb\./, "/600x600bb.").replace("/250x250-", "/500x500-") : u;

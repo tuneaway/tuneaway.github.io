@@ -168,7 +168,7 @@ function askListen(al: Album) {
   if (asked) return; asked = true;
   setTimeout(() => {
     if (SET.listen || P.al !== al || !stage.seen() || document.body.classList.contains("sheeted")) { asked = false; return; }
-    const root = el("div", "sh-pad"); root.append(el("div", "kick", al.t), el("h2", "sh-h", T("Comment veux-tu écouter ?")));
+    const root = el("div", "sh-pad"); root.append(el("h2", "sh-h", T("Comment veux-tu écouter ?")), el("div", "kick", al.t));
     listenWays(root, v => { closeSheet(); if (v === "youtube") void playFull(); else setListen(v); }); openSheet(root, {closeButton: true});
   }, 500);
 }

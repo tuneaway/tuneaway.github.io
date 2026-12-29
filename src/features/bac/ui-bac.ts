@@ -132,7 +132,7 @@ const playCtx = () => ({ctx: {kind: "bac", ...lbl(tk("Bac {0}"), {0: label() + (
 /* ---------- « Changer » : quelle scène (ou tous les genres), quelle époque ---------- */
 function chooser() {
   const root = el("div", "sh-pad bac-pick");
-  root.append(el("div", "kick", T("Remplir le bac")), el("h2", "sh-h", T("Quel genre, quelle époque ?")));
+  root.append(el("h2", "sh-h", T("Quel genre, quelle époque ?")));
   /* sc = null → « Tous les genres » */
   let sc: Scene | null = B.all ? null : scene(), dec = B.dec, fam: string | null = null;
   const allBtn = el("div"); root.appendChild(allBtn);

@@ -33,7 +33,7 @@ export function keepBtn(getAl: () => Album | null | undefined, cls = "ib") {
 /* ranger dans un de ses bacs */
 export function crateSheet(al: Album) {
   const root = el("div", "sh-pad");
-  root.append(el("div", "kick", T("Ajouter à une playlist")), el("h2", "sh-h", al.t), el("p", "sh-sub", al.a));
+  root.append(el("h2", "sh-h", al.t), el("div", "kick", T("Ajouter à une playlist")), el("p", "sh-sub", al.a));
   const list = el("div", "crlist"); root.appendChild(list);
   const draw = () => {
     list.textContent = "";
@@ -70,7 +70,7 @@ export function albumSheet(al: Album, ctx?: PlayOpts) {
   const root = el("div", "albsheet");
   const top = el("div", "as-top"); const cv = cover(al, true, "as-cov"); top.appendChild(cv); if (al.id) { const h = btn("as-hear", null); hear(h, "fiche:" + al.id, al.t, () => ({al: {...al}, ctx: ctx?.ctx})); cv.appendChild(h); }
   const m = el("div", "as-meta"); const sc = al.sc ? SC.get(al.sc) : undefined;
-  m.append(el("div", "kick", [sc ? sc.nom : null, al.y0 || al.year].filter(Boolean).join(" · ")), el("h2", "", al.t), el("p", "", al.a));
+  m.append(el("h2", "", al.t), el("div", "kick", [sc ? sc.nom : null, al.y0 || al.year].filter(Boolean).join(" · ")), el("p", "", al.a));
   if (al.why) m.appendChild(el("p", "why", T("Pourquoi ce disque : {0}", {0: al.why})));
   top.appendChild(m); root.appendChild(top);
   const acts = el("div", "as-acts");

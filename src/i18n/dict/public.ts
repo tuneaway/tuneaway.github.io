@@ -79,7 +79,6 @@ export const PUBLIC: Dict = {
   "Profil public créé": ["Public profile created", "Perfil público creado", "Öffentliches Profil erstellt", "Profilo pubblico creato", "公開プロフィールを作成しました"],
   "Ton avis est gardé sur ton téléphone. Connecte-toi pour le publier pour tout le monde.": ["Your review is saved on your phone. Log in to publish it for everyone.", "Tu reseña se guarda en tu teléfono. Inicia sesión para publicarla para todo el mundo.", "Deine Rezension ist auf deinem Handy gespeichert. Melde dich an, um sie für alle zu veröffentlichen.", "La tua recensione è salvata sul telefono. Accedi per pubblicarla per tutti.", "レビューは端末に保存されています。みんなに公開するにはログインしてください。"],
   "Publié dans la Communauté": ["Published to the Community", "Publicada en la Comunidad", "In der Community veröffentlicht", "Pubblicata nella Community", "コミュニティに公開しました"],
-  "Se connecter pour publier": ["Log in to publish", "Inicia sesión para publicar", "Anmelden zum Veröffentlichen", "Accedi per pubblicare", "ログインして公開"],
   /* modération */
   "Modération": ["Moderation", "Moderación", "Moderation", "Moderazione", "モデレーション"],
   "Aucun signalement.": ["No reports.", "Ninguna denuncia.", "Keine Meldungen.", "Nessuna segnalazione.", "報告はありません。"],

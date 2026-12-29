@@ -12,7 +12,7 @@ import {parseList, matchLines, type Found} from "./list-import";
 const find = (q: string) => (findAny as unknown as (q: string, n: number, only: string, tag: string) => Promise<{albums: Album[]}>)(q, 15, "album", "").then(d => d.albums);
 export function importSheet(tab: "wish" | "coll") {
   const root = el("div", "sh-pad imp"), ta = el("textarea", "imp-in"), work = el("div"); let open = true;
-  root.append(el("div", "kick", tab === "wish" ? T("Wishlist") : T("Collection")), el("h2", "sh-h", T("Importer une liste")));
+  root.append(el("h2", "sh-h", T("Importer une liste")), el("div", "kick", tab === "wish" ? T("Wishlist") : T("Collection")));
   ta.rows = 7; ta.placeholder = "Daft Punk - Discovery\nSade - Love Deluxe\nMiles Davis - Kind of Blue"; ta.spellcheck = false; ta.setAttribute("autocapitalize", "none"); ta.setAttribute("aria-label", T("Ta liste, un album par ligne"));
   const go = btn("big cop", T("Chercher mes albums"), () => void run()); go.disabled = true;
   const ready = () => { go.disabled = !parseList(ta.value).length; }; ta.addEventListener("input", ready);

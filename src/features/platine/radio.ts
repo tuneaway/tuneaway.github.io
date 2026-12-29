@@ -75,7 +75,7 @@ export function initRadio() { on("load", () => void refill()); on("state", s => 
 export const sleepLeft = () => (sleepAt() ? Math.max(1, Math.ceil((sleepAt() - Date.now()) / 60000)) : 0);
 export function sleepSheet(done: () => void) {
   const root = el("div", "sh-pad"), left = sleepLeft();
-  root.append(el("div", "kick", T("Minuteur")), el("h2", "sh-h", left ? tn(left, "Encore {n} minute", "Encore {n} minutes") : T("S'endormir en musique")), el("p", "muted", T("La musique s'arrête à la fin du morceau en cours.")));
+  root.append(el("h2", "sh-h", left ? tn(left, "Encore {n} minute", "Encore {n} minutes") : T("S'endormir en musique")), el("div", "kick", T("Minuteur")), el("p", "muted", T("La musique s'arrête à la fin du morceau en cours.")));
   const g = el("div", "scgrid"); const set = (m: number) => { setSleep(m ? Date.now() + m * 60000 : 0); closeSheet(); toast(m ? T("La musique s'arrêtera dans {0} min", {0: m}) : T("Minuteur coupé")); done(); };
   [10, 20, 30, 45, 60, 90].forEach(m => { const b = btn("scbtn", null, () => set(m)); b.append(el("b", "", m + " min")); g.appendChild(b); }); root.appendChild(g);
   if (left) root.appendChild(btn("big ghost", T("Couper le minuteur"), () => set(0)));

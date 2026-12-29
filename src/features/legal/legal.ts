@@ -66,7 +66,7 @@ const NO_CONTACT = tk("L'adresse de contact du projet arrive bientôt. En attend
 /** fiche « Légal » avec ses 3 onglets */
 export function openLegal(page: LegalPage = "mentions") {
   const root = el("div", "sh-pad legal");
-  root.append(el("div", "kick", T("Légal")), el("h2", "sh-h", "Tuneaway"));
+  root.append(el("h2", "sh-h", "Tuneaway"));
   const seg = el("div", "seg legal-seg"); seg.setAttribute("role", "tablist"); seg.setAttribute("aria-label", T("Légal"));
   const body = el("div", "legal-body");
   let cur = page;

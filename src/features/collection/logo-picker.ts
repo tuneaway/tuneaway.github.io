@@ -44,7 +44,7 @@ export function logoChoice(): HTMLElement {
 /** iPhone, app déjà installée : Apple ne laisse pas une app web changer son icône. On pose la nouvelle À CÔTÉ de l'ancienne, on y remet ses données, et on ne supprime l'ancienne qu'à la fin : rien n'est jamais perdu. */
 export function openIconSwap(o: {account?: boolean; save?: () => void} = {}) {
   const root = el("div", "sh-pad lgswap"), pic = el("div", "lgprev"), ol = el("ol", "inst-steps"); pic.append(logoImg(96));
-  root.append(el("div", "kick", "iPhone"), el("h2", "sh-h", T("Changer l'icône")), pic);
+  root.append(el("h2", "sh-h", T("Changer l'icône")), pic);
   const step = (text: string, act?: HTMLElement) => { const li = el("li"), d = el("div"); d.appendChild(el("p", "", nb(text))); if (act) d.appendChild(act); li.append(el("i", "", String(ol.children.length + 1).padStart(2, "0")), d); ol.appendChild(li); };
   const copy = async () => { const u = logoLink(); try { await navigator.clipboard.writeText(u); toast(T("Lien copié")); } catch (e) { prompt(T("Copie ce lien :"), u); } };
   if (!o.account && o.save) step(T("Exporte tes données et garde le fichier dans « Fichiers »."), btn("pill", T("Exporter"), o.save));

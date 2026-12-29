@@ -22,7 +22,7 @@ import {checkAlerts, unseenAlerts, markAlertsSeen} from "./alerts";
 import {shelfItems, shelfValue, missing, refreshShelf} from "./shelf";
 import {P} from "../platine/player";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
-import {poster, text, clip, jpg, shareFile, drawable, loadPic, INK, MUT, COP, MONO} from "../../shared/poster";
+import {poster, text, clip, jpg, shareFile, drawable, loadPic, INK, MUT, COP} from "../../shared/poster";
 import {ALL_ITEMS, SC as SC_} from "../discovery/curation";
 import {hashStr, rng, ukey} from "../../core/util";
 import type {CurItem, Scene} from "../discovery/types";
@@ -100,7 +100,7 @@ const SC = SC_ as unknown as Map<string, Scene>, resolveIt = resolveItem as unkn
 function renderShop() {
   if (!V) return;
   const view = V; curAl = null; view.textContent = "";
-  const h = el("header", "vhead"), t = el("div"); t.append(el("div", "kick", T("Vinyle physique")), el("h1", "", T("Shop"))); h.appendChild(t); view.appendChild(h);
+  const h = el("header", "vhead"), t = el("div"); t.append(el("h1", "", T("Shop"))); h.appendChild(t); view.appendChild(h);
   const bar = el("div", "shtabs"); bar.setAttribute("role", "tablist"); view.appendChild(bar);
   const body = el("div", "shbody"); view.appendChild(body);
   const counts: Record<string, number> = {wish: wanted().length, coll: owned().length};
@@ -122,7 +122,6 @@ function renderShop() {
 let LAST: {q: string; list: Album[] | null; top: number; web?: WebFound | null} = {q: "", list: null, top: 0};
 const findAll = (q: string) => (findAny as unknown as (q: string) => Promise<WebFound>)(q);
 function drawCompare(body: HTMLElement) {
-  body.appendChild(infoNote(T("Prix Discogs en direct : le plus bas, hors frais de port."), T("Prix Discogs en direct (plus bas prix, en euros, hors frais de port). Les autres enseignes ne publient pas leurs prix : Tuneaway ouvre leur recherche.")));
   const s = el("label", "search"); s.innerHTML = ICON.search;
   const inp = el("input"); inp.type = "search"; inp.placeholder = T("Artiste ou album…"); inp.enterKeyHint = "search"; inp.autocomplete = "off"; inp.setAttribute("aria-label", T("Chercher un disque"));
   const wipe = svgBtn("search-x", ICON.x, T("Effacer"), e => { e.preventDefault(); inp.value = ""; inp.dispatchEvent(new Event("input")); inp.focus(); });
@@ -204,7 +203,7 @@ function drawScan(body: HTMLElement) {
 /** feuille caméra : vise le code-barres ; se ferme toute seule quand un code est lu */
 function openCamera(onCode: (code: string) => void) {
   const root = el("div", "sh-pad camsheet");
-  root.append(el("div", "kick", T("Scanner")), el("h2", "sh-h", T("Vise le code-barres")));
+  root.append(el("h2", "sh-h", T("Vise le code-barres")));
   const frame = el("div", "camframe"), video = el("video") as HTMLVideoElement; video.setAttribute("playsinline", ""); video.muted = true;
   frame.append(video, el("i", "camaim")); root.appendChild(frame);
   const st = el("p", "camst", T("J'ouvre la caméra…")); root.appendChild(st);
@@ -374,7 +373,7 @@ function wishRows(body: HTMLElement, q: string) {
 function shareWishSheet() {
   const W = wanted(), who = SET.name || "";
   const root = el("div", "sh-pad");
-  root.append(el("div", "kick", T("Wishlist vinyle")), el("h2", "sh-h", T("Partager ma wishlist")));
+  root.append(el("h2", "sh-h", T("Partager ma wishlist")));
   /* l'image est dessinée tout de suite et montrée : l'iPhone n'ouvre le partage que juste après un appui, sans attendre des pochettes */
   const im = new Image(); im.className = "wishimg"; im.alt = T("Wishlist vinyle"); let blob: Blob | null = null;
   const go = btn("big cop", T("Partager l'image"), async () => { if (blob) await shareFile(blob, "wishlist-tuneaway.jpg", "image/jpeg", T("Ma wishlist vinyle sur Tuneaway")); }) as HTMLButtonElement; go.disabled = true;
@@ -447,13 +446,13 @@ export async function wishPNG(): Promise<{blob: Blob | null; miss: number}> {
     /* petites cases : petites pochettes (mémoire du téléphone) */
     const it = L[i], im = await wishPic(it, L.length === 1 ? 920 : G.cols > 4 ? 300 : undefined), x = G.M + (i % G.cols) * (G.size + G.gap), y = 320 + Math.floor(i / G.cols) * G.row, z = G.size, k = G.k, ed = G.cols <= 4 ? editionOf(it) : null;
     if (im) { const q = Math.min(im.naturalWidth, im.naturalHeight); c.drawImage(im, (im.naturalWidth - q) / 2, (im.naturalHeight - q) / 2, q, q, x, y, z, z); }
-    else { miss++; c.fillStyle = "#26262B"; c.fillRect(x, y, z, z); c.fillStyle = COP; c.beginPath(); c.arc(x + z / 2, y + z / 2, z * .3, 0, 7); c.fill(); c.fillStyle = "#26262B"; c.beginPath(); c.arc(x + z / 2, y + z / 2, z * .05, 0, 7); c.fill(); }
-    clip(c, it.t, x, y + z + 42 * k, 800, Math.round(32 * k), INK, z); clip(c, it.a, x, y + z + 78 * k, 600, Math.round(26 * k), INK, z); if (ed) clip(c, editionLine(ed), x, y + z + 110 * k, 500, Math.round(21 * k), MUT, z, MONO);
+    else { miss++; c.fillStyle = "#2A2A2A"; c.fillRect(x, y, z, z); c.fillStyle = COP; c.beginPath(); c.arc(x + z / 2, y + z / 2, z * .3, 0, 7); c.fill(); c.fillStyle = "#2A2A2A"; c.beginPath(); c.arc(x + z / 2, y + z / 2, z * .05, 0, 7); c.fill(); }
+    clip(c, it.t, x, y + z + 42 * k, 700, Math.round(32 * k), INK, z); clip(c, it.a, x, y + z + 78 * k, 600, Math.round(26 * k), INK, z); if (ed) clip(c, editionLine(ed), x, y + z + 110 * k, 500, Math.round(21 * k), MUT, z);
   };
   /* huit à la fois : une longue wishlist ne remplit pas la mémoire d'un coup */
   let next = 0; await Promise.all(Array.from({length: Math.min(8, L.length)}, async () => { while (next < L.length) await one(next++); }));
   if (!L.length) text(c, T("Wishlist vide pour l'instant"), 80, 400, 500, 34, MUT, {max: G.W - 160});
-  text(c, "TUNEAWAY.GITHUB.IO", 80, G.H - 46, 500, 26, COP, {font: MONO}); return {blob: await jpg(cv), miss};
+  text(c, "tuneaway.github.io", 80, G.H - 46, 500, 30, MUT); return {blob: await jpg(cv), miss};
 }
 
 let shelfBusy = false;
@@ -531,7 +530,7 @@ export const noVinylText = (f: [string, number][]) => T("Sorti seulement en {0}"
 async function renderAlbum(al: Album) {
   if (!V) return;
   const view = V; view.textContent = ""; view.scrollTop = 0;
-  const h = el("header", "vhead"), t = el("div"); t.append(el("div", "kick", T("Shop · éditions vinyle")), el("h1", "", T("Le vinyle")));
+  const h = el("header", "vhead"), t = el("div"); t.append(el("h1", "", T("Le vinyle")));
   h.append(t, svgBtn("ib", ICON.left, T("Retour au Shop"), () => { curAl = null; renderShop(); })); view.appendChild(h);
   const top = el("div", "sh-album"); top.appendChild(cover(al, true));
   const m = el("div"); m.append(el("h2", "", al.t), el("p", "", al.a + (al.y0 || al.year ? " · " + (al.y0 || al.year) : "")));
@@ -557,6 +556,7 @@ async function renderAlbum(al: Album) {
   const best = el("button", "pref") as HTMLButtonElement; best.type = "button"; view.appendChild(best);
   const box = el("div", "eds"); box.appendChild(el("p", "muted", T("Je cherche les éditions dans MusicBrainz puis Discogs…"))); view.appendChild(box);
   const selp = el("div", "selp"); view.appendChild(selp);
+  view.appendChild(infoNote(T("Prix Discogs en direct : le plus bas, hors frais de port."), T("Prix Discogs en direct (plus bas prix, en euros, hors frais de port). Les autres enseignes ne publient pas leurs prix : Tuneaway ouvre leur recherche.")));
   view.appendChild(sec("", T("Chez les enseignes")));
   const retail = drawRetail(view, al.a + " " + al.t);
   view.appendChild(el("p", "fine", T("Pas de « prix conseillé » calculé : seules les données Discogs sont accessibles librement. Une moyenne sur une seule source serait trompeuse.")));
@@ -654,7 +654,7 @@ function drawBest(box: HTMLButtonElement, v: ClassedEdition, p: Price, choose: (
 /* ---------- fiche d'une édition : pressage, communauté Discogs, prix, « Je l'ai » / « Wishlist » pour CETTE édition ---------- */
 async function openEdition(al: Album, v: ClassedEdition, p0: Price | null, after: () => void) {
   const root = el("div", "sh-pad edsheet");
-  root.append(el("div", "kick", T("{0} · édition Discogs", {0: CAT_NAME(v.cat)})), el("h2", "sh-h", (v.y ? v.y + " · " : "") + (v.c || T("Pays inconnu"))));
+  root.append(el("h2", "sh-h", (v.y ? v.y + " · " : "") + (v.c || T("Pays inconnu"))), el("div", "kick", T("{0} · édition Discogs", {0: CAT_NAME(v.cat)})));
   root.appendChild(el("p", "ed-sub", [v.label, String(v.catno || "").split(",")[0].trim()].filter(Boolean).join(" · ")));
   const tags = el("div", "edtags"); root.appendChild(tags);
   const facts = el("div", "edfacts"); facts.appendChild(el("p", "muted", T("Je lis la fiche Discogs…"))); root.appendChild(facts);
