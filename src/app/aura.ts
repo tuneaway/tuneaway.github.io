@@ -95,7 +95,9 @@ export function surfaces(g: Grid): string[] {
   const m: RGB = [0, 0, 0]; let k = 0;
   for (const c of g) { const mx = Math.max(...c), s = mx ? (mx - Math.min(...c)) / mx : 0, q = .02 + s ** 3 * mx; for (let z = 0; z < 3; z++) m[z] += c[z] * q; k += q; }
   const c = m.map(v => v / k) as RGB, L = lum(c) || 1e-4;
-  return SURF.map(to => { const o = c.map(v => (v / L * .62 + .38) * to) as RGB, l = lum(o); return "rgb(" + o.map(v => Math.round(srgb(Math.min(1, v * to / l)))).join(" ") + ")"; });
+  /* à clarté égale, un bleu paraît bien plus vif qu'un rouge ou un vert (un champ de saisie devenait bleu roi) : sa part de couleur est retenue */
+  const mix = Math.min(.62, 2 / Math.max(.01, Math.max(...c) / L - 1));
+  return SURF.map(to => { const o = c.map(v => (v / L * mix + 1 - mix) * to) as RGB, l = lum(o); return "rgb(" + o.map(v => Math.round(srgb(Math.min(1, v * to / l)))).join(" ") + ")"; });
 }
 /** les surfaces de tout l'écran, ou d'une seule fiche, à la teinte de ces couleurs */
 function dress(g: Grid | null, r: HTMLElement = document.documentElement) {

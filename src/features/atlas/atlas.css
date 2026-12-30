@@ -173,23 +173,44 @@ body.sheeted .reticle{opacity:0;transition-delay:0s}   /* une fiche est ouverte 
 .pp.sm svg{width:21px;height:21px}
 
 /* ---------- avion : la carte d'embarquement, les escales reliées par un fil ---------- */
-.vol{padding:6px var(--gut) 0}
+.vol{padding:0 var(--gut)}
+.vol .sh-h{margin-top:14px}
 .vol .big{width:100%;margin:12px 0 0}
-.ticket{position:relative;margin-top:20px;padding:18px 18px 8px;border-radius:var(--r-lg);background:var(--fill-1)}
-.route{padding-bottom:15px;margin-bottom:6px;font-size:15px;line-height:1.5;font-weight:580;border-bottom:1px dashed rgb(var(--lum) / .22)}
-/* numéro et pochette calés en haut : le fil va d'un numéro à l'autre, même quand un titre prend deux lignes */
-.stop{--c:54px;position:relative;display:flex;align-items:flex-start;gap:12px;padding:11px 0}
-.stop>i{position:relative;margin-top:calc(var(--c) / 2 - 12px);width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:700}
-.stop:has(+.stop)::before{content:"";position:absolute;left:11px;top:calc(var(--c) / 2 + 27px);bottom:calc(5px - var(--c) / 2);width:2px;border-radius:2px;background:rgb(var(--lum) / .20)}
-.stop .cov{width:var(--c);flex:none}
-.stop>div:not(.cov){flex:1;min-width:0;min-height:var(--c);display:flex;flex-direction:column;justify-content:center}
-.stop .kick{font-size:var(--fs-xs)}
+/* la carte du vol (route-map.ts) */
+.rm{position:relative;height:clamp(176px,24.5vh,240px);margin:-8px calc(var(--gut) * -1) 0;overflow:hidden}
+.rm>svg{display:block;width:100%;height:100%;overflow:hidden;-webkit-mask:linear-gradient(transparent,#000 34px calc(100% - 34px),transparent);mask:linear-gradient(transparent,#000 34px calc(100% - 34px),transparent)}
+.rm-world{transition:transform .8s var(--ease-drawer)}
+.rm-world path{fill:rgb(var(--lum) / .17)}
+.rm-way{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-dasharray:1;animation:rm-way 1.25s cubic-bezier(.6,0,.4,1) .1s both}
+.rm-stem{fill:none;stroke:var(--ink);stroke-width:2}
+.rm-dots circle{fill:var(--ink);stroke:var(--solid);stroke-width:2}
+.rm-pins{position:absolute;inset:0;pointer-events:none}
+.rm-pin{position:absolute;width:48px;margin-left:-24px;translate:0 -100%;transform-origin:50% 100%;animation:rm-pin .42s var(--spring) var(--d,0s) both}
+.rm-pin .cov{width:48px;border-radius:9px;box-shadow:0 0 0 2px var(--ink),0 8px 18px rgb(0 0 0 / .5)}
+.rm-pin .cov img{border-radius:9px}
+.rm-pin b{position:absolute;left:50%;bottom:-7px;translate:-50% 0;padding:2px 7px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.25;font-weight:720;font-variant-numeric:tabular-nums}
+.rm-fly{position:absolute;left:0;top:0;width:26px;height:26px;color:var(--cop2);offset-rotate:auto 90deg;filter:drop-shadow(0 1px 3px rgb(0 0 0 / .7));animation:rm-fly 1.25s cubic-bezier(.6,0,.4,1) .1s both}
+.rm-fly svg{display:block;width:100%;height:100%;fill:currentColor}
+.rm.still :is(.rm-way,.rm-pin,.rm-fly){animation:none}
+@keyframes rm-way{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes rm-pin{from{opacity:0;transform:scale(.7)}}
+@keyframes rm-fly{0%{offset-distance:0%;opacity:0}10%,86%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@media (prefers-reduced-motion:reduce){.rm-world{transition:none}.rm-way,.rm-fly{animation:none}.rm-fly{display:none}.rm-pin{animation:rm-fade .2s ease both}}
+@keyframes rm-fade{from{opacity:0}}
+/* les escales */
+.ticket{margin-top:6px}
+.stop{--c:56px;position:relative;display:flex;align-items:center;gap:13px;padding:8px 0}
+.stop .sq-hear,.stop .cov{width:var(--c);height:var(--c);flex:none}
+.stop .cov{border-radius:9px}
+.stop>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.stop .kick{font-size:var(--fs-meta)}
 .stop b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-weight:640;line-height:1.24;letter-spacing:-.014em;overflow:hidden;overflow-wrap:anywhere}
 .stop span{font-size:var(--fs-meta);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stop-x{width:44px;height:44px;flex:none;margin:calc(var(--c) / 2 - 22px) -10px 0 -4px;display:grid;place-items:center;color:var(--ink-2)}
+.stop-x{width:44px;height:44px;flex:none;margin-right:-12px;display:grid;place-items:center;color:var(--ink-2)}
 .stop-x svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .stop-x:active{color:var(--ink)}
-@media (max-width:350px){.ticket{padding-left:15px;padding-right:15px}.stop{--c:46px;gap:10px}}
+.stop-g{display:block;height:56px;margin:8px 0;border-radius:12px;background:var(--fill-1)}
+@media (max-width:350px){.stop{--c:50px;gap:11px}}
 
 /* ---------- recherche : genres, pays, artistes, disques ---------- */
 .gs-in{width:100%;height:50px;margin-top:16px;padding:0 20px;border:0;border-radius:var(--r-pill);background:var(--fill-2);outline:none;font-size:var(--fs-input);transition:box-shadow .2s}

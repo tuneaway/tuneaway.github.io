@@ -9,12 +9,13 @@ type Feat = GeoJSON.Feature<GeoJSON.Geometry> & {id?: string | number};
 type LL = [number, number];
 const BY_NUM = new Map((COUNTRIES as unknown as {c: string; n: number; name: string}[]).map(c => [c.n, c]));
 const NS = "http://www.w3.org/2000/svg", W = 1000, ZMAX = 9;
-const svg = <K extends keyof SVGElementTagNameMap>(t: K, at: Record<string, string>) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); return e; };
+export const MAP_W = W;
+export const svg = <K extends keyof SVGElementTagNameMap>(t: K, at: Record<string, string>) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); return e; };
 let feats: Promise<Feat[]> | null = null;
-const loadFeats = () => (feats = feats || fetch("geo/countries-110m.json").then(r => r.json()).then(t => (feature(t, t.objects.countries) as unknown as GeoJSON.FeatureCollection).features as Feat[]).catch(e => { feats = null; throw e; }));
+export const loadFeats = () => (feats = feats || fetch("geo/countries-110m.json").then(r => r.json()).then(t => (feature(t, t.objects.countries) as unknown as GeoJSON.FeatureCollection).features as Feat[]).catch(e => { feats = null; throw e; }));
 /* méridien de coupure à 169° O (détroit de Béring) : la Russie n'est pas coupée en deux */
-const proj = geoMercator().scale(W / (2 * Math.PI)).translate([W / 2, 0]).rotate([-11, 0]).precision(.3);
-const TOP = proj([11, 80])![1], BOTTOM = proj([11, -57])![1];
+export const proj = geoMercator().scale(W / (2 * Math.PI)).translate([W / 2, 0]).rotate([-11, 0]).precision(.3);
+export const TOP = proj([11, 80])![1], BOTTOM = proj([11, -57])![1];
 
 /** cadrage de départ : le monde ENTIER tient dans la fenêtre, en largeur comme en hauteur (ordinateur) */
 const fit = (w: number, h: number) => Math.min(w / W, h / (BOTTOM - TOP));

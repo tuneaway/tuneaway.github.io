@@ -91,6 +91,7 @@ Une seule famille, **Mona Sans** (hébergée avec l'appli) : elle change de larg
 - **La page d'un artiste** (30/12) : même construction que la fiche d'un genre. Photo en bandeau (un tiers d'écran au plus), les deux gestes, l'étagère des albums, puis les titres. La biographie vient en dernier, repliée.
 
 - **Une pochette posée au-dessus d'un titre** : le bloc du titre est en `position:relative`, sinon l'ombre de la pochette passe devant et le grise.
+- **Avion** (30/12) : la carte d'abord, les pochettes posées sur leur ville avec leur année ; puis une ligne par escale. Pas d'explication : on voit le voyage.
 - **La page d'un vinyle** (Shop, 30/12) : pochette avec ▶ et titre côte à côte, puis le prix, le plus grand mot de l'écran, et le seul bouton orange. Les trois sortes sont des disques qui sortent de leur pochette (étiquette or = original, crème = réédition, disque de couleur = collector). Les enseignes sont deux par ligne, un mot chacune. En attendant, des formes, jamais « … ». Aucun nom de service technique dans les messages d'attente.
 
 ## Racines (30/12/2026)

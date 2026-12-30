@@ -86,7 +86,7 @@ describe("écran Atlas", () => {
     const names = () => [...sheet().querySelectorAll(".stop .kick + b")].map(b => b.textContent);
     const all = names(); expect(all.length).toBe(3);
     sheet().querySelectorAll<HTMLButtonElement>(".stop-x")[0].click();
-    expect(names()).toEqual(all.slice(1));
+    expect(names()).toEqual(all.slice(1)); expect(sheet().querySelector("h2")!.textContent).toBe("Deux escales, deux époques"); expect(sheet().querySelectorAll(".rm-pin").length).toBe(2);
     [...sheet().querySelectorAll<HTMLButtonElement>(".big")].find(b => b.textContent === "Embarquer")!.click();
     expect(calls.play[0].al.t).toBe(all[1]);
     expect((calls.play[0].o as {queue: Album[]}).queue.map(a => a.t)).toEqual([all[2]]);
@@ -218,7 +218,9 @@ describe("écran Atlas", () => {
     const s = sheet();
     expect(s.querySelector(".sheet-x")).not.toBeNull();
     expect(s.querySelectorAll(".ticket .stop").length).toBe(3);
-    expect(text(s, ".route")).toMatch(/^✈ .+ \d{4} → .+ \d{4} → .+ \d{4}$/);
+    expect([...s.querySelectorAll(".stop .kick")].every(k => /^.+ · \d{4}$/.test(k.textContent!))).toBe(true);
+    expect(s.querySelectorAll(".rm-pin").length).toBe(3); expect(s.querySelector(".rm-way")!.getAttribute("d")).toMatch(/^M[^Q]+Q[^Q]+Q[^Q]+$/);   // la carte : trois pochettes, deux trajets
+    expect(s.querySelectorAll(".stop .sq-hear").length).toBe(3);
     [...s.querySelectorAll<HTMLButtonElement>(".big")].find(b => b.textContent === "Embarquer")!.click();
     expect(calls.play.length).toBe(1);
     expect((calls.play[0].o as {queue: Album[]}).queue.length).toBe(2);

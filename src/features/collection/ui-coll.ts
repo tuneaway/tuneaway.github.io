@@ -252,14 +252,15 @@ function drawCrate(b: HTMLElement, c: Crate) {
     NAV.play(ok[0], {queue: ok.slice(1), ctx: {kind: "crate", ...lbl(tk("Playlist · {0}"), {0: c.name})}});
   });
   let armed = false;
-  const del = btn("pill ghost", T("Supprimer"), () => { if (!armed) { armed = true; del.textContent = T("Confirmer ?"); return; } const i = crates().indexOf(c); if (i >= 0) crates().splice(i, 1); saveCrates(); openId = null; showColl(); });
-  acts.append(play, btn("pill", T("Partager"), () => shareCrate(c)), del); b.appendChild(acts);
-  if (!c.items.length) { b.appendChild(el("p", "empty sm", T("Playlist vide. Sur un disque : bouton « Playlist » → cette playlist."))); return; }
+  const del = btn("lnk crt-del", T("Supprimer"), () => { if (!armed) { armed = true; del.textContent = T("Confirmer ?"); return; } const i = crates().indexOf(c); if (i >= 0) crates().splice(i, 1); saveCrates(); openId = null; showColl(); });
+  acts.append(play, btn("pill", T("Partager"), () => shareCrate(c))); b.appendChild(acts);
+  if (!c.items.length) { b.append(el("p", "empty sm", T("Playlist vide. Sur un disque : bouton « Playlist » → cette playlist.")), del); return; }
   c.items.forEach(it => {
     const al = it as unknown as Album, r = el("div", "lrow"), d = el("div"); d.append(el("b", "", al.t), el("span", "", al.a + (al.year ? " · " + al.year : "")));
     r.append(cover(al), d, svgBtn("ib", ICON.x, T("Retirer"), e => { e.stopPropagation(); toggleInCrate(c, al); showColl(); }));
     r.addEventListener("click", () => albumSheet(al)); b.appendChild(r);
   });
+  b.appendChild(del);
 }
 async function shareCrate(c: Crate) {
   const url = crateLink(c), text = T("Ma playlist « {0} » sur Tuneaway", {0: c.name});

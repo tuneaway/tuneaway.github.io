@@ -31,6 +31,8 @@ import {albumSheet, typoSleeve, keepBtn} from "../../shared/ui-common";
 import {lamp} from "../../app/aura";
 import {NAV} from "../../app/nav";
 import {quizMenu} from "../quiz/ui-quiz";
+import {hear} from "../../shared/hear";
+import {routeMap} from "./route-map";
 import {setGenreSearch} from "../tastes/ui-tastes";
 import {startRadio} from "../platine/radio";
 import type {Album, Track} from "../../core/types";
@@ -506,8 +508,8 @@ function radioBtn(id: string, dec: () => number | null) {
 }
 async function flightSheet() {
   const root = el("div", "vol");
-  root.append(el("h2", "sh-h", T("Trois escales, trois époques")), el("p", "sh-sub", T("L'avion choisit trois scènes éloignées et un disque à chaque escale. Tu écoutes, il vole.")));
-  const tk = el("div", "ticket"); tk.appendChild(el("p", "muted", T("Préparation du vol…"))); root.appendChild(tk);
+  const map = routeMap(), tk = el("div", "ticket"); for (let k = 0; k < 3; k++) tk.appendChild(el("i", "stop-g"));
+  const h = el("h2", "sh-h", T("Trois escales, trois époques")); root.append(map.el, h, tk);
   const go = btn("big cop", T("Embarquer")); go.disabled = true; root.appendChild(go);
   root.appendChild(btn("big ghost", T("Autre itinéraire"), () => flightSheet()));
   openSheet(root, {closeButton: true});
@@ -517,17 +519,16 @@ async function flightSheet() {
   tk.textContent = "";
   if (stops.length < 2) { tk.appendChild(el("p", "muted", T("Pas assez de disques inédits pour un vol. Réglages → revoir les disques déjà proposés."))); return; }
   /* chaque escale peut être retirée avant de partir (il en reste toujours au moins une) */
-  const draw = () => {
-    tk.textContent = ""; tk.appendChild(el("div", "route", "✈ " + flightLabel(stops)));
+  const draw = (first = false) => {
+    tk.textContent = ""; map.set(stops.map(s => ({ll: s.sc.ll, y: s.y, al: s.al})), first); h.textContent = [T("Une escale"), T("Deux escales, deux époques"), T("Trois escales, trois époques")][stops.length - 1];
     stops.forEach((s, k) => {
-      const r = el("div", "stop"), city = s.sc.lieu.split(" · ")[0]; r.style.setProperty("--a", s.sc.acc);
-      r.append(el("i", "", String(k + 1)), cover(s.al));
-      const t = el("div"); t.append(el("span", "kick", city + " · " + s.y + " · " + s.sc.nom), el("b", "", s.al.t), el("span", "", s.al.a)); r.appendChild(t);
+      const r = el("div", "stop"), city = s.sc.lieu.split(" · ")[0], p = btn("sq-hear", null), ic = el("i", "hic"); p.append(cover(s.al), ic); hear(p, "vol:" + s.al.id, s.al.t, () => ({al: s.al}), ic);
+      const t = el("div"); t.append(el("span", "kick", city + " · " + s.y), el("b", "", s.al.t), el("span", "", s.al.a)); r.append(p, t);
       if (stops.length > 1) r.appendChild(svgBtn("stop-x", ICON.x, T("Passer l'escale {0}", {0: city}), () => { stops.splice(k, 1); draw(); }));
       tk.appendChild(r);
     });
   };
-  draw();
+  draw(true);
   go.disabled = false;
   go.onclick = () => {
     stops.forEach(s => markSeen(s.al)); markFlight(stops.length); closeSheet();
