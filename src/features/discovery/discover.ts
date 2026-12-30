@@ -7,15 +7,15 @@
    Aucun algorithme de recommandation opaque : chaque disque dit pourquoi il est là (champ `why`).
    ===================================================================== */
 import * as CUR from "./curation";
-import {resolveItem, resolvedSync, loadArtist, srcOf, itunesDown} from "../../services/data";
+import {resolveItem, resolvedSync, loadArtist, readyDisco, srcOf, itunesDown} from "../../services/data";
 import {isSeen, akey, SET} from "../../core/store";
 import {ARTISTS as ARTISTS_JS} from "../../data/artists";
 import {ukey as norm} from "../../core/util";
 import type {Album} from "../../core/types";
 import type {CurItem, Scene, Artist} from "./types";
 import {worldById} from "../../data/mondial";
-import {t as T} from "../../i18n/i18n";
-import {WORLD_ARTISTS} from "../../data/artistes";
+import {t as T, fmtNum} from "../../i18n/i18n";
+import {loadArtists, WORLD_ARTISTS} from "../../data/artistes";
 
 /* données de curation encore en JavaScript : on leur donne ici leur forme */
 const SCENES10 = CUR.SCENES10 as unknown as Scene[];
@@ -73,7 +73,7 @@ export function worldScene(id: string): Scene | null {
   const sc: Scene = {id, nom: g.nom, lieu: g.ville + " · " + g.pays, pays: g.pays, ll: g.ll, annees: g.annees, acc: g.acc, photo: g.photo,
     histoire: [g.origine], items: [], decs: [], world: true,
     /* seulement ceux qui ont leur numéro Apple : sans lui, il faudrait chercher par nom (homonymes) */
-    arts: arts.filter(a => a.am).map(a => ({n: a.n, ja: null, c: g.pays, dec: a.dec, tier: 2, m: [], dz: a.dz, am: a.am, anyEra: !a.dec.length}))};
+    arts: arts.filter(a => a.am).map(a => ({n: a.n, ja: null, c: g.pays, dec: a.dec, tier: 2, m: [], dz: a.dz, am: a.am, anyEra: !a.dec.length, f: a.f, gem: a.gem}))};
   /* textes relus à chaque affichage : ils suivent la langue choisie */
   Object.defineProperties(sc, {nom: {get: () => g.nom, enumerable: true}, lieu: {get: () => g.ville + " · " + g.pays, enumerable: true}, histoire: {get: () => [g.origine], enumerable: true}});
   WSC.set(id, sc); return sc;
@@ -88,7 +88,15 @@ const withSc = (al: Album, sc: Scene, why: string): Album => ({...al, src: al.sr
 /** degré d'exploration, désormais fixe (le curseur familier ↔ aventure a été retiré) :
  *  la Sélection Tuneaway + les artistes de la même scène, sans voisins ni reste du monde */
 export const ADV = 0.35;
-export interface StreamOpts { sc: string; dec?: number | null; adv?: number; seenOk?: boolean; exclude?: string[]; strict?: boolean }
+export interface StreamOpts { sc: string; dec?: number | null; adv?: number; seenOk?: boolean; exclude?: string[]; strict?: boolean; /** pépites : seulement les artistes à moins de 1 000 fans */ gems?: boolean }
+/** la notoriété écrite en clair, arrondie vers le haut : le nombre exact change chaque jour, le palier non */
+export const fansText = (f: number, where = false) => { const n = fmtNum(f <= 5 ? 50 : f === 6 ? 100 : f === 7 ? 200 : f === 8 ? 400 : f === 9 ? 800 : 1000); return where ? T("Moins de {n} fans sur Deezer", {n}) : T("Moins de {n} fans", {n}); };
+/** les époques où un genre a vraiment des disques à sortir (au moins deux), d'après ses disques préparés */
+export async function decadesOf(sc: Scene): Promise<number[]> {
+  if (!sc.world) return sc.decs; const n = new Map<number, number>();
+  await Promise.all(sceneArtists(sc).map(async a => { for (const al of (await (readyDisco as unknown as (a: Artist) => Promise<Album[] | null>)(a).catch(() => null)) || []) { const d = decOf(al.year); if (d && !COMP.test(al.t) && inArtistEra(al, a)) n.set(d, (n.get(d) || 0) + 1); } }));
+  return [...n].filter(x => x[1] > 1).map(x => x[0]).sort((a, b) => a - b);
+}
 export interface Stream { sc: Scene; dec: number | null; adv: number; seenOk: boolean; done: boolean; next(n?: number): Promise<Album[]>; give(al: Album): void }
 interface Source { name: string; dead: boolean; pull(): Promise<Album | null> }
 
@@ -104,7 +112,7 @@ export function makeStream(o: StreamOpts): Stream {
   let ci = 0;
   const cur: Source = {name: "cur", dead: false,
     async pull() { while (ci < queue.length) { const it = queue[ci++]; if (!st.seenOk && isSeen(it)) continue; const al = await resolve(it, -8); if (al && okAl(al)) return withSc({...al, y0: it.y, year: it.y}, sc, T("Sélection {0}", {0: sc.nom})); } this.dead = true; return null; }};
-  const arts = shuffle(sceneArtists(sc));
+  const arts = shuffle(sceneArtists(sc).filter(a => !o.gems || a.gem));
   let ai = 0; const abuf: Album[] = [];
   /* genre mondial (pas de Sélection) : on fait tourner les artistes, un disque chacun à son tour, au lieu d'enchaîner
      toute la discographie d'un seul */
@@ -115,7 +123,7 @@ export function makeStream(o: StreamOpts): Stream {
       const k = rk % rr.length, slot = rr[k];
       if (!slot.list) { let albums: Album[] = []; try { albums = await artistAlbums(slot.a, -2); } catch (e) { albums = []; } slot.list = shuffle(albums).filter(al => inArtistEra(al, slot.a)); }
       while (slot.i < slot.list.length && !(okAl(slot.list[slot.i]) && (!dec || decOf(slot.list[slot.i].year) === dec))) slot.i++;   // époque choisie : date connue et bonne décennie
-      if (slot.i < slot.list.length) { rk = k + 1; return withSc(slot.list[slot.i++], sc, sc.nom + " · " + slot.a.n); }
+      if (slot.i < slot.list.length) { rk = k + 1; return withSc(slot.list[slot.i++], sc, sc.nom + " · " + (o.gems ? fansText(slot.a.f || 0) : slot.a.n)); }
       rr.splice(k, 1);
     }
     return null;
@@ -176,16 +184,18 @@ export function makeStream(o: StreamOpts): Stream {
    Avant le 26/12, seulement 10 genres étaient mélangés. Chaque genre garde son flux strict, créé quand son tour arrive ;
    ordre tiré au hasard, un disque par genre, et on ne revient à un genre qu'après tous les autres. */
 export function makeMixStream(o: Omit<StreamOpts, "sc" | "strict">): Stream {
-  const dec = o.dec || null, ids = shuffle([...SCENES10.filter(s => !dec || itemsFor(s, dec).length).map(s => s.id),
-    ...[...WORLD_ARTISTS].filter(([id, arts]) => worldById.has(id) && arts.some(a => a.am && (!dec || !a.dec.length || a.dec.includes(dec)))).map(([id]) => id)]);
-  const subs = new Map<string, Stream>(), given = new Set(o.exclude || []), ahead: Album[] = []; let live = ids, k = 0;
-  const st = {sc: sceneById(ids[0]) || SCENES10[0], dec, adv: o.adv != null ? o.adv : ADV, seenOk: !!o.seenOk, done: !ids.length} as Stream;
+  const dec = o.dec || null, all = () => shuffle([...SCENES10.filter(s => !o.gems && (!dec || itemsFor(s, dec).length)).map(s => s.id),
+    ...[...WORLD_ARTISTS].filter(([id, arts]) => worldById.has(id) && arts.some(a => a.am && (!o.gems || a.gem) && (!dec || !a.dec.length || a.dec.includes(dec)))).map(([id]) => id)]);
+  const subs = new Map<string, Stream>(), given = new Set(o.exclude || []), ahead: Album[] = []; let live = all(), k = 0;
+  /* pépites demandées avant que les fichiers d'artistes soient là (réseau lent, première visite) : on les attend au lieu de dire « fini » */
+  const late = !!o.gems && !WORLD_ARTISTS.size;
+  const st = {sc: sceneById(live[0]) || SCENES10[0], dec, adv: o.adv != null ? o.adv : ADV, seenOk: !!o.seenOk, done: !live.length && !late} as Stream;
   const one = async (id: string) => {
     let s = subs.get(id); if (!s) { if (!sceneById(id)) return []; s = makeStream({...o, exclude: [...given], sc: id, strict: true}); subs.set(id, s); }
     const got = await s.next(1); if (s.done && !got.length) live = live.filter(x => x !== id); return got;
   };
   st.next = async (n = 6) => {
-    const out: Album[] = [];
+    const out: Album[] = []; if (late && !live.length && !subs.size) { await loadArtists(); live = all(); }
     /* plusieurs genres cherchés en même temps (au moins 3) : ce qui arrive en trop sert au tour suivant */
     for (let guard = 0; guard < 6; guard++) {
       while (ahead.length && out.length < n) out.push(ahead.shift()!);

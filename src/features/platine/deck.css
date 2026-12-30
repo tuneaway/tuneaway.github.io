@@ -264,4 +264,10 @@ body.hasvideo[data-view=deck] #edge{display:none}
   #v-deck.loaded>.dk-now{margin-top:14px}
   #v-deck.loaded>.dk-video{margin-top:14px;grid-row:2;justify-self:start}
   #v-deck.hasvideo>.dk-now{grid-row:2;margin-left:236px}
+  /* aucun disque : même partage, la platine à gauche, les chemins vers un disque à droite (avant, deux boutons passaient sous la barre) */
+  #v-deck.view.on:not(.loaded){--col:1160px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:repeat(3,max-content) 1fr;column-gap:36px;align-content:start}
+  #v-deck:not(.loaded)>*{grid-column:2;min-width:0}
+  #v-deck:not(.loaded)>.vhead{grid-column:1/-1;grid-row:1}
+  #v-deck:not(.loaded)>.dk-stage.idle{grid-column:1;grid-row:2/-1;align-self:start;width:auto;margin:14px 0 0 var(--gut)}
+  #v-deck:not(.loaded)>.deck-empty{margin:44px 24px 0 0}
 }

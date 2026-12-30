@@ -104,17 +104,27 @@
 .big.cop.busy{opacity:.6;pointer-events:none}
 
 /* ---------- une personne ---------- */
-.cm-ptop{display:flex;flex-direction:column;align-items:center;gap:15px;margin-top:4px;text-align:center}
-.cm-pid{min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:5px}
+.cm-ptop{display:flex;align-items:center;gap:16px;margin-top:4px;padding-right:44px}
+.cm-ptop .avatar.big{flex:none;width:78px;height:78px;font-size:32px}
+.cm-pid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .cm-pid .sh-h{padding:0}
-.cm-pid .cm-line{justify-content:center}
 .cm-pn{font:740 var(--fs-h2)/1.1 var(--disp);font-stretch:var(--semi);letter-spacing:-.04em;overflow-wrap:anywhere}
 .cm-pid .pill{margin-top:8px}
 .cm-prof .cm-hidden{margin-top:18px}
-.cm-prof>.togs{justify-content:center}
-.cm-prof>.togs .pill.cop{height:46px;padding:0 24px}
-.cm-prof>.togs .pill.ghost{height:36px;padding:0 10px;background:none;box-shadow:none;font-weight:560;color:var(--ink-soft)}
-.cm-prof>.togs .pill.ghost:active{opacity:.5}
+.cm-prof>.togs{flex-wrap:nowrap;gap:8px;margin-top:18px}
+.cm-prof>.togs .pill{flex:1;min-width:0;height:46px}
+.cm-prof .cm-fr{flex:1;min-width:0;display:flex}
+.cm-prof .cm-dots{flex:none;width:46px;height:46px;background:var(--fill-2)}
+/* ce qui relie deux collections : une seule rangée qu'on pousse du doigt, un groupe après l'autre */
+.cm-strip{display:flex;gap:26px;margin:24px -22px 0;padding:0 22px 4px;overflow:auto hidden;scroll-snap-type:x proximity;scroll-padding:0 22px;scrollbar-width:none;overscroll-behavior-x:contain}
+.cm-strip::-webkit-scrollbar{display:none}
+.cm-grp{flex:none;scroll-snap-align:start}
+.cm-grp h3{position:sticky;left:0;width:fit-content;margin:0 0 11px;font:680 var(--fs-lg)/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.03em;white-space:nowrap}
+.cm-grp h3 i{margin-left:7px;font-size:var(--fs-meta);font-style:normal;font-weight:560;letter-spacing:0;color:var(--ink-2)}
+.cm-grp>div{display:flex;gap:12px}
+.cm-grp .acard{position:relative;flex:none;width:142px;gap:0;container-type:inline-size}
+.cm-grp .acard:has(.ac-hear:active){transform:none}
+.cm-grp .am b{-webkit-line-clamp:1}
 .cm-prof .cm-tabs.seg{margin-top:26px}
 .cm-prof .cm-feed{margin-left:-22px;margin-right:-22px}
 .cm-prof .cm-card{padding-left:22px;padding-right:22px}

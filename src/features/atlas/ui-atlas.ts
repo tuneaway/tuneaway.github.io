@@ -9,7 +9,7 @@ import * as CUR from "../discovery/curation";
 import {createGlobe, type Globe, type FocusOpts} from "./globe";
 import {pinchGlobeOnly} from "./pinch";
 import {resolveItem, resolvedSync, albumTracks, loadArtist, findAny} from "../../services/data";
-import {WORLD_ARTISTS} from "../../data/artistes";
+import {SCENE_F, WORLD_ARTISTS} from "../../data/artistes";
 import {WORLD, worldById, familyOf, worldPhoto, activeIn, type WorldGenre} from "../../data/mondial";
 import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
 import {ukey} from "../../core/util";
@@ -52,30 +52,30 @@ const cn = (c: string) => countryName(c, COUNTRY_NAME[c] || c);
 function landName(c: string) { const n = cn(c); if (n !== c) return n; try { return new Intl.DisplayNames(["fr"], {type: "region"}).of(c === "UK" ? "GB" : c) || c; } catch (e) { return c; } }
 
 /** un genre à fiche détaillée, présenté comme tous les autres (plus de mise en avant) */
-const sceneHit = (sc: Scene): SearchHit => ({kind: "scene", id: sc.id, nom: sc.nom, sub: sc.lieu.split(" · ")[0] + " · " + cn(sc.pays) + " · " + sc.annees.replace(/\s/g, ""), acc: sc.acc, fam: SCENE_FAM[sc.id] || null});
+const sceneHit = (sc: Scene): SearchHit => ({kind: "scene", id: sc.id, nom: sc.nom, nom0: sc.nom0, sub: sc.lieu.split(" · ")[0] + " · " + cn(sc.pays) + " · " + sc.annees.replace(/\s/g, ""), acc: sc.acc, fam: SCENE_FAM[sc.id] || null});
 /* ---------- recherche (pure : testée) ---------- */
-export interface SearchHit { kind: "scene" | "world"; id: string; nom: string; sub: string; acc: string; fam: string | null }
+export interface SearchHit { kind: "scene" | "world"; id: string; nom: string; /** le nom d'origine, quand l'appli est dans une autre langue */ nom0?: string; sub: string; acc: string; fam: string | null; /** trouvé seulement par le nom d'un de ses artistes */ who?: true }
 /** cherche un genre par son nom, sa ville, son pays, son ADN musical ou ses artistes fondateurs (sans accents ni majuscules) */
 /* l'index : chaque nom est préparé une fois par langue (avant, plus de mille noms étaient nettoyés à chaque lettre) */
-interface GenreKey { h: SearchHit; N: string[]; x: string[] }
+interface GenreKey { h: SearchHit; N: string[]; x: NameKey[]; who: NameKey[] }
 let GIDX: {l: string; list: GenreKey[]} | null = null, LAND: {c: string; name: string; n: number; a: NameKey; b: NameKey}[] | null = null;
 onLang(() => { GIDX = null; LAND = null; });
 const byFr = new Intl.Collator("fr").compare;
 function genreIndex(): GenreKey[] {
-  const l = getLang(); if (GIDX?.l === l) return GIDX.list; const K = (a: (string | undefined)[]) => a.map(x => ukey(x || "")).filter(Boolean);
+  const l = getLang(); if (GIDX?.l === l) return GIDX.list; const K = (a: (string | undefined)[]) => a.map(x => ukey(x || "")).filter(Boolean), X = (a: (string | undefined)[]) => a.filter(Boolean).map(x => nameKey(x!));
   const list = [
-    ...SCENES10.map(sc => ({h: sceneHit(sc), N: K([sc.nom, sc.nom0]), x: K([sc.lieu, COUNTRY_NAME[sc.pays], cn(sc.pays), ...sc.items.map(i => i.a)])})),
-    ...WORLD.map((g): GenreKey => ({h: {kind: "world", id: g.id, nom: g.nom, sub: place(g), acc: g.acc, fam: g.fam}, N: K([g.nom, g.nom0]), x: K([g.ville, COUNTRY_NAME[g.pays], cn(g.pays), ...g.adn, ...g.fondateurs])}))
+    ...SCENES10.map(sc => ({h: sceneHit(sc), N: K([sc.nom, sc.nom0]), x: X([sc.lieu, COUNTRY_NAME[sc.pays], cn(sc.pays)]), who: X(sc.items.map(i => i.a))})),
+    ...WORLD.map((g): GenreKey => ({h: {kind: "world", id: g.id, nom: g.nom, nom0: g.nom0, sub: place(g), acc: g.acc, fam: g.fam}, N: K([g.nom, g.nom0]), x: X([g.ville, COUNTRY_NAME[g.pays], cn(g.pays), ...g.adn]), who: X(g.fondateurs)}))
   ].sort((a, b) => byFr(a.h.nom, b.h.nom)); GIDX = {l, list}; return list;
 }
 export function searchGenres(q: string, fam: string | null = null, max = Infinity): SearchHit[] {
-  const k = ukey(q), G4: SearchHit[][] = [[], [], [], []];
-  for (const g of genreIndex()) { if (fam && g.h.fam !== fam) continue; const s = !k ? 1 : g.N.some(n => n.startsWith(k)) ? 3 : g.N.some(n => n.includes(k)) ? 2 : g.x.some(x => x.includes(k)) ? 1 : 0; if (s) G4[s].push(g.h); }
-  return [...G4[3], ...G4[2], ...G4[1]].slice(0, max).map(h => ({...h}));
+  const k = ukey(q), G4: SearchHit[][] = [[], [], [], [], []];
+  for (const g of genreIndex()) { if (fam && g.h.fam !== fam) continue; const s = !k ? 2 : g.N.some(n => n.startsWith(k)) ? 4 : g.N.some(n => n.includes(k)) ? 3 : k.length > 2 && g.x.some(x => rankOf(x, k)) ? 2 : k.length > 2 && g.who.some(x => rankOf(x, k)) ? 1 : 0; if (s) G4[s].push(s > 1 ? g.h : {...g.h, who: true}); }
+  return [...G4[4], ...G4[3], ...G4[2], ...G4[1]].slice(0, max).map(h => ({...h}));
 }
 
 /* ---------- recherche multi-entités dans le catalogue (pure : testée) : genres, pays, artistes, albums de la Sélection ---------- */
-export interface CatArtist { n: string; dz?: number; am?: number; at: {kind: "scene" | "world"; id: string; nom: string}[] }
+export interface CatArtist { n: string; dz?: number; am?: number; /** notoriété, 0 à 25 */ f: number; /** moins de 1 000 fans */ gem?: true; at: {kind: "scene" | "world"; id: string; nom: string}[] }
 export interface CatAlbum { it: CurItem; scene: string; nom: string }
 export interface CatHits { genres: SearchHit[]; countries: {c: string; name: string; n: number}[]; artists: CatArtist[]; albums: CatAlbum[] }
 type ArtKey = {a: CatArtist; r: NameKey};
@@ -84,14 +84,14 @@ let ARTIDX: ArtKey[] | null = null;
 function artistIndex(): ArtKey[] {
   if (ARTIDX) return ARTIDX;
   const m = new Map<string, CatArtist>();
-  const add = (n: string, at: CatArtist["at"][0], dz?: number, am?: number | null) => {
+  const add = (n: string, at: CatArtist["at"][0], f: number, dz?: number, am?: number | null, gem?: boolean) => {
     const k = ukey(n); if (!k) return;
-    let a = m.get(k); if (!a) { a = {n, at: [], ...(dz ? {dz} : {})}; m.set(k, a); }
-    if (!a.dz && dz) a.dz = dz; if (!a.am && am) a.am = am;
+    let a = m.get(k); if (!a) { a = {n, at: [], f: 0, ...(dz ? {dz} : {})}; m.set(k, a); } if (f > a.f) a.f = f;
+    if (!a.dz && dz) a.dz = dz; if (!a.am && am) a.am = am; if (gem) a.gem = true;
     if (!a.at.some(x => x.id === at.id)) a.at.push(at);
   };
-  for (const sc of SCENES10) for (const it of sc.items) add(it.a, {kind: "scene", id: sc.id, nom: sc.nom});
-  for (const [gid, arts] of WORLD_ARTISTS) { const g = worldById.get(gid); if (g) for (const a of arts) add(a.n, {kind: "world", id: gid, nom: g.nom}, a.dz, a.am); }
+  for (const sc of SCENES10) for (const it of sc.items) add(it.a, {kind: "scene", id: sc.id, nom: sc.nom}, SCENE_F.get(ukey(it.a)) || 14);
+  for (const [gid, arts] of WORLD_ARTISTS) { const g = worldById.get(gid); if (g) for (const a of arts) add(a.n, {kind: "world", id: gid, nom: g.nom}, a.f, a.dz, a.am, a.gem); }
   const all = [...m.values()].map(a => ({a, r: nameKey(a.n)})).sort((x, y) => byFr(x.a.n, y.a.n)); if (WORLD_ARTISTS.size) ARTIDX = all;   // artistes pas encore arrivés (toute première visite) : on refera la liste
   return all;
 }
@@ -420,7 +420,7 @@ const find = findAny as unknown as (q: string) => Promise<WebFound>;
 function searchSheet() {
   setTimeout(artistIndex, 380);   // prêt avant la première lettre
   openSearch({
-    catalog: searchCatalog, web: find, land: openCountry, fam: famPick,
+    catalog: searchCatalog, web: find, land: openCountry, inLand: genresIn, fam: famPick,
     setFam: id => { SET.fam = id; saveSet(); applyWorldFilter(); },
     genre: (id, scene) => { closeSheet(); travelThen(id, {k: scene ? 3 : 3.6}, Promise.resolve(), () => scene ? openScene(id) : openWorld(id)); },
     /* toujours la page de l'artiste (avant : un artiste du catalogue envoyait sur le lieu de son genre) */
@@ -431,7 +431,7 @@ function searchSheet() {
 /** la page d'un artiste, d'après son nom (Platine, Shop) ; « A & B » introuvable → A */
 export function openArtist(n: string, o: {dz?: number; am?: number; shop?: boolean} = {}) {
   const a = knownArtist(n), k = ukey(a?.n || n), c = artistIndex().find(({a: x, r}) => r.k === k && (!o.dz || !x.dz || x.dz === o.dz) && (!o.am || !x.am || x.am === o.am))?.a;
-  artistPage(a?.n || n, {dz: o.dz || c?.dz, am: o.am || c?.am, ja: a?.ja, shop: o.shop, genres: (c?.at || []).map(x => ({id: x.id, nom: x.nom})), retry: m => openArtist(m, {shop: o.shop})});
+  artistPage(a?.n || n, {dz: o.dz || c?.dz, am: o.am || c?.am, ja: a?.ja, fans: c?.gem ? c.f : undefined, shop: o.shop, genres: (c?.at || []).map(x => ({id: x.id, nom: x.nom})), retry: m => openArtist(m, {shop: o.shop})});
 }
 
 /* ---------- une scène : histoire, époques, disques ---------- */

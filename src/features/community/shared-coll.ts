@@ -4,7 +4,8 @@
    · On choisit rayon par rayon : vinyles, coups de cœur, mis de côté. Jamais les prix, les notes d'édition ni la wishlist.
    · Lue avec un compte ; tout ce qui arrive est borné et vérifié (textes affichés en textContent).
    ===================================================================== */
-import {owned, hearts, side, ld, sv, type Heart} from "../../core/store";
+import {akey, owned, wanted, hearts, side, ld, sv, type Heart} from "../../core/store";
+import {ukey} from "../../core/util";
 import {myProgress} from "../collection/progress";
 import {call, myId, okCover, PubError} from "./public";
 import {tableReady} from "./follow";
@@ -46,6 +47,15 @@ export function readColl(d: unknown): SharedColl | null {
   return {xp: num(o.xp, 1e7), pays: num(o.p, 300), shelves, n: Object.fromEntries(IDS.map(k => [k, Math.max(num(n[k], 1e5), (shelves[k] || []).length)])) as Record<ShelfId, number>};
 }
 
+/** ce que sa collection a à voir avec la mienne, compté sur ce téléphone : ses vinyles que je cherche, les disques qu'on a tous les deux, puis les siens par des artistes que j'ai aussi */
+export function between(C: SharedColl): {want: SharedItem[]; both: SharedItem[]; near: SharedItem[]} {
+  const L = [...owned(), ...hearts(), ...side()], W = new Set(wanted().map(akey)), mine = new Set(L.map(akey)), by = new Set(L.map(x => ukey(x.a)).filter(Boolean)), seen = new Set<string>(), out = {want: [] as SharedItem[], both: [] as SharedItem[], near: [] as SharedItem[]};
+  IDS.forEach(k => (C.shelves[k] || []).forEach(it => {
+    const id = akey(it.al); if (seen.has(id)) return; seen.add(id);
+    if (mine.has(id)) out.both.push(it); else if (k === "v" && W.has(id)) out.want.push(it); else if (by.has(ukey(it.al.a))) out.near.push(it);
+  }));
+  return out;
+}
 /** la collection de quelqu'un ; null = cachée */
 export async function collOf(uid: string): Promise<SharedColl | null> {
   const r = await call<{data: unknown}[]>("/rest/v1/pub_collections?select=data&user_id=eq." + q(uid) + "&limit=1", {auth: true});

@@ -115,9 +115,9 @@ html[data-pal=galerie] #sheet .sheet-x::before{background:rgb(0 0 0 / .1)}
 
 /* bouton posé sur une liste qui défile : la liste s'éteint derrière lui (le fond du bouton passe sur ::after, le fondu est dessous).
    Un « sticky » se cale sur le contenu de la fiche, sans sa marge du bas (28px + --sb) : on la retire, sinon la liste reparaît sous le bouton. */
-:is(.bac-pick-go,.imp-go).big{position:sticky;bottom:calc(var(--go-b) - 28px);z-index:2;margin-top:18px;background:none;box-shadow:none}
-:is(.bac-pick-go,.imp-go)::before{content:"";position:absolute;z-index:-2;left:-22px;right:-22px;top:-34px;bottom:calc(-1 * var(--go-b) - var(--sb));background:linear-gradient(rgb(18 18 20 / 0),var(--solid) 40px);pointer-events:none}
-:is(.bac-pick-go,.imp-go)::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--cop);box-shadow:inset 0 1px 0 rgb(255 255 255 / .30),inset 0 0 0 .5px rgb(255 255 255 / .16)}
+.imp-go.big{position:sticky;bottom:calc(var(--go-b) - 28px);z-index:2;margin-top:18px;background:none;box-shadow:none}
+.imp-go::before{content:"";position:absolute;z-index:-2;left:-22px;right:-22px;top:-34px;bottom:calc(-1 * var(--go-b) - var(--sb));background:linear-gradient(rgb(18 18 20 / 0),var(--solid) 40px);pointer-events:none}
+.imp-go::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--cop);box-shadow:inset 0 1px 0 rgb(255 255 255 / .30),inset 0 0 0 .5px rgb(255 255 255 / .16)}
 
 /* contenu d'une fiche */
 .sh-pad,.albsheet,.liner{padding:6px 22px 0}
@@ -134,9 +134,9 @@ html[data-pal=galerie] #sheet .sheet-x::before{background:rgb(0 0 0 / .1)}
 .sh-pad .sc-decs{margin:0 -22px;padding-left:22px;padding-right:22px}
 
 /* ---------- pleins écrans (bilan, Mes goûts, Défi, Musée, Racines) : une pièce à part, avec sa propre lampe (app/aura.ts) ---------- */
-.recap,.tq,.quiz,.musee,.layer{position:fixed;inset:0;z-index:48;display:flex;flex-direction:column;background:var(--bg);animation:layerin .42s var(--ease-drawer)}
+.recap,.tq,.quiz,.musee,.layer{position:fixed;inset:0;z-index:48;display:flex;flex-direction:column;background:var(--bg);animation:layerin .42s var(--ease-drawer),viewin .09s linear}
 .tq{z-index:47}
-@keyframes layerin{from{opacity:0;transform:translateY(34px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes layerin{from{transform:translateY(34px) scale(.985)}to{transform:none}}
 .roomlight{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .roomlight canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s cubic-bezier(.4,0,.3,1)}
 .roomlight canvas.on{opacity:1}

@@ -23,5 +23,5 @@ export function gallery(s: Shown, o: {head: Node[]; extra: HTMLElement; /** l'é
       b.dataset.a = a.id; b.style.setProperty("--r", r.toFixed(3)); if (seen.includes(a.id)) b.classList.add("seen"); const f = el("span", "mu-frame"); f.appendChild(art(s, a, {small: true})); const l = el("span", "mu-lab"); l.append(el("i", "", when(a.when)), el("b", "", nb(x.title))); b.append(f, l); row.appendChild(b);
     }); wall.replaceChildren(...out); io?.disconnect(); wall.querySelectorAll(".mu-era").forEach(h => io?.observe(h)); follow();
   };
-  o.era(s.g.chapters[0].id); draw(); o.screen("walk", o.head, [bar, o.extra, n, wall], () => { io?.disconnect(); clearTimeout(wait); });
+  o.era(s.g.chapters[0].id); draw(); o.screen("walk", o.head, [bar, n, wall, o.extra], () => { io?.disconnect(); clearTimeout(wait); });
 }

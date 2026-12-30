@@ -1,6 +1,6 @@
 /* Sorties, dans la Collection : les derniers disques de ses artistes, qu'on écoute sur place. « Tout voir » ouvre l'agenda. */
 import "./sorties.css";
-import {btn, cover, el, sec} from "../../core/dom";
+import {btn, cover, el, late, sec} from "../../core/dom";
 import {discCard} from "../../shared/shelf";
 import {albumSheet} from "../../shared/ui-common";
 import {plain, short, since, when, type Out} from "./agenda";
@@ -8,7 +8,7 @@ import {kept, news, unseen} from "./news";
 import {loves} from "./who";
 import {t as T, tn} from "../../i18n/i18n";
 
-export const openSorties = (o: {genre?: string} = {}) => void import("./ui-sorties").then(m => m.openSorties(o));
+export const openSorties = (o: {genre?: string} = {}) => late(import("./ui-sorties"), m => m.openSorties(o));
 const MAX = 10; let tried = 0;
 /** rien si on n'aime encore personne ; sinon la rangée tout de suite (celle de la dernière fois, ou sa forme vide), remplie sur place quand Apple répond */
 export function newsStrip(): HTMLElement | null {

@@ -380,6 +380,17 @@ describe("un seul pseudo : celui de la Collection", () => {
   });
 });
 
+describe("deux collections côte à côte", () => {
+  it("ses vinyles que je cherche, ce qu'on a tous les deux, puis ses autres disques des mêmes artistes ; chaque disque une seule fois", async () => {
+    const C = await import("../src/features/community/shared-coll"), S = await import("../src/core/store"), A = (a: string, t: string) => ({id: "", a, t, year: 1970, cover: null}) as unknown as Album;
+    S.toggleOwned(A("Fela Kuti", "Zombie")); S.toggleHeart(A("Björk", "Debut"), null); S.toggleWanted(A("Nina Simone", "Pastel Blues"));
+    const his = C.readColl({xp: 1, p: 1, n: {}, v: [["Fela Kuti", "ZOMBIE", 1977, "", "", ""], ["Nina Simone", "Pastel Blues", 1965, "", "", ""], ["Fela Kuti", "Expensive Shit", 1975, "", "", ""], ["Air", "Moon Safari", 1998, "", "", ""]], h: [["Bjork", "Post", 1995, "", "", ""], ["Nina Simone", "Pastel Blues", 1965, "", "", ""]], s: null})!;
+    const B = C.between(his), names = (L: {al: Album}[]) => L.map(x => x.al.t);
+    expect(names(B.want)).toEqual(["Pastel Blues"]); expect(names(B.both)).toEqual(["ZOMBIE"]); expect(names(B.near)).toEqual(["Expensive Shit", "Post"]);
+    const only = C.between(C.readColl({v: null, h: [["Nina Simone", "Pastel Blues", 1965, "", "", ""]]})!); expect(only).toEqual({want: [], both: [], near: []});   // un coup de cœur n'est pas un vinyle qu'il possède
+  });
+});
+
 describe("classement : mon défi joué sur un autre appareil", () => {
   it("compte comme joué ici aussi ; un score d'une autre liste de disques n'est pas repris", async () => {
     acc.user = {id: ME, email: ""}; await svc(); const F = await import("../src/features/community/follow"), Q = await import("../src/features/quiz/quiz"), day = Q.dayKey();

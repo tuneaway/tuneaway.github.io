@@ -26,7 +26,7 @@ vi.mock("../src/services/data", () => ({
     artists: [{n: "Sting", am: 1520, pic: null, hits: 9}],
     albums: [{id: "11", t: "The Soul Cages", a: "Sting", cover: null, year: null, src: "apple"}],
     tracks: [{t: "Englishman in New York", a: "Sting", al: {id: "12", t: "...Nothing Like the Sun", a: "Sting", cover: null, year: null, src: "apple"}}]
-  } : {artists: [], albums: [], tracks: []}
+  } : /^orhan$/i.test(q) ? {artists: [{n: "Orhan", am: 77, pic: null, hits: 8}, {n: "Orhan Gencebay", am: 101, pic: null, hits: 3}], albums: [], tracks: []} : {artists: [], albums: [], tracks: []}
 }));
 vi.mock("../src/services/liner", () => ({historyText: async () => null, credits: async () => null, mbAlbum: async () => null,
   trimText: (t: string) => t,
@@ -275,8 +275,8 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     const web = s.querySelector(".gs-web")!;
     expect([...web.querySelectorAll(".gs-sec")].map(x => x.textContent)).toEqual(["Partout · en écoute sur Apple Music", "Titres", "Albums"]);
     expect(web.querySelector(".gs-row.trk")!.textContent).toContain("Englishman in New York");
-    expect(text(web, ".sq-top b")).toBe("Sting");                              // le meilleur résultat, en grand
-    web.querySelector<HTMLElement>(".sq-top")!.click();
+    expect(text(s, ".sq-best .sq-top b")).toBe("Sting");                       // le meilleur résultat, en grand, tout en haut
+    s.querySelector<HTMLElement>(".sq-best .sq-top")!.click();
     expect(text(sheet(), ".art-page h2")).toBe("Sting");
   });
 
@@ -285,7 +285,7 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     (V.querySelector(".a-find") as HTMLButtonElement).click();
     let inp = sheet().querySelector<HTMLInputElement>(".gs-in")!;
     inp.value = "turquie"; inp.dispatchEvent(new Event("input"));
-    [...sheet().querySelectorAll<HTMLButtonElement>(".gs-row.cty")][0].click();
+    sheet().querySelector<HTMLElement>(".sq-best .sq-top.cty")!.click();
     expect(text(sheet(), ".cy h2")).toBe("Turquie");
     sheet().querySelector<HTMLButtonElement>(".cy .shelf-all")!.click(); const names = [...sheet().querySelectorAll(".cy .acard .am b")].map(b => b.textContent);
     expect(names).toContain("Arabesk"); expect(new Set(names).size).toBe(names.length);
@@ -299,6 +299,20 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     expect(text(sheet(), ".art-page h2")).toBe("Müslüm Gürses");
     expect([...sheet().querySelectorAll(".art-g .dchip")].some(b => b.textContent === "Arabesk")).toBe(true);   // son genre reste à un geste
     expect(mockGlobe.calls.some(c => /^focus(Scene|World)$/.test(c[0]))).toBe(false);                          // le globe ne bouge pas
+  });
+
+  it("« jazz » : la famille entière en grand, puis ses genres avant les artistes ; la toucher ouvre toute la famille", async () => {
+    const {V} = await freshAtlas(); (V.querySelector(".a-find") as HTMLButtonElement).click(); const inp = sheet().querySelector<HTMLInputElement>(".gs-in")!;
+    inp.value = "jazz"; inp.dispatchEvent(new Event("input")); const card = sheet().querySelector<HTMLElement>(".sq-best .sq-fam")!; expect(text(card, "b")).toBe("Jazz & improvisation");
+    expect(sheet().querySelector(".gs-res .gs-sec")!.textContent).toBe("Genres"); card.click();
+    expect(sheet().querySelector(".sq-band .sq-x")).not.toBeNull(); expect(inp.value).toBe(""); expect(sheet().querySelectorAll(".sq-list .gs-row.gen").length).toBeGreaterThan(20);
+  });
+
+  it("« Partout » connaît le nom exact : il prend la première place, l'autre redescend dans la liste", async () => {
+    const {V} = await freshAtlas(); (V.querySelector(".a-find") as HTMLButtonElement).click(); const inp = sheet().querySelector<HTMLInputElement>(".gs-in")!, big = () => text(sheet(), ".sq-best .sq-top b");
+    inp.value = "orhan"; inp.dispatchEvent(new Event("input")); expect(big()).toBe("Orhan Gencebay"); expect(sheet().querySelectorAll(".sq-top").length).toBe(1);
+    await vi.advanceTimersByTimeAsync(650); expect(big()).toBe("Orhan"); expect(sheet().querySelectorAll(".sq-top").length).toBe(1);
+    expect([...sheet().querySelectorAll(".gs-res .gs-row.art b")].map(b => b.textContent)).toEqual(["Orhan Gencebay"]);
   });
 
   it("la loupe ouvre la recherche ; choisir un genre fait voler le globe puis ouvre sa fiche", async () => {

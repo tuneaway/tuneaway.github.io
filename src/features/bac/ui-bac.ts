@@ -10,9 +10,9 @@
    · Disque du jour : badge compact en haut à droite, il ne recouvre jamais le bac.
    ===================================================================== */
 import "./bac.css";
-import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, toast} from "../../core/dom";
+import {el, btn, svgBtn, ICON, cover, openSheet, late, toast} from "../../core/dom";
 import * as CUR from "../discovery/curation";
-import {makeStream, makeMixStream, sceneById, type Stream} from "../discovery/discover";
+import {fansText, makeStream, makeMixStream, sceneById, type Stream} from "../discovery/discover";
 import {SET, saveSet, markSeen, akey} from "../../core/store";
 import {P, warmDisc, wantsFull} from "../platine/player";
 import {keepBtn, albumSheet} from "../../shared/ui-common";
@@ -23,12 +23,7 @@ import type {Album} from "../../core/types";
 import type {Scene, CurItem} from "../discovery/types";
 import {metrics, pose, settle, resist, springStep, DRAG_PX_PER_RECORD, MAX_VELOCITY, type CrateMetrics} from "./crate3d";
 import {knownTint, readTint, fallbackTint, textOn} from "./tint";
-import {t as T, tk, lbl, countryName} from "../../i18n/i18n";
-import {WORLD, FAMILIES, familyOf} from "../../data/mondial";
-import {WORLD_ARTISTS} from "../../data/artistes";
-import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
-import {ukey} from "../../core/util";
-import {SCENE_FAM} from "../../data/vedettes";
+import {t as T, tk, lbl, fmtNum} from "../../i18n/i18n";
 
 const SCENES10 = CUR.SCENES10 as unknown as Scene[];
 const itemsFor = CUR.itemsFor as unknown as (sc: Scene, dec: number | null) => CurItem[];
@@ -54,6 +49,8 @@ interface BacState {
   sc: Scene | null; dec: number | null; st: Stream | null; pool: Album[];
   /** true = bac « Tous les genres » (mélange explicite) ; false = genre strict de la scène `sc` */
   all: boolean;
+  /** … mais seulement les pépites : des artistes à moins de 1 000 fans */
+  gems: boolean;
   /** position de lecture (0 = premier disque ; peut être fractionnaire pendant un geste) */
   pos: number; i: number; loading: boolean; done: boolean; tok: number;
   seenT: ReturnType<typeof setTimeout> | undefined; gdec?: number | null;
@@ -62,12 +59,11 @@ interface BacState {
   /** 1 = l'époque choisie est épuisée, on continue sur toutes les époques du même genre */
   widen: number;
 }
-const B: BacState = {sc: null, dec: null, st: null, pool: [], all: false, pos: 0, i: 0, loading: false, done: false, tok: 0, seenT: undefined, own: null, widen: 0};
+const B: BacState = {sc: null, dec: null, st: null, pool: [], all: false, gems: false, pos: 0, i: 0, loading: false, done: false, tok: 0, seenT: undefined, own: null, widen: 0};
 let V: HTMLElement | null = null, M: CrateMetrics = metrics(0, 0);
 const front = () => B.pool[B.i] || null;
 const scene = () => B.sc as Scene;
-const label = () => B.own ? B.own.label() : B.all ? T(ALL_LABEL) : scene().nom;
-const allDecs = () => [...new Set(SCENES10.flatMap(s => s.decs))].sort();
+const label = () => B.own ? B.own.label() : B.gems ? T("Pépites") : B.all ? T(ALL_LABEL) : scene().nom;
 const hasDec = (dec: number | null) => !!dec && !B.own && (B.all ? SCENES10.some(s => itemsFor(s, dec).length) : itemsFor(scene(), dec).length > 0);
 const last = () => Math.max(0, B.pool.length - 1);
 const $id = (id: string) => document.getElementById(id);
@@ -77,14 +73,14 @@ export function mountBac(view: HTMLElement) {
   if (typeof window !== "undefined") window.addEventListener("resize", () => { measure(); layout(); });
 }
 export function bacSet(scId: string, dec?: number | null) {
-  B.own = null; B.all = false; B.sc = sceneById(scId) || SCENES10[0]; B.dec = dec || null; restart();
+  B.own = null; B.all = B.gems = false; B.sc = sceneById(scId) || SCENES10[0]; B.dec = dec || null; restart();
 }
 /** remplit le bac avec des disques choisis exprès ; puis NAV.go("bac") */
-export function bacOwn(o: OwnCrate) { B.own = o; B.all = false; B.sc = B.sc || SCENES10[0]; B.dec = null; restart(); }
+export function bacOwn(o: OwnCrate) { B.own = o; B.all = B.gems = false; B.sc = B.sc || SCENES10[0]; B.dec = null; restart(); }
 export function showBac() {
   if (!B.sc) {
     const from = (P.al && P.al.sc && sceneById(P.al.sc)) || (SET.lastSc && SET.lastSc !== "all" ? sceneById(String(SET.lastSc)) : null);
-    B.all = SET.lastSc === "all" || !from;                    // première fois : tous les genres, aucun mis en avant
+    B.gems = SET.lastSc === "gems"; B.all = B.gems || SET.lastSc === "all" || !from;                    // première fois : tous les genres, aucun mis en avant
     B.sc = (!B.all && from) || SCENES10[0];
     B.dec = hasDec(SET.dec) ? SET.dec : null; restart();
   } else if (B.gdec !== SET.dec && !B.own) {
@@ -92,24 +88,27 @@ export function showBac() {
     restart();
   } else if (V && !V.firstChild) render();
   requestAnimationFrame(() => { measure(); layout(); });
+  clearTimeout(ahead); ahead = setTimeout(() => { if (V?.offsetParent) void picker().catch(() => { /* on réessaiera au toucher */ }); }, 1200);
 }
+let ahead: ReturnType<typeof setTimeout> | undefined;
 /** langue changée : on redessine l'écran (le contenu du bac reste le même) */
 export function refreshBac() { if (V && V.firstChild) { stopAnim(); render(); } }
 function newStream() {
   const o = {dec: B.widen >= 1 ? null : B.dec, seenOk: !!SET.showSeen, exclude: B.pool.map(akey)};
-  B.st = B.own ? B.own.stream(o.exclude) : B.all ? makeMixStream(o) : makeStream({...o, sc: scene().id, strict: true});
+  B.st = B.own ? B.own.stream(o.exclude) : B.all ? makeMixStream({...o, gems: B.gems}) : makeStream({...o, sc: scene().id, strict: true});
 }
 function restart() {
   B.tok++; B.pool = []; B.pos = 0; B.i = 0; B.done = false; B.loading = false; B.gdec = SET.dec; B.widen = 0;
   stopAnim();
-  if (!B.own) { SET.lastSc = B.all ? "all" : scene().id; saveSet(); }
+  if (!B.own) { SET.lastSc = B.gems ? "gems" : B.all ? "all" : scene().id; saveSet(); }
   newStream();
   render(); more();
 }
 
 /* ---------- écran ---------- */
 function kickText() {
-  return B.own ? B.own.kick() : B.dec && B.widen < 1 ? decLabel(B.dec) : T("Toutes époques");
+  const era = B.dec && B.widen < 1 ? decLabel(B.dec) : "";
+  return B.own ? B.own.kick() : B.gems ? era ? era + " · " + fansText(10) : T("Moins de {n} fans sur Deezer", {n: fmtNum(1000)}) : era || T("Toutes époques");
 }
 function render() {
   if (!V) return; V.textContent = "";
@@ -135,76 +134,9 @@ function render() {
 let binRO: ResizeObserver | null = null;
 const playCtx = () => ({ctx: {kind: "bac", ...lbl(tk("Bac {0}"), {0: label() + (B.dec && B.widen < 1 ? " · " + decLabel(B.dec) : "")})}});
 
-/* ---------- « Changer » : quelle scène (ou tous les genres), quelle époque ---------- */
-function chooser() {
-  const root = el("div", "sh-pad bac-pick");
-  root.append(el("h2", "sh-h", T("Quel genre, quelle époque ?")));
-  /* sc = null → « Tous les genres » */
-  let sc: Scene | null = B.all || B.own ? null : scene(), dec = B.dec, fam: string | null = null;
-  const allBtn = el("div"); root.appendChild(allBtn);
-  const decs = el("div", "sc-decs"); root.appendChild(decs);
-  const decsOf = (s: Scene | null) => s ? s.decs : allDecs();
-  const draw = () => {
-    allBtn.textContent = "";
-    const a = btn("scbtn wide" + (sc === null ? " on" : ""), null, () => { sc = null; draw(); });
-    a.append(el("b", "", T(ALL_LABEL)), el("span", "", T("Découverte libre · tout mélangé"))); allBtn.appendChild(a);
-    decs.textContent = "";
-    [null, ...decsOf(sc)].forEach(d => decs.appendChild(btn("dchip" + (dec === d ? " on" : ""), d ? decLabel(d) : T("Toutes"), () => { dec = d; draw(); })));
-    list.querySelectorAll<HTMLElement>(".gs-row").forEach(r => r.classList.toggle("on", !!sc && r.dataset.id === sc.id));
-  };
-  /* tous les genres du monde qui ont des disques vérifiés (Atlas) : recherche + familles, toucher = choisir */
-  const n = bacGenres("", null).length;
-  root.append(el("div", "kick bac-pick-h", T("Un genre précis · {n}", {n})));
-  const inp = el("input", "gs-in"); inp.type = "search"; inp.placeholder = T("Genre, ville, pays, artiste…"); inp.enterKeyHint = "search"; inp.autocapitalize = "none"; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("aria-label", T("Chercher un genre"));
-  const fams = el("div", "sc-decs gs-fams"), list = el("div", "gs-res");
-  root.append(inp, fams, list);
-  const drawFams = () => {
-    fams.textContent = "";
-    [null, ...FAMILIES.map(f => f[0])].forEach(id => {
-      const f = id ? familyOf(id) : null, b = btn("dchip" + (fam === id ? " on" : ""), f ? f[1] : T("Toutes familles"), () => { fam = id; drawFams(); drawList(); });
-      if (f) b.style.setProperty("--f", f[2]); fams.appendChild(b);
-    });
-  };
-  const drawList = () => {
-    list.textContent = "";
-    const hits = bacGenres(inp.value, fam);
-    if (!hits.length) { list.appendChild(el("p", "empty sm", T("Aucun genre trouvé."))); return; }
-    const frag = document.createDocumentFragment();
-    hits.forEach(h => {
-      const r = btn("gs-row" + (sc && sc.id === h.id ? " on" : ""), null, () => { const w = sceneById(h.id); if (!w) return; sc = w; if (dec && !itemsFor(w, dec).length) dec = null; draw(); });
-      r.dataset.id = h.id; r.style.setProperty("--a", h.acc);
-      const d = el("div"); d.append(el("b", "", h.nom), el("span", "", h.sub)); r.append(el("i", "gs-dot"), d); frag.appendChild(r);
-    });
-    list.appendChild(frag);
-  };
-  inp.addEventListener("input", drawList);
-  drawFams(); drawList(); draw();
-  const go = btn("big cop bac-pick-go", T("Remplir le bac"), () => { closeSheet(); B.own = null; B.all = sc === null; if (sc) B.sc = sc; B.dec = dec; restart(); });
-  root.appendChild(go);
-  openSheet(root, {tall: true, find: true, closeButton: true});
-}
-
-/* ---------- genres de l'Atlas qui ont des disques vérifiés (pour le choix du bac ; pur : testé) ---------- */
-export interface BacGenre { id: string; nom: string; sub: string; acc: string; fam: string }
-const COUNTRY_FR: Record<string, string> = Object.fromEntries((COUNTRIES_JS as unknown as {c: string; name: string}[]).map(c => [c.c, c.name]));
-/** cherche par nom, ville, pays ou artiste (sans accents ni majuscules) ; triés par nom */
-export function bacGenres(q: string, fam: string | null): BacGenre[] {
-  const k = ukey(q), out: (BacGenre & {s: number})[] = [];
-  for (const sc of SCENES10) {
-    if (fam && SCENE_FAM[sc.id] !== fam) continue;
-    const c = countryName(sc.pays, COUNTRY_FR[sc.pays] || sc.pays), v = sc.lieu.split(" · ")[0], n = ukey(sc.nom), f = familyOf(SCENE_FAM[sc.id]);
-    const s = !k ? 1 : n.startsWith(k) ? 3 : n.includes(k) ? 2 : [v, c, COUNTRY_FR[sc.pays] || "", ...sc.items.map(x => x.a)].some(x => ukey(x).includes(k)) ? 1 : 0;
-    if (s) out.push({id: sc.id, nom: sc.nom, sub: v + " · " + c + " · " + sc.annees.replace(/\s/g, ""), acc: f ? f[2] : sc.acc, fam: SCENE_FAM[sc.id], s});
-  }
-  for (const g of WORLD) {
-    if (fam && g.fam !== fam) continue;
-    const arts = WORLD_ARTISTS.get(g.id); if (!arts || !arts.some(a => a.am)) continue;
-    const c = countryName(g.pays, COUNTRY_FR[g.pays] || g.pays), n = ukey(g.nom);
-    const s = !k ? 1 : n.startsWith(k) ? 3 : n.includes(k) ? 2 : [g.ville, c, COUNTRY_FR[g.pays] || "", ...arts.map(a => a.n)].some(x => ukey(x).includes(k)) ? 1 : 0;
-    if (s) out.push({id: g.id, nom: g.nom, sub: (g.ville && g.ville !== c ? g.ville + " · " + c : c) + " · " + g.annees, acc: g.acc, fam: g.fam, s});
-  }
-  return out.sort((a, b) => b.s - a.s || a.nom.localeCompare(b.nom)).map(({s: _s, ...h}) => h);
-}
+/* ---------- « Changer » : tout, les pépites ou un genre, et une époque (picker.ts, chargé à part) ---------- */
+const picker = () => import("./picker");
+const chooser = () => late(picker(), m => m.openPicker({sc: B.all || B.own ? null : scene(), gems: B.gems, dec: B.dec}, c => { B.own = null; B.gems = c.gems; B.all = !c.sc; if (c.sc) B.sc = c.sc; B.dec = c.dec; restart(); }));
 
 /* ---------- remplir le bac : flux anti-boucle, puis élargissement automatique ---------- */
 async function more(): Promise<void> {
@@ -395,10 +327,10 @@ function takeOut(r?: HTMLElement | null) {
 }
 /** le disque qui sort du bac, avant l'ouverture de la Platine */
 export const OUT_MS = 300;
-const endText = () => B.own ? T("Tu es au bout de ce bac.") : B.all ? T("Tout le catalogue t'a été proposé.") : T("Tout le {0} disponible t'a été proposé.", {0: label()});
+const endText = () => B.own || B.gems ? T("Tu es au bout de ce bac.") : B.all ? T("Tout le catalogue t'a été proposé.") : T("Tout le {0} disponible t'a été proposé.", {0: label()});
 /** au bout : proposer « Tous les genres » (choix explicite), une autre scène, ou revoir */
 function endChoices(end: HTMLElement) {
-  if (!B.all) end.appendChild(btn("lnk", T(ALL_LABEL), () => { B.own = null; B.all = true; B.dec = null; restart(); }));
+  if (!B.all || B.gems) end.appendChild(btn("lnk", T(ALL_LABEL), () => { B.own = null; B.gems = false; B.all = true; B.dec = null; restart(); }));
   end.append(btn("lnk", T("Changer de scène"), () => chooser())); if (!B.own) end.append(btn("lnk", T("Revoir les déjà proposés"), () => { SET.showSeen = true; saveSet(); restart(); }));
 }
 function updInfo() {

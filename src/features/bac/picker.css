@@ -1,0 +1,39 @@
+/* =====================================================================
+   CHOISIR CE QU'ON MET DANS LE BAC (picker.ts)
+   ===================================================================== */
+.bp-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.bp-tile{min-width:0;gap:1px;padding:14px 14px 15px;border-radius:var(--r-lg)}
+.bp-tile b{font-size:var(--fs-md);line-height:1.2;text-wrap:balance}
+.bp-tile span{line-height:1.3}
+.bp-tile.on{background:var(--cop-dim)}
+.bp-tile.on b{color:var(--copt)}
+.bp-tile.on span{color:var(--ink)}
+.bp-tile.on::after{top:16px;right:16px;width:7px;height:13px;margin:0;border-radius:0;background:none;border:solid var(--copt);border-width:0 2.500px 2.500px 0;transform:rotate(42deg)}
+.bp-fan{display:flex;margin:0 0 13px -2px}
+.bp-fan .ra-d{width:58px;box-shadow:0 0 0 .5px rgb(var(--lum) / .22),6px 0 14px rgb(0 0 0 / .45)}
+.bp-fan .ra-d+.ra-d{margin-left:-32px}
+.bp-fan .ra-d:nth-child(1){z-index:3}.bp-fan .ra-d:nth-child(2){z-index:2}
+/* l'étiquette blanche des disques jamais sortis en magasin */
+.ra-d.white{background:radial-gradient(circle closest-side,var(--a) 0 42%,#0b0b0d 43% 100%)}
+.ra-d.white::before{-webkit-mask:radial-gradient(circle closest-side,transparent 43%,#000 44%);mask:radial-gradient(circle closest-side,transparent 43%,#000 44%)}
+
+.bac-pick-h{margin-top:22px;font:720 var(--fs-lg)/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.028em;color:var(--ink)}
+.bac-pick-h+.stick{margin-top:12px}
+.bac-pick .gs-row{width:100%;min-height:68px}
+.bac-pick .gs-row .ra-d{width:52px}
+.bac-pick .gs-row.on b{color:var(--copt)}
+.bac-pick .gs-row.on::after{content:"";flex:none;width:7px;height:13px;margin:-4px 6px 0 0;border:solid var(--copt);border-width:0 2.500px 2.500px 0;transform:rotate(42deg)}
+.bp-more{display:block;height:1px}
+/* un seul genre trouvé : le bouton reste en bas, il ne saute pas sous la liste */
+.bac-pick .gs-res{min-height:calc(100dvh - var(--st) - 432px)}
+
+/* l'époque et le bouton : posés en bas, la liste s'éteint derrière */
+.bp-foot{position:sticky;bottom:calc(10px - 28px);z-index:2;margin:18px -22px 0;padding:0 22px}
+.bp-foot::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-26px;bottom:calc(-10px - var(--sb));background:linear-gradient(rgb(18 18 20 / 0),var(--solid) 34px);pointer-events:none}
+.bp-foot .bp-eras{margin:0 -22px;padding:8px 22px 12px}
+.bp-foot .big{margin:0}
+.typing .bp-eras{display:none}
+@media (max-width:350px){.bp-tile{padding:12px}.bp-tile b{font-size:15.500px}.bp-fan .ra-d{width:48px}.bp-fan .ra-d+.ra-d{margin-left:-28px}}
+/* écran bas : les cartes laissent la place à la liste */
+@media (max-height:660px){.bp-tiles{margin-top:14px}.bp-fan{display:none}.bp-tile{padding-block:11px 12px}.bp-tile.on::after{top:12px}.bac-pick-h{margin-top:18px}}
+@media (hover:hover) and (pointer:fine){.bp-tile.on:hover{background:var(--cop-dim)}}

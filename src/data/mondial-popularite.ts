@@ -46,7 +46,7 @@ dombra|13||3286|d
 tuva|57|26|12126|wd
 russianrock|62|15|282189|wd
 estrada|22||8449|d
-arabesk|69|16|1020030|wd
+arabesk|68|16|1020030|wd
 turkpop|48|5|1057524|wd
 tarab|38|4|257973|wd
 mahraganat|45|7|151498|wd
@@ -126,7 +126,7 @@ suomirock|53|10|233916|wd
 fintango|33|10|3171|wd
 iceland|82||1237386|d
 estonia|43||51362|d
-latvia|32||19459|d
+latvia|31||19459|d
 vilnius|3||96|d
 polishjazz|36|11|4712|wd
 discopolo|59|20|55549|wd
@@ -171,7 +171,7 @@ southrap|77|17|9576171|wd
 newjack|53|26|4814|wd
 grunge|99|72|15022381|wd
 nypunk|84||1417150|d
-dchc|61||179953|d
+dchc|60||179953|d
 sfpsych|83||1337619|d
 surf|40|9|25762|wd
 yacht|56|13|165864|wd
@@ -205,16 +205,16 @@ rasin|24|6|3646|wd
 merengue|86|36|1344615|wd
 bachata|92|38|7220457|wd
 reggaeton|87|54|565745|wd
-calypso|73|38|72135|wd
+calypso|72|38|72135|wd
 soca|65|23|103889|wd
 cumbia|83|34|898755|wd
 champeta|48|7|272747|wd
 vallenato|87|29|5446916|wd
 salsacali|82||1255361|d
 joropo|54|16|57909|wd
-pasillo|60|14|234739|wd
+pasillo|59|14|234739|wd
 chicha|21|3|18492|wd
-afroperu|27||12130|d
+afroperu|26||12130|d
 andean|53|14|70144|wd
 nuevacancion|65|20|144359|wd
 argentina|69||334878|d
@@ -236,7 +236,7 @@ fuji|31|7|10430|wd
 highlife|64|24|84427|wd
 hiplife|48|7|270374|wd
 mbalax|70|21|326061|wd
-baobab|36||27440|d
+baobab|35||27440|d
 mali|18||5727|d
 wassoulou|43|9||w
 guinea|28||13687|d
@@ -301,7 +301,7 @@ pansori|52|27|2077|wd
 cantorock|0|||-
 chineseclassic|10||1902|d
 hokkien|11||2303|d
-vpop|42|8|57286|wd
+vpop|41|8|57286|wd
 indopop|37|6|59727|wd
 jaipong|32|12|22|wd
 pinoyhiphop|38||31808|d
@@ -314,11 +314,11 @@ shaabieg|50||86127|d
 egpop|89||2917249|d
 lebindie|49||81532|d
 arabpop|89||2655193|d
-israrock|33|6|24280|wd
+israrock|32|6|24280|wd
 iranrap|36||28265|d
 kurdish|50|11|94001|wd
 turkrap|51|5|2513814|wd
-turku|59|11|503921|wd
+turku|58|11|503921|wd
 varfr|89||2674325|d
 frpop|62|9|2698737|wd
 jazzparis|14||3688|d
@@ -355,14 +355,14 @@ novival|42||47229|d
 rnbus|94|48|4783039|wd
 uspop|100||31084632|d
 indieus|92||3977943|d
-emo|91|59|1118966|wd
+emo|90|59|1118966|wd
 thrash|98|70|10943363|wd
 neosoul|83|28|2505269|wd
 hyphy|46|6|325605|wd
 exotica|38|12|4791|wd
 minimalism|67||281946|d
 montreal|77||724761|d
-banda|59|9|1150726|wd
+banda|58|9|1150726|wd
 tumbados|44|3|2439586|wd
 rockmx|44|4|1051505|wd
 timba|44|9|59966|wd
@@ -394,7 +394,7 @@ ethpop|40||38802|d
 senhiphop|22||8218|d
 mandinggriot|55||122714|d
 reggaeci|82||1287710|d
-chaabima|32|6|19743|wd
+chaabima|31|6|19743|wd
 kizomba|73|29|206161|wd
 funana|29|8|2695|wd
 burgerhl|20|5|2371|wd
@@ -403,7 +403,7 @@ wellington|37||29648|d
 tallava|43|9||w
 albanianhiphop|15|3|4189|wd
 zamba|34|13|92|wd
-cuarteto|46|7|180028|wd
+cuarteto|45|7|180028|wd
 argentineheavymeta|14|3||w
 argentinepunk|7|2||w
 austrianhiphop|14|3||w
@@ -427,13 +427,13 @@ belgianhardcoretec|14|3||w
 bulgarianhiphop|14|3||w
 frevo|62|23|63564|wd
 baiao|61|12|660757|wd
-maracatu|43|10|28376|wd
+maracatu|42|10|28376|wd
 brega|60|9|1414098|wd
 carimbo|43|9|49665|wd
 sambareggae|26|8|639|wd
 sambarock|53|8|571508|wd
 sambass|40|8||w
-funkmelody|39|6|85704|wd
+funkmelody|38|6|85704|wd
 funkostentacao|48|6|590744|wd
 braziliangauchomus|42|6|159091|wd
 sambajazz|42|6|148614|wd
@@ -499,7 +499,7 @@ germanjazz|35|7||w
 germanpunk|45|7|158759|wd
 hardtechno|31|7|9241|wd
 volkstumlichemusik|33|6|26231|wd
-darkrock|33|5|47031|wd
+darkrock|32|5|47031|wd
 bubblegumdance|32|8|6504|wd
 danishrock|21|4||w
 bouyon|7|2||w
@@ -593,7 +593,7 @@ earlyreggae|29|7|6301|wd
 gospelreggae|13|3|2231|wd
 chiptune|51|29|479|wd
 kawaiimetal|66|20|185484|wd
-kayokyoku|42|12|11764|wd
+kayokyoku|41|12|11764|wd
 denpasong|37|11|6395|wd
 jcore|34|10|4045|wd
 osharekei|47|10||w
@@ -605,7 +605,7 @@ japaneseska|5|2|86|wd
 japanesepunkrock|7|2||w
 kenyanhiphop|7|2||w
 cambodianrock|7|2||w
-koreanrock|51|8|286464|wd
+koreanrock|50|8|286464|wd
 modernrock|49|7|399155|wd
 laopop|21|4||w
 slaphouse|21|4||w
@@ -638,7 +638,7 @@ dutchpunk|14|3||w
 blackmetal2|86|70|292820|wd
 joik|55|29|5091|wd
 symphonicblackmeta|73|28|216730|wd
-nightcore|67|23|133729|wd
+nightcore|66|23|133729|wd
 cybermetal|26|5||w
 norwegianrock|26|5||w
 russmusic|22|4|9456|wd
@@ -658,7 +658,7 @@ bangladeshirock|7|2||w
 pakistanirock|5|2|33|wd
 pakistanihiphop|2|1||w
 seashanty|87|27|24316404|wd
-sungpoetry|43|9|44580|wd
+sungpoetry|42|9|44580|wd
 polishhiphop|19|4|4213|wd
 polishrockmusic|14|3||w
 polishreggae|2|1||w
@@ -750,7 +750,7 @@ britishblues|56|17|63498|wd
 etherealwave|61|17|150423|wd
 liquiddrumandbass|55|17|50203|wd
 ambienthouse|61|16||w
-boogierock|61|16|167171|wd
+boogierock|60|16|167171|wd
 funkyhouse|45|16|6520|wd
 streetpunk|48|16|14992|wd
 futurehouse|59|15||w
@@ -759,7 +759,7 @@ newrave|56|15|104794|wd
 powerelectronics|37|15|235|wd
 tweepop|40|15|2237|wd
 darkstep|57|14||w
-bassline|37|11|5320|wd
+bassline|36|11|5320|wd
 speedgarage|49|11||w
 modrevival|54|10|243526|wd
 raggajungle|33|9|5251|wd
@@ -819,7 +819,7 @@ experimentalrock|82|38|472484|wd
 funkmetal|89|38|2093406|wd
 postgrunge|92|38|7428218|wd
 stonerrock|88|38|1506260|wd
-vaporwave|61|38|4945|wd
+vaporwave|60|38|4945|wd
 boogiewoogie|74|36|105393|wd
 christianmetal|78|37|201044|wd
 riotgrrrl|70|37|47021|wd
@@ -829,7 +829,7 @@ easylistening|83|36|703295|wd
 gangstarap|89|35|4427814|wd
 experimentalmusic|87|34|2066078|wd
 sludgemetal|80|36|321120|wd
-crustpunk|64|35|13982|wd
+crustpunk|63|35|13982|wd
 neoclassicalmetal|75|35|135168|wd
 postmetal|72|35|78478|wd
 powerpop|90|35|4609845|wd
@@ -900,7 +900,7 @@ psychedelicfolk|75|20|1406799|wd
 jumpblues|46|20|2267|wd
 melodicmetalcore|73|19|1221829|wd
 neopsychedelia|76|20|1720574|wd
-noisepop|56|19|34622|wd
+noisepop|55|19|34622|wd
 stridepiano|68|20|278703|wd
 artpunk|68|19|394703|wd
 contemporarychrist|74|19|1350889|wd
@@ -933,7 +933,7 @@ souljazz|52|15|40563|wd
 boogaloo|41|14|5569|wd
 christianpunk|37|14|1111|wd
 countryrap|61|14|326638|wd
-freestylemusic|58|14|158209|wd
+freestylemusic|57|14|158209|wd
 miamibass|40|14|4069|wd
 oldtimemusic|49|14|35407|wd
 operaticpop|52|14|61623|wd
@@ -985,7 +985,7 @@ pianoblues|40|8||w
 emopop|60|8|2919202|wd
 industrialhiphop|22|7|18|wd
 honkytonk|40|6|103039|wd
-slackerrock|36|7|27553|wd
+slackerrock|35|7|27553|wd
 newyorkhardcore|45|7|169687|wd
 sleazerock|53|7|872137|wd
 baltimoreclub|21|6|411|wd
@@ -995,7 +995,7 @@ minneapolissound|28|6|9099|wd
 postblackmetal|21|6|664|wd
 protometal|31|6||w
 trapmetal|47|6|459670|wd
-reddirt|21|6|285|wd
+reddirt|20|6|285|wd
 southerngospel|22|6|1124|wd
 experimentalhiphop|42|5|264602|wd
 gospelblues|26|5||w
@@ -1018,7 +1018,7 @@ vocaljazz|26|3|54051|wd
 atlantahiphop|25|2|92831|wd
 brooklyndrill|24|2|79393|wd
 chicanopunk|3|1|440|wd
-chicagohiphop|14|2|8659|wd
+chicagohiphop|13|2|8659|wd
 dmvhiphop|38|2|1445905|wd
 livetronica|6|2|173|wd
 newmexicomusic|6|2|124|wd
@@ -1028,7 +1028,7 @@ beachmusic|2|1||w
 chicagodrill|10|1|7375|wd
 collegiateacappell|5|1|1416|wd
 crackrocksteady|12|1|12741|wd
-christianrb|16|1|27691|wd
+christianrb|15|1|27691|wd
 nerdfolk|3|1|324|wd
 neonpoppunk|16|1|32860|wd
 oldtimefiddle|2|1||w
@@ -1049,7 +1049,9 @@ export const POPULARITE: Map<string, GenrePop> = new Map(RAW.trim().split("\n").
   const [id, pop, langs, fans, src] = line.split("|");
   return [id, {pop: +pop, langs: langs ? +langs : null, fans: fans ? +fans : null, src}];
 }));
+/** les dix genres signés, mesurés de la même façon (langues Wikipédia / fans Deezer) : citypop 27/85457 · shibuya 17/17913 · afrobeat 34/342900 · bossa 60/4455491 · ethiopiques 6/68313 · reggae 118/14262093 · krautrock 43/367831 · frenchtouch 28/8168371 · usjazz –/2161558 · anatolia 22/623623 */
+export const SCENE_POP: Record<string, number> = {citypop: 67, shibuya: 50, afrobeat: 79, bossa: 95, ethiopiques: 37, reggae: 99, krautrock: 83, frenchtouch: 87, usjazz: 87, anatolia: 73};
 /** popularité d'un genre (0 = très rare … 100 = très connu) ; inconnu : 0 */
-export const popularite = (id: string) => POPULARITE.get(id)?.pop ?? 0;
+export const popularite = (id: string) => POPULARITE.get(id)?.pop ?? SCENE_POP[id] ?? 0;
 /** rareté d'un genre (100 − popularité) */
 export const rarete = (id: string) => 100 - popularite(id);

@@ -39,8 +39,8 @@
 .bibtools .tog{height:36px;padding:0 15px;font-weight:560}
 .bibtools .tog.on{background:var(--ink);color:var(--bg);font-weight:640}
 /* rien encore : les deux chemins, sous le texte */
-#v-coll .deck-ways{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px var(--gut) 0}
-#v-coll .deck-ways .pill{height:46px;padding:0 20px}
+.co-ways{display:grid;grid-template-columns:minmax(0,380px);justify-content:center;gap:8px;margin:20px var(--gut) 0}
+.co-ways .pill{height:50px;font-size:15px}.co-ways .pill.cop{height:54px;font-size:var(--fs-md)}
 /* journal d'écoute */
 .kick.hs-day{margin:30px 22px 6px;font:720 var(--fs-lg)/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.028em;color:var(--ink)}
 .kick.hs-day::first-letter{text-transform:uppercase}

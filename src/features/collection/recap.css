@@ -19,6 +19,7 @@
 .rc-top .ib{margin-right:-8px;background:none;box-shadow:none}
 .rc-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;cursor:pointer}
 .rc-body::-webkit-scrollbar{display:none}
+.rc-body{-webkit-mask:linear-gradient(#000 calc(100% - 22px),transparent);mask:linear-gradient(#000 calc(100% - 22px),transparent)}
 .rc-page{max-width:680px;margin:0 auto;padding:14px var(--gut) 28px;animation:rcin .42s var(--ease-out)}
 @keyframes rcin{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
 .rc-page>.kick:first-child{font-size:var(--fs-md);font-weight:600;color:var(--ink-soft)}
@@ -55,9 +56,10 @@
 .rc-disc>div>span:last-child{order:-1;margin-top:3px;color:var(--ink-soft)}
 .rc-disc .kick{margin-top:6px}
 .rc-img{display:block;height:min(500px,53vh);aspect-ratio:9/16;margin:0 auto;border-radius:22px;background:var(--fill-1);box-shadow:0 26px 70px rgb(0 0 0 / .5),0 0 0 .5px rgb(255 255 255 / .2)}
-.rc-page .big{width:100%;margin:22px 0 0}
 .rc-nav{flex:none;display:flex;gap:8px;width:100%;max-width:680px;margin:0 auto;padding:10px var(--gut) calc(var(--sb) + 10px)}
 .rc-nav .big{flex:1;width:auto;margin:0}
+.rc-nav .pt-share{gap:9px}
+.pt-share svg{width:20px;height:20px}
 .rc-nav .big.ghost:first-child:not(:only-child){flex:.62}
 @media (max-width:350px){.rc-card b{font-size:62px}.rc-big b{font-size:70px}}
 @media (max-height:640px){.rc-page h1{margin-bottom:16px}.rc-mosaic{max-width:36vh;gap:5px}.rc-big{margin-top:14px}.rc-big b{font-size:62px}}

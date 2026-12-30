@@ -26,6 +26,13 @@ describe("animations fluides (carte graphique)", () => {
     expect(bad).toEqual([]);
   });
 
+  it("un état posé par le code ne reprend jamais le nom d'un habillage général (.big, .pill, .ghost…) : le bloc deviendrait un bouton", () => {
+    const own = readFileSync("src/design/style.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), names = new Set([...own.matchAll(/(?:^|[},])\s*\.([a-z][a-z-]*)\{/g)].map(m => m[1])), bad: string[] = [];
+    const walk = (d: string) => readdirSync(d, {withFileTypes: true}).forEach(f => { const p = join(d, f.name); if (f.isDirectory()) walk(p); else if (/\.(ts|js)$/.test(f.name)) for (const m of readFileSync(p, "utf8").matchAll(/classList\.(?:add|toggle)\("([a-z-]+)"/g)) if (names.has(m[1]) && m[1] !== "roll" /* le compteur de la loupe : un état, son seul usage */) bad.push(p + " : " + m[1]); });
+    walk("src/features"); walk("src/shared"); walk("src/app");
+    expect(names.has("big")).toBe(true); expect(bad).toEqual([]);
+  });
+
   it("le bras de la platine tourne en bloc (élément <svg>), pas à l'intérieur du dessin", () => {
     expect(css).toMatch(/\.rega>\.rg-arm\{[^}]*transform:rotate\(var\(--arm\)\)/);
     expect(css).not.toMatch(/\.rg-armg\{[^}]*transform:rotate/);

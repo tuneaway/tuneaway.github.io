@@ -82,6 +82,18 @@ function ranks(values) {
   for (let i = 0; i < N;) { let j = i; while (j + 1 < N && known[j + 1] === known[i]) j++; pos.set(known[i], N > 1 ? ((i + j) / 2) / (N - 1) : 1); i = j + 1; }
   return values.map(v => v == null ? null : pos.get(v));
 }
+/** la place d'une valeur dans un classement où elle n'est pas */
+const placeIn = (values, v) => { const L = values.filter(x => x != null); return v == null ? null : (L.filter(x => x < v).length + L.filter(x => x === v).length / 2) / L.length; };
+const key = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, "");
+/* les dix genres signés (discovery/curation.ts) : mêmes deux mesures, placés parmi les autres sans changer leur rang */
+function signed(rows) {
+  const names = readJSON(path.join(OUT, "scenes-noms.json"), {}), known = new Map();
+  for (const l of rawOf("src/data/mondial-artistes.ts")) for (const a of l.slice(l.indexOf("|") + 1).split(";")) { const [n, dz] = a.split(","), v = cache.fans[dz]; if (typeof v === "number") known.set(key(n), Math.max(v, known.get(key(n)) || 0)); }
+  return Object.entries(names).map(([id, L]) => {
+    const f = L.map(n => known.get(key(n)) ?? cache.scenes?.[key(n)]).filter(x => typeof x === "number").sort((a, b) => b - a), langs = cache.wiki[cache.scenesWiki?.[id]] ?? null, fans = f.length ? f.slice(0, 3).reduce((s, x) => s + x, 0) : null;
+    const a = placeIn(rows.map(r => r.langs), langs), b = placeIn(rows.map(r => r.fans), fans); return {id, langs, fans, pop: Math.round(100 * (a != null && b != null ? .6 * a + .4 * b : a ?? b ?? 0))};
+  });
+}
 function compute() {
   const rows = world.map(g => {
     const qid = QID.get(g.id), langs = qid != null && qid in cache.wiki ? cache.wiki[qid] : null;
@@ -114,8 +126,10 @@ export const POPULARITE: Map<string, GenrePop> = new Map(RAW.trim().split("\\n")
   const [id, pop, langs, fans, src] = line.split("|");
   return [id, {pop: +pop, langs: langs ? +langs : null, fans: fans ? +fans : null, src}];
 }));
+/** les dix genres signés, mesurés de la même façon (langues Wikipédia / fans Deezer) : ${signed(rows).map(s => s.id + " " + (s.langs ?? "–") + "/" + (s.fans ?? "–")).join(" · ")} */
+export const SCENE_POP: Record<string, number> = ${JSON.stringify(Object.fromEntries(signed(rows).map(s => [s.id, s.pop]))).replace(/"/g, "").replace(/,/g, ", ").replace(/:/g, ": ")};
 /** popularité d'un genre (0 = très rare … 100 = très connu) ; inconnu : 0 */
-export const popularite = (id: string) => POPULARITE.get(id)?.pop ?? 0;
+export const popularite = (id: string) => POPULARITE.get(id)?.pop ?? SCENE_POP[id] ?? 0;
 /** rareté d'un genre (100 − popularité) */
 export const rarete = (id: string) => 100 - popularite(id);
 `;

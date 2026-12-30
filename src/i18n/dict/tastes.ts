@@ -87,12 +87,8 @@ export const TASTES: Dict = {
   "artiste": ["artist", "artista", "Künstler", "artista", "アーティスト"],
   "artistes": ["artists", "artistas", "Künstler", "artisti", "アーティスト"],
   "Dans tes disques": ["In your records", "En tus discos", "In deinen Platten", "Nei tuoi dischi", "あなたのレコードから"],
-  "Ici, on ne compte pas tes écoutes : c'est toi qui as tout choisi.": ["No play counts here: you chose everything yourself.", "Aquí no contamos tus escuchas: lo has elegido todo tú.", "Hier zählen keine Abrufe: Du hast alles selbst gewählt.", "Qui non contiamo i tuoi ascolti: hai scelto tutto tu.", "再生回数ではなく、すべてあなたが選んだものです。"],
   "Ma bande-son": ["My soundtrack", "Mi banda sonora", "Mein Soundtrack", "La mia colonna sonora", "私のサウンドトラック"],
-  "Et aussi": ["And also", "Y también", "Und auch", "E anche", "ほかにも"],
-  "Mes artistes": ["My artists", "Mis artistas", "Meine Künstler", "I miei artisti", "私のアーティスト"],
   "Mes genres": ["My genres", "Mis géneros", "Meine Genres", "I miei generi", "私のジャンル"],
-  "Tes genres viennent de {n} pays.": ["Countries your genres come from: {n}.", "Países de tus géneros: {n}.", "Länder deiner Genres: {n}.", "Paesi dei tuoi generi: {n}.", "ジャンルの出身国：{n}。"],
   "Avec mes mots": ["In my words", "Con mis palabras", "In meinen Worten", "Con le mie parole", "自分の言葉で"],
   "Mes goûts en une image": ["My taste in one image", "Mis gustos en una imagen", "Mein Geschmack in einem Bild", "I miei gusti in un'immagine", "私の好みを1枚に"],
   "Mes goûts sur Tuneaway": ["My taste on Tuneaway", "Mis gustos en Tuneaway", "Mein Geschmack auf Tuneaway", "I miei gusti su Tuneaway", "Tuneawayで見つけた私の好み"]

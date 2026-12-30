@@ -114,3 +114,9 @@ Les disques vus par la tranche, la couleur prise sur chaque pochette : c'est la 
 - Les tampons ne sont jamais droits ni tout à fait dans leur case ; neuf encres foncées, toutes lisibles sur le papier (testé). Un nouveau tampon se pose d'un coup sec (0,3 s), jamais avec « mouvement réduit ».
 - La semaine se lit en pochettes empilées, un succès en anneau qui se remplit : le chiffre est à côté, jamais seul.
 - La page d'un pays commence par ce qu'on peut écouter ; pas de grande image.
+
+## Les bilans : « Mes goûts » et « Ton année » (30/12)
+- Une page = un objet, le plus grand possible : un disque qui sort de sa pochette, une page de passeport, une ville de pochettes. Jamais une barre de graphique : une décennie est haute parce que ses disques sont empilés.
+- L'objet au milieu cède la place, jamais le titre ni les boutons : rien n'est coupé, de 320 × 568 à l'ordinateur.
+- Ce qui tourne ou s'allume est ce qu'on entend, une seule chose à la fois. Le nom, la source et le bouton pause sont toujours au même endroit.
+- Tes mots prennent toute la page, sans décor autour. Un zéro n'est pas écrit, un « 1 pays » non plus.

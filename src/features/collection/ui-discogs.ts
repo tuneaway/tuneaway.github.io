@@ -6,6 +6,8 @@ import {el, btn, sec, toast, openSheet, closeSheet} from "../../core/dom";
 import {t as T, fmtDate} from "../../i18n/i18n";
 import {dgsReady, dgsLink, dgsPending, dgsStartUrl, dgsClaim, dgsUnlink, dgsSync, dgsCancelPending, onDgs, dgsAuto, setDgsAuto, dgsDue, dgsPushNew} from "../../services/discogs-user";
 import {onChange} from "../../core/store";
+import {RELAY_FN} from "../../services/discogs";
+import {answers} from "../../services/net";
 
 let syncing = false;
 /** synchronise et le dit (toast) ; renvoie false si Discogs n'a pas répondu */
@@ -30,7 +32,8 @@ export function drawDiscogs(b: HTMLElement, redraw: () => void) {
   if (!l) {
     if (dgsPending()) row(T("Liaison en cours…"), T("Autorise Tuneaway sur Discogs, puis reviens ici."),
       btn("pill ghost", T("Vérifier"), async () => { if (await dgsClaim()) { toast(T("Discogs lié : {0}", {0: dgsLink()!.user})); redraw(); runSync(redraw); } else toast(T("Liaison en cours…")); }));
-    row(T("Lier mon compte Discogs"), T("Importe ta collection et ta wantlist, et ajoute des disques depuis Tuneaway."), btn("pill", T("Lier"), () => location.assign(dgsStartUrl())));
+    const lier = btn("pill", T("Lier"), async () => { lier.disabled = true; const ok = await answers(RELAY_FN); lier.disabled = false; if (ok) location.assign(dgsStartUrl()); else toast(T("Discogs ne répond pas pour l'instant. Réessaie dans un moment.")); });
+    row(T("Lier mon compte Discogs"), T("Importe ta collection et ta wantlist, et ajoute des disques depuis Tuneaway."), lier);
     return;
   }
   const go = btn("pill", syncing ? T("Synchro…") : T("Synchroniser"), async () => { go.disabled = true; go.textContent = T("Synchro…"); await runSync(redraw); });

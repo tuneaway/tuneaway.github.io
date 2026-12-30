@@ -147,7 +147,10 @@ export const GENERAL: Dict = {
   "Biographie": ["Biography", "Biografía", "Biografie", "Biografia", "プロフィール"],
   "Lire la suite": ["Read more", "Leer más", "Weiterlesen", "Leggi tutto", "続きを読む"],
   "Atlas · {0} genres": ["Atlas · {0} genres", "Atlas · {0} géneros", "Atlas · {0} Genres", "Atlas · {0} generi", "アトラス · {0}ジャンル"],
-  "Découverte libre · tout mélangé": ["Free discovery · all mixed", "Descubrimiento libre · todo mezclado", "Freies Entdecken · alles gemischt", "Scoperta libera · tutto mescolato", "自由に発見 · 全部ミックス"],
+  "Tout mélangé": ["Everything mixed", "Todo mezclado", "Alles gemischt", "Tutto mescolato", "すべてミックス"],
+  "Pépites": ["Hidden gems", "Joyas ocultas", "Geheimtipps", "Gemme nascoste", "隠れた名盤"],
+  "Moins de {n} fans": ["Under {n} fans", "Menos de {n} fans", "Unter {n} Fans", "Meno di {n} fan", "ファン{n}人未満"],
+  "Moins de {n} fans sur Deezer": ["Under {n} fans on Deezer", "Menos de {n} fans en Deezer", "Unter {n} Fans auf Deezer", "Meno di {n} fan su Deezer", "Deezerのファン{n}人未満"],
   "Un genre précis · {n}": ["One specific genre · {n}", "Un género concreto · {n}", "Ein bestimmtes Genre · {n}", "Un genere preciso · {n}", "ジャンルを選ぶ · {n}"],
   "Ajouté à « Mis de côté »": ["Added to “Saved”", "Añadido a «Guardados»", "Zu „Gemerkt“ hinzugefügt", "Aggiunto a «Messi da parte»", "「キープ」に追加しました"],
   /* page artiste (26/12/2026) */

@@ -4,7 +4,7 @@
    · Règles affichées à la création du profil public ; masqué après 3 signalements de personnes différentes.
    ===================================================================== */
 import {appealLink} from "../legal/legal";
-import {el, btn, ICON, openSheet, closeSheet, toast, emptyState} from "../../core/dom";
+import {el, btn, svgBtn, ICON, openSheet, closeSheet, late, toast, emptyState} from "../../core/dom";
 import {SET, profile, saveProfile, setReviewPub, myReviews, type Review} from "../../core/store";
 import {accountUser} from "../account/account";
 import {t as T, tk, tn} from "../../i18n/i18n";
@@ -15,7 +15,7 @@ import {following} from "./follow";
 import {reviewCard, myBy} from "./ui-community";
 
 /* chargés à la demande : l'écran Communauté reste léger */
-const openAuth = (m: "login" | "signup") => { void import("../account/ui-account").then(x => x.openAuth(m)); };
+const openAuth = (m: "login" | "signup") => late(import("../account/ui-account"), x => x.openAuth(m));
 const err = (e: unknown): string => e instanceof Error && e.message ? e.message : T("Ça n'a pas marché. Réessaie.");
 
 /* ---------- pastille : photo publique ou initiale ---------- */
@@ -75,7 +75,7 @@ export function publicFeed(box: HTMLElement, again: () => void, friends = false)
   else if (f.err) box.appendChild(el("p", "cm-wait", f.err));
 }
 /** la fiche « Amis » (invitation, classement, recherche) */
-export const friendsSheet = () => { void import("../quiz/ui-friends").then(x => x.openFriends()).catch(() => toast(T("Ça n'a pas marché. Réessaie."))); };
+export const friendsSheet = () => late(import("../quiz/ui-friends"), x => x.openFriends());
 async function load(f: Feed, next: boolean) {
   try {
     if (f.only && !next) f.only = f.uid ? [...await following(true)] : [];
@@ -102,6 +102,13 @@ export function moreSheet(p: PubReview) {
     btn("cm-mrow", T("Signaler l'avis"), () => reportSheet({review: p.id}, who)),
     btn("cm-mrow", T("Signaler le profil"), () => reportSheet({profile: p.user_id}, who)),
     btn("cm-mrow warn", T("Bloquer {0}", {0: who}), () => blockUser(p.user_id, who)));
+  openSheet(root, {closeButton: true});
+}
+
+/** « ⋯ » sur un profil */
+function whoSheet(uid: string, who: string) {
+  const root = el("div", "sh-pad cm-menu"); root.appendChild(el("h2", "sh-h", who));
+  root.append(btn("cm-mrow", T("Signaler le profil"), () => reportSheet({profile: uid}, who)), btn("cm-mrow warn", T("Bloquer {0}", {0: who}), () => blockUser(uid, who)));
   openSheet(root, {closeButton: true});
 }
 
@@ -154,13 +161,14 @@ export function openProfile(uid: string, want?: ProfTab) {
     const top = el("div", "cm-ptop"); top.appendChild(pubAvatar(p, "avatar big"));
     const id = el("div", "cm-pid"); id.append(el("h2", "sh-h", p.pseudo + (mine ? T(" (toi)") : "")));
     const l = el("div", "cm-line"); l.append(el("span", "gbadge g" + p.grade_i, T(p.grade || "Débutant")), el("span", "cm-var", T("variété {0}/100", {0: p.variety})));
-    id.append(l, el("p", "cm-fine", tn(R.length, "{n} avis publié", "{n} avis publiés"))); top.appendChild(id); root.appendChild(top);
+    id.append(l); top.appendChild(id); root.appendChild(top);
     if (p.photo_hidden && mine) { const h = el("p", "cm-hidden", T("Ta photo a été masquée après des signalements, en attendant la modération.") + " "); h.appendChild(appealLink()); root.appendChild(h); }
     const acts = el("div", "togs");
     if (mine) acts.append(btn("pill", T("Modifier mon profil"), () => profileSetup(() => openProfile(uid))), btn("pill ghost", T("Personnes bloquées"), () => blockedSheet()));
-    else acts.append(btn("pill ghost", T("Signaler le profil"), () => reportSheet({profile: uid}, p.pseudo)), btn("pill ghost", T("Bloquer {0}", {0: p.pseudo}), () => blockUser(uid, p.pseudo)));
     root.appendChild(acts);
-    if (!mine) { const box = el("div", "togs"); acts.before(box); void import("../quiz/ui-friends").then(x => x.followButton(uid, box, {cls: "pill", p})).catch(() => {}); }
+    if (!mine) {
+      const box = el("div", "cm-fr"), more = svgBtn("ib cm-dots", ICON.more, T("Plus d'options"), () => whoSheet(uid, p.pseudo)); acts.append(box, more); void import("../quiz/ui-friends").then(x => x.followButton(uid, box, {cls: "pill", p})).catch(() => {});
+    }
     const revs = (box: HTMLElement) => {
       if (!R.length) { box.appendChild(el("p", "muted cm-pempty", T("Pas encore d'avis publié."))); return; }
       const list = el("div", "cm-feed"); R.forEach(r => list.appendChild(pubCard(r))); box.appendChild(list);
@@ -175,7 +183,7 @@ export function openProfile(uid: string, want?: ProfTab) {
 }
 
 /* ---------- mon profil public = mon profil (Collection) : même pseudo, même photo ; la première fois, les règles à accepter ---------- */
-const editMine = (then: () => void) => { void import("../collection/ui-coll").then(x => x.editProfile(then)); };
+const editMine = (then: () => void) => late(import("../collection/ui-coll"), x => x.editProfile(then));
 export function profileSetup(then?: (p: PubProfile) => void) {
   if (!accountUser()) { needLogin(loginWhy()); return; }
   const had = knownProfile(); if (had) { editMine(() => { const p = knownProfile() || had; if (then) then(p); else redraw(); }); return; }

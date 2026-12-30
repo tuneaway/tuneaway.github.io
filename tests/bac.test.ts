@@ -2,7 +2,7 @@ import {describe, it, expect, beforeEach, afterEach, vi} from "vitest";
 import type {Album} from "../src/core/types";
 
 /* --- catalogue factice : chaque disque de la Sélection est trouvé ; « Ailleurs » aussi. Aucun appel réseau --- */
-vi.mock("../src/services/data", () => ({VARIOUS: /^(multi-interprètes|various artists)$/i, appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
+vi.mock("../src/services/data", () => ({unpack: () => null, readyDisco: async () => null, VARIOUS: /^(multi-interprètes|various artists)$/i, appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
   resolveItem: async (it: {a: string; t: string; y: number}) => ({id: "x" + it.t, t: it.t, a: it.a, year: it.y, src: "apple", cover: null}),
   resolvedSync: () => false, loadArtist: async () => [], itunesDown: () => false,
   srcOf: () => "apple", albumTracks: async () => [], refreshTrack: async () => null, forgetTracks: () => {},
@@ -34,6 +34,11 @@ async function freshBac(last: string | null = "citypop") {
   await vi.waitFor(() => { if (bac.bacState.pool.length < 6 && !bac.bacState.done) throw new Error("bac pas prêt"); }, {timeout: 4000, interval: 20}).catch(() => {});
   await vi.advanceTimersByTimeAsync(50);
   return {bac, crate, st, V, played};
+}
+/** touche le nom du genre : le choix du bac (chargé à part) s'ouvre */
+async function openPick(V: ParentNode) {
+  await import("../src/features/bac/picker"); V.querySelector<HTMLButtonElement>(".bac-title")!.click();
+  await vi.waitFor(() => { if (!document.querySelector("#sheet .bac-pick")) throw new Error("choix pas ouvert"); }, {timeout: 4000, interval: 10}); return document.getElementById("sheet")!;
 }
 /** avance l'horloge factice, puis laisse finir en temps réel un chargement en cours (machine de test lente) */
 const REAL_ST = globalThis.setTimeout;
@@ -191,8 +196,7 @@ describe("feuilleter", () => {
 
   it("époque choisie épuisée : le bac continue sur les autres époques du MÊME genre", async () => {
     const {bac, V} = await freshBac();
-    V.querySelector<HTMLButtonElement>(".bac-title")!.click();
-    const sheet = document.getElementById("sheet")!;
+    const sheet = await openPick(V);
     [...sheet.querySelectorAll<HTMLButtonElement>(".dchip")].find(b => b.textContent === "70s")!.click();
     [...sheet.querySelectorAll<HTMLButtonElement>(".big")].find(b => b.textContent === "Remplir le bac")!.click();
     for (let k = 0; k < 12; k++) { bac.goTo(bac.bacState.pool.length - 1); await step(bac, 1200); }
@@ -204,8 +208,7 @@ describe("feuilleter", () => {
 
   it("« Tous les genres » est un choix explicite : il mélange alors les scènes", async () => {
     const {V} = await freshBac();
-    V.querySelector<HTMLButtonElement>(".bac-title")!.click();
-    const sheet = document.getElementById("sheet")!;
+    const sheet = await openPick(V);
     const all = [...sheet.querySelectorAll<HTMLButtonElement>(".scbtn")].find(b => b.querySelector("b")!.textContent === "Tous les genres")!;
     expect(all).toBeTruthy();
     all.click();
@@ -326,10 +329,10 @@ describe("gestes et commandes", () => {
 
   it("toucher le nom de la scène = changer de scène et d'époque", async () => {
     const {V, bac} = await freshBac();
-    V.querySelector<HTMLButtonElement>(".bac-title")!.click();
-    const sheet = document.getElementById("sheet")!;
+    const sheet = await openPick(V);
     expect(sheet.querySelector(".sheet-x")).not.toBeNull();
     expect(sheet.querySelectorAll(".scgrid")).toHaveLength(0);                 // aucun genre mis en avant
+    const inp = sheet.querySelector<HTMLInputElement>(".gs-in")!; inp.value = "afrobeat"; inp.dispatchEvent(new Event("input"));
     [...sheet.querySelectorAll<HTMLButtonElement>(".gs-row")].find(b => b.dataset.id === "afrobeat")!.click();
     [...sheet.querySelectorAll<HTMLButtonElement>(".dchip")].find(b => b.textContent === "70s")!.click();
     [...sheet.querySelectorAll<HTMLButtonElement>(".big")].find(b => b.textContent === "Remplir le bac")!.click();
@@ -379,7 +382,7 @@ describe("couleur de tranche", () => {
 describe("Remplir le bac : tous les genres du monde (06/12)", () => {
   it("liste les genres de l'Atlas qui ont des disques vérifiés, cherche par nom, ville ou artiste, filtre par famille", async () => {
     document.body.innerHTML = SHELL;
-    const {bacGenres} = await import("../src/features/bac/ui-bac");
+    const {bacGenres} = await import("../src/features/bac/picker");
     const {WORLD_ARTISTS} = await import("../src/data/mondial-artistes");
     const all = bacGenres("", null);
     expect(all.length).toBeGreaterThan(750);     // les genres dont un artiste au moins est vérifié chez Apple
@@ -387,15 +390,21 @@ describe("Remplir le bac : tous les genres du monde (06/12)", () => {
     expect(all.every(g => ten.has(g.id) || (WORLD_ARTISTS.get(g.id) || []).length > 0)).toBe(true);
     expect(SCENES10.every(s => all.some(g => g.id === s.id && g.fam))).toBe(true);     // présents, dans leur famille, comme les autres
     expect(bacGenres("chicago blues", null)[0].id).toBe("chicagoblues");
+    /* les plus connus d'abord (avant : l'alphabet, « Acid house » en tête) ; les dix genres signés à leur vraie place */
+    const at = (id: string) => all.findIndex(g => g.id === id); expect(at("popmusic")).toBe(0); expect(at("reggae")).toBeLessThan(25); expect(at("shibuya")).toBeGreaterThan(200); expect(at("citypop")).toBeGreaterThan(at("bossa"));
+    expect(bacGenres("reggae", null)[0].id).toBe("reggae"); expect(bacGenres("k-pop", null).map(g => g.id)[0]).toBe("kpop"); expect(bacGenres("k-pop", null).some(g => g.nom.includes("Rock & pop"))).toBe(false);
+    expect(bacGenres("rap", null).some(g => g.id === "hiphop")).toBe(true); expect(bacGenres("fela kuti", null)[0].id).toBe("afrobeat");
+    /* trouvé par un artiste : on dit lequel */
+    expect(bacGenres("cesaria evora", null)[0]).toMatchObject({id: "morna", sub: expect.stringMatching(/^Ces[aá]ria [EÉ]vora · /)});
     expect(bacGenres("", "jazz").every(g => g.fam === "jazz")).toBe(true);
     expect(bacGenres("zzzqqq", null)).toEqual([]);
   });
   it("le sélecteur montre la liste ; toucher un genre puis « Remplir le bac » le met dans le bac", async () => {
     const {bac} = await freshBac();
-    (document.querySelector(".bac-title") as HTMLElement).click();
-    const rows = document.querySelectorAll<HTMLElement>(".bac-pick .gs-row");
-    expect(rows.length).toBeGreaterThan(750);
-    const row = [...rows].find(r => r.dataset.id === "chicagoblues")!;
+    const sheet = await openPick(document), rows = () => sheet.querySelectorAll<HTMLElement>(".bac-pick .gs-row");
+    expect(rows().length).toBeGreaterThanOrEqual(12); expect(rows()[0].dataset.id).toBe("citypop");          // celui du bac, puis les plus connus ; la suite en descendant
+    const inp = sheet.querySelector<HTMLInputElement>(".gs-in")!; inp.value = "chicago blues"; inp.dispatchEvent(new Event("input"));
+    const row = [...rows()].find(r => r.dataset.id === "chicagoblues")!;
     row.click();
     expect(row.classList.contains("on")).toBe(true);
     (document.querySelector(".bac-pick-go") as HTMLElement).click();

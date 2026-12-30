@@ -96,6 +96,8 @@ export function phono(cls?: string) {
 
 /* ---------- toast ---------- */
 let tt: ReturnType<typeof setTimeout> | undefined;
+/** ouvrir un écran chargé à la demande : quand le réseau manque, on le dit au lieu de ne rien faire */
+export const late = <M>(load: Promise<M>, go: (m: M) => unknown) => void load.then(go, () => toast(T("Ça n'a pas marché. Réessaie.")));
 export function toast(msg: string) { const e = document.getElementById("toast"); if (!e) return; e.textContent = msg; const v = document.querySelector("#v-deck.on.hasvideo .dk-video"); e.classList.toggle("low", !!v && v.getBoundingClientRect().top < 130);   /* jamais sur la vidéo */ e.classList.add("on"); const w = document.getElementById("views"); w?.toggleAttribute("data-say", !e.classList.contains("low"));   /* le titre s'efface sous le message, au lieu de le traverser */ clearTimeout(tt); tt = setTimeout(() => { e.classList.remove("on"); w?.removeAttribute("data-say"); }, 2800); }
 
 /* ---------- pochettes ---------- */

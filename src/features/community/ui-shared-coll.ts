@@ -6,7 +6,9 @@ import {t as T, tk, locale, lbl} from "../../i18n/i18n";
 import {accountUser} from "../account/account";
 import {resolveItem} from "../../services/data";
 import {albumSheet} from "../../shared/ui-common";
-import {collReady, collOf, myShow, setShow, type SharedColl, type SharedItem, type ShelfId, type Show} from "./shared-coll";
+import {discCard} from "../../shared/shelf";
+import {akey} from "../../core/store";
+import {between, collReady, collOf, myShow, setShow, type SharedColl, type SharedItem, type ShelfId, type Show} from "./shared-coll";
 import {myProfile, type PubProfile} from "./public";
 import {needLogin, profileSetup} from "./ui-public";
 import type {Album} from "../../core/types";
@@ -14,7 +16,7 @@ import type {Album} from "../../core/types";
 const err = (e: unknown): string => e instanceof Error && e.message ? e.message : T("Ça n'a pas marché. Réessaie.");
 const resolve = resolveItem as unknown as (it: {a: string; t: string; y?: number | null}, prio?: number) => Promise<Album | null>;
 const SHELVES: [ShelfId, string][] = [["v", tk("Vinyles")], ["h", tk("Coups de cœur")], ["s", tk("Mis de côté")]];
-const FIRST = 9;
+const FIRST = 9, STRIP = 20;
 
 /** les interrupteurs : montrer ma collection, puis rayon par rayon. Rien si la base n'est pas prête. */
 export async function shareRows(box: HTMLElement, done?: () => void) {
@@ -47,13 +49,24 @@ export function drawColl(box: HTMLElement, p: PubProfile, C: SharedColl | null, 
       : emptyState({icon: ICON.vinyl, title: T("Collection"), text: T("Il faut un compte (gratuit) pour voir les collections."), action: btn("pill cop", T("Se connecter"), () => needLogin(T("Il faut un compte (gratuit) pour voir les collections.")))}));
     return;
   }
+  const ctx = {kind: "side", ...lbl(tk("Collection de {0}"), {0: p.pseudo})}, find = async (it: SharedItem) => it.al.id ? it.al : await resolve({a: it.al.a, t: it.al.t, y: it.al.year}, -6).catch(() => null);
+  /* d'abord ce qui vous relie : ses vinyles que je cherche, ce qu'on a tous les deux, ce qui me reste à découvrir */
+  if (!mine) {
+    const B = between(C), strip = el("div", "cm-strip");
+    ([[T("Dans ta wishlist"), B.want], [T("En commun"), B.both], [T("À découvrir"), B.near]] as [string, SharedItem[]][]).forEach(([title, L]) => {
+      if (!L.length) return;
+      const g = el("section", "cm-grp"), h = el("h3", "", title), r = el("div"); h.appendChild(el("i", "", String(L.length)));
+      L.slice(0, STRIP).forEach(it => r.appendChild(discCard(cover(it.al), it.tr || it.al.t, it.al.a, "ami:" + akey(it.al), () => void open(it), () => find(it), ctx))); g.append(h, r); strip.appendChild(g);
+    });
+    if (strip.children.length) box.appendChild(strip);
+  }
   const st = el("div", "pstats");
   ([[C.xp.toLocaleString(locale()), "XP"], [String(C.pays), T("Pays")], [String(p.variety), T("Variété /100")]] as const).forEach(([v, l]) => { const s = el("div", "pstat" + (v.length > 4 ? " long" : "")); s.append(el("b", "", v), el("span", "", l)); st.appendChild(s); });
   box.appendChild(st);
   const open = async (it: SharedItem) => {
     let al: Album | null = it.al;
     if (!al.id) { toast(T("Je cherche le disque…")); al = await resolve({a: al.a, t: al.t, y: al.year}, -6).catch(() => null) || it.al; }
-    albumSheet(al, {ctx: {kind: "side", ...lbl(tk("Collection de {0}"), {0: p.pseudo})}});
+    albumSheet(al, {ctx});
     const inn = document.querySelector("#sheetin .albsheet"); if (inn) { const b = btn("lnk cm-back", "‹ " + T("Collection de {0}", {0: p.pseudo}), back); inn.prepend(b); }
   };
   let any = false;

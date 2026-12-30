@@ -84,14 +84,6 @@
 .daycard.full .dc-row .rb{width:54px;height:54px}
 .daycard.indeck{margin-top:44px}
 
-/* ---------- « Remplir le bac » : tous les genres du monde ---------- */
-.bac-pick .scbtn.wide{margin-top:18px}
-.bac-pick-h{margin-top:18px;font:720 var(--fs-lg)/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.028em;color:var(--ink)}
-.bac-pick .gs-in{margin-top:12px}
-.bac-pick .gs-row.on b{color:var(--copt)}
-.bac-pick .gs-row.on::after{content:"";flex:none;width:7px;height:13px;margin:-4px 6px 0 0;border:solid var(--copt);border-width:0 2.500px 2.500px 0;transform:rotate(42deg)}
-/* toujours visible en bas de la fiche, même au milieu de la liste */
-.bac-pick-go{--go-b:10px}
 /* texte agrandi : la tranche a une hauteur fixe, ses deux textes gardent leur taille */
 html[data-text] .rec-top b{font-size:13.500px}
 html[data-text] .rec-top span{font-size:12px}

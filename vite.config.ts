@@ -1,6 +1,7 @@
 import {defineConfig} from "vitest/config";
 import type {Plugin} from "vite";
-import {readFileSync} from "node:fs";
+import {existsSync, readFileSync} from "node:fs";
+import {resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 
 /* =====================================================================
@@ -8,22 +9,30 @@ import {fileURLToPath} from "node:url";
    y injecte la liste des fichiers de l'app + un numéro de version unique.
    ===================================================================== */
 function serviceWorker(): Plugin {
+  let shell: string[] = [], out = "";
   return {
     name: "phono-sw",
     apply: "build",
-    generateBundle(_opts, bundle) {
+    /* en dernier : un morceau qui ne contient que du style perd son fichier .js en route (Vite l'enlève). Listé quand même, il ferait échouer toute l'installation hors ligne */
+    enforce: "post",
+    generateBundle: {order: "post", handler(_opts, bundle) {
       /* + les polices de l'interface en alphabet latin (les autres alphabets ne se chargent que si besoin) : l'app garde son allure hors ligne */
       /* les salles du musée (un récit par genre) : pas à l'installation, trente genres pèseraient plus lourd que l'app ; chacune est gardée sur le téléphone dès qu'elle est ouverte */
       const room = (f: string) => { const c = bundle[f], ids = c.type === "chunk" ? c.moduleIds : []; return ids.length > 0 && ids.every(m => /[\\/]data[\\/]musee[\\/][a-z]+[\\/]/.test(m)); };
       const built = Object.keys(bundle).filter(f => (/\.(js|css)$/.test(f) && !room(f)) || /mona-sans-(latin(-ext)?|extra)-wdth-normal-.*\.woff2$/.test(f));
-      const shell = ["./", "index.html", ...built, "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png", "favicon.svg",
+      shell = ["./", "index.html", ...built, "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png", "favicon.svg",
         "tex/earth-day.jpg", "tex/earth-night.jpg", "tex/earth-ocean.png", "geo/countries-110m.json"];
       const build = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
       const tpl = readFileSync(new URL("./src/sw.js", import.meta.url), "utf8");
       if (!tpl.includes("= __SHELL__, BUILD = __BUILD__;")) throw new Error("sw.js : marqueurs __SHELL__ / __BUILD__ introuvables");
       const code = tpl.replace("= __SHELL__, BUILD = __BUILD__;", `= ${JSON.stringify(shell)}, BUILD = ${JSON.stringify(build)};`);
       this.emitFile({type: "asset", fileName: "sw.js", source: code});
-    }
+    }},
+    /* garde-fou : un seul fichier absent, et le téléphone n'installerait plus jamais la nouvelle version */
+    closeBundle: {order: "post", handler() {
+      if (!shell.length || !out) return; const gone = shell.filter(f => f !== "./" && !existsSync(resolve(out, f))); if (gone.length) throw new Error("sw.js : fichiers absents de la construction : " + gone.join(", "));
+    }},
+    configResolved(c) { out = resolve(c.root, c.build.outDir); }
   };
 }
 

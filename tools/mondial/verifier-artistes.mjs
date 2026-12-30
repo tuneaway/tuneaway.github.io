@@ -131,15 +131,16 @@ const ts = `/* =================================================================
    ATLAS MONDIAL — artistes VÉRIFIÉS par genre (fichier généré par tools/mondial/verifier-artistes.mjs : ne pas éditer à la main).
    Source des candidats : Wikidata (genre + pays + époque) et les fondateurs de l'Atlas ;
    vérification : identité Deezer sûre + au moins un vrai album en écoute. Un genre absent = aucun artiste vérifié.
-   Format : id|Nom,idDeezer,idApple,décennies(1970.1980);…
+   Format : id|Nom,idDeezer,idApple,décennies(1970.1980),notoriété;…   (notoriété : ajoutée par notoriete.mjs, log2 des fans en base 36)
    ===================================================================== */
 const RAW = \`
 ${lines.join("\n")}
 \`;
-export interface WorldArtist { n: string; dz: number; am: number | null; dec: number[] }
+/** f = notoriété, de 0 à 25 : log2 du nombre de fans (13 ≈ 8 000, 20 ≈ 1 million) */
+export interface WorldArtist { n: string; dz: number; am: number | null; dec: number[]; f: number; gem: boolean }
 export const WORLD_ARTISTS: Map<string, WorldArtist[]> = new Map(RAW.trim().split("\\n").filter(Boolean).map(line => {
   const [id, rest] = line.split("|");
-  return [id, rest.split(";").map(s => { const [n, dz, am, dec] = s.split(","); return {n, dz: +dz, am: am ? +am : null, dec: dec ? dec.split(".").map(Number) : []}; })];
+  return [id, rest.split(";").map(s => { const [n, dz, am, dec, f] = s.split(","); return {n, dz: +dz, am: am ? +am : null, dec: dec ? dec.split(".").map(Number) : [], f: f ? parseInt(f, 36) : 0, gem: !!f && f.endsWith("*")}; })];
 }));
 `;
 fs.writeFileSync(path.join(ROOT, "src/data/mondial-artistes.ts"), ts);

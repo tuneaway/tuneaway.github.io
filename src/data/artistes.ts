@@ -12,12 +12,14 @@ export const WORLD_ARTISTS = new Map<string, WorldArtist[]>();
 export const WORLD_LINKS = new Map<string, WorldLink>();
 /** artiste d'une des scènes signées (ukey) → son numéro Apple */
 export const SCENE_AM = new Map<string, number>();
+/** … → sa notoriété, de 0 à 25 (log2 de ses fans) */
+export const SCENE_F = new Map<string, number>();
 let pop: (id: string) => number = () => 0;
 export const popularite = (id: string) => pop(id);
 
 const fill = async () => {
   const [a, l, p, s] = await Promise.all([import("./mondial-artistes"), import("./mondial-liens"), import("./mondial-popularite"), import("./scenes-apple")]);
-  s.SCENE_AM.forEach((v, k) => SCENE_AM.set(k, v)); a.WORLD_ARTISTS.forEach((v, k) => WORLD_ARTISTS.set(k, v)); l.WORLD_LINKS.forEach((v, k) => WORLD_LINKS.set(k, v)); pop = p.popularite;
+  s.SCENE_AM.forEach((v, k) => SCENE_AM.set(k, v)); s.SCENE_F.forEach((v, k) => SCENE_F.set(k, v)); a.WORLD_ARTISTS.forEach((v, k) => WORLD_ARTISTS.set(k, v)); l.WORLD_LINKS.forEach((v, k) => WORLD_LINKS.set(k, v)); pop = p.popularite;
 };
 let run: Promise<void> | null = null;
 /** charge tout une seule fois ; réseau coupé en route → on réessaie, de moins en moins souvent */

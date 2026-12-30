@@ -3,7 +3,7 @@
    Écouter → une question à la fois : le lieu (sur la carte), l'époque, le genre, l'artiste → la réponse, avec la pochette (à garder ou à écouter) → au suivant.
    ===================================================================== */
 import "./quiz.css";
-import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, sheetIsOpen, toast} from "../../core/dom";
+import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, late, sheetIsOpen, toast} from "../../core/dom";
 import {resolveItem, albumTracks, loadArtist, refreshTrack} from "../../services/data";
 import {P, toggle as deckToggle} from "../platine/player";
 import {worldScene, inArtistEra} from "../discovery/discover";
@@ -245,7 +245,7 @@ export function openResult(r: Result, mine = false, back?: () => void) {
 /** « Entre amis » : n'apparaît que si la base est prête */
 async function friendsButton(box: HTMLElement) {
   try { if (!await (await import("../community/follow")).friendsReady() || !box.isConnected) return; } catch (e) { return; }
-  const b = btn("scbtn wide", null, () => void people().then(x => x.openFriends())); b.append(el("b", "", T("Entre amis")), el("span", "", T("Classement du jour"))); box.appendChild(b);
+  const b = btn("scbtn wide", null, () => late(people(), x => x.openFriends())); b.append(el("b", "", T("Entre amis")), el("span", "", T("Classement du jour"))); box.appendChild(b);
 }
 
 /* ---------- partager : le score et un lien qui ouvre le résultat complet (les réponses n'y sont montrées qu'après avoir joué) ---------- */

@@ -298,7 +298,7 @@
 .mu-tx i{text-wrap:pretty;display:block;margin-top:1px;font-size:var(--fs-meta);line-height:1.35;color:var(--ink-2)}
 /* la musique d'ambiance : l'interrupteur dans la page, et en petit en haut */
 .mu-amb{margin-top:26px;border-radius:var(--r-lg);background:var(--fill-1);-webkit-user-select:none;user-select:none}
-.in-walk>.mu-amb{max-width:1100px;margin:16px var(--gut) 0}
+.in-walk>.mu-amb{max-width:1100px;margin:34px var(--gut) 0}
 @media (min-width:1140px){.in-walk>.mu-amb{margin-left:auto;margin-right:auto}}
 .mu-amb[hidden],.mu-amb1[hidden]{display:none}
 .mu-ambb{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:11px 17px;text-align:left}
@@ -429,7 +429,25 @@
 .mu-score{display:flex;align-items:baseline;justify-content:center;gap:10px;font:790 clamp(120px,40vw,190px)/.84 var(--disp);font-stretch:var(--wide);letter-spacing:-.075em}
 .mu-score b{margin-right:.075em;font-weight:inherit}
 .mu-score span{font-size:34px;font-weight:640;letter-spacing:-.03em;color:var(--ink-2)}
-.mu-end h2{margin-top:26px}
+.mu-end h2{margin-top:22px}
+.mu-ans{margin:30px 0 0;padding:0;list-style:none;text-align:left}
+.mu-ans li{display:flex;gap:14px;padding:14px 0;border-top:.5px solid rgb(var(--lum) / .16)}
+.mu-ans i{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--fill-3)}
+.mu-ans .ok i{background:var(--cop);color:var(--on-cop)}
+.mu-ans i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.mu-ans div{flex:1;min-width:0}
+.mu-ans b{display:block;font-weight:600;line-height:1.28;text-wrap:pretty}
+.mu-ans span{display:block;margin-top:3px;font-size:var(--fs-sm);line-height:1.38;color:var(--ink-2)}
+/* sans photo, c'est la question qui tient l'écran */
+.in-quiz .mu-bigq h2{margin-top:0;font-size:clamp(34px,10.4vw,52px);line-height:1.01;letter-spacing:-.054em;text-wrap:pretty}
+/* téléphone : les réponses sous le pouce */
+@media (max-width:699px){
+  .mu-body.in-quiz{display:flex;flex-direction:column;padding-bottom:calc(var(--sb) + 14px)}
+  .mu-body.in-quiz.told{padding-bottom:20px}
+  .in-quiz .mu-stage{flex:none}
+  .in-quiz .mu-text{flex:1 0 auto;width:100%;display:flex;flex-direction:column}
+  .in-quiz .mu-opts{margin-top:auto;padding-top:22px}
+}
 .mu-end .big{width:auto;margin:22px auto 0;padding:0 28px}
 
 @media (min-width:760px){

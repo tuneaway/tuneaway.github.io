@@ -1,17 +1,16 @@
 /* =====================================================================
    « MES GOÛTS » : l'écran. La question du jour (Collection, sous l'XP), la réponse, puis la liste de tes réponses.
-   Questions et mémoire : tastes.ts · extraits : sound.ts · bilan : ui-portrait.ts.
+   Questions et mémoire : tastes.ts · extraits : shared/clip.ts · bilan : ui-portrait.ts.
    ===================================================================== */
 import "./tastes.css";
-import {el, btn, svgBtn, ICON, cover, sheetIsOpen, toast} from "../../core/dom";
+import {el, btn, svgBtn, ICON, cover, sheetIsOpen, toast, late} from "../../core/dom";
 import {findAny, STALE} from "../../services/data";
 import {sceneById} from "../discovery/discover";
 import {ukey} from "../../core/util";
 import {hearts, owned} from "../../core/store";
-import {t as T, tk, tn, nb, fmtDate} from "../../i18n/i18n";
-import {answers, addAnswer, removeAnswer, nextQuestion, answeredToday, questionById, onTastes, openYear, openDay, shortTitle, PORTRAIT_MIN, WHY_MAX, TEXT_MAX, type Answer, type Kind, type Question} from "./tastes";
-import {hear, hush, hearing, onEnded} from "./sound";
-import {openPortrait} from "./ui-portrait";
+import {t as T, tk, tn, nb, quote, fmtDate} from "../../i18n/i18n";
+import {answers, addAnswer, removeAnswer, nextQuestion, answeredToday, questionById, onTastes, openYear, openDay, ofYear, portrait, shortTitle, PORTRAIT_MIN, WHY_MAX, TEXT_MAX, type Answer, type Kind, type Question} from "./tastes";
+import {hear, hush, hearing, onEnded, wake} from "../../shared/clip";
 import {lamp} from "../../app/aura";
 
 /** une question affichée : les espaces de la ponctuation et le trait d'union de « aimerais-tu » ne se coupent pas en fin de ligne */
@@ -40,6 +39,8 @@ async function search(k: Kind, q: string): Promise<Pick[]> {
   return d.tracks.filter(x => { const u = ukey(shortTitle(x.t)) + "|" + ukey(x.a); return !seen.has(u) && !!seen.add(u); }).map(x => ({k, t: shortTitle(x.t), a: x.a, am: x.id, cover: x.al.cover, sub: x.a}));
 }
 
+/** le bilan de l'année : le son est réveillé dans l'appui, l'écran arrive juste après */
+const showPortrait = (year: number) => { wake(); late(import("./ui-portrait"), m => m.openPortrait(year)); };
 let layer: HTMLElement | null = null;
 export const tastesOpen = () => !!layer;
 /** ouvre la question du jour ; déjà répondue → la liste de tes réponses */
@@ -106,11 +107,11 @@ export function openTastes() {
     body.appendChild(el("p", "tq-lead", done ? T("Une question par jour : la prochaine arrive demain.") : T("Ta question du jour t'attend.")));
     if (ready !== year) { const c = el("div", "tq-soon"); c.append(el("span", "kick", T("Bilan {0}", {0: year})), el("b", "", T("Bilan accessible à la fin de l'année")), el("span", "", T("Il s'ouvre le {0}, à partir de {1} réponses.", {0: fmtDate(openDay(year), {day: "numeric", month: "long"}), 1: PORTRAIT_MIN}))); body.appendChild(c); }
     L.forEach(a => {
-      const r = el("div", "tq-row"), d = el("div"); d.append(el("span", "kick", T(questionById(a.q)!.s)), el("b", "", answerText(a))); if (a.a) d.appendChild(el("span", "", a.a)); if (a.why) d.appendChild(el("span", "tq-why", "« " + a.why + " »"));
+      const r = el("div", "tq-row"), d = el("div"); d.append(el("span", "kick", T(questionById(a.q)!.s)), el("b", "", answerText(a))); if (a.a) d.appendChild(el("span", "", a.a)); if (a.why) d.appendChild(el("span", "tq-why", quote(a.why)));
       if (a.k === "song" || a.k === "artist") r.appendChild(answerPic(a, "sm")); r.append(d, svgBtn("ib", ICON.x, T("Supprimer cette réponse"), () => { removeAnswer(a); toast(T("Réponse supprimée")); list(); })); body.appendChild(r);
     });
     if (!done) foot.appendChild(btn("big cop", T("Répondre à la question du jour"), () => ask(nextQuestion())));
-    if (ready) foot.appendChild(btn("big " + (done ? "cop" : "ghost"), T("Voir mon bilan {0}", {0: ready}), () => openPortrait(ready)));
+    if (ready) foot.appendChild(btn("big " + (done ? "cop" : "ghost"), T("Voir mon bilan {0}", {0: ready}), () => showPortrait(ready)));
   };
   if (answeredToday()) list(); else ask(nextQuestion());
 }
@@ -119,8 +120,13 @@ export function openTastes() {
 let bar: HTMLElement | null = null;
 const drawBar = () => {
   if (!bar) return; const n = answers().length, ask = !answeredToday(), d = el("div"), now = new Date(), y = openYear(now), fresh = y && now.getTime() - openDay(y).getTime() < 32 * 864e5;   // bilan tout neuf : annoncé jusqu'à fin janvier
-  d.append(el("span", "kick", T("Mes goûts") + " · " + (ask ? T("Question du jour") : tn(n, "{n} réponse", "{n} réponses"))), el("b", "", ask ? glue(T(nextQuestion().q)) : fresh ? T("Ton bilan {0} est prêt", {0: y}) : T("Prochaine question demain")));
-  bar.replaceChildren(d, el("i", "", "→"));
+  d.append(el("span", "kick", T("Mes goûts") + " · " + (ask ? T("Question du jour") : tn(n, "{n} réponse", "{n} réponses"))), el("b", "", ask ? glue(T(nextQuestion().q)) : T("Prochaine question demain")));
+  const q = btn("tq-bar", null, () => openTastes()); q.append(d, el("i", "", "→")); bar.replaceChildren(...(fresh ? [door(y)] : []), q);
 };
-export function tastesBar() { bar = btn("tq-bar", null, () => openTastes()); drawBar(); return bar; }
+/** le bilan tout neuf a sa porte à lui : les pochettes de l'année en tas, un appui l'ouvre */
+function door(y: number) {
+  const b = btn("tq-door", null, () => showPortrait(y)), d = el("div"), p = el("div", "tq-pile"), R = portrait(ofYear(y)); d.append(el("b", "", T("Ton bilan {0} est prêt", {0: y})), el("span", "", tn(R.n, "{n} réponse", "{n} réponses")));
+  [...R.songs, ...R.artists].filter(a => a.cover).slice(0, 3).reverse().forEach(a => p.appendChild(answerPic(a, "sm"))); b.append(d, p); return b;
+}
+export function tastesBar() { bar = el("div", "tq-bars"); drawBar(); return bar; }
 onTastes(drawBar); document.addEventListener("visibilitychange", () => { if (!document.hidden) drawBar(); });   // rouverte le lendemain : la nouvelle question

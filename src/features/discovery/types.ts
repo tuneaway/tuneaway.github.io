@@ -31,4 +31,6 @@ export interface Artist { n: string; ja: string | null; c: string; dec: number[]
   /** identifiants vérifiés (Deezer, Apple) : on charge SA discographie, jamais celle d'un homonyme */
   dz?: number; am?: number | null;
   /** genre ancien (dates des albums = rééditions) : pas de filtre d'époque sur ses albums */
-  anyEra?: boolean }
+  anyEra?: boolean;
+  /** notoriété mesurée (0 à 25) ; pépite : moins de 1 000 fans */
+  f?: number; gem?: boolean }

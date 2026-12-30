@@ -24,10 +24,11 @@ import {appleAff} from "../money/money";
 import {numberOf} from "../../data/numeros";
 import type {Album} from "../../core/types";
 import type {Artist} from "../discovery/types";
+import {fansText} from "../discovery/discover";
 import {t as T, tn, langNote} from "../../i18n/i18n";
 const albumsOf = loadArtist as unknown as (a: Artist, prio?: number) => Promise<Album[]>;
 const COMP = /best of|greatest|collection|essential|anthology|hits|karaoke/i;
-export interface ArtistPage { dz?: number; am?: number; ja?: string | null; shop?: boolean; genres?: {id: string; nom: string}[]; /** « A & B » introuvable → A */ retry?: (n: string) => void }
+export interface ArtistPage { dz?: number; am?: number; ja?: string | null; shop?: boolean; /** une pépite : sa notoriété, écrite sous son nom */ fans?: number; genres?: {id: string; nom: string}[]; /** « A & B » introuvable → A */ retry?: (n: string) => void }
 /** « 1958–1993 », « 2001 », ou rien quand les années manquent ; back = de la fin vers le début */
 export function span(list: Album[], back = false) {
   const Y = list.map(al => Number(al.year) || 0).filter(Boolean); if (!Y.length) return "";
@@ -37,7 +38,7 @@ export function span(list: Album[], back = false) {
 export const byYear = (list: Album[]) => [...list].sort((a, b) => (Number(a.year) || 9999) - (Number(b.year) || 9999));
 export function artistPage(n: string, o: ArtistPage = {}) {
   const root = el("div", "art-page scene"), hero = el("div", "art-hero"), id = el("div", "art-id"), ctx = {kind: "search", label: n};
-  id.append(el("div", "kick", T("Artiste")), el("h2", n.length > 27 ? "xl" : n.length > 14 ? "long" : "", n)); hero.appendChild(id); root.appendChild(hero);
+  id.append(el("div", "kick", T("Artiste")), el("h2", n.length > 27 ? "xl" : n.length > 14 ? "long" : "", n)); if (o.fans !== undefined) id.appendChild(el("p", "art-few", fansText(o.fans, true))); hero.appendChild(id); root.appendChild(hero);
   /* suivre : ses nouveaux disques arrivent dans « Sorties » (Collection) */
   let num = o.am || null; const fol = btn("art-fol", null, () => { const now = !followed(n); setFollow(n, num, now); mark(); if (now && !SET.followTold) { SET.followTold = true; saveSet(); toast(T("Ses nouveaux disques arrivent dans ta Collection")); } });
   const mark = () => { const yes = followed(n); fol.innerHTML = yes ? ICON.check : ICON.plus; fol.appendChild(el("span", "", yes ? T("Suivi") : T("Suivre"))); fol.classList.toggle("on", yes); fol.setAttribute("aria-pressed", String(yes)); }; mark();
