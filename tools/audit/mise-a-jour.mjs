@@ -18,7 +18,7 @@ try{
   S("onboarding",{seen:true,at:1,install:"later",tour:"done"});S("lang","fr");S("side",[0,1,2,3,4].map(al));S("owned",[5,6,7].map(al));S("wantv",[8,9].map(al));
   S("log",Array.from({length:40},(_,i)=>({k:"a"+i+"|t"+i,t:Date.now()-i*8e7,a:"Artiste "+i,al:"Album "+i,cover:null,y:1960+i,c:["NG","FR","JP"][i%3],sc:["afrobeat","frenchtouch","citypop"][i%3],g:null})));localStorage.setItem("ph17auth:email","essai@exemple.test");})()`);
  await open();await ev("__app.go('coll')");await W(900);
- const snap="(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ph17(auth)?:/.test(k))o[k]=localStorage.getItem(k)}return JSON.stringify(o)})()",xp="document.querySelector('.pstat b')?.textContent";
+ const snap="(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^ph17(auth)?:/.test(k))o[k]=localStorage.getItem(k)}return JSON.stringify(o)})()",xp="document.querySelector('.pxp b,.pstat b')?.textContent";
  say(await wait("navigator.serviceWorker.getRegistration().then(r=>!!r?.active)"),"ancienne version installée ("+await ev("[...document.scripts].map(x=>x.src).join().match(/(index|app)[^/]*\\.js/)?.[0]")+")");
  const a=JSON.parse(await ev(snap)),xa=await ev(xp);
  dist=neu;await open();await W(4000);await open();await ev("__app.go('coll')");await W(900);

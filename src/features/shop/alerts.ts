@@ -34,7 +34,7 @@ export function checkAlerts(force = false): Promise<WantHit[]> {
     for (const it of wanted().slice()) {
       const ed = editionOf(it); if (!ed) continue;
       if (!force && it.last && now - it.last.at < PRICE_TTL_H * 3600e3) continue;
-      let p: Price; try { p = await price(ed.id); } catch (e) { continue; }   // Discogs muet : on réessaiera plus tard
+      let p: Price; try { p = await price(ed.id, true); } catch (e) { continue; }   // Discogs muet : on réessaiera plus tard
       const r = evaluate(it, p, Date.now());
       patchWanted(it, r.hit ? {last: r.last, hit: r.hit} : {last: r.last}, true);
       if (r.hit) out.push(r.hit);

@@ -96,11 +96,11 @@ async function pushList(l: DgsLink, list: Known, known: Known): Promise<{c: numb
   try {
     for (const id of list.c) {
       /* déjà dans la collection Discogs (ajouté sur le site entre-temps) : on ne crée pas de doublon */
-      const have = await dGet(`users/${u}/collection/releases/${id}`, {pass: l.pass}).catch(() => null);
-      if (!(have && Array.isArray(have.releases) && have.releases.length)) { await dGet(`users/${u}/collection/folders/1/releases/${id}`, {method: "POST", pass: l.pass}); c++; }
+      const have = await dGet(`users/${u}/collection/releases/${id}`, {pass: l.pass, calm: true}).catch(() => null);
+      if (!(have && Array.isArray(have.releases) && have.releases.length)) { await dGet(`users/${u}/collection/folders/1/releases/${id}`, {method: "POST", pass: l.pass, calm: true}); c++; }
       known.c.push(id);
     }
-    for (const id of list.w) { await dGet(`users/${u}/wants/${id}`, {method: "PUT", pass: l.pass}); known.w.push(id); w++; }
+    for (const id of list.w) { await dGet(`users/${u}/wants/${id}`, {method: "PUT", pass: l.pass, calm: true}); known.w.push(id); w++; }
   } catch (e) { /* Discogs ne répond pas : le reste partira la prochaine fois */ }
   saveKnown(known);
   return {c, w};

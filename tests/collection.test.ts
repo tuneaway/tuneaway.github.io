@@ -85,19 +85,21 @@ describe("écran Collection", () => {
   it("profil : pseudo, statut, bio enregistrés (le pseudo signe aussi les bacs) ; grade et XP affichés", async () => {
     const {prof, st, VP} = await freshColl();
     prof();
-    expect(VP.querySelector(".pcard .gbadge")!.textContent).toBe("Débutant");
-    (VP.querySelector(".pgrade .pinfo") as HTMLButtonElement).click();                                 // « Infos » : tous les grades, en haut de la fiche
+    expect(VP.querySelector(".pcard .gbadge")!.textContent).toBe("Débutant"); expect(VP.querySelector("h1")!.textContent).toBe("Profil");
+    (VP.querySelector(".prank") as HTMLButtonElement).click();                                         // « Infos » : tous les grades, en haut de la fiche
     expect([...sheet().querySelectorAll(".glist .gbadge")].map(b => b.textContent)).toEqual(["Débutant", "Curieux", "Auditeur", "Amateur", "Habitué", "Passionné", "Explorateur", "Connaisseur", "Chineur", "Mélomane", "Collectionneur", "Spécialiste", "Grand collectionneur", "Expert", "Grand expert", "Virtuose", "Maître", "Grand maître", "Champion", "Disque d'argent", "Disque d'or", "Disque de platine", "Disque de diamant", "Star", "Superstar", "Icône", "Idole", "Légende", "Légende vivante", "Immortel"]);
     expect(sheet().querySelector(".grow.on i")!.textContent).toBe("Ton grade");
     expect(sheet().querySelector(".glist")!.compareDocumentPosition(sheet().querySelector(".xprules")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    (VP.querySelector(".pcard .pill") as HTMLButtonElement).click();
+    /* « Comment gagner de l'XP » : un appui, à la place de la liste */
+    const tabs = [...sheet().querySelectorAll<HTMLButtonElement>(".xpsh .seg button")]; tabs[1].click(); expect(sheet().querySelector(".glist")!.parentElement!.hidden).toBe(true); expect(sheet().querySelector(".xprules")!.parentElement!.hidden).toBe(false);
+    (VP.querySelector(".pacts .pill") as HTMLButtonElement).click();
     const [nm, stt] = [...sheet().querySelectorAll<HTMLInputElement>(".pfield input")];
     const bio = sheet().querySelector<HTMLTextAreaElement>(".pfield textarea")!;
     nm.value = "Tao"; stt.value = "En train de digger la City Pop"; bio.value = "Vinyles et voyages";
     [...sheet().querySelectorAll<HTMLButtonElement>(".big")].find(b => b.textContent === "Enregistrer")!.click();
     expect(st.SET.name).toBe("Tao");
     expect(JSON.parse(localStorage.getItem("ph17:profile")!)).toMatchObject({status: "En train de digger la City Pop", bio: "Vinyles et voyages"});
-    expect(VP.querySelector(".pwho b")!.textContent).toBe("Tao");
+    expect(VP.querySelector("h1")!.textContent).toBe("Tao"); expect(VP.querySelector(".pstatus")!.textContent).toBe("En train de digger la City Pop");
     expect(VP.querySelector(".pbio")!.textContent).toBe("Vinyles et voyages");
   });
 

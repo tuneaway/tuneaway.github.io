@@ -296,8 +296,8 @@ describe("l'appli passe par le relais", () => {
     const urls: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (u: string) => { urls.push(u); return new Response("{}", {status: 429, headers: {"x-phono-relay": "1"}}); }));
     const d = await import("../src/services/discogs");
-    const p = d.price(3).then(() => "ok", (e: Error) => e.message); await settle();
+    const p = d.price(3).then(() => "ok", (e: Error) => e.message); await vi.advanceTimersByTimeAsync(11000);
     expect(await p).toMatch(/429/);
-    expect(urls).toHaveLength(1);
+    expect(urls).toHaveLength(2); expect(urls.every(u => /functions\/v1\//.test(u))).toBe(true);   // une seule nouvelle demande, 10 s plus tard, toujours par le relais
   });
 });

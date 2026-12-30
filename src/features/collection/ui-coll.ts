@@ -17,13 +17,13 @@ import {albumSheet, typoSleeve} from "../../shared/ui-common";
 import {drawHearts} from "../hearts/ui-hearts";
 import {myProgress, XP_RULES, GRADES, tierOf} from "./progress";
 import {NAV} from "../../app/nav";
+import {slow} from "../../core/util";
 import type {Album} from "../../core/types";
 import {t as T, tk, tn, nb, lbl, countryName, fmtDate, locale} from "../../i18n/i18n";
 import {accountUser} from "../account/account";
 import {recentRow, historySheet} from "./history";
 import {openEtagere, shelfStrip} from "../etagere/ui-etagere";
 import {newsStrip} from "../sorties/strip";
-import {tastesBar} from "../tastes/ui-tastes";
 import {shareFile} from "../../shared/poster";
 
 type Tab = "bib" | "crates";
@@ -67,46 +67,47 @@ export function avatar(cls = "avatar") {
   else a.textContent = (SET.name || "?").trim().slice(0, 1).toUpperCase() || "?";
   return a;
 }
+/** ton disque : ta photo est l'étiquette, les sillons s'allument à mesure que tu avances vers le grade suivant */
+const NS = "http://www.w3.org/2000/svg", GROOVES = [54.5, 57.7, 60.9, 64.1, 67.3, 70.5];
+let lit = {from: 0, to: -1, at: 0};
+function myDisc(pct: number) {
+  const d = btn("pdisc", null, () => editProfile()), s = document.createElementNS(NS, "svg"), p = Math.max(0, Math.min(1, pct)) * 100; d.setAttribute("aria-label", T("Modifier mon profil"));
+  s.setAttribute("viewBox", "0 0 148 148"); s.setAttribute("aria-hidden", "true");
+  const ring = (cls: string) => { const g = document.createElementNS(NS, "g"); g.setAttribute("class", cls); GROOVES.forEach(r => { const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", "74"); c.setAttribute("cy", "74"); c.setAttribute("r", String(r)); c.setAttribute("pathLength", "100"); g.appendChild(c); }); s.appendChild(g); return g; };
+  ring("off"); const on = ring("lit"), tip = document.createElementNS(NS, "line"); on.style.strokeDasharray = p + " 200";
+  tip.setAttribute("class", "tip"); tip.setAttribute("x1", "74"); tip.setAttribute("x2", "74"); tip.setAttribute("y1", "1.6"); tip.setAttribute("y2", "21.4"); tip.style.transform = `rotate(${p * 3.6}deg)`; s.appendChild(tip);
+  /* l'XP a monté depuis la dernière fois : la lumière avance de là où elle était (l'écran peut être redessiné en route, elle continue) */
+  const now = performance.now(); if (lit.to !== p) lit = {from: Math.max(0, lit.to), to: p, at: now};
+  const gone = now - lit.at; if (!slow && gone < 1100 && lit.from !== p && typeof on.animate === "function") {
+    const o = {duration: 1100, easing: "cubic-bezier(.3,0,.1,1)"}, a = on.animate([{strokeDasharray: lit.from + " 200"}, {strokeDasharray: p + " 200"}], o), b = tip.animate([{transform: `rotate(${lit.from * 3.6}deg)`}, {transform: `rotate(${p * 3.6}deg)`}], o); a.currentTime = b.currentTime = gone;
+  }
+  d.append(s, avatar()); return d;
+}
+const toNext = (g: ReturnType<typeof myProgress>) => g.grade.next ? nb(T("Encore {0} XP pour « {1} »", {0: g.grade.need.toLocaleString(locale()), 1: T(g.grade.next)})) : T("Grade maximal atteint");
 export function profileCard() {
-  const p = profile(), g = myProgress(), c = el("section", "pcard");
-  const top = el("div", "ptop"), who = el("div", "pwho");
-  who.append(el("b", "", SET.name || T("Ton pseudo")), el("span", "pstatus", p.status || T("Ajoute un statut")));
-  top.append(avatar(), who, btn("pill", T("Modifier"), () => editProfile()));
-  c.appendChild(top);
+  const p = profile(), g = myProgress(), c = el("section", "pcard"), me = el("div", "pme"), r = btn("prank", null, () => xpSheet()), xp = el("span", "pxp"), inf = el("i", "pinfo");
+  inf.innerHTML = ICON.info; inf.append(el("span", "", T("Infos"))); xp.append(el("b", "", g.xp.toLocaleString(locale()) + " XP"), inf);
+  r.append(el("span", "gbadge g" + g.grade.tier, T(g.grade.name)), xp, el("span", "pnext", toNext(g)));
+  me.append(myDisc(g.grade.pct), r); c.appendChild(me);
   if (p.bio) c.appendChild(el("p", "pbio", p.bio));
-  const gr = el("div", "pgrade"); gr.append(el("span", "kick", T("Grade")), el("span", "gbadge g" + g.grade.tier, T(g.grade.name)));
-  const inf = btn("pinfo", null, () => xpSheet(true)); inf.innerHTML = ICON.info; inf.append(el("span", "", T("Infos"))); inf.setAttribute("aria-label", T("Voir tous les grades")); gr.appendChild(inf);
-  c.appendChild(gr);
-  /* tableau de bord : chiffres géants + micro-libellés (rien d'inventé : tout vient de l'activité réelle) */
-  const stats = el("div", "pstats");
-  ([[g.xp.toLocaleString(locale()), "XP"], [String(g.a.countries), T("Pays")], [String(g.variety), T("Variété /100")]] as const)
-    .forEach(([v, l]) => { const s = el("div", "pstat" + (v.length > 4 ? " long" : "")); s.append(el("b", "", v), el("span", "", l)); stats.appendChild(s); });
-  c.appendChild(stats);
-  const bar = el("div", "xpbar"), i = el("i"); i.style.width = Math.round(g.grade.pct * 100) + "%"; bar.appendChild(i); c.appendChild(bar);
-  /* sous la barre : ce qu'il reste à gagner (à gauche) et le lien d'aide (à droite), sur une seule ligne */
-  const next = el("div", "pnext");
-  next.append(el("span", "", g.grade.next ? nb(T("Encore {0} XP pour « {1} »", {0: g.grade.need.toLocaleString(locale()), 1: T(g.grade.next)})) : T("Grade maximal atteint")),
-    btn("lnk xphow", T("Comment gagner ›"), () => xpSheet()));
-  c.append(next, tastesBar());
+  const a = el("div", "pacts"); a.append(btn("pill", SET.name ? T("Modifier") : T("Modifier mon profil"), () => editProfile())); c.appendChild(a);
   return c;
 }
-/** grades et XP ; gradesFirst = ouverte depuis « Infos » : la liste des grades en haut */
-function xpSheet(gradesFirst = false) {
-  const g = myProgress(), root = el("div", "sh-pad xpsh");
-  root.append(el("h2", "sh-h", T(g.grade.name) + " · " + g.xp.toLocaleString(locale()) + " XP"));
-  const how = el("div"), ranks = el("div"); root.append(...(gradesFirst ? [ranks, how] : [how, ranks]));
-  if (gradesFirst) how.appendChild(sec("", T("Comment gagner de l'XP")));
-  how.appendChild(el("p", "fine", T("Calculé à partir de ce que tu fais vraiment dans Tuneaway, sur ton téléphone. Chaque chose ne compte qu'une fois (un même disque réécouté ne rapporte rien de plus).")));
-  const t = el("div", "xprules");
-  XP_RULES.forEach(([k, pts, label]) => { const r = el("div", "xprule"); r.append(el("span", "", T(label)), el("b", "", "+" + pts), el("i", "", String(g.a[k]))); t.appendChild(r); });
-  how.appendChild(t);
-  if (g.grade.next) ranks.appendChild(el("p", "fine", nb(T("Encore {0} XP pour « {1} »", {0: g.grade.need.toLocaleString(locale()), 1: T(g.grade.next)}))));
-  ranks.appendChild(sec("", T("Les grades"), GRADES.length));
+/** où j'en suis : mes chiffres, puis les 30 grades ou ce qui rapporte de l'XP */
+function xpSheet() {
+  const g = myProgress(), root = el("div", "sh-pad xpsh"), how = el("div"), ranks = el("div"), seg = el("div", "seg"), stats = el("div", "pstats");
+  ([[g.xp.toLocaleString(locale()), "XP"], [String(g.a.countries), T("Pays")], [String(g.variety), T("Variété /100")]] as const)
+    .forEach(([v, l]) => { const s = el("div", "pstat" + (v.length > 4 ? " long" : "")); s.append(el("b", "", v), el("span", "", l)); stats.appendChild(s); });
+  root.append(el("h2", "sh-h", T(g.grade.name)), el("p", "sh-sub", toNext(g)), stats, seg, ranks, how);
+  const show = (k: 0 | 1) => { ranks.hidden = k === 1; how.hidden = k === 0; [...seg.children].forEach((b, i) => { b.classList.toggle("on", i === k); b.setAttribute("aria-pressed", String(i === k)); }); };
+  [T("Les grades"), T("Comment gagner de l'XP")].forEach((lb, i) => { const b = btn("", null, () => show(i as 0 | 1)); b.appendChild(el("span", "", lb)); seg.appendChild(b); });
   const gl = el("div", "glist"); GRADES.forEach(([n, x], k) => { const r = el("div", "grow" + (k === g.grade.i ? " on" : k < g.grade.i ? " done" : "")); r.append(el("em", "", String(k + 1)), el("span", "gbadge g" + tierOf(k), T(n)), el("i", "", k === g.grade.i ? T("Ton grade") : (k < g.grade.i ? "✓ " : "") + x.toLocaleString(locale()) + " XP")); gl.appendChild(r); });
   ranks.appendChild(gl);
-  root.appendChild(el("p", "fine", T("Variété musicale (0 à 100) : nombre de pays, de décennies, de genres et de familles de genres que tu as explorés.")));
-  openSheet(root, {tall: true, closeButton: true});
-  if (gradesFirst && g.grade.i > 5) requestAnimationFrame(() => { const on = gl.querySelector<HTMLElement>(".grow.on"), s = document.getElementById("sheet"); if (on && s) s.scrollTop += on.getBoundingClientRect().top - s.getBoundingClientRect().top - s.clientHeight * .4; });   // 30 grades : la liste s'ouvre sur le tien
+  const t = el("div", "xprules"); XP_RULES.forEach(([k, pts, label]) => { const r = el("div", "xprule"); r.append(el("span", "", T(label)), el("b", "", "+" + pts), el("i", "", String(g.a[k]))); t.appendChild(r); });
+  how.append(t, el("p", "fine", T("Calculé à partir de ce que tu fais vraiment dans Tuneaway, sur ton téléphone. Chaque chose ne compte qu'une fois (un même disque réécouté ne rapporte rien de plus).")),
+    el("p", "fine", T("Variété musicale (0 à 100) : nombre de pays, de décennies, de genres et de familles de genres que tu as explorés.")));
+  show(0); openSheet(root, {tall: true, closeButton: true});
+  if (g.grade.i > 5) requestAnimationFrame(() => { const on = gl.querySelector<HTMLElement>(".grow.on"), s = document.getElementById("sheet"); if (!on || !s) return; const y = on.getBoundingClientRect().bottom - s.getBoundingClientRect().top; if (y > s.clientHeight * .86) s.scrollTop += y - s.clientHeight * .6; });   // 30 grades : le mien est toujours visible en ouvrant
 }
 /** photo choisie → petite image carrée de 256 px (JPEG), gardée sur le téléphone */
 export function squarePhoto(file: Blob, size = 256): Promise<string> {

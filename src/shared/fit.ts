@@ -5,7 +5,7 @@
    ===================================================================== */
 import {tidy} from "./typo";
 
-const LABELS = ".big>span,.tog>span,.scbtn>span,.srcbtn>span,.seg button>span,.pr-num>span,.bac-title>h1,.vhead h1,.dk-q>span,.dbtn>span,.dock-musee>span";
+const LABELS = ".big>span,.tog>span,.scbtn>span,.srcbtn>span,.seg button>span,.pr-num>span,.bac-title>h1,.vhead h1,.dk-q>span,.dbtn>span,.dock-musee>span,.vk-t>b";
 const STEPS = ["fit1", "fit2", "fit3"];
 /** place offerte et texte du dernier calcul : tant qu'ils n'ont pas changé, on ne le refait pas (et on ne tourne pas en rond) */
 const done = new WeakMap<Element, string>();

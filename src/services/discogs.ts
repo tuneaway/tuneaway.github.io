@@ -4,7 +4,7 @@
    · Prix (plus bas prix en euros + nombre en vente) : données « restreintes » → jamais plus vieilles que 6 h (clé ph17dp:),
      toujours affichées avec « Data provided by Discogs », usage non commercial, aucun « prix conseillé » calculé.
    · Depuis décembre 2026, Discogs exige une clé : on passe par le relais Supabase (tools/supabase/functions/discogs),
-     qui la garde secrète. File d'attente : une requête toutes les 2,6 s par appareil (la clé est partagée par tous).
+     qui la garde secrète. File d'attente : 25 demandes par minute au plus par appareil (la clé est partagée par tous).
    ===================================================================== */
 import {fetchT} from "./net";
 import {jsonp as jsonpJS} from "./data";
@@ -16,8 +16,8 @@ import {SUPABASE_URL} from "../features/account/config";
 type Json = Record<string, unknown> & {[k: string]: any};   // eslint-disable-line @typescript-eslint/no-explicit-any
 const jsonp = (url: string) => (jsonpJS as unknown as (url: string) => Promise<{meta?: {status?: number}; data?: Json} | null>)(url);
 
-/** écart minimal entre deux requêtes Discogs (25 / minute sans compte) */
-export const DISCOGS_GAP_MS = 2600;
+/** 25 demandes par minute au plus : les cinq premières partent tout de suite (quelqu'un attend un prix), puis une toutes les 3 s (5 + 60 / 3 = 25) */
+export const DISCOGS_BURST = 5, DISCOGS_GAP_MS = 3000;
 /** durée de vie des caches sur le téléphone. Conditions Discogs : aucune donnée affichée plus vieille que 6 h.
  *  5 h 30 ici + au plus 30 min dans le relais (tools/supabase/functions/discogs) = 6 h au total. */
 export const VERSIONS_TTL_H = 5.5, PRICE_TTL_H = 5.5;
@@ -30,8 +30,8 @@ export const DISCOGS_FN = "clever-api";
 /** adresse du relais (vide sans Supabase configuré) */
 export const RELAY_FN = SUPABASE_URL ? SUPABASE_URL + "/functions/v1/" + DISCOGS_FN : "";
 const RELAY = RELAY_FN ? RELAY_FN + "?p=" : "";
-/** options d'une requête : méthode, et « pass » Discogs de la personne (compte lié) pour agir en son nom */
-export interface DOpts { method?: "GET" | "POST" | "PUT" | "DELETE"; pass?: string }
+/** options d'une requête : méthode, « pass » Discogs de la personne (compte lié) pour agir en son nom, calm = personne n'attend la réponse */
+export interface DOpts { method?: "GET" | "POST" | "PUT" | "DELETE"; pass?: string; calm?: boolean }
 async function viaRelay(path: string, o?: DOpts): Promise<Response | null> {
   if (!RELAY) return null;
   try {
@@ -40,18 +40,30 @@ async function viaRelay(path: string, o?: DOpts): Promise<Response | null> {
     return r.headers.get("x-phono-relay") ? r : null;   // la réponse vient bien du relais (pas d'une page d'erreur Supabase)
   } catch (e) { return null; }
 }
-let dLast = 0, dChain: Promise<unknown> = Promise.resolve();
-/** une requête Discogs, dans la file d'attente (jamais deux à moins de 2,6 s).
+/* la file : une demande à la fois ; ce que la personne regarde passe devant, le reste (alertes, synchro) attend et n'entame jamais l'avance de cinq */
+let due = 0, busy = false, wake = () => {};
+const lanes: (() => Promise<void>)[][] = [[], []];
+async function pump() {
+  if (busy) return; busy = true;
+  for (;;) {
+    const calm = lanes[0].length ? 0 : 1; if (!lanes[calm].length) break;
+    const w = due - (calm ? 0 : (DISCOGS_BURST - 1) * DISCOGS_GAP_MS) - Date.now();
+    if (w > 0) { await Promise.race([sleep(w), new Promise<void>(r => { wake = r; })]); continue; }
+    due = Math.max(due, Date.now()) + DISCOGS_GAP_MS; await lanes[calm].shift()!();
+  }
+  busy = false;
+}
+/** une requête Discogs, dans la file d'attente.
  *  Requête directe (Discogs l'autorise depuis une page web) ; l'ancienne méthode JSONP reste en secours
  *  (elle ne marche pas pour la fiche d'une édition, d'où le changement). */
 export function dGet(path: string, o?: DOpts): Promise<Json> {
-  const run = async () => {
-    const w = Math.max(0, dLast + DISCOGS_GAP_MS - Date.now()); if (w) await sleep(w); dLast = Date.now();
+  const run = async (again = true): Promise<Json> => {
     const url = "https://api.discogs.com/" + path;
     let res: Response | null = await viaRelay(path, o);
     if (!res && o && o.pass) throw new Error("discogs relay");                 // au nom de la personne : seulement par le relais
     if (!res) { try { res = await fetchT(url, {}, 6000); } catch (e) { res = null; } }   // réseau ou blocage : on tente le secours
     if (res) {
+      if (res.status === 429 && again) { await sleep(10000); due = Date.now() + DISCOGS_BURST * DISCOGS_GAP_MS; return run(false); }   // trop de monde en même temps : on souffle, puis une seule nouvelle demande
       if (!res.ok) throw new Error("discogs " + res.status);
       if (res.status === 204) return {} as Json;
       const txt = await res.text();
@@ -61,7 +73,7 @@ export function dGet(path: string, o?: DOpts): Promise<Json> {
     if (!r || !r.meta || (r.meta.status || 0) >= 400) throw new Error("discogs " + (r && r.meta && r.meta.status));
     return r.data as Json;
   };
-  const p = dChain.then(run, run); dChain = p.catch(() => {}); return p;
+  return new Promise<Json>((ok, ko) => { lanes[o && o.calm ? 1 : 0].push(() => run().then(ok, ko)); wake(); void pump(); });
 }
 const rd = <T>(k: string, h: number): T | undefined => { try { const c = JSON.parse(localStorage.getItem(k) || "null"); if (c && Date.now() - c.at < h * 3600e3) return c.v as T; } catch (e) { /* */ } return undefined; };
 const wr = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify({at: Date.now(), v})); } catch (e) { /* plein */ } };
@@ -80,7 +92,7 @@ export async function versions(master: number): Promise<Edition[]> {
   const full = d && d.pagination && +d.pagination.pages > 1 ? await dGet(`masters/${master}/versions?per_page=100&format=Vinyl&sort=released&sort_order=asc`) : d;
   wr("ph17df:" + master, countFormats(((d && d.versions) || []).map((x: Json) => x.major_formats || [])));
   const v: Edition[] = ((full && full.versions) || []).filter((x: Json) => /vinyl|lp/i.test((x.major_formats || []).join(" ") + " " + (x.format || "")))
-    .map((x: Json) => ({id: x.id, y: +String(x.released || "").slice(0, 4) || null, c: x.country || "", label: x.label || "", catno: x.catno || "", fmt: x.format || "", t: x.title || ""}));
+    .map((x: Json) => ({id: x.id, y: +String(x.released || "").slice(0, 4) || null, c: x.country || "", label: String(x.label || "").replace(/\s*\(\d+\)/g, ""), catno: x.catno || "", fmt: x.format || "", t: x.title || ""}));
   wr(k, v); return v;
 }
 /** formats connus de Discogs pour un disque, du plus courant au plus rare */
@@ -110,9 +122,9 @@ export const priceCached = (id: number) => rd<Price>("ph17dp:" + id, PRICE_TTL_H
 /** fiche d'édition déjà en mémoire (moins de 5 h 30), sans requête */
 export const releaseCached = (id: number) => rd<ReleaseInfo>("ph17dr:" + id, VERSIONS_TTL_H);
 /** plus bas prix en euros et nombre d'exemplaires en vente (cache 6 h maximum) */
-export async function price(id: number): Promise<Price> {
+export async function price(id: number, calm = false): Promise<Price> {
   const k = "ph17dp:" + id, c = rd<Price>(k, PRICE_TTL_H); if (c !== undefined) return c;
-  const d = await dGet(`marketplace/stats/${id}?curr_abbr=EUR`);
+  const d = await dGet(`marketplace/stats/${id}?curr_abbr=EUR`, {calm});
   const v: Price = d && !d.blocked_from_sale
     ? {low: d.lowest_price && d.lowest_price.value != null ? +d.lowest_price.value : null, cur: (d.lowest_price && d.lowest_price.currency) || "EUR", n: d.num_for_sale || 0}
     : {low: null, n: 0, blocked: !!(d && d.blocked_from_sale)};
@@ -249,7 +261,7 @@ export async function searchEditions(a: string, t: string): Promise<{master: num
     const hits: Json[] = ((d && d.results) || []).filter((x: Json) => sameAlbum(a, t, x.title || ""));
     const m = hits.find(x => x.master_id);
     if (m) { master = m.master_id; list = await versions(m.master_id); }
-    else list = hits.map(x => ({id: x.id, y: +String(x.year || "").slice(0, 4) || null, c: x.country || "", label: (x.label || [])[0] || "", catno: x.catno || "", fmt: (x.format || []).join(", "), t: splitTitle(x.title || "").t}));
+    else list = hits.map(x => ({id: x.id, y: +String(x.year || "").slice(0, 4) || null, c: x.country || "", label: String((x.label || [])[0] || "").replace(/\s*\(\d+\)/g, ""), catno: x.catno || "", fmt: (x.format || []).join(", "), t: splitTitle(x.title || "").t}));
   }
   const v = {master, list}; wr(k, v); return v;
 }
@@ -292,4 +304,3 @@ export const SHOPS: [string, (t: string) => string][] = [
 /** type d'enseigne, pour le filtre Neuf / Occasion / Disquaire */
 export type ShopKind = "neuf" | "occasion" | "local";
 export const SHOP_KIND: Record<string, ShopKind> = {"Discogs": "occasion", "Fnac": "neuf", "Cultura": "neuf", "E.Leclerc": "neuf", "leboncoin": "occasion", "Vinted": "occasion", "eBay": "occasion", "iMusic": "neuf", "Amazon": "neuf", "Disquaires proches": "local"};
-export const SHOP_SUB: Record<string, string> = {"Discogs": tk("neuf & occasion · toutes les annonces"), "leboncoin": tk("occasion · annonces"), "Vinted": tk("occasion · annonces"), "eBay": tk("neuf & occasion · toutes les annonces"), "Disquaires proches": tk("carte autour de toi")};

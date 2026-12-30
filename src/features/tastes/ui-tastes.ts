@@ -121,12 +121,14 @@ let bar: HTMLElement | null = null;
 const drawBar = () => {
   if (!bar) return; const n = answers().length, ask = !answeredToday(), d = el("div"), now = new Date(), y = openYear(now), fresh = y && now.getTime() - openDay(y).getTime() < 32 * 864e5;   // bilan tout neuf : annoncé jusqu'à fin janvier
   d.append(el("span", "kick", T("Mes goûts") + " · " + (ask ? T("Question du jour") : tn(n, "{n} réponse", "{n} réponses"))), el("b", "", ask ? glue(T(nextQuestion().q)) : T("Prochaine question demain")));
-  const q = btn("tq-bar", null, () => openTastes()); q.append(d, el("i", "", "→")); bar.replaceChildren(...(fresh ? [door(y)] : []), q);
+  const q = btn("tq-bar", null, () => openTastes()), seen = answers().filter(a => a.cover); q.append(d, seen.length > 1 && !fresh ? heap(seen) : el("i", "", "→")); bar.replaceChildren(...(fresh ? [door(y)] : []), q);
 };
 /** le bilan tout neuf a sa porte à lui : les pochettes de l'année en tas, un appui l'ouvre */
 function door(y: number) {
-  const b = btn("tq-door", null, () => showPortrait(y)), d = el("div"), p = el("div", "tq-pile"), R = portrait(ofYear(y)); d.append(el("b", "", T("Ton bilan {0} est prêt", {0: y})), el("span", "", tn(R.n, "{n} réponse", "{n} réponses")));
-  [...R.songs, ...R.artists].filter(a => a.cover).slice(0, 3).reverse().forEach(a => p.appendChild(answerPic(a, "sm"))); b.append(d, p); return b;
+  const b = btn("tq-door", null, () => showPortrait(y)), d = el("div"), R = portrait(ofYear(y)); d.append(el("b", "", T("Ton bilan {0} est prêt", {0: y})), el("span", "", tn(R.n, "{n} réponse", "{n} réponses")));
+  b.append(d, heap([...R.songs, ...R.artists].filter(a => a.cover))); return b;
 }
+/** trois réponses en tas, la première dessus */
+function heap(L: Answer[]) { const p = el("div", "tq-pile"); L.slice(0, 3).reverse().forEach(a => p.appendChild(answerPic(a, "sm"))); return p; }
 export function tastesBar() { bar = el("div", "tq-bars"); drawBar(); return bar; }
 onTastes(drawBar); document.addEventListener("visibilitychange", () => { if (!document.hidden) drawBar(); });   // rouverte le lendemain : la nouvelle question

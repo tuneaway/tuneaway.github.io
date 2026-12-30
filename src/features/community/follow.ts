@@ -56,6 +56,13 @@ export async function following(force = false): Promise<Set<string>> {
   const rows = await call<{followed: string}[]>("/rest/v1/pub_follows?select=followed&order=created_at.desc&limit=300", {auth: true});
   mine = {uid, ids: new Set((rows || []).map(r => r.followed))}; return mine.ids;
 }
+/** combien d'amis, et les derniers visages (gardés le temps de la visite) */
+let faces: {key: string; L: PubProfile[]} | null = null;
+export async function friendFaces(n = 3): Promise<{n: number; L: PubProfile[]}> {
+  const all = [...await following()], ids = all.slice(0, n), key = ids.join(); if (!all.length) return {n: 0, L: []};
+  if (!faces || faces.key !== key) faces = {key, L: await call<PubProfile[]>("/rest/v1/pub_profiles?select=" + PROF + "&id=in.(" + key + ")") || []};
+  const by = new Map(faces.L.map(p => [p.id, p])); return {n: all.length, L: ids.map(i => by.get(i)).filter((p): p is PubProfile => !!p)};
+}
 export async function setFollow(id: string, on: boolean): Promise<void> {
   const uid = myId(); if (!uid) throw new PubError(T("Connecte-toi pour continuer."), "auth", 401);
   const ids = await following();

@@ -4,7 +4,7 @@ import path from "node:path";
 
 /* --- Discogs et MusicBrainz simulés : on compte les appels et on contrôle les réponses --- */
 const net = vi.hoisted(() => ({calls: [] as {url: string; at: number}[], master: 42 as number | null, mbFail: false}));
-vi.mock("../src/services/data", () => ({
+vi.mock("../src/services/data", async real => ({...await real<object>(),
   bareTitle: (s: string) => s.replace(/\s*\(.*?\)/g, ""), appleArtistCover: async () => { throw new Error("wikidata 429"); }, appleCover: async (_a: string, t: string) => t === "Esperanto" ? "https://is1-ssl.mzstatic.com/esp/600x600bb.jpg" : null,
   appleUrl: () => "https://music.apple.com/fr/album/1", artistSongs: async () => [], STALE: "remplacée",
   findAny: async (q: string) => ({artists: [], tracks: [], albums: /kind of blue/i.test(q) ? [{id: "dz9", t: "Autre chose", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/non.jpg"}, {id: "dz1", t: "Kind of Blue", a: "Miles Davis", cover: "https://cdn-images.dzcdn.net/oui.jpg"}] : []}),
@@ -105,14 +105,23 @@ describe("moteur Discogs", () => {
     expect(out[0].jp).toBe(true); expect(out[1].jp).toBe(false);
   });
 
-  it("file d'attente : jamais deux requêtes à moins de 2,6 s (25 / minute sans compte)", async () => {
+  it("file d'attente : les cinq premières tout de suite, puis une toutes les 3 s ; jamais plus de 25 en une minute", async () => {
     vi.resetModules();
-    const d = await import("../src/services/discogs");
-    const ps = [d.dGet("a"), d.dGet("b"), d.dGet("c")];
-    await settle(10000); await Promise.allSettled(ps);
-    const at = net.calls.map(c => c.at);
-    expect(at.length).toBe(3);
-    expect(at[1] - at[0]).toBeGreaterThanOrEqual(d.DISCOGS_GAP_MS); expect(at[2] - at[1]).toBeGreaterThanOrEqual(d.DISCOGS_GAP_MS);
+    const d = await import("../src/services/discogs"), n = 45;
+    const ps = Array.from({length: n}, (_, i) => d.dGet("a" + i).catch(() => null));
+    await settle(200000); await Promise.all(ps);
+    const at = net.calls.map(c => c.at); expect(at.length).toBe(n);
+    expect(at[4] - at[0]).toBeLessThan(1000); for (let i = 5; i < n; i++) expect(at[i] - at[i - 1]).toBeGreaterThanOrEqual(d.DISCOGS_GAP_MS - 5);
+    for (const t of at) expect(at.filter(x => x >= t && x < t + 60000).length).toBeLessThanOrEqual(25);
+  });
+
+  it("ce que personne n'attend (alertes, synchro) passe après, sans entamer l'avance", async () => {
+    vi.resetModules();
+    const d = await import("../src/services/discogs"), url = (i: number) => net.calls[i].url;
+    const slow = [1, 2, 3].map(i => d.dGet("calme" + i, {calm: true}).catch(() => null)); await settle(300);
+    expect(net.calls.length).toBe(1); const seen = [1, 2, 3, 4].map(i => d.dGet("vite" + i).catch(() => null)); await settle(900);
+    expect(net.calls.length).toBe(5); expect(url(0)).toContain("calme1"); expect([1, 2, 3, 4].map(url).join()).not.toContain("calme");
+    await settle(40000); await Promise.all([...slow, ...seen]); expect(net.calls.length).toBe(7);
   });
 
   it("prix et éditions : gardés 5 h 30 au plus (6 h avec le relais, conditions Discogs), puis redemandés", async () => {
@@ -161,9 +170,9 @@ describe("moteur Discogs", () => {
     const p = d.release(9); await settle(5000); const r = await p;
     expect(r).toMatchObject({y: 1990, country: "UK", have: 5, want: 9, rating: null});
     expect(net.calls.map(c => c.url)).toEqual(["fetch:https://api.discogs.com/releases/9"]);   // pas de JSONP
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", {status: 429})));
-    const p2 = d.price(3).then(() => "ok", (e: Error) => e.message); await settle(5000);
-    expect(await p2).toMatch(/429/);                                                          // limite atteinte : on le dit, sans insister
+    let n = 0; vi.stubGlobal("fetch", vi.fn(async () => { n++; return new Response("{}", {status: 429}); }));
+    const p2 = d.price(3).then(() => "ok", (e: Error) => e.message); await settle(9000); expect(n).toBe(1); await settle(3000);
+    expect(await p2).toMatch(/429/); expect(n).toBe(2);                                       // limite atteinte : on souffle 10 s, une seule nouvelle demande, puis on le dit
   });
 
   it("enseignes : recherche directe chez elles (aucun prix inventé)", async () => {
@@ -305,14 +314,14 @@ describe("écran Shop", () => {
     inp.value = "yamashita"; inp.dispatchEvent(new Event("input"));
     await vi.advanceTimersByTimeAsync(shop.SEARCH_DEBOUNCE_MS + 20);
     expect(V.querySelector(".shopres .lrow b")!.textContent).toBe("For You");
-    /* lecture à côté de la ligne ; sur la fiche : « Écouter », et la pochette ouvre la fiche du disque */
+    /* lecture à côté de la ligne ; sur la page du vinyle : ▶ sur la pochette, et la pochette ouvre la fiche du disque */
     const {NAV} = await import("../src/app/nav"); const played: [string, unknown][] = []; NAV.listen = (a, o) => { played.push([a.t, (o?.ctx as {kind: string}).kind]); };
     V.querySelector<HTMLButtonElement>(".shopres .lplay > .rb")!.click(); await vi.advanceTimersByTimeAsync(20);
     expect(played).toEqual([["For You", "shop"]]);
     V.querySelector<HTMLButtonElement>(".shopres .lrow")!.click();
-    const acts = [...V.querySelectorAll<HTMLButtonElement>(".sh-acts .big")]; expect(acts.map(b => b.textContent)).toEqual(["Écouter", "Fiche du disque"]);
-    acts[0].click(); await vi.advanceTimersByTimeAsync(20); expect(played.length).toBe(2);
-    V.querySelector<HTMLElement>(".sh-album > .cov")!.click(); await vi.advanceTimersByTimeAsync(20);
+    expect(V.querySelector("h1")!.textContent).toBe("For You");
+    V.querySelector<HTMLButtonElement>(".vy-c .ac-hear")!.click(); await vi.advanceTimersByTimeAsync(20); expect(played.length).toBe(2);
+    V.querySelector<HTMLElement>(".vy-c > .cov")!.click(); await vi.advanceTimersByTimeAsync(20);
     expect((net as {sheet?: string}).sheet).toBe("For You");
     shop.showShop(null);
     const tab = (name: string) => [...V.querySelectorAll<HTMLButtonElement>(".shtab")].find(b => b.textContent!.startsWith(name))!;
@@ -334,8 +343,7 @@ describe("écran Shop", () => {
     st.toggleWanted(AL);
     shop.showShop(AL);
     await settle(40000);
-    (V.querySelector(".ed-sec button.ed-row") as HTMLButtonElement).click();           // la choisir…
-    (V.querySelector(".selp .pill") as HTMLButtonElement).click();                    // …puis ouvrir sa fiche
+    (V.querySelector("button.ed-row") as HTMLButtonElement).click();                   // un appui = sa fiche
     await settle(8000);
     const s = document.getElementById("sheet") || document.body;
     expect([...s.querySelectorAll(".edtag")].map(t => t.textContent)).toEqual(["180 g", "Gatefold", "Japon", "OBI"]);
@@ -347,7 +355,7 @@ describe("écran Shop", () => {
     expect(own.ed).toMatchObject({id: 1, y: 1982, c: "Japan", label: "Moon", catno: "MOON-28008", tags: ["180 g", "Gatefold", "Japon", "OBI"]});
     expect(st.isWanted(AL)).toBe(false);                                                // sorti de la wishlist
     expect(V.querySelector(".mine")!.textContent).toBe("Ton édition : 1982 · Japan · Moon · MOON-28008");
-    expect(V.querySelector(".ed-row.mine")!.getAttribute("aria-label")).toBe("Choisir l'édition 1982 · Japan · Moon · MOON-28008");   // surlignée tout de suite
+    expect(V.querySelector<HTMLElement>(".ed-row.mine")!.dataset.ed).toBe("1"); expect(V.querySelector(".ed-row.mine .ed-me")!.textContent).toBe("Ton édition");   // dite tout de suite
   });
 
   it("enseignes filtrables Neuf / Occasion / Disquaire", async () => {
@@ -362,22 +370,22 @@ describe("écran Shop", () => {
     expect([...V.querySelectorAll(".retail .rt b")].map(b => b.textContent)).toEqual(["Disquaires proches"]);
   });
 
-  it("fiche vinyle : éditions Discogs par catégorie, prix « dès … », meilleur prix en haut (port en plus), « Data provided by Discogs »", async () => {
+  it("page d'un vinyle : le prix d'abord, puis l'original, une réédition ou une couleur ; « Data provided by Discogs »", async () => {
     const {shop, V} = await freshShop();
-    shop.showShop(AL);
+    shop.showShop(AL); expect(V.querySelector(".vp")!.classList.contains("wait")).toBe(true);
     await settle(40000);
-    expect([...V.querySelectorAll(".ed-h b")].map(b => b.textContent)).toEqual(["Originaux", "Rééditions", "Collector & couleur"]);
-    const prices = [...V.querySelectorAll(".ed-row .pc")].map(p => p.textContent);
-    expect(prices).toContain("dès 11,00 € · 3 en vente sur Discogs");                    // l'enseigne est toujours dite
-    expect(prices).toContain("aucune en vente sur Discogs");
-    expect(V.querySelector(".pref")!.classList.contains("on")).toBe(true);
-    expect(V.querySelector(".pref b")!.textContent).toBe("dès 11,00 €");                  // le moins cher
-    expect(V.querySelector(".pref .kick")!.textContent).toBe("Meilleur prix · sur Discogs");
-    expect(V.querySelector(".pref")!.textContent).toMatch(/frais de port selon le vendeur/);
-    expect(V.querySelector(".pref")!.textContent).toMatch(/Parmi \d+ éditions vérifiées/);
-    expect(V.querySelector(".pref")!.textContent).toMatch(/Data provided by Discogs/);
-    expect(V.querySelector(".attr")!.textContent).toMatch(/^Data provided by Discogs/);
-    expect(V.querySelector(".pref")!.textContent).not.toMatch(/conseill/);                // jamais de « prix conseillé »
+    expect([...V.querySelectorAll(".vk-t > b")].map(b => b.textContent)).toEqual(["Originaux", "Rééditions", "Collector & couleur"]);
+    const vp = V.querySelector(".vp")!, txt = vp.textContent!;
+    expect(vp.className).toBe("vp"); expect(V.querySelector(".vp-n")!.textContent).toBe("dès 11 €"); expect(V.querySelector(".vp-w")!.textContent).toBe("1982 · Japon · Moon");
+    const go = V.querySelector<HTMLAnchorElement>(".vp-go a")!; expect(go.textContent).toBe("Voir les 3 annonces"); expect(go.href).toBe("https://www.discogs.com/sell/release/1");
+    expect(txt).toMatch(/Parmi \d+ éditions vérifiées · frais de port en plusData provided by Discogs$/); expect(txt).not.toMatch(/conseill/);   // jamais de « prix conseillé »
+    /* les originaux d'abord : prix et nombre d'annonces au bout de la ligne ; celle que personne ne vend le dit */
+    const line = (id: number) => V.querySelector(`.ed-row[data-ed="${id}"]`)!;
+    expect(line(1).querySelector(".pc")!.textContent).toBe("11 €3 en vente"); expect(line(2).querySelector(".pc")!.textContent).toBe("Aucune en vente");
+    expect(V.querySelector(".vk-t.on .vk-p")!.textContent).toBe("dès 11 €");
+    /* une autre sorte : ses éditions, avec ce qui les distingue */
+    const reis = [...V.querySelectorAll<HTMLButtonElement>(".vk-t")].find(b => /Rééditions/.test(b.textContent!))!; reis.click(); await settle(9000);
+    expect(reis.getAttribute("aria-pressed")).toBe("true"); expect(line(1)).toBeNull(); expect(line(3).querySelector(".fm")!.textContent).toBe("Remasterisé");
     expect(V.querySelectorAll(".retail .rt").length).toBe(9);
   });
 
@@ -385,36 +393,26 @@ describe("écran Shop", () => {
     net.master = null;
     let {shop, V} = await freshShop();
     shop.showShop({id: "b1", t: "Ouest Side", a: "Booba", year: 2006}); await settle(40000);
-    expect([...V.querySelectorAll(".ed-h b")].map(b => b.textContent)).toEqual(["Originaux", "Rééditions", "Collector & couleur"]);
+    expect([...V.querySelectorAll(".vk-t > b")].map(b => b.textContent)).toEqual(["Originaux", "Rééditions", "Collector & couleur"]);
     expect(net.calls.some(c => c.url.includes("/masters/97137/versions"))).toBe(true);   // le bon master (pas « Panthéon »)
     net.mbFail = true;
     ({shop, V} = await freshShop());
     shop.showShop(AL); await settle(10000);
-    expect(V.querySelector(".eds")!.textContent).toMatch(/Aucune édition vinyle connue pour ce disque/);
-    expect(V.querySelector(".eds .srcbtn")).not.toBeNull();
+    expect(V.querySelector(".vp-w")!.textContent).toMatch(/Aucune édition vinyle connue pour ce disque/);
+    expect(V.querySelector<HTMLAnchorElement>(".vp-go a")!.href).toMatch(/^https:\/\/www\.discogs\.com\/search/);
     expect(V.querySelectorAll(".ed-row").length).toBe(0);                               // rien d'inventé
   });
 
-  it("une édition est choisie d'office ; les enseignes se calent dessus (Discogs : « Dispo ici », lien vers ses annonces)", async () => {
+  it("enseignes : Discogs ouvre les annonces de la moins chère ; les autres ne disent que ce qu'on sait", async () => {
     const {shop, V} = await freshShop();
     shop.showShop(AL); await settle(40000);
-    expect(V.querySelector(".ed-row.sel")!.getAttribute("aria-label")).toBe("Choisir l'édition 1982 · Japan · Moon · MOON-28008");   // la moins chère
-    expect(V.querySelector(".ed-row.sel .cheapb")!.textContent).toBe("Moins cher trouvé");
-    expect(V.querySelector(".selp .kick")!.textContent).toBe("Édition choisie · automatiquement");
     const dg = V.querySelector<HTMLAnchorElement>(".retail .rt")!;
-    expect(dg.classList.contains("here")).toBe(true);
-    expect(dg.querySelector(".rtbadge")!.textContent).toBe("Dispo ici");
-    expect(dg.querySelector("span")!.textContent).toBe("3 exemplaires dès 11,00 € (+ port) · édition 1982 · Japan · Moon · MOON-28008 · Data provided by Discogs");
-    expect(dg.href).toBe("https://www.discogs.com/sell/release/1");
+    expect(dg.classList.contains("here")).toBe(true); expect(dg.querySelector("span")!.textContent).toBe("dès 11 €"); expect(dg.href).toBe("https://www.discogs.com/sell/release/1");
     const fnac = [...V.querySelectorAll(".retail .rt")].find(r => r.querySelector("b")!.textContent === "Fnac")!;
-    expect(fnac.querySelector("span")!.textContent).toBe("prix et stock non communiqués · recherche chez eux");   // jamais « sans stock »
-    /* l'édition 2 (pas en vente) : Discogs le dit */
-    [...V.querySelectorAll<HTMLButtonElement>(".ed-row")].find(r => /AFL1/.test(r.getAttribute("aria-label")!))!.click();
-    await settle(3000);
-    expect(V.querySelector(".selp .kick")!.textContent).toBe("Édition choisie");
-    const dg2 = V.querySelector(".retail .rt")!;
-    expect(dg2.classList.contains("none")).toBe(true);
-    expect(dg2.querySelector("span")!.textContent).toMatch(/^Aucun exemplaire en vente pour l'édition 1983 · US · RCA · AFL1/);
+    expect(fnac.querySelector("span")!.textContent).toBe("Neuf");                        // ni prix ni « sans stock » : on ne sait pas
+    /* l'édition 2 : personne ne la vend, sa fiche le dit et ne propose pas d'annonce */
+    V.querySelector<HTMLButtonElement>('.ed-row[data-ed="2"]')!.click(); await settle(3000);
+    const s = document.getElementById("sheet") || document.body; expect(s.querySelector(".edprice")!.textContent).toMatch(/Aucune en vente/); expect(s.querySelector(".edprice a")).toBeNull();
   });
 
   it("même disque ? artiste et titre comparés sans accents, ponctuation, « The » ni mention de réédition", async () => {

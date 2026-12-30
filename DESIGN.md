@@ -91,7 +91,7 @@ Une seule famille, **Mona Sans** (hébergée avec l'appli) : elle change de larg
 - **La page d'un artiste** (30/12) : même construction que la fiche d'un genre. Photo en bandeau (un tiers d'écran au plus), les deux gestes, l'étagère des albums, puis les titres. La biographie vient en dernier, repliée.
 
 - **Une pochette posée au-dessus d'un titre** : le bloc du titre est en `position:relative`, sinon l'ombre de la pochette passe devant et le grise.
-- **La fiche vinyle** (Shop, 30/12) : Écouter et Fiche du disque d'abord, « Je l'ai » et « Wishlist » ensuite, puis l'édition. Aucun nom de service technique dans les messages d'attente.
+- **La page d'un vinyle** (Shop, 30/12) : pochette avec ▶ et titre côte à côte, puis le prix, le plus grand mot de l'écran, et le seul bouton orange. Les trois sortes sont des disques qui sortent de leur pochette (étiquette or = original, crème = réédition, disque de couleur = collector). Les enseignes sont deux par ligne, un mot chacune. En attendant, des formes, jamais « … ». Aucun nom de service technique dans les messages d'attente.
 
 ## Racines (30/12/2026)
 - Un genre = un vinyle, sa pochette au milieu (72 % du diamètre), la même forme en 46, 62, 106 et 220 px. Le grand tourne seulement quand c'est lui qu'on entend.
@@ -114,6 +114,11 @@ Les disques vus par la tranche, la couleur prise sur chaque pochette : c'est la 
 - Les tampons ne sont jamais droits ni tout à fait dans leur case ; neuf encres foncées, toutes lisibles sur le papier (testé). Un nouveau tampon se pose d'un coup sec (0,3 s), jamais avec « mouvement réduit ».
 - La semaine se lit en pochettes empilées, un succès en anneau qui se remplit : le chiffre est à côté, jamais seul.
 - La page d'un pays commence par ce qu'on peut écouter ; pas de grande image.
+
+## Le Profil : un disque à son nom (30/12)
+- La photo est l'étiquette d'un vinyle, les sillons allumés disent où on en est : la progression se voit avant de se lire. Une seule jauge, jamais une barre en plus.
+- Un seul grand titre, le pseudo ; ni « Profil », ni « Bonjour ». Les chiffres sont portés par des images (pochettes en éventail, dernière note, visages), jamais seuls dans une case.
+- Une porte ne tient que sur une ligne ; au doigt, tout le carré répond.
 
 ## Les bilans : « Mes goûts » et « Ton année » (30/12)
 - Une page = un objet, le plus grand possible : un disque qui sort de sa pochette, une page de passeport, une ville de pochettes. Jamais une barre de graphique : une décennie est haute parce que ses disques sont empilés.
