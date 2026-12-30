@@ -1,4 +1,4 @@
-import{a as e,c as t,f as n,h as r,l as i,n as a,u as o}from"./mondial-B-Ued_VS.js";import{An as s,En as c,I as l,Mn as u,P as d,R as f,Tn as p,en as m,jn as h,kn as g,ot as _,rt as v,sn as ee,yt as te}from"./dom-CNXRhyop.js";import{i as ne,o as re}from"./join-CsiUQQOV.js";var y=new Map(`sugarbabe|songs
+import{a as e,c as t,f as n,h as r,l as i,n as a,u as o}from"./mondial-AqnLEOJO.js";import{An as s,En as c,I as l,Mn as u,P as d,R as f,Tn as p,en as m,jn as h,kn as g,ot as _,rt as v,sn as ee,yt as te}from"./dom-lWj2oePr.js";import{i as ne,o as re}from"./join-CsiUQQOV.js";var y=new Map(`sugarbabe|songs
 haruomihosono|tropicaldandy|1830593481|FR|Music211/v4/e6/52/c4/e652c435-c98d-84c3-6e14-d72d243185b0/2108.jpg
 minakoyoshida|flapper|1536910960|FR|Music115/v4/53/0d/be/530dbe9a-a978-0f7f-afae-74ef3f40d6b5/jacket_MHXX01015B00Z_550.jpg
 taekoonuki|sunshower|1481223997|FR|Music125/v4/9c/3b/43/9c3b4304-fbbc-9967-ba5f-6fa9d7e4b30a/CRCPX-20462-WW.jpg
