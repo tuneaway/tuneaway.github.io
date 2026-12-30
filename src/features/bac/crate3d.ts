@@ -17,7 +17,7 @@ export const ORIGIN_Y = -.12;
 /** .rec { bottom } : marge sous le disque de devant */
 export const PAD = 18;
 /** .rec-top { height } : la tranche (titre + artiste) */
-export const BAND = 38;
+export const BAND = 32;
 
 /* ---------- réglages du rendu ---------- */
 /** inclinaison (degrés) des disques de derrière : le haut part vers le fond du bac */
@@ -33,7 +33,7 @@ export const SHOW_MIN = BAND + 8;
 /** pas maximal entre deux disques (au-delà, le bac paraît vide) */
 const STEP_MAX = 72;
 /** taille des pochettes (px) */
-export const W_MIN = 150, W_MAX = 340;
+export const W_MIN = 150, W_MAX = 380;
 /** le disque feuilleté est à plat (donc invisible) après cette fraction de geste */
 export const FLIP_END = .6;
 /** angle (degrés) atteint par le disque feuilleté : à plat, vu par la tranche */
@@ -89,7 +89,7 @@ function readable(m: CrateMetrics) {
  */
 export function metrics(binW: number, binH: number): CrateMetrics {
   if (!(binW > 0) || !(binH > 0)) return metrics(393, 520);     // pas encore mesuré : gabarit iPhone
-  const wMax = Math.round(Math.max(W_MIN, Math.min(binW * .8, W_MAX)));
+  const wMax = Math.round(Math.max(W_MIN, Math.min(binW * .86, W_MAX)));
   const tries: [number, number][] = [[3, 180], [2, W_MIN], [1, 100], [0, 60]];
   for (const [back, wMin] of tries) {
     for (let w = wMax; w >= Math.min(wMin, wMax); w -= 2) {

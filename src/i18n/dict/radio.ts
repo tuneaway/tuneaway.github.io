@@ -22,5 +22,5 @@ export const RADIO: Dict = {
   "La musique s'arrêtera dans {0} min": ["The music will stop in {0} min", "La música se parará en {0} min", "Die Musik stoppt in {0} Min.", "La musica si fermerà tra {0} min", "{0}分後に音楽が止まります"],
   "Minuteur coupé": ["Timer off", "Temporizador desactivado", "Timer aus", "Timer disattivato", "タイマーを解除しました"],
   "Couper le minuteur": ["Turn off the timer", "Desactivar el temporizador", "Timer ausschalten", "Disattiva il timer", "タイマーを解除"],
-  "Encore {0} min": ["{0} min left", "Quedan {0} min", "Noch {0} Min.", "Ancora {0} min", "残り{0}分"]
+  "{0} min": ["{0} min", "{0} min", "{0} Min.", "{0} min", "{0}分"]
 };

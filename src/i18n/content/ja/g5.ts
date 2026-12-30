@@ -132,7 +132,6 @@ zeuhl|ズール|フランス||
 nouvellechanson|Nouvelle chanson|フランス||
 frenchrock|French rock|フランス||
 frenchjazz|French jazz|フランス||
-rockidentitairefra|Rock identitaire français|フランス||
 popurbaine|Pop urbaine|フランス||
 frenchpunk|French punk|フランス||
 kaneka|Kaneka|フランス||

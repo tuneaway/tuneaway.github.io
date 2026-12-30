@@ -6,10 +6,11 @@ import {SC, decLabel} from "../discovery/curation";
 import {worldById} from "../../data/mondial";
 import {NAV} from "../../app/nav";
 import {t as T, tk, tn, lbl, nb, fmtNum, fmtDate} from "../../i18n/i18n";
-import {drawMap, loadLand, poster, text, png, shareFile, INK, MUT} from "../../shared/poster";
+import {drawMap, screenCop, loadLand, poster, foot, text, png, shareFile, INK, MUT, FAINT} from "../../shared/poster";
 import {recap, recapYears, RECAP_MIN, type Recap, type Count} from "./recap";
 import {entryAlbum} from "./history";
 import {cname} from "./ui-coll";
+import {lamp} from "../../app/aura";
 import type {LogEntry} from "../../core/store";
 
 const gname = (id: string) => (SC as unknown as Map<string, {nom: string}>).get(id)?.nom || worldById.get(id)?.nom || id;
@@ -40,12 +41,13 @@ export function openRecap(year: number) {
   const disc = (e: LogEntry, label: string) => { const b = btn("rc-disc", null, async ev => { ev.stopPropagation(); const al = await entryAlbum(e); if (!al) { toast(T("Disque introuvable en écoute pour l'instant")); return; } end(); NAV.play(al, {autoplay: true, ctx: {kind: "log", ...lbl(tk("Ton année"))}}); }); const d = el("div"); d.append(el("span", "kick", label), el("b", "", e.al), el("span", "", e.a)); b.append(cover({cover: e.cover, a: e.a, t: e.al}), d); b.setAttribute("aria-label", T("Écouter {0} sur la platine", {0: e.al})); return b; };
   type Page = {kick: string; h: string; draw: (b: HTMLElement) => void};
   const P: Page[] = [{kick: T("Ton année"), h: String(year), draw: b => {
-    const g = el("div", "rc-mosaic"); recent(9, inYear).forEach(e => g.appendChild(cover({cover: e.cover, a: e.a, t: e.al}))); b.append(g, big(fmtNum(R.discs), R.discs > 1 ? T("disques différents") : T("disque")));
+    /* des rangées pleines, sans trou : 9, 8 (deux fois 4), 6, 4 (deux fois 2), ou ce qu'il y a */
+    const all = recent(9, inYear), k = [9, 8, 6, 4].find(x => all.length >= x) || all.length, g = el("div", "rc-mosaic"); g.style.setProperty("--n", String(k === 8 ? 4 : k === 4 ? 2 : Math.min(3, k))); all.slice(0, k).forEach(e => g.appendChild(cover({cover: e.cover, a: e.a, t: e.al}))); b.append(g, big(fmtNum(R.discs), R.discs > 1 ? T("disques différents") : T("disque")));
     b.appendChild(el("p", "rc-p", nb(tn(R.days, "sur {n} jour d'écoute", "sur {n} jours d'écoute") + (R.run > 1 ? " · " + T("jusqu'à {0} jours d'affilée", {0: R.run}) : ""))));
   }}];
   if (R.route.length > 1) P.push({kick: T("Ton voyage"), h: T("{0} km sans bouger", {0: fmtNum(R.km)}), draw: b => {
     const cv = el("canvas", "rc-map"); b.append(cv, el("p", "rc-p", nb(R.km >= EARTH ? T("D'un disque à l'autre, tu as fait {0} fois le tour de la Terre.", {0: fmtNum(Math.round(R.km / EARTH * 10) / 10)}) : T("La distance entre les lieux de naissance de tes disques, dans l'ordre où tu les as écoutés."))));
-    const paint = (land: GeoJSON.FeatureCollection | null) => { const W = cv.clientWidth || 353, k = Math.min(3, devicePixelRatio || 1); cv.width = W * k; cv.height = Math.round(W * .57) * k; drawMap(cv.getContext("2d")!, land, 0, 0, cv.width, R.route, k); };
+    const paint = (land: GeoJSON.FeatureCollection | null) => { const W = cv.clientWidth || 353, k = Math.min(3, devicePixelRatio || 1); cv.width = W * k; cv.height = Math.round(W * .57) * k; drawMap(cv.getContext("2d")!, land, 0, 0, cv.width, R.route, k, screenCop()); };
     requestAnimationFrame(() => loadLand().then(paint, () => paint(null)));
   }});
   if (R.countries.length) P.push({kick: T("Tes pays"), h: cname(R.countries[0].v), draw: b => { b.append(big(String(R.countries.length), R.countries.length > 1 ? T("pays écoutés") : T("pays écouté")), bars(R.countries, cname)); }});
@@ -59,13 +61,14 @@ export function openRecap(year: number) {
   P.push({kick: T("À partager"), h: T("Ton année en une image"), draw: b => {
     const im = new Image(); im.className = "rc-img"; im.alt = T("Ton année en une image"); let blob: Blob | null = null, url = "";
     const go = btn("big cop", null, async ev => { ev.stopPropagation(); if (blob) await shareFile(blob, `tuneaway-${year}.png`, "image/png", T("Mon année {0} sur Tuneaway", {0: year})); }); go.innerHTML = ICON.share + "<span></span>"; go.querySelector("span")!.textContent = T("Partager l'image"); go.disabled = true; b.append(im, go);
-    void yearPNG(R).then(x => { blob = x; if (!x) return; url = URL.createObjectURL(x); im.src = url; im.onload = () => URL.revokeObjectURL(url); go.disabled = false; });
+    void yearPNG(R, recent(1, inYear)[0]?.cover).then(x => { blob = x; if (!x) return; url = URL.createObjectURL(x); im.src = url; im.onload = () => URL.revokeObjectURL(url); go.disabled = false; });
   }});
 
+  const glow = lamp(w, "recap"), lit = recent(9, inYear).map(e => e.cover).filter(c => !!c);       // chaque page est éclairée par un disque de l'année
   let i = 0; const top = el("header", "rc-top"), segs = el("div", "qz-bar"), body = el("div", "rc-body"); P.forEach(() => segs.appendChild(el("i")));
   const end = () => { w.remove(); layer = null; under.forEach(n => { n.inert = false; }); document.removeEventListener("keydown", key); };
   top.append(segs, svgBtn("ib", ICON.x, T("Fermer"), end)); w.append(top, body);
-  const show = () => { [...segs.children].forEach((x, k) => { x.className = k < i ? "ok" : k === i ? "on" : ""; }); const p = P[i]; body.textContent = ""; const pg = el("div", "rc-page"); pg.append(el("div", "kick", p.kick), el("h1", "", p.h)); p.draw(pg); body.appendChild(pg); body.scrollTop = 0;
+  const show = () => { [...segs.children].forEach((x, k) => { x.className = k < i ? "ok" : k === i ? "on" : ""; }); const p = P[i]; body.textContent = ""; glow(lit[i % Math.max(1, lit.length)]); const pg = el("div", "rc-page"); pg.append(el("div", "kick", p.kick), el("h1", "", p.h)); p.draw(pg); body.appendChild(pg); body.scrollTop = 0;
     const nav = el("div", "rc-nav"); if (i) nav.appendChild(btn("big ghost", T("Retour"), () => { i--; show(); })); nav.appendChild(btn("big " + (i === P.length - 1 ? "ghost" : "cop"), i === P.length - 1 ? T("Fermer") : T("Suite"), () => next())); w.querySelector(".rc-nav")?.remove(); w.appendChild(nav); };
   const next = () => { if (i === P.length - 1) end(); else { i++; show(); } };
   /* toucher la page : à droite on avance, à gauche on revient (les boutons du bas font la même chose) */
@@ -74,12 +77,12 @@ export function openRecap(year: number) {
   document.addEventListener("keydown", key); show();
 }
 
-async function yearPNG(R: Recap) {
-  const W = 1080, H = 1920, {cv, c} = await poster(W, H, "Tuneaway" + (SET.name ? " · " + SET.name : ""), T("Mon année {0}", {0: R.year}));
-  drawMap(c, await loadLand().catch(() => null), 40, 338, W - 80, R.route, 2.4);
-  const Y = 1040; text(c, fmtNum(R.km) + " km", 76, Y, 700, 132, INK, {max: W - 150}); text(c, T("d'un disque à l'autre"), 80, Y + 50, 500, 30, MUT, {max: W - 160});
-  ([[R.discs, R.discs > 1 ? T("disques") : T("disque")], [R.countries.length, T("pays")], [R.genres.length, T("genres")]] as [number, string][]).forEach(([n, l], k) => { const x = 80 + k * 320; text(c, fmtNum(n), x - 4, Y + 210, 700, 110, INK, {max: 300}); text(c, l, x, Y + 254, 500, 30, MUT, {max: 300}); });
+async function yearPNG(R: Recap, by?: string | null) {
+  const W = 1080, H = 1920, {cv, c} = await poster(W, H, SET.name || "Tuneaway", T("Mon année {0}", {0: R.year}), by);
+  drawMap(c, await loadLand().catch(() => null), 0, 330, W, R.route, 2.6);
+  const Y = 1046; text(c, fmtNum(R.km) + " km", 72, Y, 790, 168, INK, {max: W - 144, wide: true}); text(c, T("d'un disque à l'autre"), 80, Y + 56, 500, 34, MUT, {max: W - 160});
+  ([[R.discs, R.discs > 1 ? T("disques") : T("disque")], [R.countries.length, T("pays")], [R.genres.length, T("genres")]] as [number, string][]).forEach(([n, l], k) => { const x = 80 + k * 320; text(c, fmtNum(n), x - 5, Y + 218, 760, 112, INK, {max: 290, wide: true}); text(c, l, x, Y + 264, 500, 32, MUT, {max: 290}); });
   const top = R.decades.length ? R.decades.reduce((a, b) => (b.n > a.n ? b : a)) : null;
-  ([[T("Pays"), R.countries[0] && cname(R.countries[0].v)], [T("Genre"), R.genres[0] && gname(R.genres[0].v)], [T("Époque"), top && dname(top.v)], [T("Artiste"), R.artists[0]?.v]] as [string, string | null | undefined][]).filter(x => x[1]).forEach(([l, v], k) => { const y = Y + 370 + k * 104; c.fillStyle = "#2A2A2A"; c.fillRect(80, y - 62, W - 160, 2); text(c, l, 80, y, 500, 30, MUT); text(c, String(v), 330, y + 6, 700, 48, INK, {max: W - 410}); });
-  text(c, "tuneaway.github.io", 80, H - 70, 500, 30, MUT); return png(cv);
+  ([[T("Pays"), R.countries[0] && cname(R.countries[0].v)], [T("Genre"), R.genres[0] && gname(R.genres[0].v)], [T("Époque"), top && dname(top.v)], [T("Artiste"), R.artists[0]?.v]] as [string, string | null | undefined][]).filter(x => x[1]).forEach(([l, v], k) => { const y = Y + 384 + k * 100; c.fillStyle = FAINT; c.fillRect(80, y - 63, W - 160, 1.5); text(c, l, 80, y, 500, 32, MUT); text(c, String(v), 300, y + 5, 720, 50, INK, {max: W - 380}); });
+  await foot(c, W, H); return png(cv);
 }

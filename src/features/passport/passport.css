@@ -1,0 +1,101 @@
+/* PASSEPORT : le livret, la semaine, les genres, les succès (Profil). Le papier et l'encre sont dessinés par l'appli (stamp.ts). */
+.pb{--ink-p:#26242a;display:flex;gap:10px;margin-top:-6px;padding:6px var(--gut) 34px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;outline-offset:-4px}
+.pb::-webkit-scrollbar{display:none}
+.pb-p{position:relative;flex:none;width:100%;aspect-ratio:353/440;border-radius:16px;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always;isolation:isolate;color:var(--ink-p);text-align:left;box-shadow:0 0 0 .5px rgb(255 255 255 / .2),0 2px 5px rgb(0 0 0 / .4),0 20px 34px -10px rgb(0 0 0 / .6)}
+/* la page : le papier (une page sur deux à l'envers), et le creux de la reliure */
+.pb-p:not(.pb-cover)::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(150deg,#d5e0ea,#dfdde8 34%,#ebdde0 62%,#e9e4d3);background-image:var(--paper,linear-gradient(150deg,#d5e0ea,#dfdde8 34%,#ebdde0 62%,#e9e4d3));background-size:100% 100%}
+.pb-p:nth-child(odd)::before{transform:scaleX(-1)}
+.pb-p:not(.pb-cover)::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgb(30 22 40 / .2),rgb(30 22 40 / .05) 5%,transparent 12%)}
+.pb-n{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11.5px;font-weight:600;color:rgb(38 36 42 / .62)}
+/* six tampons, jamais droits */
+.pb-p.st{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));place-items:center;padding:3.500% 3.500% 7%}
+.pb-s{position:relative;display:block;width:97%;aspect-ratio:160/124;translate:var(--x) var(--y);rotate:var(--t);transition:scale var(--dur-press) var(--ease-out)}
+.pb-s:active{scale:.94}
+.pb-s canvas{display:block;width:100%;height:100%;opacity:.9}
+.pb-s.new canvas{animation:stampin .3s cubic-bezier(.2,.8,.25,1) var(--d,.4s) both}
+@keyframes stampin{0%{opacity:0;transform:scale(1.55)}62%{opacity:.95;transform:scale(.965)}100%{opacity:.9;transform:none}}
+/* pas encore de pays : la place du premier tampon */
+.pb-first{grid-area:2/1/3/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:74%;min-height:124px;padding:16px 20px;border:1.500px dashed rgb(38 36 42 / .5);border-radius:18px;font-size:var(--fs-sm);font-weight:600;line-height:1.35;text-align:center;text-wrap:balance;transition:scale var(--dur-press) var(--ease-out)}
+.pb-first:active{scale:.97}
+.pb-first svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.600}
+
+/* la couverture : un cuir sombre à la couleur de l'appli, l'emblème frappé à chaud */
+.pb-cover{--lea:color-mix(in oklab,var(--cop) 36%,#0b090c);--foil:linear-gradient(118deg,color-mix(in oklab,var(--cop2) 62%,#fff) 8%,color-mix(in oklab,var(--cop2) 80%,#fff 4%) 36%,color-mix(in oklab,var(--cop2) 34%,#fff) 52%,color-mix(in oklab,var(--cop2) 78%,#000 8%) 78%);display:flex;flex-direction:column;align-items:center;padding:12% 8% 9%;background:linear-gradient(90deg,rgb(0 0 0 / .42),rgb(0 0 0 / .1) 5%,rgb(255 255 255 / .1) 6.500%,transparent 9%),radial-gradient(130% 80% at 26% -6%,rgb(255 255 255 / .17),transparent 62%),repeating-radial-gradient(circle at 50% 46%,rgb(0 0 0 / .1) 0 1px,transparent 1px 4px),var(--lea);color:color-mix(in oklab,var(--cop2) 58%,#fff);text-align:center}
+.pb-cover b,.pc-t{background:var(--foil);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pc-t{font:700 21px/1.2 var(--disp);font-stretch:var(--wide);letter-spacing:-.02em}
+.pc-e{flex:none;width:56%;aspect-ratio:1;margin:9% 0 7%;background:var(--foil);-webkit-mask:var(--e) center/contain no-repeat;mask:var(--e) center/contain no-repeat}
+.pb-cover b{font:760 33px/1.1 var(--disp);font-stretch:var(--wide);letter-spacing:-.045em}
+.pc-chip{margin-top:auto;width:36px}
+.pc-chip svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:1.500}
+
+/* la page d'identité */
+.pb-id{display:flex;flex-direction:column;padding:6.500% 5% 6%}
+.pi-h{font:700 14px/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.015em}
+.pi-top{display:flex;gap:17px;margin-top:6%}
+.pi-pic{flex:none;display:grid;place-items:center;width:43%;aspect-ratio:35/44;border-radius:9px;overflow:hidden;background:rgb(38 36 42 / .1);font:760 58px/1 var(--disp);color:rgb(38 36 42 / .72)}
+.pi-pic img{width:100%;height:100%;object-fit:cover;filter:saturate(.62) contrast(1.04)}
+.pi-pic.none{box-shadow:inset 0 0 0 1.200px rgb(38 36 42 / .4)}
+.pb-id dl{margin:0;min-width:0}.pi-top dl{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:1px 0 2px}
+.pb-id dt{font-size:11.500px;font-weight:560;line-height:1.3;color:rgb(38 36 42 / .7)}
+.pb-id dt::first-letter{text-transform:uppercase}
+.pb-id dd{margin:0;font:700 17px/1.18 var(--disp);font-stretch:var(--semi);letter-spacing:-.022em;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pi-n{display:grid;grid-template-columns:repeat(4,minmax(0,auto));justify-content:space-between;gap:8px;margin-top:auto!important}
+.pi-n div{display:flex;flex-direction:column-reverse;min-width:0}
+.pi-n dd{font-size:33px;font-weight:760;line-height:1;letter-spacing:-.05em}
+.pi-m{display:block;width:100%;height:34px;margin-top:8%}
+/* dessous : où on est dans le livret, et le partager */
+.pb-row{display:flex;align-items:center;gap:4px;margin:-14px var(--gut) 30px}
+.pb-row .ib:disabled{opacity:.35}
+.pb-at{min-width:58px;text-align:center;font-weight:620;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.pb-row .pill{margin-left:auto;gap:8px;height:44px;padding:0 18px 0 14px}
+.pb-row .pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}
+
+/* la semaine : sept jours, leurs pochettes empilées */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:0 calc(var(--gut) - 5px)}
+.wk-d{display:flex;flex-direction:column;align-items:center;gap:11px;min-width:0;padding:9px 0 8px;border-radius:15px;transition:background-color .2s,transform var(--dur-press) var(--ease-out)}
+.wk-d:not(:disabled):active{transform:scale(.95)}.wk-d:disabled{opacity:1}
+.wk-d.on{background:var(--fill-1)}
+.wk-d>i{font-size:var(--fs-meta);font-weight:620;color:var(--ink-2);text-transform:uppercase}
+.wk-d.now>i{color:var(--copt)}.wk-d.on:not(.now)>i{color:var(--ink)}
+.wk-s{position:relative;width:78%;max-width:52px;aspect-ratio:1}
+.wk-s:empty::before{content:"";position:absolute;inset:0;margin:auto;width:7px;height:7px;border-radius:50%;background:var(--fill-3)}
+.wk-s .cov{position:absolute;inset:0;border-radius:8px;box-shadow:0 0 0 .5px rgb(var(--lum) / .22),0 3px 9px rgb(0 0 0 / .5)}
+.wk-s .cov:nth-last-child(2){transform:translateY(-5px) scale(.88)}.wk-s .cov:nth-last-child(3){transform:translateY(-10px) scale(.76)}
+.wk-d em{min-height:1.300em;font-size:var(--fs-xs);font-weight:600;color:var(--ink-2)}
+.wk-l{margin-top:8px}
+.wk-f{margin:12px var(--gut) 0;font-size:var(--fs-meta);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
+.wk-a{margin:16px var(--gut) 0}.wk-a svg{width:20px;height:20px}
+.wk-old{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 var(--gut);padding:9px 0}
+.wk-old>div:first-child{min-width:0;display:flex;flex-direction:column}
+.wk-old b{font-weight:620;letter-spacing:-.014em}.wk-old span{font-size:var(--fs-meta);color:var(--ink-2)}
+.wk-p{flex:none;display:flex}.wk-p .cov{width:38px;border-radius:7px;box-shadow:0 0 0 2px var(--bg)}.wk-p .cov+.cov{margin-left:-13px}
+
+/* les genres découverts : leurs disques */
+.pg-row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;margin:0;padding:4px calc(var(--gut) - 4px) 4px;scrollbar-width:none}
+.pg-row::-webkit-scrollbar{display:none}
+.pg-row .ra-g{width:104px;justify-content:flex-start}.pg-row .ra-g .ra-d{width:88px}
+.pg-t{display:flex;flex-direction:column;align-items:center;max-width:100%}
+.pg-t span{margin-top:2px;font-size:var(--fs-xs);line-height:1.25;color:var(--ink-2);text-align:center}
+
+/* les succès */
+.wins{margin:0 var(--gut)}
+.win{display:flex;align-items:center;gap:14px;width:100%;padding:9px 0;text-align:left;transition:opacity .15s}.win:active{opacity:.55}
+.win-o{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%}
+.win-o svg{width:46px;height:46px;rotate:-90deg;fill:none;stroke:var(--fill-3);stroke-width:4;stroke-linecap:round}
+.win-o circle+circle{stroke:var(--copt)}
+.win.got .win-o{background:var(--cop-dim);color:var(--copt)}.win.got .win-o svg{width:22px;height:22px;rotate:none;stroke:currentColor;stroke-width:2.400}
+.win>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.win b{font-weight:640;line-height:1.28;letter-spacing:-.014em}.win span{font-size:var(--fs-meta);line-height:1.34;color:var(--ink-2);text-wrap:pretty}
+.win em{flex:none;font-weight:640;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.wins-all{margin-top:6px}
+
+@media (max-width:350px){.pc-t{font-size:18px}.pb-cover b{font-size:28px}.pi-n dd{font-size:27px}.pb-id dd{font-size:15px}.pi-n dd{font-size:27px}.wk{margin:0 calc(var(--gut) - 7px);gap:2px}.pg-row .ra-g{width:92px}.pg-row .ra-g .ra-d{width:78px}.wk-a .big{padding:0 8px;gap:6px}}
+/* ordinateur : le livret ouvert, deux pages côte à côte, plus large que la colonne */
+@media (min-width:900px){
+  .pb{--w:min(860px,100vw - 230px);width:var(--w);margin-inline:calc((100% - var(--w)) / 2);gap:0;padding-inline:0;border-radius:18px}
+  .pb-p{width:50%;scroll-snap-align:none;border-radius:4px 16px 16px 4px}.pb-p:nth-child(odd){scroll-snap-align:start;border-radius:16px 4px 4px 16px}
+  .pb-p:not(.pb-cover):nth-child(odd)::after{transform:scaleX(-1)}
+  .pb-row{justify-content:center}.pb-row .pill{margin-left:14px}
+}
+@media (hover:hover) and (pointer:fine){.pb-s:hover{scale:1.040}.wk-d:not(:disabled,.on):hover{background:rgb(var(--lum) / .07)}.win:hover b,.pg-row .ra-g:hover b{text-decoration:underline;text-decoration-color:rgb(var(--lum) / .4);text-underline-offset:3px}}
+@media (prefers-reduced-motion:reduce){.pb-s,.pb-first,.wk-d{transition:none}.pb-s:active,.pb-first:active,.wk-d:not(:disabled):active{scale:none;transform:none;opacity:.7}.pb-s.new canvas{animation:none}}

@@ -2,11 +2,14 @@
 import {el, btn, svgBtn, link, ICON, cover, openSheet, closeSheet, toast} from "../core/dom";
 import {isSide, toggleSide, crates, newCrate, toggleInCrate, akey, onChange} from "../core/store";
 import {historyText} from "../services/liner";
-import {appleUrl} from "../services/data";
+import {appleUrl, VARIOUS as MANY} from "../services/data";
 import {appleAff} from "../features/money/money";
 import * as CUR from "../features/discovery/curation";
 import {NAV, type PlayOpts} from "../app/nav";
 import {hear} from "./hear";
+import {findSound} from "./sound";
+import {lamp} from "../app/aura";
+import "./album.css";
 import type {Album} from "../core/types";
 import type {Scene} from "../features/discovery/types";
 import {reviewsBlock} from "../features/community/ui-community";
@@ -68,15 +71,21 @@ export function albumCard(al: Album, opts: {cls?: string; onClick?: (al: Album) 
 /* fiche album (avant de sortir le disque) */
 export function albumSheet(al: Album, ctx?: PlayOpts) {
   const root = el("div", "albsheet");
-  const top = el("div", "as-top"); const cv = cover(al, true, "as-cov"); top.appendChild(cv); if (al.id) { const h = btn("as-hear", null); hear(h, "fiche:" + al.id, al.t, () => ({al: {...al}, ctx: ctx?.ctx})); cv.appendChild(h); }
+  const top = el("div", "as-top"); const cv = cover(al, true, "as-cov"); top.appendChild(cv);
+  /* ▶ sur la pochette, toujours : un disque venu de Discogs est d'abord retrouvé dans le catalogue d'écoute */
+  const h = btn("as-hear", null), i = el("i", "hic"); h.appendChild(i); cv.appendChild(h);
+  hear(h, "fiche:" + (al.id || akey(al)), al.t, async () => { const x = al.id ? {...al} : await findSound(al); if (!x) toast(T("Pas trouvé en écoute pour l'instant")); return x && {al: x, ctx: ctx?.ctx}; }, i);
   const m = el("div", "as-meta"); const sc = al.sc ? SC.get(al.sc) : undefined;
   m.append(el("h2", "", al.t), el("div", "kick", [sc ? sc.nom : null, al.y0 || al.year].filter(Boolean).join(" · ")), el("p", "", al.a));
   if (al.why) m.appendChild(el("p", "why", T("Pourquoi ce disque : {0}", {0: al.why})));
   top.appendChild(m); root.appendChild(top);
   const acts = el("div", "as-acts");
   const play = btn("big cop", null, () => { closeSheet(); NAV.play(al, ctx || {}); }); play.innerHTML = ICON.vinyl + "<span>" + T("Sortir le disque") + "</span>";
-  acts.append(play, keepBtn(() => al, "rb"), svgBtn("rb", ICON.plus, T("Ajouter à une playlist"), () => crateSheet(al)), svgBtn("rb", ICON.shop, T("Vinyle : éditions et prix"), () => { closeSheet(); NAV.shop(al); }));
-  root.appendChild(acts);
+  acts.appendChild(play); root.appendChild(acts);
+  const named = (b: HTMLElement, name: string) => { b.appendChild(el("span", "", name)); return b; }, quick = el("div", "dk-quick as-quick");
+  quick.append(named(keepBtn(() => al, "dk-q"), T("Garder")), named(svgBtn("dk-q", ICON.plus, T("Ajouter à une playlist"), () => crateSheet(al)), T("Playlist")), named(svgBtn("dk-q", ICON.shop, T("Vinyle : éditions et prix"), () => { closeSheet(); NAV.shop(al); }), T("Shop")));
+  if (!(MANY as RegExp).test(al.a)) quick.appendChild(named(svgBtn("dk-q", ICON.who, T("Page de l'artiste"), () => NAV.artist(al.a)), T("Artiste")));
+  root.appendChild(quick);
   const notes = el("div", "as-notes"); notes.appendChild(el("div", "kick", T("Histoire"))); const p = el("p", "", T("Recherche dans Wikipédia…")); notes.appendChild(p); root.appendChild(notes);
   historyText(al, 300).then(h => {
     if (!p.isConnected) return;
@@ -85,5 +94,5 @@ export function albumSheet(al: Album, ctx?: PlayOpts) {
   }).catch(() => { p.textContent = ""; });
   root.appendChild(reviewsBlock(al));   // avis (les miens et ceux reçus de proches)
   root.appendChild(link("srcbtn", T("Écouter sur Apple Music") + " ↗", appleAff(appleUrl(al))));
-  openSheet(root, {closeButton: true});
+  const glow = lamp(root, "alb"); openSheet(root, {closeButton: true}); glow(al.cover);   // la pochette éclaire sa fiche
 }

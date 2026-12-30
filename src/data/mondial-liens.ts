@@ -492,7 +492,6 @@ zeuhl|Q196999|Zeuhl|Zeuhl|e
 nouvellechanson|Q2002705|Nouvelle scène française|Nouvelle Chanson|e
 frenchrock|Q3437841|Rock français|Rock music in France|e
 frenchjazz|Q5502277|Jazz français|French jazz|e
-rockidentitairefra|Q1547998|Rock identitaire français|Rock identitaire français|e
 popurbaine|Q123707590|Pop urbaine||e
 frenchpunk|Q3410854|Punk français|French punk|e
 kaneka|Q3192617|Kaneka||e

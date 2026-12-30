@@ -1,0 +1,28 @@
+/** Mon étagère : quel disque poser ce soir, et tous ses disques vus par la tranche */
+export const ETAGERE: Record<string, [string, string, string, string, string]> = {
+  "Mon étagère": ["My shelf", "Mi estantería", "Mein Regal", "Il mio scaffale", "マイ棚"],
+  "Oubliés": ["Forgotten", "Olvidados", "Vergessen", "Dimenticati", "ご無沙汰"],
+  "Jamais sortis": ["Never pulled out", "Nunca sacados", "Nie rausgeholt", "Mai tirati fuori", "まだ出していない"],
+  "Plus d'un an": ["Over a year", "Más de un año", "Über ein Jahr", "Più di un anno", "1年以上"],
+  "Plus de 3 mois": ["Over 3 months", "Más de 3 meses", "Über 3 Monate", "Più di 3 mesi", "3か月以上"],
+  "Sans date": ["No date", "Sin fecha", "Ohne Datum", "Senza data", "年不明"],
+  "Autres": ["Others", "Otros", "Andere", "Altri", "その他"],
+  "Pas sorti depuis un an": ["Not played for a year", "Sin sonar desde hace un año", "Seit einem Jahr nicht gehört", "Non suona da un anno", "1年ぶりの1枚"],
+  "Pas sorti depuis {n} ans": ["Not played for {n} years", "Sin sonar desde hace {n} años", "Seit {n} Jahren nicht gehört", "Non suona da {n} anni", "{n}年ぶりの1枚"],
+  "Pas sorti depuis un mois": ["Not played for a month", "Sin sonar desde hace un mes", "Seit einem Monat nicht gehört", "Non suona da un mese", "1か月ぶりの1枚"],
+  "Pas sorti depuis {n} mois": ["Not played for {n} months", "Sin sonar desde hace {n} meses", "Seit {n} Monaten nicht gehört", "Non suona da {n} mesi", "{n}か月ぶりの1枚"],
+  "Jamais sorti de l'étagère": ["Never left the shelf", "Nunca ha salido de la estantería", "Noch nie aus dem Regal geholt", "Mai uscito dallo scaffale", "まだ棚から出していない1枚"],
+  "Il a {n} ans cette année": ["It turns {n} this year", "Cumple {n} años este año", "Wird dieses Jahr {n}", "Compie {n} anni quest'anno", "今年で{n}周年"],
+  "Comme ce que tu écoutes en ce moment": ["Close to what you're playing lately", "Como lo que escuchas últimamente", "Passt zu dem, was du gerade hörst", "Come quello che ascolti in questo periodo", "最近の好みに近い1枚"],
+  "Pour changer": ["For a change", "Para variar", "Zur Abwechslung", "Per cambiare", "気分を変えて"],
+  "Sorti une fois": ["Played once", "Sacado una vez", "Einmal gehört", "Ascoltato una volta", "1回"],
+  "Sorti {n} fois": ["Played {n} times", "Sacado {n} veces", "{n}-mal gehört", "Ascoltato {n} volte", "{n}回"],
+  "Jamais sorti": ["Never played", "Nunca sacado", "Noch nie gehört", "Mai ascoltato", "まだ聴いていない"],
+  "{n} jamais sorti": ["{n} never played", "{n} sin estrenar", "{n} nie gehört", "{n} mai ascoltato", "未聴{n}枚"],
+  "{n} jamais sortis": ["{n} never played", "{n} sin estrenar", "{n} nie gehört", "{n} mai ascoltati", "未聴{n}枚"],
+  "Je le pose": ["I'm playing it", "Lo pongo", "Ich leg sie auf", "Lo metto su", "今からかける"],
+  "Posé aujourd'hui": ["Played today", "Puesto hoy", "Heute aufgelegt", "Messo su oggi", "今日かけた"],
+  "Écouter le disque": ["Play the record", "Escuchar el disco", "Platte hören", "Ascolta il disco", "このレコードを聴く"],
+  "Ce soir": ["Tonight", "Esta noche", "Heute Abend", "Stasera", "今夜の1枚"],
+  "Un autre": ["Another one", "Otro", "Eine andere", "Un altro", "別の1枚"]
+};

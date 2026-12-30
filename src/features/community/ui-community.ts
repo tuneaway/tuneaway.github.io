@@ -19,6 +19,7 @@ import type {Album, Track} from "../../core/types";
 import {ukey} from "../../core/util";
 import {pubReady, myId, unpublishId, likesOf, setLike, syncGrade, type PubReview, type Likes} from "./public";
 import {checkNews} from "./friend-news";
+import {followLight} from "../../app/aura";
 import {publicFeed, meRow, pubAvatar, openProfile, moreSheet, publishFlow, unpublishFlow, localOf, needLogin, invalidateFeed, checkPhoto, checkName, friendsSheet} from "./ui-public";
 import {collChanged, syncColl} from "./shared-coll";
 import {accountUser} from "../account/account";
@@ -34,11 +35,12 @@ export function myBy(): ReviewBy { const g = myProgress(); return {name: SET.nam
 
 type Filter = "pub" | "fr" | "all" | "mine" | "in";
 let V: HTMLElement | null = null, filter: Filter | null = null;
-export function mountCommunity(view: HTMLElement) { V = view; onChange(w => { if (w === "review" && NAV.view() === "comm") showCommunity(); if (w === "vinyl" || w === "heart" || w === "side") collChanged(); }); }
+let look: () => void = () => {};
+export function mountCommunity(view: HTMLElement) { V = view; look = followLight("comm", view, ".cm-top .cov img"); onChange(w => { if (w === "review" && NAV.view() === "comm") showCommunity(); if (w === "vinyl" || w === "heart" || w === "side") collChanged(); }); }
 
 export function showCommunity() {
   if (!V) return;
-  const view = V; view.textContent = "";
+  const view = V; view.textContent = ""; look();
   const mine = myReviews(), got = receivedReviews();
   const h = el("header", "vhead"), t = el("div"); t.append(el("h1", "", T("Communauté"))); h.appendChild(t); view.appendChild(h);
   const pub = pubReady();
@@ -47,7 +49,7 @@ export function showCommunity() {
       T("Pas de serveur ni de compte : tes avis restent sur ton téléphone et voyagent par lien. Ceux que tes proches t'envoient s'ajoutent ici, avec leur grade.")));
   const w = btn("big cop write", null, () => pickForReview()); w.innerHTML = ICON.plus + "<span>" + T("Écrire un avis") + "</span>";
   if (pub) { const two = el("div", "cm-two"), f = btn("big ghost", null, () => friendsSheet()); f.innerHTML = ICON.friends + "<span>" + T("Amis") + "</span>"; const nb = el("i", "cm-nb"); nb.hidden = true; f.appendChild(nb); two.append(w, f); view.appendChild(two); void checkNews(); void syncColl().catch(() => {}); } else view.appendChild(w);
-  if (pub) { view.appendChild(meRow()); const b = myBy(); void syncGrade({grade: b.grade, gi: b.gi, v: b.v}).catch(() => {}); checkPhoto(); checkName(); }
+  if (pub) { h.appendChild(meRow()); const b = myBy(); void syncGrade({grade: b.grade, gi: b.gi, v: b.v}).catch(() => {}); checkPhoto(); checkName(); }
   const chips = el("div", "seg cm-chips");
   const C: [Filter, string, number][] = pub ? [["pub", tk("Tout le monde"), 0], ["fr", tk("Amis"), 0], ["mine", tk("Mes avis"), mine.length], ["in", tk("Reçus"), got.length]]
     : [["all", tk("Tout"), mine.length + got.length], ["mine", tk("Mes avis"), mine.length], ["in", tk("Reçus"), got.length]];

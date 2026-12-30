@@ -8,6 +8,7 @@ import {resolveItem, albumTracks, loadArtist, refreshTrack} from "../../services
 import {P, toggle as deckToggle} from "../platine/player";
 import {worldScene, inArtistEra} from "../discovery/discover";
 import {keepBtn} from "../../shared/ui-common";
+import {lamp} from "../../app/aura";
 import {NAV} from "../../app/nav";
 import {rng} from "../../core/util";
 import {SET} from "../../core/store";
@@ -68,7 +69,7 @@ export function quizMenu() {
     el("p", "qz-how", nb(T("Écoute 30 secondes sans rien voir. Pose l'épingle là où cette musique est née, puis devine l'époque, le genre et l'artiste. {0} disques, {1} points.", {0: ROUNDS, 1: fmtNum(TOTAL)}))));
   const day = btn("qz-day" + (today ? " done" : ""), null, () => { closeSheet(); if (today) openResult(myDay()!, true); else openQuiz("day"); });
   const d = el("div"); d.append(el("span", "kick", fmtDate(new Date(), {weekday: "long", day: "numeric", month: "long"})), el("b", "", T("Défi du jour")), el("span", "qz-sub", today ? T("Fait : {0} points. Reviens demain.", {0: fmtNum(today.s)}) : T("Les mêmes 5 disques pour tout le monde")));
-  day.append(d, today ? marks(today.r) : el("i", "", "→")); root.appendChild(day);
+  day.append(d, today ? marks(today.r) : el("i", "qz-rec")); root.appendChild(day);
   if (s) root.appendChild(el("p", "qz-streak", tn(s, "{n} jour de suite", "{n} jours de suite")));
   const free = btn("scbtn wide", null, () => { closeSheet(); openQuiz("world"); }); free.append(el("b", "", T("Monde entier")), el("span", "", M.best.world ? T("Record : {0}", {0: fmtNum(M.best.world)}) : T("Lieu, genre et artiste")));
   root.append(el("div", "kick qz-lab", T("Partie libre")), free);
@@ -82,19 +83,19 @@ export const quizOpen = () => !!layer;
 export const closeQuiz = () => stop?.();
 /** le plein écran du défi (partie ou résultat) : ce qui est dessous ne répond plus, Échap et « Retour » passent par quit */
 function mount(label: string, quit: () => void, onEnd: () => void) {
-  const w = el("section", "quiz"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", label);
+  const w = el("section", "quiz"), glow = lamp(w, "quiz"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", label);
   (document.getElementById("app") || document.body).appendChild(w); layer = w; document.body.classList.add("quizzing");
   const under = ["views", "mini", "tabs"].map(id => document.getElementById(id)).filter((n): n is HTMLElement => !!n); under.forEach(n => { n.inert = true; });
   const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !sheetIsOpen()) { e.preventDefault(); quit(); } };
   document.addEventListener("keydown", onKey);
   const end = () => { onEnd(); w.remove(); layer = null; stop = null; document.body.classList.remove("quizzing"); under.forEach(n => { n.inert = false; }); document.removeEventListener("keydown", onKey); };
-  stop = end; return {w, end};
+  glow(null); stop = end; return {w, end, glow};
 }
 export function openQuiz(mode: Mode) {
   if (layer) return;
   if (P.state === "playing" || P.state === "starting") deckToggle();            // la platine se tait pendant le défi
   const a = player(); a.src = SILENT; a.play().catch(() => {});
-  const {w, end} = mount(T(TITLE[mode]), () => quit(), () => { tok++; a.pause(); a.onerror = a.ontimeupdate = a.onplay = a.onpause = a.onended = null; map?.destroy(); });
+  const {w, end, glow} = mount(T(TITLE[mode]), () => quit(), () => { tok++; a.pause(); a.onerror = a.ontimeupdate = a.onplay = a.onpause = a.onended = null; map?.destroy(); });
   const key = dayKey(), seed = Date.now() % 2147483647;
   const plans: (() => Promise<Round | null>)[] = mode === "world" ? planWorld(seed).map(p => () => prepWorld(p)) : (mode === "day" ? planDay(key) : planSelection(seed)).map(p => () => prepSelection(p));
   const prepared = new Map<number, Promise<Round | null>>(), prep = (i: number) => { if (!prepared.has(i) && plans[i]) prepared.set(i, plans[i]()); return prepared.get(i) || Promise.resolve(null); };
@@ -112,22 +113,22 @@ export function openQuiz(mode: Mode) {
   /* ---------- écouter ---------- */
   const disc = btn("qz-disc", null, () => { if (!cur) return; if (a.paused) play(); else a.pause(); });
   const spin = el("i", "qz-vinyl"), ic = el("span", "qz-ic"); disc.append(spin, ic);
-  const ring = el("div", "qz-time"); ring.appendChild(el("i"));
+  const at = (p: number) => disc.style.setProperty("--p", p.toFixed(4));          // l'avancement de l'extrait court sur le bord du disque
   const paint = () => { const on = !a.paused; disc.classList.toggle("on", on); ic.innerHTML = on ? ICON.pause : ICON.play; disc.setAttribute("aria-label", on ? T("Mettre en pause") : T("Écouter l'extrait")); };
   const play = () => { if (a.ended) a.currentTime = 0; a.play().catch(() => paint()); };
   const listen = (tr: Track) => {
     retried = false; a.src = tr.src!; a.onplay = a.onpause = paint; a.onended = paint;
-    a.ontimeupdate = () => { (ring.firstChild as HTMLElement).style.transform = `scaleX(${a.duration ? Math.min(1, a.currentTime / a.duration) : 0})`; };
+    a.ontimeupdate = () => { at(a.duration ? Math.min(1, a.currentTime / a.duration) : 0); };
     a.onerror = async () => { if (retried || !cur) return; retried = true; const u = await freshUrl(tr).catch(() => null); if (u && cur?.tr === tr) { tr.src = u; a.src = u; play(); } else toast(T("Extrait indisponible : passe au suivant.")); };
     play(); paint();
   };
 
   const round = async () => {
-    const my = ++tok; cur = null; a.pause(); a.ontimeupdate = null; drawBar(); body.textContent = ""; body.className = "qz-body";
+    const my = ++tok; cur = null; a.pause(); a.ontimeupdate = null; drawBar(); body.textContent = ""; body.className = "qz-body"; glow(null);
     /* le jeu s'ouvre tout de suite, carte comprise : pas d'écran d'attente. Le son suit dès qu'il est trouvé. */
-    (ring.firstChild as HTMLElement).style.transform = "scaleX(0)"; paint();
+    at(0); paint();
     const num = step(1), kick = el("span", "kick", num);
-    const ask = el("div", "qz-ask"), q = el("div", "qz-q"); q.append(kick, el("b", "", T("Où est née cette musique ?")), ring); ask.append(disc, q);
+    const ask = el("div", "qz-ask"), q = el("div", "qz-q"); q.append(kick, el("b", "", T("Où est née cette musique ?"))); ask.append(disc, q);
     const where = el("p", "qz-where", T("Touche la carte pour poser l'épingle")), low = el("div", "qz-low");
     const ok = btn("big cop qz-ok", T("Valider"), () => pickRest()); ok.disabled = true;
     const ready = () => { ok.disabled = !cur || !map!.point(); };
@@ -149,7 +150,7 @@ export function openQuiz(mode: Mode) {
   const pickRest = () => {
     const r = cur!, low = body.querySelector<HTMLElement>(".qz-low")!, q = body.querySelector(".qz-q")!; body.classList.add("asking");
     const show = (n: number, title: string, box: HTMLElement) => {
-      q.replaceChildren(el("span", "kick", step(n)), el("b", "", title), ring); box.setAttribute("role", "group"); box.setAttribute("aria-label", title); low.replaceChildren(box); body.scrollTop = 0;
+      q.replaceChildren(el("span", "kick", step(n)), el("b", "", title)); box.setAttribute("role", "group"); box.setAttribute("aria-label", title); low.replaceChildren(box); body.scrollTop = 0;
     };
     const ask = (n: number, title: string, list: Choice[], then: (c: Choice) => void) => { const box = el("div", "qz-opts"); list.forEach(c => box.appendChild(btn("qz-opt", c.label, () => then(c)))); show(n, title, box); };
     const music = (dec: number | null) => ask(steps - 1, T("Quel genre ?"), genreChoices(r.place, r.pick), g => ask(steps, T("Qui joue ?"), artistChoices(r.place, r.who, r.pick), who => answer(dec, g, who)));
@@ -163,8 +164,8 @@ export function openQuiz(mode: Mode) {
     const a1 = placeScore(max, d, same), a2 = mode === "world" ? 0 : yearScore(r.y, dec), a3 = g.id === r.place.id ? pm : 0, a4 = who.id === r.who ? pm : 0;
     body.classList.remove("asking"); done.push({...r, pts: a1 + a2 + a3 + a4}); map!.reveal(r.place.ll, r.place.pays); drawBar();
     try { if (navigator.vibrate) navigator.vibrate(a1 === max && a3 && a4 ? [12, 40, 12] : 10); } catch (e) { /* iPhone */ }
-    const ask = body.querySelector(".qz-ask")!, low = body.querySelector(".qz-low")!; body.classList.add("told");
-    ask.querySelector(".qz-q")!.replaceChildren(el("span", "kick", placeName(r.place)), el("b", "", [placeCity(r.place), land(r.place.pays)].filter((x, i, l) => x && l.indexOf(x) === i).join(", ")), ring);
+    const ask = body.querySelector(".qz-ask")!, low = body.querySelector(".qz-low")!; body.classList.add("told"); glow(r.al.cover);              // on sait : la pochette allume la pièce
+    ask.querySelector(".qz-q")!.replaceChildren(el("span", "kick", placeName(r.place)), el("b", "", [placeCity(r.place), land(r.place.pays)].filter((x, i, l) => x && l.indexOf(x) === i).join(", ")));
     const card = el("div", "qz-card"), m = el("div", "qz-meta"); m.append(el("b", "", r.tr.t), el("span", "", r.al.a), el("span", "", r.al.t + (r.y ? " · " + r.y : ""))); card.append(cover(r.al), m, keepBtn(() => r.al, "rb"));
     const line = (kind: string, label: string, n: number, of: number) => { const x = el("div", "qz-line2" + (n === of ? " full" : "")), t = el("div"); t.append(el("span", "kick", kind), el("span", "", label)); x.append(t, el("b", "", "+" + n)); return x; };
     const res = el("div", "qz-res"); res.appendChild(line(T("Lieu"), same || d <= 300 ? T("Bon endroit !") : T("À {0} km", {0: fmtNum(d)}), a1, max));
@@ -178,7 +179,7 @@ export function openQuiz(mode: Mode) {
     tok++; a.pause(); cur = null; w.classList.add("end"); map?.destroy(); map = null;
     const rs = done.map(x => x.pts), first = mode === "day" && !quizMem().days[key], g = saveGame(mode, rs, key, done.map(x => x.k)), s = streak();
     if (first) void import("../community/follow").then(x => x.sendToday(key)).catch(() => { /* repartira à l'ouverture du classement */ });
-    body.textContent = ""; body.className = "qz-body fin"; drawBar();
+    body.textContent = ""; body.className = "qz-body fin"; drawBar(); glow([...done].sort((x, y) => y.pts - x.pts)[0]?.al.cover);
     const word = wordOf(g.score);
     const head = el("div", "qz-end"); head.append(el("span", "kick", g.record ? T("Nouveau record") : word), el("b", "", fmtNum(g.score)), el("span", "kick", T("sur {0}", {0: fmtNum(TOTAL)})), marks(rs));
     if (mode === "day") head.appendChild(el("p", "qz-sub", (s > 1 ? tn(s, "{n} jour de suite", "{n} jours de suite") + " · " : "") + (first ? T("+15 XP dans ton passeport") : T("Déjà joué aujourd'hui"))));
@@ -208,7 +209,7 @@ export function myDay(key = dayKey()): Result | null { const g = quizMem().days[
    Défi d'aujourd'hui pas encore joué ici : les disques restent cachés (ce sont les réponses), sauf si on demande à les voir. */
 export function openResult(r: Result, mine = false, back?: () => void) {
   stop?.(); let on = true;
-  const day = r.mode === "day", total = sum(r.pts), {w, end} = mount(T(TITLE[r.mode]), () => leave(), () => { on = false; }), leave = () => { end(); back?.(); };
+  const day = r.mode === "day", total = sum(r.pts), best = r.pts.indexOf(Math.max(...r.pts)), {w, end, glow} = mount(T(TITLE[r.mode]), () => leave(), () => { on = false; }), leave = () => { end(); back?.(); };
   const top = el("header", "qz-top"), tt = el("div"), body = el("div", "qz-body fin"); w.classList.add("end");
   tt.append(el("span", "kick", T(TITLE[r.mode])), el("b", "qz-date", day ? fmtDate(dayOf(r.day!), {weekday: "long", day: "numeric", month: "long"}) : T("Partie libre")));
   top.append(svgBtn("ib qz-x", ICON.x, T("Fermer"), leave), tt); w.append(top, body);
@@ -235,7 +236,7 @@ export function openResult(r: Result, mine = false, back?: () => void) {
     const bare = {a: it.a, t: it.t, cover: null} as unknown as Album, got = resolve({a: it.a, t: it.t, y: it.y, sc: it.g} as unknown as CurItem, -9).catch(() => null);
     const b = btn("qz-rowb", null, () => { void got.then(al => { if (!al) { toast(T("Extrait indisponible : passe au suivant.")); return; } end(); NAV.play(al, {autoplay: true, ctx: {kind: "quiz", ...lbl(tk("Défi"))}}); }); });
     b.setAttribute("aria-label", T("Écouter {0} sur la platine", {0: it.t})); let cov = cover(bare); b.append(cov, m, p); n.appendChild(b);
-    void got.then(al => { if (!al || !on) return; const c = cover(al); cov.replaceWith(c); cov = c; n.appendChild(keepBtn(() => al)); });
+    void got.then(al => { if (!al || !on) return; if (i === best) glow(al.cover); const c = cover(al); cov.replaceWith(c); cov = c; n.appendChild(keepBtn(() => al)); });
     return n;
   };
   draw();

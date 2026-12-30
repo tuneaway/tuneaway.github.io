@@ -1,19 +1,23 @@
-/* =====================================================================
-   COUPS DE CŒUR — styles de l'écran
-   ===================================================================== */
-/* état vide : modèle commun .es (style.css) ; le cœur reste rouge */
-.hempty>svg{stroke:var(--heart)}
-.hlist{margin:0 20px}
-.hrow{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
-.hmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 0;text-align:left;touch-action:manipulation}
-.hmain .cov{width:52px;flex:none;box-shadow:none}
-.hmain>div{flex:1;min-width:0;display:flex;flex-direction:column}
-.hmain b{font:650 var(--fs-md)/1.25 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hmain span{font-size:var(--fs-sm);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hmain i{font:400 var(--fs-meta) var(--sans);font-style:normal;color:var(--mut2);margin-top:2px}
-.hacts{display:flex;gap:2px;flex:none}
-.hb{width:38px;height:38px;display:grid;place-items:center;border-radius:0;touch-action:manipulation;transition:background-color 120ms ease,transform 120ms cubic-bezier(.23,1,.32,1)}
-.hb svg{width:19px;height:19px;fill:none;stroke:var(--mut);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.hb.play svg{fill:var(--cop);stroke:var(--cop);stroke-width:1}
-.hb:active{transform:scale(.92);background:var(--card)}
-.hmain:active{opacity:.75}
+/* COUPS DE CŒUR : des morceaux aimés. Un appui sur la ligne les joue sur place. */
+.hlist{margin:0 var(--gut)}
+.hrow{display:flex;align-items:center}
+.hmain{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:8px 0;text-align:left;transition:opacity .15s}
+.hmain:active{opacity:.55}
+.hmain .cov{width:58px;flex:none}
+.hmain>div:not(.cov){flex:1;min-width:0;display:flex;flex-direction:column}
+.hmain b,.hmain span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmain b{font-weight:630;line-height:1.28;letter-spacing:-.014em}
+.hmain span{font-size:var(--fs-meta);line-height:1.38;color:var(--ink-2)}
+.hmain div>i{font-size:var(--fs-xs);line-height:1.35;color:var(--ink-2)}
+.hacts{flex:none;display:flex;margin-right:-10px}
+.hacts .hb{width:40px}
+.hacts .hb:not(.play){color:var(--ink-2)}
+/* petit bouton nu : ici, et sous chaque avis de la Communauté */
+.hb{position:relative;width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;transition:transform var(--dur-press) var(--ease-out),background-color .2s,color .2s}
+.hb svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.hb.play svg{width:20px;height:20px;fill:currentColor;stroke:none}
+.hb.live{color:var(--copt)}
+.hb.wait{opacity:.5}
+.hb:active{transform:scale(.86);background:var(--fill-2)}
+@media (max-width:350px){.hmain div>i{display:none}.hmain{gap:11px}.hmain .cov{width:52px}.hacts .hb{width:37px}}
+@media (hover:hover) and (pointer:fine){.hb:hover{color:var(--ink);background:var(--fill-1)}}

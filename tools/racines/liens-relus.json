@@ -1,0 +1,21 @@
+{
+  "seulement": {
+    "corrido": [], "huapango": [], "bretagne": [], "popurbaine": [],
+    "cumbiasalvadorena": ["cumbia"], "cumbiaboliviana": ["cumbia", "peruviancumbia"],
+    "rockarg": ["usrock", "rockandroll", "blues"], "rockmx": ["usrock", "rockandroll", "blues"],
+    "jrockmain": ["ukrock", "hardrock", "nypunk", "glamrock", "rockabilly", "sfpsych", "Group sounds"],
+    "japanesepunkrock": ["usrock", "nypunk", "jrockmain"], "japanesehardcore": ["anarchopunk", "dbeat", "thrash"],
+    "semba": ["Rebita"], "colombianrock": ["usrock", "Rock en español"], "hamburg": ["ndw", "indieus"],
+    "experimentalmusic": ["Avant-garde music"], "newyorkhardcore": ["hardcorepunk", "nypunk", "oi", "thrash"],
+    "protometal": ["bluesrock", "sfpsych"], "sambasoul": ["samba", "bossa", "soul", "usjazz", "rockandroll"],
+    "spanishrock": ["rockandroll", "blues", "rhythmandblues", "flamenco"], "swedishdeathmetal": ["deathmetal", "thrash", "dbeat", "nypunk"]
+  },
+  "retirer": [
+    "popurbaine>*", "corrido>gfunk", "corrido>horrorcore", "britishinvasion>merseybeat", "bedroompop>slackerrock", "usjazz>ukrock", "Kpanlogo>afrobeats",
+    "usjazz>bedroompop", "usrock>bedroompop", "nypunk>bedroompop", "newwave>bedroompop", "hiphop>bedroompop", "triphop>bedroompop",
+    "nwobhm>brazilianrapgeek", "rapmetal>brazilianrapgeek", "popmusic>brazilianrapgeek", "Electronic music>brazilianrapgeek",
+    "Latin pop>mexicanpop", "Mexican cumbia>mexicanpop", "Danzón>mexicanpop", "Rock en español>mexicanpop",
+    "indieus>undergroundhiphop", "alternativerock>undergroundhiphop",
+    "poprap>urbancontemporary", "quietstorm>urbancontemporary", "zouk>urbancontemporary", "Latin music>urbancontemporary", "Electronic dance music>urbancontemporary", "Latin pop>urbancontemporary"
+  ]
+}

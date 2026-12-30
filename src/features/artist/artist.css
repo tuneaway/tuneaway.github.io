@@ -1,18 +1,29 @@
-/* page d'un artiste */
-.art-hero{position:relative;height:250px;margin:-24px 0 0;overflow:hidden;background:var(--card2)}
-.art-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;opacity:0;transition:opacity .4s}
-.art-hero.ok img{opacity:1}
-.art-hero>i{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,9,11,.1) 35%,rgba(9,9,11,.88))}
-.art-id{position:absolute;left:20px;right:20px;bottom:16px}
-.art-id .kick{color:#F3EEE3}
-.art-id h2{margin-top:8px;font:700 var(--fs-2xl)/1 var(--disp);letter-spacing:var(--track-tight);color:#F4F4F5;overflow-wrap:anywhere}
-.art-bio{margin:16px 20px 0}
-.art-bio p{font-size:var(--fs-md);line-height:1.55;color:var(--ink)}
-.art-bio .lnk{padding:8px 0;margin-right:16px}
-.art-bio .src{display:inline-block;padding:8px 0;font:400 var(--fs-xs) var(--sans);color:var(--ink)}
-.art-page .art-g{display:flex;flex-wrap:wrap;gap:8px;margin:16px 20px 0}
-.art-page .art-g .dchip{color:var(--ink)}
-.art-page .wg-albums{margin-top:0}
-.art-page .art-more{margin:12px 20px 0}
-.art-page>.srcbtn{margin-top:20px}
-.art-page .art-credit{display:block;margin:8px 20px 0;font:400 var(--fs-xs) var(--sans);color:var(--ink2,#969696);overflow-wrap:anywhere}
+/* PAGE D'UN ARTISTE (ui-artist.ts) : sa photo en bandeau jusqu'au bord de la fiche, son nom écrit dessus, puis la musique tout de suite. Le reste vient de la fiche d'un genre (.scene, atlas.css). */
+.art-page{position:relative;display:flow-root;isolation:isolate}
+.art-page>.roomlight{left:0;right:0;top:-34px;bottom:auto;height:760px;-webkit-mask:linear-gradient(#000 50%,transparent);mask:linear-gradient(#000 50%,transparent)}
+.art-hero{position:relative;display:flex;align-items:flex-end;height:min(66vw,32dvh,300px);margin-top:-34px;overflow:hidden}
+/* pas de photo : le nom monte, juste sous le bouton de fermeture */
+.art-hero.none{height:auto;min-height:118px;padding-top:48px}
+.art-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;opacity:0;transition:opacity .6s var(--ease-out);-webkit-mask:linear-gradient(#000 52%,rgb(0 0 0 / .32) 84%,transparent);mask:linear-gradient(#000 52%,rgb(0 0 0 / .32) 84%,transparent)}
+.art-hero .in{opacity:1}
+#sheet:has(.art-hero):not(.moved) .grab{background:none}
+#sheet:has(.art-hero .in):not(.moved) .grab::before{background:rgb(255 255 255 / .7)}
+.art-id{position:relative;width:100%;padding:0 var(--gut)}
+.art-id .kick{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.art-id h2{margin-left:-2px;font:780 clamp(42px,12.8vw,66px)/.94 var(--disp);font-stretch:var(--wide);letter-spacing:-.062em;overflow-wrap:break-word;text-wrap:balance}
+.art-id h2.long{font-size:clamp(33px,9.8vw,52px);letter-spacing:-.055em}
+.art-id h2.xl{font-size:clamp(26px,7.6vw,40px);line-height:1;font-stretch:var(--semi);letter-spacing:-.045em}
+.art-fol{position:absolute;top:13px;left:var(--gut);z-index:2;display:flex;align-items:center;gap:6px;height:36px;padding:0 15px 0 11px;border-radius:var(--r-pill);background:rgb(58 58 62 / .82);box-shadow:inset 0 .5px 0 rgb(var(--lum) / .26);font-size:var(--fs-sm);font-weight:640;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform var(--dur-press) var(--ease-out),background-color .2s,color .2s}
+.art-fol::after{content:"";position:absolute;inset:-4px -4px}
+.art-fol:active{transform:scale(.95)}
+.art-fol svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.art-fol.on{background:rgb(255 255 255 / .94);color:#000}
+.art-page .shelf{margin-top:18px}
+.art-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px var(--gut) -14px}.art-row .shelf-all{margin:0}
+.art-years{display:flex;align-items:center;gap:7px;min-height:44px;margin-left:auto;font-size:var(--fs-sm);font-weight:560;color:var(--ink-2);transition:opacity .15s}
+.art-years:active{opacity:.55}.art-years svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transition:rotate var(--dur) var(--spring)}
+.art-years.late svg{rotate:180deg}
+.art-g{display:flex;flex-wrap:wrap;gap:8px;margin:0 var(--gut)}
+.art-src{display:flex;flex-direction:column;align-items:flex-start;font-size:var(--fs-xs);line-height:1.45;color:var(--ink-2)}
+.art-src a{padding:5px 0;font-size:inherit;line-height:inherit;color:inherit;text-decoration:underline;text-decoration-color:rgb(var(--lum) / .3);text-underline-offset:3px;overflow-wrap:anywhere}
+.art-page>.srcbtn{margin:22px var(--gut) 0}

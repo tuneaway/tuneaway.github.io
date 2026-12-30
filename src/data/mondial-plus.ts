@@ -138,7 +138,6 @@ zeuhl|Zeuhl|FR|France|-0.58,44.84|pop|1970–||||
 nouvellechanson|Nouvelle scène française|FR|France|-0.68,45.3|latin|—||||
 frenchrock|Rock français|FR|France|4.83,45.77|rock|1955–||||
 frenchjazz|Jazz français|FR|France|3.1,47.78|jazz|—||||
-rockidentitairefra|Rock identitaire français|FR|France|3.41,48.31|rock|—||||
 popurbaine|Pop urbaine|FR|France|3.84,47.85|pop|—||||
 frenchpunk|Punk français|FR|France|1.44,43.6|rock|—||||
 kaneka|Kaneka|FR|France|2.04,47.3|pop|1984–||||

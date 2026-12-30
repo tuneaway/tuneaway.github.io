@@ -30,6 +30,9 @@ const full = (c: string, m = "") => `<rect width="1000" height="1000" fill="${c}
 const glow = (id: string, c: string, x: number, y: number, r: number) => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${x}" cy="${y}" r="${r}">` +
   [[0, 1], [.18, .96], [.36, .8], [.54, .5], [.7, .24], [.85, .07], [1, 0]].map(([o, a]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("") + "</radialGradient>";
 
+/** la planète-vinyle seule, d'une couleur, sans fond : l'emblème frappé sur la couverture du passeport */
+export const emblemSvg = (c = "#000") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs>${MASKS}</defs><g transform="translate(500 500) rotate(-24) translate(-500 -500)">${full(c, "d")}${full(c, "e")}${full(c, "a")}</g></svg>`;
+
 /** le logo en SVG. round = coins arrondis (dans l'app) ; scale = taille du dessin (plus petite pour les icônes rognées en rond d'Android) */
 export function logoSvg(id: string, o: {round?: boolean; scale?: number} = {}): string {
   const [cid, st] = (LOGO_IDS.includes(id) ? id : LOGO_DEFAULT).split("-") as [string, LogoStyle], a = LOGO_ART.find(c => c[0] === cid)!;

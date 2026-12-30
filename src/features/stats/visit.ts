@@ -16,6 +16,7 @@ interface Env { now?: Date; host?: string; store?: Pick<Storage, "getItem" | "se
 /** envoie « +1 visite aujourd'hui » si ce n'est pas déjà fait ; renvoie true si un envoi est parti */
 export function countVisit(e: Env = {}): boolean {
   const host = e.host ?? location.hostname, store = e.store ?? localStorage, send = e.send ?? fetch;
+  if ((globalThis as {__VF?: boolean}).__VF) return false;                       // version VF : un essai de design ne gonfle pas les chiffres du site principal
   if (!/\.github\.io$/.test(host) || !SUPABASE_URL || !SUPABASE_KEY) return false;
   const day = today(e.now ?? new Date());
   try { if (store.getItem(VISIT_KEY) === day) return false; } catch (x) { return false; }

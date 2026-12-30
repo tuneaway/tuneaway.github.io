@@ -45,6 +45,20 @@ describe("moteur « extrait 30 s » et reprise sur iPhone", () => {
     expect(au.currentTime).toBe(15);
   });
 
+  it("le son préparé d'avance part sans être rechargé, et l'ancien lecteur se tait", async () => {
+    vi.resetModules(); const {createPreviewEngine} = await import("../src/features/platine/engine"), e = createPreviewEngine(), a = FakeAudio.last;
+    let paused = 0, ends = 0; a.pause = () => { paused++; }; e.bind({ended: () => { ends++; }, meta() {}, paused() {}, resumed() {}, playing() {}, waiting() {}, error() {}, time() {}});
+    e.load(TRACKS[0]); e.warm!(TRACKS[3]); const b = FakeAudio.last; expect([b === a, b.src]).toEqual([false, "https://audio.test/3.m4a"]);
+    b.fire("ended"); expect(ends).toBe(0);                                      // le lecteur en réserve ne dérange personne
+    e.load(TRACKS[3]); expect([paused, e.isLoaded(TRACKS[3]), a.src]).toEqual([1, true, "https://audio.test/0.m4a"]);
+    a.fire("ended"); expect(ends).toBe(0); b.fire("ended"); expect(ends).toBe(1);
+  });
+  it("un réveil refusé (mauvais moment du geste) est retenté à l'appui suivant", async () => {
+    vi.resetModules(); const {createPreviewEngine} = await import("../src/features/platine/engine"), e = createPreviewEngine(), a = FakeAudio.last; let n = 0, ok = false;
+    a.play = () => { n++; return ok ? Promise.resolve() : Promise.reject(new Error("NotAllowed")); };
+    e.unlock(); await Promise.resolve(); await Promise.resolve(); ok = true; e.unlock(); await new Promise(r => setTimeout(r)); e.unlock(); expect(n).toBe(2);
+  });
+
   it("la piste chargée est reconnue malgré la position ajoutée à l'adresse", async () => {
     vi.resetModules();
     const {createPreviewEngine} = await import("../src/features/platine/engine");

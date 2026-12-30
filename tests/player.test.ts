@@ -102,10 +102,21 @@ describe("réseau coupé puis revenu (retour de Tao, 25/12)", () => {
 });
 
 describe("lecteur : lancer un disque", () => {
-  it("lancement en 3 temps : bras 1 s, diamant 1 s, PUIS la musique", async () => {
+  it("disque sorti du Bac : la musique part tout de suite, sans attendre le bras ni un deuxième appui", async () => {
+    TRACKS["1"] = mkTracks(8); const {pl, eng} = await freshPlayer();
+    await pl.load(album("1"), {autoplay: true, now: true}); expect([pl.P.state, eng.loads]).toEqual(["playing", [0]]);
+  });
+  it("l'iPhone refuse le son : le prochain appui, où qu'il soit, le lance", async () => {
+    TRACKS["1"] = mkTracks(8); const {pl, eng} = await freshPlayer(), play = eng.play;
+    eng.play = () => Promise.reject(Object.assign(new Error("non"), {name: "NotAllowedError"}));
+    await pl.load(album("1"), {autoplay: true, now: true}); await vi.advanceTimersByTimeAsync(0); expect(pl.P.state).toBe("paused");
+    eng.play = play; document.body.click(); expect(pl.P.state).toBe("playing"); await vi.advanceTimersByTimeAsync(0);
+    pl.toggle(); document.body.click(); expect(pl.P.state).toBe("paused");       // une seule fois : ensuite la pause reste une pause
+  });
+  it("touche lecture sur la Platine : le bras se pose en moins d'une seconde, PUIS la musique", async () => {
     TRACKS["1"] = mkTracks(8);
     const {pl, eng} = await freshPlayer();
-    expect([pl.ARM_SWING_MS, pl.CUE_DROP_MS, pl.ARM_DROP_MS]).toEqual([1000, 1000, 2000]);
+    expect([pl.ARM_SWING_MS, pl.CUE_DROP_MS, pl.ARM_DROP_MS]).toEqual([420, 330, 750]);
     await pl.load(album("1"));
     expect(pl.P.state).toBe("ready");
     pl.toggle();
@@ -222,14 +233,14 @@ describe("lecteur : faces A/B, dans l'ordre, sans aléatoire", () => {
     const {pl, eng} = await freshPlayer(); let flips = 0; pl.on("flip", () => { flips++; });
     await pl.load(album("1"));
     /* suivant, suivant, pendant que le bras descend : le morceau change, le bras garde son temps */
-    pl.toggle(); vi.advanceTimersByTime(500); pl.next(); vi.advanceTimersByTime(300); pl.next();
+    pl.toggle(); vi.advanceTimersByTime(200); pl.next(); vi.advanceTimersByTime(100); pl.next();
     expect([pl.P.state, pl.P.i, eng.loads.length]).toEqual(["starting", 2, 0]);
-    vi.advanceTimersByTime(pl.ARM_DROP_MS - 810); expect(eng.loads).toEqual([]); vi.advanceTimersByTime(20); expect(eng.loads).toEqual([2]); expect(pl.P.state).toBe("playing");
+    vi.advanceTimersByTime(pl.ARM_DROP_MS - 310); expect(eng.loads).toEqual([]); vi.advanceTimersByTime(20); expect(eng.loads).toEqual([2]); expect(pl.P.state).toBe("playing");
     /* fin de face, puis des appuis partout pendant le retournement et la descente du bras */
     pl.next(); expect([pl.P.state, eng.playing]).toEqual(["flip", false]);
-    vi.advanceTimersByTime(300); pl.toggle(); pl.toggle(); expect(pl.P.state).toBe("flip"); vi.advanceTimersByTime(700); pl.next(); pl.toggle(); pl.toggle();
+    vi.advanceTimersByTime(300); pl.toggle(); pl.toggle(); expect(pl.P.state).toBe("flip"); vi.advanceTimersByTime(200); pl.next(); pl.toggle(); pl.toggle();
     expect([pl.P.state, eng.playing]).toEqual(["flip", false]);
-    vi.advanceTimersByTime(pl.ARM_OUT_MS + pl.DISC_FLIP_MS - 1000 + 5); expect(pl.P.state).toBe("starting"); pl.prev(); pl.playTrack(5);
+    vi.advanceTimersByTime(pl.ARM_OUT_MS + pl.DISC_FLIP_MS - 500 + 5); expect(pl.P.state).toBe("starting"); pl.prev(); pl.playTrack(5);
     vi.advanceTimersByTime(pl.ARM_DROP_MS - 20); expect(eng.playing).toBe(false); vi.advanceTimersByTime(30);
     expect([pl.P.state, eng.loads, flips]).toEqual(["playing", [2, 5], 1]);
     /* A, B, A : le disque revient à sa place, sans tourner pour rien ; puis un seul son */

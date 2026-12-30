@@ -9,7 +9,7 @@ import {NAV} from "./nav";
 import {initBack} from "./back";
 import {initKeys} from "./keys";
 import {applyText} from "./text-size";
-import {P, on, load, wantsFull, toggle, next, prev, restore, time, current, setEngine, onVideo, hideVideo} from "../features/platine/player";
+import {P, on, load, unlock, wantsFull, toggle, next, prev, restore, time, current, setEngine, onVideo, hideVideo} from "../features/platine/player";
 import {mountAtlas, startGlobe, stopGlobe, openGenre, atlasGlobe, relabelAtlas, openArtist} from "../features/atlas/ui-atlas";
 import {mountBac, showBac, bacSet, refreshBac} from "../features/bac/ui-bac";
 import {mountDeck, refreshDeck} from "../features/platine/ui-deck";
@@ -29,7 +29,13 @@ import {createDualEngine, createYoutubeEngine} from "../features/platine/youtube
 import {readQuizLink} from "../features/quiz/quiz";
 import {openResult} from "../features/quiz/ui-quiz";
 import {mountProf, showProf} from "../features/profile/ui-profile";
+import {refreshSettings} from "../features/settings/ui-settings";
 import {releaseCamera} from "../features/shop/scanner";
+import {light, showLight} from "./aura";
+import {initDock, dockAt, dockView} from "./dock";
+import {initLens} from "./lens";
+import {initFit} from "../shared/fit";
+import {closeLayers} from "../shared/layer";
 
 /* deux moteurs derrière un seul : extrait Apple Music, ou morceau entier YouTube si la personne l'a choisi */
 setEngine(createDualEngine(createPreviewEngine(), createYoutubeEngine(), wantsFull));
@@ -39,13 +45,13 @@ const VIEWS = ["atlas", "bac", "deck", "shop", "comm", "coll", "prof"];
 function go(v) {
   if (v === "heart") { go("coll"); showColl("hearts"); return; }   // les coups de cœur sont dans Collection › Bibliothèque
   if (!VIEWS.includes(v)) v = "atlas";
-  closeSheet();
+  closeSheet(); closeLayers();
   if (v === "deck" && view && view !== "deck") back = view;
   NAV.back = back;
   const was = view; view = v; if (v !== "deck") hideVideo();   // jamais de vidéo qui joue cachée
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
-  document.body.dataset.view = v;
+  document.body.dataset.view = v; dockAt(v); dockView($("v-" + v)); showLight(v);
   if (v === "atlas") startGlobe(); else stopGlobe();
   if (v === "bac") showBac();
   if (v === "shop" && was !== "shop") showShop(); else if (v !== "shop") releaseCamera();
@@ -55,13 +61,15 @@ function go(v) {
   mini();
 }
 NAV.go = go; NAV.view = () => view;
-NAV.play = (al, o = {}) => { load(al, {queue: o.queue || [], ctx: o.ctx || null, autoplay: !!o.autoplay, ...(o.at ? {at: o.at} : {})}); go("deck"); };
-NAV.listen = (al, o = {}) => { void load(al, {queue: [], ctx: o.ctx || null, autoplay: true, aside: true, ...(o.at ? {at: o.at} : {})}).then(ok => { if (!ok && P.al === al && P.state === "ready" && P.msg) toast(P.msg); }); mini(); };
+/* sortir un disque = l'écouter : le son part pendant l'appui, la Platine s'ouvre dessus. En vidéo (YouTube), l'écran d'abord : elle doit être visible. */
+NAV.start = (al, o = {}) => { unlock(); void load(al, {queue: o.queue || [], ctx: o.ctx || null, autoplay: o.autoplay !== false, now: true, ...(o.at ? {at: o.at} : {})}); };
+NAV.play = (al, o = {}) => { if (wantsFull()) go("deck"); NAV.start(al, o); if (view !== "deck") go("deck"); };
+NAV.listen = (al, o = {}) => { unlock(); void load(al, {queue: o.queue || [], ctx: o.ctx || null, autoplay: true, now: true, aside: true, ...(o.at ? {at: o.at} : {})}).then(ok => { if (!ok && P.al === al && P.state === "ready" && P.msg) toast(P.msg); }); mini(); };
 NAV.shop = al => { go("shop"); showShop(al || null); };
 NAV.scene = (id, o) => { go("atlas"); openGenre(id, o || {}); };
 NAV.artist = (n, o) => openArtist(n, o);
 NAV.bac = (id, dec) => { bacSet(id, dec); go("bac"); };
-NAV.refresh = () => { if (view === "coll") showColl(); else if (view === "prof") showProf(); };
+NAV.refresh = () => { if (view === "coll") showColl(); else if (view === "prof") { showProf(); refreshSettings(); } };
 
 /* ---------- mini-lecteur (au-dessus des onglets, hors platine) ---------- */
 const M = $("mini");
@@ -82,7 +90,7 @@ function mini() {
   M.classList.toggle("pl", P.state === "playing");
 }
 M.addEventListener("click", () => { if (P.al) go("deck"); });
-on("state", mini); on("track", mini); on("load", () => { M.__al = null; mini(); });
+on("state", mini); on("track", mini); on("load", () => { M.__al = null; light("deck", P.al); mini(); });
 on("time", () => { if (M.hidden) return; const {t, d} = time(); const i = M.querySelector(".mbar i"); if (i) i.style.width = Math.min(100, d ? t / d * 100 : 0) + "%"; });
 
 /* ---------- onglets ---------- */
@@ -92,6 +100,7 @@ document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click
   go(v);
 }));
 $("scrim").addEventListener("click", () => closeSheet());
+initDock(go); initLens($("app")); initFit();
 
 /* ---------- langue : textes fixes de la page, et changement en direct (sans recharger) ---------- */
 const TAB_NAMES = {atlas: tk("Atlas"), bac: tk("Bac"), deck: tk("Platine"), shop: tk("Shop"), comm: tk("Communauté"), coll: tk("Collection"), prof: tk("Profil")};
@@ -103,6 +112,7 @@ function relabel() {
   M.setAttribute("aria-label", T("Ouvrir la platine"));
 }
 onLang(() => {
+  closeLayers(true);                   // un plein écran ouvert garde ses mots : on le referme (sauf les Réglages, qui se redisent)
   closeSheet(); relabel(); relabelAtlas(); refreshDeck(); refreshBac();
   if (view === "shop") showShop(); else if (view === "coll") showColl(); else if (view === "prof") showProf(); else if (view === "comm") showCommunity();
   M.__al = null; mini();
@@ -118,7 +128,7 @@ export function start() {
   mountAtlas($("v-atlas")); mountBac($("v-bac")); mountDeck($("v-deck")); mountShop($("v-shop")); mountCommunity($("v-comm")); mountColl($("v-coll")); mountProf($("v-prof"));
   go("atlas");
   try { const v = sessionStorage.getItem("ph17auth:vue"); sessionStorage.removeItem("ph17auth:vue"); if (v && v !== "atlas" && $("v-" + v)) go(v); } catch (e) { /* */ }   // rechargée pour prendre la version du compte : même onglet
-  restore().then(ok => { if (ok) mini(); }).catch(() => {});
+  restore().then(ok => { if (ok) { light("deck", P.al); mini(); } }).catch(() => {});
   /* liens reçus : un bac (#bac=…), un avis (#avis=…), un résultat du défi (#defi=…) ou une invitation (#ami=…) */
   const sharedRev = readReviewLink(location.hash);
   if (sharedRev) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } setTimeout(() => importReview(sharedRev), 400); }
@@ -128,13 +138,16 @@ export function start() {
   if (invited) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } setTimeout(() => invite(invited), 400); }
   const sharedQuiz = readQuizLink(location.hash);
   if (sharedQuiz) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } setTimeout(() => openResult(sharedQuiz), 400); }
+  /* « De la bossa nova à la techno » (#chemin=bossa,techno) */
+  const trail = h => /^#chemin=([\w-]{2,40}),([\w-]{2,40})$/.exec(h || ""), openTrail = m => { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } closeSheet(); void import("../features/racines/ui-racines").then(x => x.openRacines(null, [m[1], m[2]])).catch(() => toast(T("Racines n'a pas pu s'ouvrir : vérifie ta connexion."))); };
+  const sharedTrail = trail(location.hash); if (sharedTrail) setTimeout(() => openTrail(sharedTrail), 400);
   /* premier lancement : écran d'accueil (langue, installation, visite guidée), une seule fois ; jamais devant un lien reçu.
      Le globe s'arrête dessous (rien ne tourne pour rien) et repart à la fermeture. */
   listenInstall();
-  if (needsWelcome() && !sharedRev && !shared && !sharedQuiz && !invited) { stopGlobe(); showWelcome({onClose: () => { if (view === "atlas") startGlobe(); }}); }
+  if (needsWelcome() && !sharedRev && !shared && !sharedQuiz && !invited && !sharedTrail) { stopGlobe(); showWelcome({onClose: () => { if (view === "atlas") startGlobe(); }}); }
   /* compte en ligne (lot 4) : seulement si une session existe ; un lien reçu n'est jamais recouvert */
-  bindCalm(() => !["playing", "starting", "loading", "flip"].includes(P.state) && !$("sheet").classList.contains("on") && !document.querySelector(".quiz,.musee,.tour,.welcome,.vol") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ""));
-  initAccount({quiet: !!(sharedRev || shared || sharedQuiz || invited)});
+  bindCalm(() => !["playing", "starting", "loading", "flip"].includes(P.state) && !$("sheet").classList.contains("on") && !document.querySelector(".quiz,.musee,.layer,.tour,.welcome,.vol") && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ""));
+  initAccount({quiet: !!(sharedRev || shared || sharedQuiz || invited || sharedTrail)});
   /* invitation acceptée avant d'avoir un compte : reprise une fois connecté, si aucune fiche n'est ouverte */
   if (!invited && pendingInvite()) { let done = false; const resume = () => { if (done || !accountUser()) return; done = true; setTimeout(() => { const p = pendingInvite(); if (p && !$("sheet").classList.contains("on")) invite(p); }, 1500); }; onAccount(resume); resume(); }
   /* demandes d'ami et amis arrivés par mon lien : à l'ouverture, au retour dans l'appli, à la connexion */
@@ -142,7 +155,7 @@ export function start() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) void checkNews(); });
   /* compteur de visites anonyme (point 11) : « +1 aujourd'hui », une fois par jour, après le démarrage */
   setTimeout(() => { try { countVisit(); } catch (e) { /* */ } }, 4000);
-  window.addEventListener("hashchange", () => { const am = readInviteLink(location.hash); if (am) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } closeSheet(); invite(am); return; } const qz = readQuizLink(location.hash); if (qz) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } closeSheet(); openResult(qz); return; } const rv = readReviewLink(location.hash); if (rv) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importReview(rv); return; } const d = readCrateLink(location.hash); if (d) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importCrate(d); } });
+  window.addEventListener("hashchange", () => { const tr = trail(location.hash); if (tr) { openTrail(tr); return; } const am = readInviteLink(location.hash); if (am) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } closeSheet(); invite(am); return; } const qz = readQuizLink(location.hash); if (qz) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } closeSheet(); openResult(qz); return; } const rv = readReviewLink(location.hash); if (rv) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importReview(rv); return; } const d = readCrateLink(location.hash); if (d) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* */ } importCrate(d); } });
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol) && !/localhost|127\.0\.0\.1/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
   window.addEventListener("online", () => toast(T("De retour en ligne")));
   window.addEventListener("offline", () => toast(T("Hors ligne · ta sélection reste consultable")));

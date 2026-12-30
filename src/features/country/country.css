@@ -1,0 +1,20 @@
+/* PAGE D'UN PAYS : le tampon sur son morceau de page, puis les genres en disques (atlas.css .scene, artist.css .art-row) */
+.cy-h{display:flex;align-items:center;gap:16px;padding:2px 58px 0 var(--gut)}
+.cy-p{position:relative;flex:none;width:148px;height:116px;border-radius:14px;overflow:hidden;background:#dfdde8;box-shadow:0 0 0 .5px rgb(255 255 255 / .2),0 10px 26px rgb(0 0 0 / .45)}
+.cy-p canvas{position:absolute;inset:0;margin:auto;width:100%;height:100%}
+.cy-p canvas+canvas{width:134px;height:auto;aspect-ratio:160/124;opacity:.92}
+.cy-p.not canvas+canvas{opacity:.3}
+.cy-t{flex:1;min-width:0}
+.cy-t h2{font:760 30px/1.04 var(--disp);font-stretch:var(--wide);letter-spacing:-.045em;text-wrap:balance;overflow-wrap:break-word}
+.cy-t h2.long{font-size:21px;font-stretch:var(--slim);letter-spacing:-.03em}
+.cy-t .kick{margin-top:6px;line-height:1.32}.cy-t .kick span{white-space:nowrap}
+.cy .shelf{margin-top:20px}
+.cy-g .acard .ra-d{width:100%}
+.cy-g .acard .am{padding:0 2px;text-align:center}
+.cy-g .ac-open{gap:10px}
+/* déjà découvert */
+.cy-ok{position:absolute;left:2px;top:2px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 0 0 3px rgb(0 0 0 / .55)}
+.cy-ok svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.800;stroke-linecap:round;stroke-linejoin:round}
+.cy .wg-arts{padding-top:0}
+.cy-see{margin-top:22px}
+@media (max-width:350px){.cy-h{gap:12px;padding-right:50px}.cy-p{width:116px;height:92px}.cy-p canvas+canvas{width:106px}.cy-t h2{font-size:24px}.cy-t h2.long{font-size:18px}}

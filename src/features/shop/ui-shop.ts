@@ -22,12 +22,14 @@ import {checkAlerts, unseenAlerts, markAlertsSeen} from "./alerts";
 import {shelfItems, shelfValue, missing, refreshShelf} from "./shelf";
 import {P} from "../platine/player";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
-import {poster, text, clip, jpg, shareFile, drawable, loadPic, INK, MUT, COP} from "../../shared/poster";
+import {poster, foot, round, COP, text, clip, jpg, shareFile, drawable, loadPic, INK, MUT, FILL} from "../../shared/poster";
 import {ALL_ITEMS, SC as SC_} from "../discovery/curation";
 import {hashStr, rng, ukey} from "../../core/util";
 import type {CurItem, Scene} from "../discovery/types";
 import {NAV} from "../../app/nav";
+import {light} from "../../app/aura";
 import {hear} from "../../shared/hear";
+import {findSound} from "../../shared/sound";
 import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, fmtNum} from "../../i18n/i18n";
 import {dgsLink, dgsAdd} from "../../services/discogs-user";
@@ -99,9 +101,9 @@ const SC = SC_ as unknown as Map<string, Scene>, resolveIt = resolveItem as unkn
 /* ---------- accueil : sous-onglets ---------- */
 function renderShop() {
   if (!V) return;
-  const view = V; curAl = null; view.textContent = "";
+  const view = V; curAl = null; view.textContent = ""; light("shop", null);
   const h = el("header", "vhead"), t = el("div"); t.append(el("h1", "", T("Shop"))); h.appendChild(t); view.appendChild(h);
-  const bar = el("div", "shtabs"); bar.setAttribute("role", "tablist"); view.appendChild(bar);
+  const bar = el("div", "shtabs seg"); bar.setAttribute("role", "tablist"); view.appendChild(bar);
   const body = el("div", "shbody"); view.appendChild(body);
   const counts: Record<string, number> = {wish: wanted().length, coll: owned().length};
   const draw = () => {
@@ -176,11 +178,11 @@ function drawCompare(body: HTMLElement) {
   shelf(T("Mis de côté"), uniq(side() as unknown as Album[]));
   shelf(T("Tes coups de cœur"), uniq(hearts() as unknown as Album[]));
   /* « rayon du jour » : six disques de la Sélection, les mêmes toute la journée ; jamais d'accueil vide */
-  const day = new Date(), r = rng(hashStr("rayon:" + day.getFullYear() + "-" + day.getMonth() + "-" + day.getDate())), pool = (ALL_ITEMS as unknown as CurItem[]).slice(), box = el("div"), row = el("div", "qrow");
+  const day = new Date(), r = rng(hashStr("rayon:" + day.getFullYear() + "-" + day.getMonth() + "-" + day.getDate())), pool = (ALL_ITEMS as unknown as CurItem[]).slice(), box = el("div"), row = el("div", "daywall");
   box.append(sec("", T("Le rayon du jour")), el("p", "fine top", T("Six disques de la Sélection Tuneaway à chercher en vinyle.")), row);
   for (let i = 0; i < 6 && pool.length; i++) {
     const it = pool.splice(Math.floor(r() * pool.length), 1)[0], c = btn("acard", null); c.append(typoSleeve(it, SC.get(it.sc)), row2(it.t, it.a + " · " + it.y)); c.lastElementChild!.className = "am"; row.appendChild(c);
-    const got = resolveIt(it, -6).catch(() => null); void got.then(al => { if (al && al.cover && c.isConnected) c.replaceChild(cover(al), c.firstChild!); });
+    const got = resolveIt(it, -6).catch(() => null); void got.then(al => { if (al && al.cover && c.isConnected) { c.replaceChild(cover(al), c.firstChild!); if (!i && !P.al && !curAl) light("shop", al); } });
     c.addEventListener("click", () => { void got.then(al => showShop(al ? {...al, y0: it.y, year: it.y, sc: it.sc} : {t: it.t, a: it.a, y0: it.y, year: it.y, sc: it.sc} as unknown as Album)); });
   }
   quick.appendChild(box);
@@ -225,7 +227,7 @@ async function lookup(raw: string, out: HTMLElement) {
   out.appendChild(el("p", "muted", T("Je cherche le {0} sur Discogs…", {0: code})));
   let hits: BarcodeHit[] = [];
   try { hits = await byBarcode(code); }
-  catch (e) { out.textContent = ""; out.append(el("p", "muted", T("Discogs ne répond pas pour l'instant (limite : 25 requêtes par minute).")), link("srcbtn", T("Chercher ce code sur Discogs ↗"), "https://www.discogs.com/search/?q=" + code + "&type=release")); return; }
+  catch (e) { out.textContent = ""; out.append(el("p", "muted", T("Discogs ne répond pas pour l'instant.")), link("srcbtn", T("Chercher ce code sur Discogs ↗"), "https://www.discogs.com/search/?q=" + code + "&type=release")); return; }
   if (!out.isConnected) return;
   out.textContent = "";
   if (!hits.length) { out.append(el("p", "muted", T("Aucun disque Discogs ne porte ce code-barres.")), link("srcbtn", T("Chercher sur Discogs ↗"), "https://www.discogs.com/search/?q=" + code + "&type=release")); return; }
@@ -436,23 +438,25 @@ async function wishPic(it: Wanted, z?: number) {
 export function wishGrid(n: number) {
   const cols = n <= 1 ? 1 : n === 2 || n === 4 ? 2 : n <= 9 ? 3 : Math.ceil(Math.sqrt(n)), W = cols <= 4 ? 1080 : cols <= 7 ? 1440 : 2000, M = 80, gap = cols <= 3 ? 36 : cols <= 7 ? 24 : 16;
   const rows = Math.max(1, Math.ceil(n / cols)), size = Math.floor((W - 2 * M - gap * (cols - 1)) / cols), k = Math.min(1, Math.max(.5, size / 283)), row = size + Math.round((cols <= 4 ? 142 : 104) * k);
-  return {W, M, gap, cols, size, row, k, H: 320 + rows * row + 70};
+  return {W, M, gap, cols, size, row, k, H: 320 + rows * row + 150};
 }
 /** affiche « Wishlist vinyle », aux couleurs de l'app : les pochettes, puis titre, artiste et édition cherchée ; miss = pochettes qui n'ont pas pu venir */
 export async function wishPNG(): Promise<{blob: Blob | null; miss: number}> {
   const L = wanted().slice(), G = wishGrid(L.length); let miss = 0;
-  const {cv, c} = await poster(G.W, G.H, "Tuneaway" + (SET.name ? " · " + SET.name : ""), T("Wishlist vinyle"));
+  const {cv, c} = await poster(G.W, G.H, SET.name || "Tuneaway", T("Wishlist vinyle"), L[0]?.cover);
   const one = async (i: number) => {
     /* petites cases : petites pochettes (mémoire du téléphone) */
     const it = L[i], im = await wishPic(it, L.length === 1 ? 920 : G.cols > 4 ? 300 : undefined), x = G.M + (i % G.cols) * (G.size + G.gap), y = 320 + Math.floor(i / G.cols) * G.row, z = G.size, k = G.k, ed = G.cols <= 4 ? editionOf(it) : null;
+    c.save(); round(c, x, y, z, z, Math.max(8, z * .035)); c.clip();
     if (im) { const q = Math.min(im.naturalWidth, im.naturalHeight); c.drawImage(im, (im.naturalWidth - q) / 2, (im.naturalHeight - q) / 2, q, q, x, y, z, z); }
-    else { miss++; c.fillStyle = "#2A2A2A"; c.fillRect(x, y, z, z); c.fillStyle = COP; c.beginPath(); c.arc(x + z / 2, y + z / 2, z * .3, 0, 7); c.fill(); c.fillStyle = "#2A2A2A"; c.beginPath(); c.arc(x + z / 2, y + z / 2, z * .05, 0, 7); c.fill(); }
-    clip(c, it.t, x, y + z + 42 * k, 700, Math.round(32 * k), INK, z); clip(c, it.a, x, y + z + 78 * k, 600, Math.round(26 * k), INK, z); if (ed) clip(c, editionLine(ed), x, y + z + 110 * k, 500, Math.round(21 * k), MUT, z);
+    else { miss++; const dot = (r: number, f: string) => { c.fillStyle = f; c.beginPath(); c.arc(x + z / 2, y + z / 2, z * r, 0, 7); c.fill(); }; c.fillStyle = FILL; c.fillRect(x, y, z, z); dot(.40, "#0B0B0D"); dot(.14, COP); dot(.018, "#0B0B0D"); }      // pas de pochette : un vinyle
+    c.restore();
+    clip(c, it.t, x, y + z + 42 * k, 700, Math.round(32 * k), INK, z); clip(c, it.a, x, y + z + 78 * k, 500, Math.round(26 * k), MUT, z); if (ed) clip(c, editionLine(ed), x, y + z + 110 * k, 500, Math.round(21 * k), MUT, z);
   };
   /* huit à la fois : une longue wishlist ne remplit pas la mémoire d'un coup */
   let next = 0; await Promise.all(Array.from({length: Math.min(8, L.length)}, async () => { while (next < L.length) await one(next++); }));
   if (!L.length) text(c, T("Wishlist vide pour l'instant"), 80, 400, 500, 34, MUT, {max: G.W - 160});
-  text(c, "tuneaway.github.io", 80, G.H - 46, 500, 30, MUT); return {blob: await jpg(cv), miss};
+  await foot(c, G.W, G.H); return {blob: await jpg(cv), miss};
 }
 
 let shelfBusy = false;
@@ -465,7 +469,7 @@ function collRows(body: HTMLElement, q: string) {
   const draw = (progress?: string) => {
     box.textContent = "";
     const items = shelfItems(), v = shelfValue(items), todo = missing(items).length;
-    const card = el("section", "valcard");
+    const card = el("section", "valcard" + (v.onSale ? "" : " none"));
     card.append(el("span", "kick", T("Racheter tes éditions coûterait au minimum")), el("b", "", v.onSale ? eur(v.total) : "—"));
     const parts = [tn(v.onSale, "{n} édition en vente sur Discogs", "{n} éditions en vente sur Discogs")];
     if (v.notOnSale) parts.push(T("{0} sans exemplaire en vente", {0: v.notOnSale}));
@@ -504,10 +508,6 @@ function collRows(body: HTMLElement, q: string) {
 
 /* ---------- écouter un disque depuis le Shop ---------- */
 const SHOP_CTX = () => ({ctx: {kind: "shop", ...lbl(tk("Shop"))}});
-/** le même disque dans le catalogue d'écoute (Apple) ; null = pas trouvé (jamais un autre album du même artiste) */
-async function findSound(al: Pick<Album, "a" | "t">): Promise<Album | null> {
-  try { const res = await searchAny(al.a + " " + al.t); return res.find(x => akey(x) === akey(al)) || null; } catch (e) { return null; }
-}
 /** disque prêt à être écouté : tel quel, ou retrouvé (wishlist et vinyles venus de Discogs ou d'un code-barres) */
 async function withSound(al: Album, b: HTMLButtonElement): Promise<Album | null> {
   if (al.id) return al;
@@ -530,12 +530,12 @@ export const noVinylText = (f: [string, number][]) => T("Sorti seulement en {0}"
 async function renderAlbum(al: Album) {
   if (!V) return;
   const view = V; view.textContent = ""; view.scrollTop = 0;
-  const h = el("header", "vhead"), t = el("div"); t.append(el("h1", "", T("Le vinyle")));
-  h.append(t, svgBtn("ib", ICON.left, T("Retour au Shop"), () => { curAl = null; renderShop(); })); view.appendChild(h);
+  const h = el("header", "vhead sh-top"), t = el("div"); t.append(el("h1", "", T("Le vinyle"))); light("shop", al);
+  h.append(svgBtn("ib", ICON.left, T("Retour au Shop"), () => { curAl = null; renderShop(); }), t); view.appendChild(h);
   const top = el("div", "sh-album"); top.appendChild(cover(al, true));
   const m = el("div"); m.append(el("h2", "", al.t), el("p", "", al.a + (al.y0 || al.year ? " · " + (al.y0 || al.year) : "")));
   const togs = el("div", "togs"), mine = el("p", "mine"); m.append(togs, mine);
-  const own = btn("tog", null), want = btn("tog", T("Wishlist vinyle"));
+  const own = btn("tog tg-mine", null), want = btn("tog tg-mine", T("Wishlist vinyle"));
   const rowsById = new Map<number, HTMLElement>();
   const refresh = () => {
     const o = isOwned(al), w = isWanted(al), oe = editionOf(ownedEntry(al)), we = editionOf(wantedEntry(al));
@@ -550,16 +550,15 @@ async function renderAlbum(al: Album) {
   /* le disque sous les yeux : l'écouter, ou ouvrir sa fiche (aussi en touchant la pochette) */
   const la = btn("big cop", null), li = el("i", "hic"); la.append(li, el("span", "", T("Écouter"))); hear(la, "shop:" + akey(al), al.t, fromShop(al, la), li);
   const fi = btn("big ghost", T("Fiche du disque"), () => { void withSound(al, fi).then(x => { if (x) albumSheet(x, SHOP_CTX()); }); });
-  const la2 = el("div", "sh-acts"); la2.append(la, fi); view.appendChild(la2);
+  const la2 = el("div", "sh-acts"); la2.append(la, fi); m.insertBefore(la2, togs);
   const cv = top.firstElementChild as HTMLElement; cv.classList.add("tap"); cv.addEventListener("click", () => fi.click());
 
   const best = el("button", "pref") as HTMLButtonElement; best.type = "button"; view.appendChild(best);
-  const box = el("div", "eds"); box.appendChild(el("p", "muted", T("Je cherche les éditions dans MusicBrainz puis Discogs…"))); view.appendChild(box);
+  const box = el("div", "eds"); box.appendChild(el("p", "muted", T("Je cherche les éditions…"))); view.appendChild(box);
   const selp = el("div", "selp"); view.appendChild(selp);
   view.appendChild(infoNote(T("Prix Discogs en direct : le plus bas, hors frais de port."), T("Prix Discogs en direct (plus bas prix, en euros, hors frais de port). Les autres enseignes ne publient pas leurs prix : Tuneaway ouvre leur recherche.")));
   view.appendChild(sec("", T("Chez les enseignes")));
   const retail = drawRetail(view, al.a + " " + al.t);
-  view.appendChild(el("p", "fine", T("Pas de « prix conseillé » calculé : seules les données Discogs sont accessibles librement. Une moyenne sur une seule source serait trompeuse.")));
 
   /* 1) les éditions : lien MusicBrainz → Discogs ; s'il manque (ou si MusicBrainz ne répond pas), recherche Discogs directe */
   const term = shopTerm(al.a, al.t);
@@ -571,7 +570,6 @@ async function renderAlbum(al: Album) {
   /* lien MusicBrainz vers le mauvais disque (ex. un single du même nom, sans vinyle) : on cherche directement sur Discogs */
   if (!master || (!list.length && !down)) {
     master = null;
-    box.textContent = ""; box.appendChild(el("p", "muted", T("Je cherche « {0} » directement sur Discogs…", {0: al.t})));
     try { const r = await searchEditions(al.a, al.t); master = r.master; list = classify(r.list); } catch (e) { down = true; }
   }
   if (!box.isConnected) return;
@@ -583,8 +581,9 @@ async function renderAlbum(al: Album) {
     best.before(no); box.appendChild(link("srcbtn", T("Chercher sur Discogs ↗"), searchUrl)); retail.set(null, null); return;
   }
   if (!list.length) {
-    box.append(el("p", "muted", down ? T("Discogs ne répond pas pour l'instant (limite : 25 requêtes par minute). Réessaie dans un moment.")
-      : T("Aucune édition vinyle connue pour ce disque sur Discogs (certains titres n'ont jamais été pressés en vinyle).")), link("srcbtn", T("Chercher sur Discogs ↗"), searchUrl));
+    box.appendChild(el("p", "muted", down ? T("Discogs ne répond pas pour l'instant.") : T("Aucune édition vinyle connue pour ce disque sur Discogs.")));
+    if (down) box.appendChild(btn("srcbtn sh-again", T("Réessayer"), () => { if (curAl === al) void renderAlbum(al); }));
+    box.appendChild(link("srcbtn", T("Chercher sur Discogs ↗"), searchUrl));
     retail.set(null, null); return;
   }
   /* 2) éditions par catégorie ; toucher une ligne = la choisir (les enseignes se mettent à jour) */
@@ -709,7 +708,7 @@ async function openEdition(al: Album, v: ClassedEdition, p0: Price | null, after
     fact(T("Communauté"), T("{0} l'ont · {1} la veulent", {0: fmtNum(r.have), 1: fmtNum(r.want)}));
     if (r.rating != null) fact(T("Note Discogs"), fmtNum(r.rating) + " / 5 · " + tn(r.votes, "{n} vote", "{n} votes"));
     if (r.barcodes.length) fact(T("Code-barres"), r.barcodes.slice(0, 2).join(", "));
-  } catch (e) { facts.textContent = ""; facts.appendChild(el("p", "muted", T("Discogs ne répond pas pour l'instant (limite : 25 requêtes par minute)."))); }
+  } catch (e) { facts.textContent = ""; facts.appendChild(el("p", "muted", T("Discogs ne répond pas pour l'instant."))); }
   if (!p0) { try { const p = await price(v.id); if (root.isConnected) showPrice(p); } catch (e) { /* pas de prix */ } }
 }
 

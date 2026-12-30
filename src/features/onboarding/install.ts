@@ -155,11 +155,11 @@ export function installView(o: {onDone?: () => void; again?: boolean} = {}): HTM
     const top = el("div", "inst-top");
     top.append(el("b", "inst-cur", T(cur.name)), btn("inst-change", isComputer(b) ? T("Changer") : T("Changer de téléphone"), () => { b = null; draw(); }));
     const list = el("ol", "inst-steps"), more = el("div", "inst-more");
-    installSteps(b).forEach((s, i) => { const li = el("li"), ic = el("span", "inst-ic"); ic.innerHTML = SVG[s.icon]; li.append(el("i", "", String(i + 1).padStart(2, "0")), ic, el("p", "", nb(T(s.text)))); list.appendChild(li); });
+    installSteps(b).forEach((s, i) => { const li = el("li"), ic = el("span", "inst-ic"); ic.innerHTML = SVG[s.icon]; li.append(el("i", "", String(i + 1)), ic, el("p", "", nb(T(s.text)))); list.appendChild(li); });
     const tip = installTip(b); if (tip) more.appendChild(el("p", "inst-tip", nb(T(tip))));
     if (b !== "apple" && b !== "safari" && b !== "pcother" && hasInstallPrompt()) more.appendChild(btn("big cop", T("Installer maintenant"), async () => { if (await promptInstall()) { toast(isComputer(b!) ? T("Tuneaway est installée sur ton ordinateur.") : T("Tuneaway est sur ton écran d'accueil.")); if (o.onDone) o.onDone(); } }));
     /* sur iPhone, l'app installée a sa propre mémoire : on le dit avant, et comment y passer ses disques */
-    if (b === "apple" && hasUserData()) more.appendChild(infoNote(T("Sur iPhone, l'app installée a sa propre mémoire."), nb(T("Tes disques, playlists et coups de cœur de Safari n'y passent pas tout seuls. Pour les retrouver : Profil › Réglages › Exporter mes données ici, puis Importer une sauvegarde dans l'app installée."))));
+    if (b === "apple" && hasUserData()) more.appendChild(infoNote(T("Sur iPhone, l'app installée a sa propre mémoire."), nb(T("Tes disques, playlists et coups de cœur de Safari n'y passent pas tout seuls. Pour les retrouver : Profil › Réglages › Sauvegarde › Exporter mes données ici, puis Importer une sauvegarde dans l'app installée."))));
     /* « Lancer le tuto » : les mêmes étapes, une à la fois, avec un cadre orange sur l'endroit à toucher */
     const guide = guideSpots(b) ? btn((hasInstallPrompt() && b !== "apple" && b !== "safari" ? "big ghost" : "big cop") + " inst-guide", T("Lancer le tuto"), () => openGuide(b!)) : null;
     /* l'icône est prise par le téléphone au moment de l'installation : la couleur se choisit donc ici, avant */

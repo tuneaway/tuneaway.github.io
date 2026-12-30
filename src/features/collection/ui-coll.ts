@@ -1,57 +1,37 @@
 /* =====================================================================
    ÉCRAN COLLECTION : tes disques (Bibliothèque, Playlists). Depuis le 29/12, « moi » a son écran : profile/ui-profile.ts,
-   qui se sert d'ici de la carte de profil, du Passeport et des Réglages.
+   qui se sert d'ici de la carte de profil et du Passeport ; les Réglages ont leur page (settings/ui-settings.ts).
    · Carte de profil : photo, pseudo (= signature des bacs partagés), bio, statut ; grade de collectionneur, XP, variété musicale.
    · Bibliothèque : coups de cœur · mis de côté (consultables hors ligne) · mes vinyles (« Je l'ai »).
    · Passeport Tuneaway : pays visités, genres découverts, tampons mérités ; passeport de la semaine (image à partager).
    · Bacs : tes sélections (créer, écouter, partager par lien, recevoir).
-   · Réglages : compte (lot 4), compte Discogs (lier, synchroniser), langue, prise en main, finition de la platine, craquement, mémoire des propositions,
-     sauvegarde (exporter / importer), mentions.
    ===================================================================== */
-import {drawLegal} from "../legal/legal";
 import "./coll.css";
-import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, toast, sec, infoNote, emptyState, link} from "../../core/dom";
-import {supportUrl} from "../money/money";
-import {side, crates, newCrate, saveCrates, crateLink, toggleInCrate, weekStats, log, SET, saveSet, seenCount, clearSeen, onChange, akey,
-  owned, hearts, explore, profile, saveProfile, editionOf, exportData, hasUserData, checkBackup, importData, type Crate, type SharedCrate} from "../../core/store";
-import {resolveItem, probe} from "../../services/data";
-import {SC, decLabel} from "../discovery/curation";
+import {light} from "../../app/aura";
+import {el, btn, svgBtn, ICON, cover, openSheet, closeSheet, toast, sec, infoNote, emptyState} from "../../core/dom";
+import {side, crates, newCrate, saveCrates, crateLink, toggleInCrate, log, SET, saveSet, onChange, akey,
+  owned, hearts, profile, saveProfile, editionOf, exportData, checkBackup, importData, type Crate, type SharedCrate} from "../../core/store";
+import {resolveItem} from "../../services/data";
 import {COUNTRIES} from "../../data/countries";
-import {worldById, familyOf} from "../../data/mondial";
 import {albumSheet, typoSleeve} from "../../shared/ui-common";
-import {setCrackle} from "../platine/player";
-import {listenWays} from "../platine/ui-deck";
-import {fullOn} from "../../data/youtube";
-import {finishPicker} from "../platine/finish-panel";
-import {accentPicker} from "../../app/accent";
-import {logoPicker, openIconSwap} from "./logo-picker";
-import {vinylPicker} from "../platine/vinyl-panel";
 import {drawHearts} from "../hearts/ui-hearts";
 import {myProgress, XP_RULES, GRADES, tierOf} from "./progress";
 import {NAV} from "../../app/nav";
 import type {Album} from "../../core/types";
-import {t as T, tk, tn, lbl, countryName, fmtDate, locale} from "../../i18n/i18n";
-import {langPicker} from "../../i18n/lang-picker";
-import {textPicker} from "../../app/text-size";
-import {isStandalone, openInstall, onComputer, platform} from "../onboarding/install";
-import {startTour} from "../onboarding/tour";
-import {accountReady, accountUser} from "../account/account";
-import {drawAccount} from "../account/ui-account";
-import {drawDiscogs} from "./ui-discogs";
-import {recentRow, historySheet, logRow} from "./history";
-import {recapCard} from "./ui-recap";
+import {t as T, tk, tn, nb, lbl, countryName, fmtDate, locale} from "../../i18n/i18n";
+import {accountUser} from "../account/account";
+import {recentRow, historySheet} from "./history";
+import {openEtagere, shelfStrip} from "../etagere/ui-etagere";
+import {newsStrip} from "../sorties/strip";
 import {tastesBar} from "../tastes/ui-tastes";
-import {poster, text, png, shareFile, INK, MUT, DISP} from "../../shared/poster";
+import {shareFile} from "../../shared/poster";
 
 type Tab = "bib" | "crates";
 type Shelf = "hearts" | "side" | "vinyls";
 const TABS: [Tab, string][] = [["bib", tk("Bibliothèque")], ["crates", tk("Playlists")]];
 const resolve = resolveItem as unknown as (it: {a: string; t: string; y?: number | null}, prio?: number) => Promise<Album | null>;
-const probeNet = probe as unknown as () => Promise<[string, string, boolean][]>;
-const sceneName = (id: string) => { const s = (SC as unknown as Map<string, {nom: string}>).get(id); return s ? s.nom : worldById.get(id)?.nom || id; };
-const decName = decLabel as (d: number) => string;
 const CNAME: Record<string, string> = Object.fromEntries((COUNTRIES as unknown as {c: string; name: string}[]).map(c => [c.c, c.name]));
-export const cname = (c: string) => countryName(c, CNAME[c] || c);
+export const cname = (c: string) => countryName(c, CNAME[c === "GB" ? "UK" : c] || c);
 
 let V: HTMLElement | null = null, openId: string | null = null;
 let tab: Tab = SET.collTab === "crates" ? "crates" : "bib";
@@ -75,12 +55,13 @@ export function showColl(t?: string) {
   TABS.forEach(([id, lb]) => { const b = btn(tab === id ? "on" : "", null, () => { tab = id; openId = null; SET.collTab = id; saveSet(); showColl(); }); b.append(el("span", "", T(lb))); if (n[id]) b.append(el("i", "", String(n[id]))); seg.appendChild(b); });
   view.appendChild(seg);
   const body = el("div", "cbody"); view.appendChild(body);
+  light("coll", log()[0]);
   if (tab === "bib") drawBib(body); else drawCrates(body);
   view.scrollTop = st0;
 }
 
 /* ---------- profil : photo, pseudo, statut, grade, XP, variété ---------- */
-function avatar(cls = "avatar") {
+export function avatar(cls = "avatar") {
   const p = profile(), a = el("div", cls);
   if (p.photo) { const im = new Image(); im.alt = ""; im.src = p.photo; a.appendChild(im); }
   else a.textContent = (SET.name || "?").trim().slice(0, 1).toUpperCase() || "?";
@@ -104,7 +85,7 @@ export function profileCard() {
   const bar = el("div", "xpbar"), i = el("i"); i.style.width = Math.round(g.grade.pct * 100) + "%"; bar.appendChild(i); c.appendChild(bar);
   /* sous la barre : ce qu'il reste à gagner (à gauche) et le lien d'aide (à droite), sur une seule ligne */
   const next = el("div", "pnext");
-  next.append(el("span", "", g.grade.next ? T("Encore {0} XP pour « {1} »", {0: g.grade.need.toLocaleString(locale()), 1: T(g.grade.next)}) : T("Grade maximal atteint")),
+  next.append(el("span", "", g.grade.next ? nb(T("Encore {0} XP pour « {1} »", {0: g.grade.need.toLocaleString(locale()), 1: T(g.grade.next)})) : T("Grade maximal atteint")),
     btn("lnk xphow", T("Comment gagner ›"), () => xpSheet()));
   c.append(next, tastesBar());
   return c;
@@ -119,7 +100,7 @@ function xpSheet(gradesFirst = false) {
   const t = el("div", "xprules");
   XP_RULES.forEach(([k, pts, label]) => { const r = el("div", "xprule"); r.append(el("span", "", T(label)), el("b", "", "+" + pts), el("i", "", String(g.a[k]))); t.appendChild(r); });
   how.appendChild(t);
-  if (g.grade.next) ranks.appendChild(el("p", "fine", T("Encore {0} XP pour « {1} »", {0: g.grade.need.toLocaleString(locale()), 1: T(g.grade.next)})));
+  if (g.grade.next) ranks.appendChild(el("p", "fine", nb(T("Encore {0} XP pour « {1} »", {0: g.grade.need.toLocaleString(locale()), 1: T(g.grade.next)}))));
   ranks.appendChild(sec("", T("Les grades"), GRADES.length));
   const gl = el("div", "glist"); GRADES.forEach(([n, x], k) => { const r = el("div", "grow" + (k === g.grade.i ? " on" : k < g.grade.i ? " done" : "")); r.append(el("em", "", String(k + 1)), el("span", "gbadge g" + tierOf(k), T(n)), el("i", "", k === g.grade.i ? T("Ton grade") : (k < g.grade.i ? "✓ " : "") + x.toLocaleString(locale()) + " XP")); gl.appendChild(r); });
   ranks.appendChild(gl);
@@ -189,6 +170,10 @@ function drawBib(b: HTMLElement) {
   const H = hearts(), L = side(), O = owned();
   /* derniers disques écoutés, à relancer (ce n'est pas un rangement : pas de compteur, mais tout le journal derrière) */
   if (log().length) { const h = sec("", T("Écoutés récemment")); h.classList.add("hs-head"); h.appendChild(btn("lnk", T("Journal"), () => historySheet())); b.append(h, recentRow()); }
+  /* les nouveaux disques de ses artistes */
+  const so = newsStrip(); if (so) b.appendChild(so);
+  /* mon étagère : la première planche ; un appui l'ouvre en grand */
+  const strip = shelfStrip(); if (strip) { const h = sec("", T("Mon étagère")); h.classList.add("hs-head"); h.appendChild(btn("lnk", T("Ce soir"), openEtagere)); b.append(h, strip); }
   if (!H.length && !L.length && !O.length) {
     b.appendChild(emptyState({icon: ICON.vinyl, title: T("Ta bibliothèque est vide"),
       text: T("Pendant l'écoute, le cœur garde un morceau et le marque-page met un disque de côté. Sur la fiche vinyle (Shop) : « Je l'ai ».")}));
@@ -234,78 +219,6 @@ function drawBib(b: HTMLElement) {
 }
 let jumpTo: Shelf | null = null;
 
-/* ---------- passeport Tuneaway ---------- */
-export function drawPass(b: HTMLElement) {
-  const g = myProgress(), ex = explore();
-  const card = el("section", "passport");
-  const id = el("div", "pp-id"); const who = el("div"); who.append(el("span", "kick", T("Passeport Tuneaway")), el("b", "", SET.name || T("Collectionneur")), el("span", "gbadge g" + g.grade.tier, T(g.grade.name)));
-  id.append(avatar("avatar"), who); card.appendChild(id);
-  const big = el("div", "pbig four");
-  [[g.a.countries, T("pays")], [g.a.genres, T("genres")], [g.a.decades, T("décennies")], [g.a.flights, T("vols")]].forEach(([n, l]) => { const d = el("div"); d.append(el("b", "", String(n)), el("span", "", String(l))); big.appendChild(d); });
-  card.appendChild(big);
-  card.appendChild(el("p", "pline", T("Variété musicale : {0}/100", {0: g.variety})));
-  b.append(recapCard(), card);
-  /* tampons mérités (et ceux qui restent à gagner, avec la façon de les obtenir) */
-  b.appendChild(sec("", T("Tampons"), g.stamps.filter(s => s.got).length + "/" + g.stamps.length));
-  const ts = el("div", "tampons");
-  g.stamps.forEach(s => { const t = el("div", "tampon" + (s.got ? " got" : "")); t.append(el("b", "", T(s.name)), el("span", "", s.got ? T("Obtenu") : T(s.how))); ts.appendChild(t); });
-  b.appendChild(ts);
-  /* pays et genres explorés */
-  const cs = Object.entries(ex.c).sort((x, y) => x[1] - y[1]).map(x => x[0]);
-  const heardC = [...new Set(log().map(e => e.c).filter((x): x is string => !!x))].filter(c => !ex.c[c]);
-  const allC = cs.concat(heardC);
-  b.appendChild(sec("", T("Pays visités"), allC.length));
-  const stamps = el("div", "stamps pad"); allC.forEach(c => stamps.appendChild(el("span", "stamp", cname(c)))); if (!allC.length) stamps.appendChild(el("span", "muted", T("Ouvre une scène ou un genre dans l'Atlas pour tamponner ton premier pays.")));
-  b.appendChild(stamps);
-  const gs = Object.keys(ex.sc).concat(Object.keys(ex.g));
-  b.appendChild(sec("", T("Genres découverts"), gs.length));
-  const gl = el("div", "gdisc");
-  gs.slice(-60).reverse().forEach(id => { const w = worldById.get(id), f = w ? familyOf(w.fam) : null; const c = el("span", "gchip", sceneName(id)); if (f) c.style.setProperty("--f", f[2]); else c.classList.add("sig"); gl.appendChild(c); });
-  if (!gs.length) gl.appendChild(el("span", "muted", T("Les fiches de genre que tu ouvres dans l'Atlas s'ajoutent ici.")));
-  b.appendChild(gl);
-  /* passeport de la semaine (v18) */
-  drawWeek(b);
-}
-function drawWeek(b: HTMLElement) {
-  const w = weekStats(), f = (d: Date) => d.toLocaleDateString(locale(), {day: "numeric", month: "short"});
-  b.appendChild(sec("", T("Cette semaine")));
-  const card = el("section", "passcard");
-  card.append(el("div", "kick", T("Semaine du {0} au {1}", {0: f(w.from), 1: f(w.to)})));
-  const big = el("div", "pbig");
-  ([[w.countries.length, T("pays")], [w.decades.length, T("décennies")], [w.fresh.length, T("genres nouveaux")]] as [number, string][]).forEach(([n, l]) => { const d = el("div"); d.append(el("b", "", String(n)), el("span", "", l)); big.appendChild(d); });
-  card.appendChild(big);
-  const stamps = el("div", "stamps"); w.countries.forEach(c => stamps.appendChild(el("span", "stamp", cname(c)))); if (!w.countries.length) stamps.appendChild(el("span", "muted", T("Aucun tampon cette semaine.")));
-  card.appendChild(stamps);
-  if (w.decades.length) card.appendChild(el("p", "pline", T("Époques : {0}", {0: w.decades.map(decName).join(" · ")})));
-  if (w.fresh.length) card.appendChild(el("p", "pline", T("Nouveau pour toi : {0}", {0: w.fresh.map(sceneName).join(" · ")})));
-  card.appendChild(el("p", "pline", tn(w.n, "{n} disque écouté cette semaine", "{n} disques écoutés cette semaine")));
-  b.appendChild(card);
-  const sh = btn("big cop", null, () => sharePass(w)); sh.innerHTML = ICON.share + "<span>" + T("Partager mon passeport de la semaine") + "</span>"; b.appendChild(sh);
-  b.appendChild(sec("", T("Écoutes de la semaine"), w.items.length));
-  w.items.slice(0, 8).forEach(e => b.appendChild(logRow(e)));
-  if (log().length > Math.min(8, w.items.length)) b.appendChild(btn("big ghost", T("Tout le journal"), () => historySheet()));
-  if (!w.items.length) b.appendChild(el("p", "empty sm", T("Écoute un disque pour tamponner ton passeport.")));
-  const prev = [1, 2, 3].map(k => weekStats(new Date(Date.now() - k * 7 * 864e5))).filter(x => x.n);
-  if (prev.length) { b.appendChild(sec("", T("Semaines précédentes"))); prev.forEach(x => b.appendChild(el("p", "pline", T("{0} → {1} · {2} pays · {3} décennies · {4} genres nouveaux", {0: f(x.from), 1: f(x.to), 2: x.countries.length, 3: x.decades.length, 4: x.fresh.length})))); }
-}
-type Week = ReturnType<typeof weekStats>;
-async function passPNG(w: Week): Promise<Blob | null> {
-  const W = 1080, H = 1350, f = (d: Date) => fmtDate(d, {day: "numeric", month: "short"}), {cv, c} = await poster(W, H, T("Semaine du {0} au {1}", {0: f(w.from), 1: f(w.to)}), T("Passeport Tuneaway"));
-  if (SET.name) text(c, SET.name + " · " + T(myProgress().grade.name), 80, 330, 650, 36, INK, {max: W - 160});
-  ([[w.countries.length, T("pays")], [w.decades.length, T("décennies")], [w.fresh.length, T("genres nouveaux")]] as [number, string][]).forEach(([n, l], i) => { const x = 80 + i * 320; text(c, String(n), x - 6, 530, 700, 180, INK); text(c, l, x, 580, 500, 30, MUT, {max: 300}); });
-  let x = 80, y = 690; c.font = `500 30px ${DISP}`;
-  w.countries.slice(0, 14).forEach(cc => { const t = cname(cc); c.font = `500 30px ${DISP}`; const tw = c.measureText(t).width + 44; if (x + tw > W - 80) { x = 80; y += 80; } c.fillStyle = "#1E1E1E"; c.fillRect(x, y - 42, tw, 64); text(c, t, x + 22, y, 500, 30, INK); x += tw + 14; });
-  y += 110;
-  if (w.decades.length) { text(c, T("Époques : {0}", {0: w.decades.map(decName).join(" · ")}), 80, y, 650, 36, INK, {max: W - 160}); y += 62; }
-  if (w.fresh.length) text(c, T("Nouveau : {0}", {0: w.fresh.slice(0, 4).map(sceneName).join(" · ")}), 80, y, 650, 36, INK, {max: W - 160});
-  text(c, "tuneaway.github.io", 80, H - 70, 500, 30, MUT);
-  return png(cv);
-}
-async function sharePass(w: Week) {
-  const blob = await passPNG(w); if (!blob) return;
-  await shareFile(blob, "passeport-tuneaway.png", "image/png", T("{0} pays, {1} décennies, {2} genres nouveaux cette semaine sur Tuneaway", {0: w.countries.length, 1: w.decades.length, 2: w.fresh.length}));
-}
-
 /* ---------- bacs ---------- */
 function drawCrates(b: HTMLElement) {
   const C = crates();
@@ -314,14 +227,22 @@ function drawCrates(b: HTMLElement) {
   const ok = btn("pill cop", T("Créer")); ok.type = "submit"; f.append(inp, ok);
   f.addEventListener("submit", e => { e.preventDefault(); const n = inp.value.trim(); if (!n) return; newCrate(n); showColl(); }); b.appendChild(f);
   if (!C.length) b.appendChild(emptyState({icon: ICON.crate, title: T("Une playlist d'albums, rien qu'à toi"), text: T("Une humeur, un voyage, une soirée… Tu peux l'envoyer à un ami : il reçoit un lien.")}));
+  const grid = el("div", "crts"); if (C.length) b.appendChild(grid);
   C.forEach(c => {
-    const r = btn("crt", null, () => { openId = c.id; showColl(); }), stk = el("div", "stk");
-    c.items.slice(0, 4).forEach((al, i) => { const x = cover(al as unknown as Album); x.style.setProperty("--i", String(i)); stk.appendChild(x); }); if (!c.items.length) stk.appendChild(el("div", "cov empty0"));
-    const d = el("div"); d.append(el("b", "", c.name), el("span", "", tn(c.items.length, "{n} disque", "{n} disques") + (c.by ? T(" · de {0}", {0: c.by}) : ""))); r.append(stk, d); b.appendChild(r);
+    const r = btn("crt", null, () => { openId = c.id; showColl(); }), stk = pile(c);
+    const d = el("div"); d.append(el("b", "", c.name), el("span", "", tn(c.items.length, "{n} disque", "{n} disques") + (c.by ? T(" · de {0}", {0: c.by}) : ""))); r.append(stk, d); grid.appendChild(r);
   });
+}
+/** les premiers disques d'une playlist, empilés */
+function pile(c: Crate, cls = "") {
+  const stk = el("div", "stk" + cls); if (!c.items.length) stk.appendChild(el("div", "cov empty0"));
+  c.items.slice(0, 4).forEach((al, i) => { const x = cover(al as unknown as Album, !!cls); x.style.setProperty("--i", String(i)); stk.appendChild(x); });
+  return stk;
 }
 function drawCrate(b: HTMLElement, c: Crate) {
   b.appendChild(btn("lnk", T("← Mes playlists"), () => { openId = null; showColl(); }));
+  light("coll", c.items[0]);
+  if (c.items.length) b.appendChild(pile(c, " crhero"));
   b.append(el("h2", "ch2", c.name), el("p", "sh-sub", tn(c.items.length, "{n} disque", "{n} disques") + (c.by ? T(" · sélection de {0}", {0: c.by}) : "")));
   const acts = el("div", "togs");
   const play = btn("pill cop", T("Écouter la playlist"), async () => {
@@ -360,82 +281,13 @@ export function importCrate(d: SharedCrate) {
 }
 
 /* ---------- réglages ---------- */
-export function drawSet(b: HTMLElement) {
-  const row = (title: string, sub: string, control: HTMLElement) => { const r = el("div", "srow"); const d = el("div"); d.append(el("b", "", title), el("span", "", sub)); r.append(d, control); if (control.classList.contains("sw")) control.setAttribute("aria-label", title); b.appendChild(r); };
-  const sw = (on: boolean, fn: (v: boolean) => void) => { const s = btn("sw" + (on ? " on" : ""), null, () => { const v = !s.classList.contains("on"); s.classList.toggle("on", v); s.setAttribute("aria-pressed", String(v)); fn(v); }); s.setAttribute("aria-pressed", String(on)); s.appendChild(el("i")); return s; };
-  drawAccount(b);                                     // compte en ligne (seulement s'il est configuré)
-  /* montrer ou cacher ma collection aux autres (compte seulement, et si la base est prête) */
-  if (accountUser()) { const s = el("div"); b.appendChild(s); void import("../community/ui-shared-coll").then(async x => { if (!await x.collReady()) return; const rows = el("div"); s.append(sec("", T("Collection")), rows); await x.shareRows(rows); }).catch(() => {}); }
-  drawDiscogs(b, () => NAV.refresh());   // compte Discogs (seulement si le relais existe)
-  b.appendChild(sec("", T("Langue")));
-  b.appendChild(langPicker());
-  /* le logo de l'app change tout de suite ; l'icône posée sur l'écran d'accueil d'un iPhone, elle, ne peut qu'être remplacée (guide) */
-  b.appendChild(sec("", T("Logo")));
-  b.appendChild(logoPicker({preview: true}));
-  if (platform() === "ios" && isStandalone()) row(T("Icône de l'écran d'accueil"), T("Mets ta couleur sur ton iPhone, sans rien perdre."), btn("pill", T("Changer"), () => openIconSwap({account: !!accountUser(), save: hasUserData() ? doExport : undefined})));
-  b.appendChild(sec("", T("Couleur de l'appli")));
-  b.appendChild(accentPicker());
-  /* prise en main : installer l'app, relancer la visite guidée */
-  b.appendChild(sec("", T("Prise en main")));
-  const pcI = onComputer(), instT = pcI ? T("Installer l'app sur l'ordinateur") : T("Installer l'app sur l'écran d'accueil");
-  if (isStandalone()) row(instT, pcI ? T("C'est fait : Tuneaway s'ouvre dans sa propre fenêtre.") : T("C'est fait : Tuneaway s'ouvre depuis ton écran d'accueil."), btn("pill ghost", T("Revoir le tuto"), () => openInstall({again: true})));   // déjà installée : le tuto reste accessible (le retester, aider quelqu'un)
-  else row(instT, pcI ? T("Sa propre fenêtre, comme un vrai logiciel.") : T("Plein écran, comme une vraie application."), btn("pill", T("Voir le tuto"), () => openInstall()));
-  row(T("Relancer la visite guidée"), T("Les écrans de Tuneaway en une minute, sur la vraie interface."), btn("pill ghost", T("Lancer"), () => startTour()));
-  b.appendChild(sec("", T("Platine")));
-  b.appendChild(finishPicker({preview: true, toast: true}));
-  b.appendChild(sec("", T("Style du disque")));
-  b.appendChild(vinylPicker());
-  row(T("Craquement du vinyle"), T("Un léger souffle superposé, jamais mélangé au son."), sw(!!SET.crackle, v => { SET.crackle = v; saveSet(); (setCrackle as (v: boolean) => void)(v); }));
-  b.appendChild(sec("", T("Taille du texte")));
-  b.appendChild(textPicker());
-  b.appendChild(sec("", T("Découverte")));
-  row(T("Revoir les disques déjà proposés"), T("{0} disques mémorisés · d'habitude, ils ne reviennent jamais.", {0: seenCount()}), sw(!!SET.showSeen, v => { SET.showSeen = v; saveSet(); }));
-  const clr = btn("pill ghost", T("Effacer"), () => { if (clr.dataset.a) { clearSeen(); toast(T("Mémoire des propositions effacée")); NAV.refresh(); } else { clr.dataset.a = "1"; clr.textContent = T("Confirmer"); } });
-  row(T("Mémoire des propositions"), T("Repartir de zéro : tout pourra être reproposé."), clr);
-  /* sauvegarde */
-  b.appendChild(sec("", T("Sauvegarde")));
-  if (accountUser()) b.appendChild(infoNote(T("Tes données sont dans ton compte."), T("Collection, playlists, coups de cœur, passeport, profil : tout est gardé dans ton compte, le même sur tous tes appareils. Le fichier exporté reste une sécurité de plus, rien qu'à toi.")));
-  else b.appendChild(infoNote(T("Tes données restent sur ce téléphone : pense à les exporter."), T("Tes données (collection, playlists, coups de cœur, passeport, profil…) vivent sur ce téléphone. Exporte-les de temps en temps : le fichier permet de tout retrouver sur un autre appareil ou après une réinstallation.")));
-  row(T("Exporter mes données"), T("Un fichier « .json » à garder (Fichiers, iCloud, mail…)."), btn("pill", T("Exporter"), () => doExport()));
-  const file = el("input"); file.type = "file"; file.accept = "application/json,.json"; file.hidden = true;
-  file.addEventListener("change", async () => { const f = file.files && file.files[0]; file.value = ""; if (f) askImport(await f.text()); });
-  row(T("Importer une sauvegarde"), T("Remplace les données de ce téléphone par celles du fichier."), btn("pill ghost", T("Importer"), () => file.click()));
-  b.appendChild(file);
-  /* écoute & mentions (v18) */
-  b.appendChild(sec("", T("Écoute")));
-  if (fullOn()) listenWays(b);
-  b.appendChild(infoNote(T("Extraits de 30 s fournis par Apple Music."), T("Apple autorise 30 secondes par morceau, sans compte.")));
-  const out = el("div", "diag");
-  const dg = btn("pill", T("Tester la connexion"), async () => { dg.disabled = true; out.textContent = T("Test…"); const r = await probeNet(); out.textContent = ""; r.forEach(([k, v, ok]) => out.appendChild(el("p", ok ? "ok" : "ko", (ok ? "✓ " : "✗ ") + k + " : " + v))); dg.disabled = false; });
-  b.append(dg, out);
-  b.appendChild(sec("", T("Sources & mentions")));
-  const M: [string, string][] = [
-    [tk("Écoute"), tk("Extraits et pochettes : Apple Music (iTunes Search API). Chaque disque renvoie vers sa page Apple Music.")],
-    [tk("Crédits, labels, pressages"), tk("MusicBrainz (données CC0), 1 requête par seconde maximum.")],
-    [tk("Histoires des disques et des genres"), tk("Wikipédia, texte sous licence CC BY-SA 4.0, avec lien vers l'article.")],
-    [tk("Genres et artistes de l'Atlas mondial"), tk("Wikidata (CC0), artistes vérifiés un par un.")],
-    [tk("Éditions et prix vinyle"), tk("Discogs. « This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs. 'Discogs' is a trademark of Zink Media, LLC. »")],
-    [tk("Lecture des codes-barres"), tk("ZXing (licence Apache 2.0), sur ton téléphone.")],
-    [tk("Images de la Terre"), tk("NASA Visible Earth : The Blue Marble et Earth's City Lights (domaine public). Contours : Natural Earth via world-atlas.")],
-    [tk("Photos des scènes"), tk("Unsplash (licence Unsplash).")],
-    [tk("Sélections"), tk("Sélection Tuneaway : albums de référence documentés pour chaque scène, puis accès au catalogue Apple Music.")],
-    accountReady() ? [tk("Vie privée"), tk("Sans compte, tout reste sur ton téléphone. Avec un compte, ton e-mail, tes réglages et une copie de tes données sont gardés en ligne chez Supabase, pour toi seul. Aucun pistage publicitaire.")]
-      : [tk("Vie privée"), tk("Aucun compte, aucun pistage publicitaire. Tout reste sur ton téléphone.")]];
-  M.forEach(([k, v]) => { const p = el("div", "mrow"); p.append(el("b", "", T(k)), el("span", "", T(v))); b.appendChild(p); });
-  /* dons : seulement quand la page de dons existe (money/config.ts) */
-  const don = supportUrl();
-  if (don) { b.appendChild(sec("", T("Soutenir Tuneaway"))); row(T("Faire un don"), T("Tuneaway est gratuit et sans pub. Un don aide à le garder ainsi ; il ne débloque rien de plus."), link("pill", T("Donner") + " ↗", don)); }
-  b.appendChild(sec("", T("Légal")));
-  drawLegal(row);
-  b.appendChild(el("p", "fine", T("Tuneaway · {0} écoutes enregistrées sur cet appareil.", {0: log().length})));
-}
-async function doExport() {
+export async function doExport() {
   const data = exportData(), n = Object.keys(data.data).length;
   const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
   await shareFile(blob, "tuneaway-sauvegarde-" + data.at.slice(0, 10) + ".json", "application/json", T("Sauvegarde Tuneaway"));
   toast(T("Sauvegarde prête · {0} éléments", {0: n}));
 }
-function askImport(text: string) {
+export function askImport(text: string) {
   let x: unknown; try { x = JSON.parse(text); } catch (e) { toast(T("Ce fichier n'est pas lisible")); return; }
   const c = checkBackup(x); if (!c.ok) { toast(c.why); return; }
   const at = String((x as {at?: string}).at || "").slice(0, 10);

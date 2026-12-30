@@ -52,7 +52,7 @@ export function slim(al: Album | null | undefined): Slim | null | undefined {
 }
 
 /* ---------- réglages ---------- */
-export interface Settings { /** morceaux : extrait Apple Music ou vidéo YouTube entière (absent : pas encore choisi) */ listen?: "apple" | "youtube"; crackle: boolean; adv: number; dec: number | null; showSeen: boolean; name: string; [k: string]: unknown }
+export interface Settings { /** passeport : le tampon le plus récent déjà vu */ passSeen?: number; /** morceaux : extrait Apple Music ou vidéo YouTube entière (absent : pas encore choisi) */ listen?: "apple" | "youtube"; crackle: boolean; adv: number; dec: number | null; showSeen: boolean; name: string; [k: string]: unknown }
 export const SET: Settings = Object.assign({crackle: true, adv: .35, dec: null, showSeen: false, name: ""}, ld("set", {}));
 export const saveSet = () => sv("set", SET);
 /** la version d'essai (/next/) est à la même adresse que le site principal, donc partage sa mémoire : son apparence (logo, couleur) est rangée à part,
@@ -67,7 +67,7 @@ export const seenCount = () => Object.keys(SEEN).length;
 export function clearSeen() { Object.keys(SEEN).forEach(k => delete SEEN[k]); sv("seen", SEEN); }
 
 /* ---------- abonnements (les écrans se redessinent quand la collection change) ---------- */
-type What = "side" | "crates" | "vinyl" | "log" | "heart" | "review";
+type What = "side" | "crates" | "vinyl" | "log" | "heart" | "review" | "follow";
 const subs = new Set<(what: What) => void>();
 export const onChange = (fn: (what: What) => void) => { subs.add(fn); return () => subs.delete(fn); };
 const emit = (what: What) => subs.forEach(fn => { try { fn(what); } catch (e) { /* un écran en erreur ne bloque pas les autres */ } });
@@ -269,6 +269,24 @@ export function markViewed(al: Album) { const k = akey(al); if (!k || k === "|" 
 
 /* ---------- journal d'écoute (passeport hebdomadaire) ---------- */
 export interface LogEntry { k: string; t: number; a: string; al: string; cover: string | null; y: number | null; c: string | null; sc: string | null; g: string | null; /** identifiant et source du disque, pour le relancer sans le rechercher (absents des vieilles entrées) */ id?: string; src?: string | null }
+/* ---------- le vrai vinyle posé chez soi (Mon étagère) : les plus récents d'abord ---------- */
+export interface Spin { k: string; at: number }
+const SPINS: Spin[] = ld<Spin[]>("spins", []), dayAt = (t: number) => new Date(t).toDateString();
+export const spins = (): readonly Spin[] => SPINS;
+export const spunToday = (al: Pick<Album, "a" | "t">, now = Date.now()) => SPINS.some(s => s.k === akey(al) && dayAt(s.at) === dayAt(now));
+/** note qu'on vient de le poser ; un second appui le même jour l'annule. Rend vrai s'il est noté. */
+export function toggleSpin(al: Pick<Album, "a" | "t">, now = Date.now()) {
+  const k = akey(al), i = SPINS.findIndex(s => s.k === k && dayAt(s.at) === dayAt(now)); if (i >= 0) SPINS.splice(i, 1); else { SPINS.unshift({k, at: now}); if (SPINS.length > 3000) SPINS.length = 3000; }
+  sv("spins", SPINS); emit("vinyl"); return i < 0;
+}
+/* ---------- artistes suivis (Sorties) : choisi sur leur page ; off = on ne veut plus de ses sorties, même si on l'aime ---------- */
+export interface Follow { n: string; /** son numéro chez Apple */ am: number | null; at: number; off?: boolean }
+let FOLLOW: Follow[] = ld<Follow[]>("follow", []);
+export const follows = (): readonly Follow[] => FOLLOW;
+export const followOf = (n: string) => FOLLOW.find(f => ukey(f.n) === ukey(n));
+export function setFollow(n: string, am: number | null, on: boolean, now = Date.now()) {
+  FOLLOW = [{n: n.slice(0, 80), am: am || null, at: now, ...(on ? {} : {off: true})}, ...FOLLOW.filter(f => ukey(f.n) !== ukey(n))].slice(0, 500); sv("follow", FOLLOW); emit("follow");
+}
 export interface PlayInfo { y?: number | null; c?: string | null; sc?: string | null; g?: string | null }
 let LOG: LogEntry[] = ld("log", []);
 /** le journal garde les 1 500 dernières écoutes ; des plus anciennes, on garde l'essentiel (sinon l'XP baisserait en écoutant) :

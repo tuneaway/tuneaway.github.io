@@ -1,31 +1,38 @@
-/* =====================================================================
-   COMPTE EN LIGNE : formulaire (accueil et Réglages), fiches de choix et de suppression.
-   Champs à 16 px (sinon l'iPhone zoome la page) ; angles droits, aucun effet.
-   ===================================================================== */
+/* COMPTE (ui-account.ts) : le même formulaire à l'accueil et dans les réglages. Champs à 16 px au moins : l'iPhone ne zoome pas. */
 .acc-form{display:flex;flex-direction:column}
-.acc-form .pfield:first-child{margin-top:8px}
-.acc-pw{display:flex;align-items:stretch;background:var(--card);box-shadow:inset 0 -1px 0 var(--line2)}
-.pfield .acc-pw input{flex:1;min-width:0;background:none;box-shadow:none}
-.acc-eye{flex:none;min-width:44px;min-height:44px;padding:0 12px;border:0;background:none;color:var(--mut);font:400 var(--fs-meta) var(--sans);-webkit-user-select:none;user-select:none}
-.acc-err{min-height:1.4em;margin:12px 0 0;color:var(--cop2);font-size:var(--fs-sm);line-height:1.4}
-.acc-form .big{width:100%;margin:12px 0 0}
-.acc-form.busy .big{opacity:.65}
-.acc-fine{margin:12px 0 0;color:var(--mut2);font-size:var(--fs-xs);line-height:1.45}
-.acc-switch{align-self:center;min-height:44px;margin-top:8px;padding:0 12px;border:0;background:none;color:var(--ink);font-size:var(--fs-sm);text-decoration:underline;text-underline-offset:3px}
-.acc-lead{margin:12px 0 8px;color:var(--ink-soft)}
-/* Réglages : l'e-mail peut être long, il se coupe au lieu de pousser le bouton */
-.srow.acc-me b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.srow.acc-me>div{min-width:0}
-.big.acc-danger{border:1px solid var(--line2);background:transparent;color:var(--ink)}
-/* accueil : le formulaire suit les marges de l'écran */
-.w-acc{margin:12px 20px 0}
-
-/* vérification anti-robot (Turnstile) : n'occupe de place que si elle demande un geste */
-.acc-cap{margin:8px 0 2px}
+.acc-form .pfield:first-child{margin-top:14px}
+/* le mot de passe et son œil : un seul champ */
+.acc-pw{display:flex;align-items:stretch;border-radius:18px;background:var(--fill-2);transition:box-shadow .2s}
+.acc-pw:focus-within{box-shadow:inset 0 0 0 1px rgb(var(--lum) / .3)}
+.pfield .acc-pw input{flex:1;min-width:0;border-radius:18px 0 0 18px;background:none;box-shadow:none}
+.acc-eye{flex:none;min-width:48px;min-height:44px;padding:0 18px 0 12px;font-size:var(--fs-sm);font-weight:600}
+.acc-eye:active,.acc-switch:active,.acc-read:active{opacity:.5}
+.pfield .acc-code{font:680 28px/1.2 var(--disp);letter-spacing:.2em}
+.acc-err{margin-top:12px;font-size:var(--fs-sm);line-height:1.45;color:var(--bad)}
+.acc-err:empty{margin:0}
+.acc-fix{min-height:44px;font-size:var(--fs-sm);font-weight:600;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;overflow-wrap:anywhere}
+.acc-form .big{width:100%;margin:18px 0 0}
+.acc-form.busy .big{opacity:.6}
+.acc-fine{margin-top:13px;padding:0 4px;font-size:var(--fs-meta);line-height:1.48;color:var(--ink-2);text-wrap:pretty}
+.acc-switch{align-self:center;min-height:46px;margin-top:6px;padding:0 14px;font-size:var(--fs-sm);font-weight:620}
+.acc-switch:disabled{color:var(--ink-2)}
+.acc-switch[hidden]{display:none}
+.acc-lead{margin:14px 0 4px;line-height:1.5;color:var(--ink-soft)}
+.acc-lead b{color:var(--ink);font-weight:640;overflow-wrap:anywhere}
+.acc-cap{margin-top:12px}
 .acc-cap:empty{display:none}
-
-/* code reçu par e-mail, et correction proposée d'une faute de frappe */
-.pfield .acc-code{font:500 24px var(--sans);letter-spacing:.24em}
-.acc-switch:disabled{opacity:.6;text-decoration:none}.acc-switch[hidden]{display:none}
-.acc-fix{min-height:44px;color:var(--cop2);font-size:var(--fs-sm);text-align:left;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-.acc-lead b{color:var(--ink);overflow-wrap:anywhere}
+/* « J'ai 15 ans ou plus et j'accepte… » */
+.acc-terms{display:flex;align-items:flex-start;gap:14px;margin-top:20px;padding:0 4px}
+.acc-check{flex:none;width:44px;height:44px;margin:-9px -9px -9px -9px;display:grid;place-items:center;touch-action:manipulation}
+.acc-check::before{content:"";width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1.75px rgb(var(--lum) / .55);transition:background-color .15s,box-shadow .15s}
+.acc-check[aria-checked=true]::before{background:var(--cop);box-shadow:inset 0 0 0 1.75px var(--cop)}
+.acc-check::after{content:"";position:absolute;width:7px;height:13px;margin-top:-3px;border:solid var(--on-cop);border-width:0 2.5px 2.5px 0;transform:rotate(42deg) scale(.6);opacity:0;transition:transform .22s var(--spring),opacity .12s}
+.acc-check[aria-checked=true]::after{transform:rotate(42deg);opacity:1}
+.acc-check:active::before{transform:scale(.92)}
+.acc-terms p{font-size:var(--fs-sm);line-height:1.5;color:var(--ink-soft)}
+.acc-read{display:inline;padding:0;font:inherit;font-weight:600;color:var(--ink);text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgb(var(--lum) / .4);text-underline-offset:3px;touch-action:manipulation}
+/* dans les réglages : une adresse longue se coupe au lieu de pousser le bouton */
+.srow.acc-me>div{min-width:0}
+.srow.acc-me b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.big.acc-danger{color:var(--bad)}
+.w-acc{padding:0 var(--gut)}

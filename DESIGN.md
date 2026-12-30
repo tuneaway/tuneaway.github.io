@@ -1,0 +1,116 @@
+# Tuneaway VF : la direction visuelle
+
+Tout l'habillage a été reconstruit de zéro le 29/12/2026. Les fonctions, les données et les sept onglets n'ont pas bougé.
+Ce document dit comment l'appli se dessine, pour que chaque ajout reste dans la même pièce.
+
+## L'idée : « La lumière du disque »
+
+Une pièce d'écoute la nuit. La seule lampe, c'est le disque.
+
+- Le fond est noir. La pochette qui compte à cet instant (devant dans le bac, posée sur la platine, avis sous les yeux) éclaire doucement la pièce de sa propre couleur.
+- Les surfaces (cartes, réglages, boutons) sont **pleines** et portent un peu de la couleur du disque (30/12, retour de Tao : « tout est blanc / transparent, tout se ressemble »). Rien n'est gris neutre quand un disque éclaire.
+- L'accent (orange, ou la couleur choisie dans les Réglages) ne sert qu'à deux choses : **l'action principale** et **ce qui est allumé**. Jamais pour décorer.
+- Le verre ne sert qu'à **ce qui flotte** : barre d'onglets, mini-lecteur, boutons posés sur une image, petits menus, messages. Le contenu et les boutons d'action, eux, ne sont **jamais** en verre : l'action principale est une pilule orange pleine, avec du relief (`--raise-cop`).
+
+## Les fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `src/design/tokens.css` | toutes les valeurs : couleurs, verre, ombres, rayons, tailles, courbes de mouvement |
+| `src/design/style.css` | les composants partagés (boutons, choix, champs, listes, pochettes, états vides) |
+| `src/design/shell.css` | la coque : barre flottante, mini-lecteur, fiches, messages, pleins écrans |
+| `src/app/aura.ts` | la lumière du disque (`showLight`, `lamp` pour une fiche ou un plein écran, `paintLight` pour une image à partager) |
+| `src/app/dock.ts` | la barre flottante : elle se resserre quand on descend, se rouvre quand on remonte, et se parcourt au doigt |
+| `src/app/lens.ts` | la lentille qui glisse d'un choix à l'autre (`.seg`) |
+| `src/shared/fit.ts` | un libellé trop long se resserre au lieu d'être coupé |
+| `src/shared/typo.ts` | ni « : » ni « ? » seul en début de ligne, « veux-tu » jamais coupé en deux |
+| `src/shared/poster.ts` | les images à partager |
+| `src/features/*/*.css` | chaque écran, avec les seules valeurs de `tokens.css` |
+
+## Matière
+
+- **Trois surfaces pleines** : `--fill-1` (carte, ligne), `--fill-2` (bouton, champ), `--fill-3` (ce qui est choisi, la lentille). `aura.ts` (`surfaces`, `dress`) les teinte avec la couleur du disque en gardant leur contraste (testé). Un bouton qu'on peut enfoncer a son relief : `--raise`.
+- **Verre** : `--glass`, `--glass-2`, `--glass-3` + `--blur-1/2/3`. Un liseré lumineux en haut (`inset 0 .5px 0`), un trait à peine visible autour. Jamais un verre clair posé sur un autre verre clair.
+- **Le verre réagit** : la barre regarde ce qui passe dessous (`feel()` dans `dock.ts`). Du sombre : elle reste claire et prend la couleur. Une pochette claire ou un bouton plein : elle s'assombrit (`--dim`, 0 à 1), et ses noms restent lisibles. Recette : flou, puis couleur poussée (`saturate`), puis lumière baissée (`brightness`), dans cet ordre.
+- **Verre posé sur une pochette** (note, bouton lecture) : `--glass-pic` + `--blur-pic`, plus sombre que les autres.
+- **Verre et performances** : au plus trois surfaces floutées à l'écran. Rien ne flotte au-dessus d'un flou qui bouge. Une grande fiche (`.tall`, `.find`) est pleine, pas floutée.
+- **Le bord** : en haut de l'écran, le contenu s'efface sous l'heure (`#edge`) au lieu d'être coupé par un trait.
+- **Boîtes** : une boîte = quelque chose qui se touche, ou un groupe de réglages. Jamais une boîte dans une boîte, jamais une boîte pour ranger du texte.
+- **Rayons** : pochette 10, champ et petite carte 18, panneau 26, fiche 38, bouton en pilule. Les pochettes du bac sont presque carrées (5) : ce sont des objets.
+
+## Lettres
+
+Une seule famille, **Mona Sans** (hébergée avec l'appli) : elle change de largeur, pas seulement de graisse.
+
+- Très grand titre : large (112 %), serré (−0,058 em), interligne 0,96. Année, Musée, Mes goûts.
+- Titre d'écran et de fiche : 28 à 36 px, à peine élargi (106 %), −0,04 em.
+- Titre de section : 18 px, 720. Texte : 16 px. Détail : 13,5 px en blanc à 66 %.
+- Libellé étroit (onglets, boutons trop longs) : la police se resserre (76 à 86 %) avant toute coupe.
+- Un bouton n'a **jamais** de texte gris : un choix pas encore sélectionné est en `--ink-soft` (86 %), c'est la lentille qui montre le choisi. Le blanc à 66 % est réservé aux petites lignes d'info.
+- `--ink-3` (40 %) n'est **jamais** du texte à lire. Pas de petites capitales espacées, pas de numéro décoratif, pas de point médian en cascade.
+
+## Mouvement
+
+- Une touche s'enfonce tout de suite (`scale(.97)`, 140 ms). Un changement d'état dure moins de 300 ms. Une fiche monte en 460 ms avec `--ease-drawer`.
+- Ce qui glisse sous le doigt utilise un ressort (`--spring`, `--spring-2`, calculés par `tools/design/ressorts.mjs`).
+- On n'anime que la position, la taille et l'opacité (`transform`, `opacity`). Jamais `transition: all`, jamais depuis `scale(0)`, jamais d'effet de survol sur un écran tactile.
+- La platine garde ses propres temps (`--arm-swing`, `--cue-drop`, `--disc-flip`), partagés avec le moteur de lecture : testé.
+
+## Composants à réutiliser
+
+- `.big` (54 px, une action par écran en `.cop`), `.pill`, `.tog`, `.ib` / `.rb` (ronds), `.lnk` (texte souligné).
+- `.seg` (et les décennies de l'Atlas) : choix côte à côte, avec la lentille. Trop large, la rangée défile et s'éteint au bord (`.roll`, posé par `lens.ts`) : jamais un mot coupé net. `.dchip` : filtres, **le choisi est blanc**, pas orange.
+- `.lrow`, `.srow`, `.gs-row` : lignes. `.acard` + `.cov` : disque. `.es` : état vide (une icône fine, un titre, une phrase, une action).
+- Un bouton posé sur une liste qui défile (`.bac-pick-go`, `.imp-go`) a un fondu derrière lui. Un champ de recherche collé en haut (`.stick`) aussi.
+- **La fiche d'un genre** (30/12) : en-tête court (petite photo, nom, lieu et dates), puis TOUT DE SUITE « Sortir un disque » (orange) et « Remplir le bac », puis les disques en deux colonnes avec leur bouton lecture. L'histoire, la photo entière et les genres voisins viennent après. Règle testée par un robot : au moins deux pochettes entières et les deux gestes visibles sans faire défiler (`genre-disques`).
+- Une fiche qui s'ouvre sur une photo (artiste) : la photo va jusqu'au bord de la fiche, sans bande au-dessus.
+- **Le Musée** (30/12) : l'étagère montre les 240 histoires d'un coup d'œil (une tranche par histoire, un coffret plus épais par grand parcours, la couleur du courant). Lue = la tranche dépasse et s'allume ; commencée = elle se remplit par le bas. Trois rangements (Époque, Courant, Région), les disques volent d'un casier à l'autre.
+- `lamp(boîte, écran)` éclaire un plein écran ou une fiche avec une pochette.
+
+## Règles qui ne se discutent pas
+
+1. **Rien par-dessus la vidéo YouTube.** Avec une vidéo, l'écran Platine s'arrête au bord de la barre et de l'heure (`#v-deck.hasvideo`).
+2. **Le globe ne change jamais** (`src/features/atlas/globe.ts`).
+3. Les platines, les disques et les logos ont été choisis par Tao : ce sont des contenus, pas de l'habillage.
+4. Texte coloré sur noir : `--copt` ou `--cop2`, jamais `--cop`. Texte sur l'accent : `--on-cop`.
+5. Toute zone à toucher fait au moins 44 px, même si on la voit plus petite (`::after`).
+6. Champs de saisie à 16 px au moins (sinon l'iPhone zoome).
+7. Titre et contenu suffisent : pas de phrase qui explique l'interface.
+
+## Pour tout le monde
+
+- Mouvement réduit, transparence réduite et contraste renforcé sont pris en compte dans `tokens.css`, `style.css` et `shell.css`.
+- Trois tailles de texte, six langues, de 320 px à l'ordinateur. Au-delà de 1080 px, le contenu tient dans une colonne de 1000 px.
+
+## Vérifier
+
+- `node tools/audit/ecrans.mjs <dossier du site> <dossier des photos>` : les écrans en six langues et trois tailles (texte coupé, hors écran, trop petit).
+- `node tools/audit/fiches.mjs …` : la même chose pour les fiches.
+- `node tools/audit/parcours.mjs …` : des robots qui touchent l'appli comme une personne.
+
+- **La page d'un artiste** (30/12) : même construction que la fiche d'un genre. Photo en bandeau (un tiers d'écran au plus), les deux gestes, l'étagère des albums, puis les titres. La biographie vient en dernier, repliée.
+
+- **Une pochette posée au-dessus d'un titre** : le bloc du titre est en `position:relative`, sinon l'ombre de la pochette passe devant et le grise.
+- **La fiche vinyle** (Shop, 30/12) : Écouter et Fiche du disque d'abord, « Je l'ai » et « Wishlist » ensuite, puis l'édition. Aucun nom de service technique dans les messages d'attente.
+
+## Racines (30/12/2026)
+- Un genre = un vinyle, sa pochette au milieu (72 % du diamètre), la même forme en 46, 62, 106 et 220 px. Le grand tourne seulement quand c'est lui qu'on entend.
+- Un lien = un sillon : il fait le tour du petit disque, file droit, puis entre dans le grand, comme une courroie. Couleur = la famille du genre ; trait plus fort quand les deux articles de Wikipédia le disent. Au-dessus des disques, jamais sur une pochette.
+- Le fil entre deux genres = un seul sillon de haut en bas ; pendant l'écoute il s'allume à la vitesse de la musique.
+- Haut : ce dont le genre vient. Bas : ce qu'il a donné. Toucher un disque le fait voler au centre et la musique suit.
+
+## La Boussole (30/12)
+Un seul objet : le disque. Il est noir, ses sillons sont vrais, les pays sont gravés sur le tour comme le texte d'une étiquette. Les couleurs ne servent qu'à dire la famille d'un genre. Le trajet est blanc (c'est une information), l'anneau est à la couleur de l'appli (c'est toi). Les noms ne se chevauchent jamais : un nom qui n'a pas sa place n'est pas écrit.
+
+## Sorties (30/12)
+
+Un agenda, pas un fil d'actualité : la date en gros à gauche, le disque à droite, un mois par titre. Le plus récent en grand, avec les deux gestes de toute l'appli (« Tout écouter », « Remplir le bac »). Ce qui n'est pas encore sorti tient dans une ligne repliée, « Bientôt ». Le nouveau depuis la dernière visite porte un point de la couleur de l'appli, rien d'autre.
+
+## Mon étagère (30/12)
+Les disques vus par la tranche, la couleur prise sur chaque pochette : c'est la collection elle-même qui fait le décor. Pas de bois dessiné, une ligne de lumière suffit. Les intercalaires sont blancs, comme chez un disquaire, un peu plus hauts que les disques. Changer de rangement fait voler les disques d'une place à l'autre. Le grand titre n'est pas le nom de l'écran, c'est la raison de sortir ce disque-là.
+
+## Passeport et pays (30/12)
+- **Un objet, pas un tableau de bord** : le livret a un cuir (couleur de l'appli, foncée), un papier (dessiné par l'appli : dégradé irisé et guilloches), une encre qui manque par endroits. Les seules surfaces claires de l'appli : elles restent petites et ne servent qu'au passeport.
+- Les tampons ne sont jamais droits ni tout à fait dans leur case ; neuf encres foncées, toutes lisibles sur le papier (testé). Un nouveau tampon se pose d'un coup sec (0,3 s), jamais avec « mouvement réduit ».
+- La semaine se lit en pochettes empilées, un succès en anneau qui se remplit : le chiffre est à côté, jamais seul.
+- La page d'un pays commence par ce qu'on peut écouter ; pas de grande image.

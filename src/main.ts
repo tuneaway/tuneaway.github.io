@@ -6,6 +6,7 @@
 import {MOVING} from "./app/move-in";   // EN PREMIER : arrivée depuis l'ancienne adresse (données du téléphone), avant toute lecture
 import "./design/tokens.css";
 import "./design/style.css";
+import "./design/shell.css";
 import {applyPalette} from "./app/palette";
 applyPalette();   // prototypes de couleurs (?palette=…), avant le premier affichage
 import {applyVinyl} from "./features/platine/vinyl-style";

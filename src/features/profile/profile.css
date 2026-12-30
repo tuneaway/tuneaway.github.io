@@ -1,16 +1,17 @@
-/* PROFIL : compte à créer, compteurs, actions (la carte, le passeport et les réglages sont dans collection/coll.css) */
-#v-prof .ptop .avatar{width:88px;height:88px;font-size:var(--fs-num)}
-@media (max-width:374px){#v-prof .ptop .avatar{width:64px;height:64px;font-size:var(--fs-xl)}}
-.pr-join{margin:0 20px 24px;padding:0 0 24px;border-bottom:1px solid var(--line)}
-.pr-join p{color:var(--ink-soft);font-size:var(--fs-sm);line-height:1.45}
+/* PROFIL : le compte à créer, mes chiffres, mes amis (la carte, le passeport et les grades sont dans collection/coll.css) */
+.pr-join{margin:-2px var(--gut) 34px}
+.pr-join p{color:var(--ink-soft);line-height:1.46;text-wrap:pretty}
+.pr-join .pr-two{margin-top:15px}
 .pr-two{display:flex;gap:8px}
-.pr-two .big{flex:1 1 0;min-width:0;margin:0;padding-left:12px;padding-right:12px}
-.pr-join .pr-two{margin-top:12px}
-.pr-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 20px 16px}
-.pr-num{flex:1 1 0;min-width:0;min-height:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;touch-action:manipulation}
-.pr-num b{font:650 var(--fs-2xl)/1 var(--disp);letter-spacing:var(--track-tight)}
-.pr-num span{font-size:var(--fs-sm);color:var(--mut)}
-.pr-num:active{opacity:.6}
-.pr-acts{margin:0 20px 20px}
-/* Collection : ma photo en haut à droite mène au Profil */
-.co-me{flex:none;margin-left:auto;touch-action:manipulation}.co-me .avatar{width:44px;height:44px}
+.pr-two .big{flex:1 1 0;min-width:0;width:auto;min-height:50px;margin:0;padding:0 12px;font-size:var(--fs-sm)}
+/* vinyles, avis, amis : trois portes vers trois listes */
+.pr-nums{display:flex;gap:8px;margin-top:26px}
+.pr-num{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:14px 16px 13px;border-radius:var(--r-md);background:var(--fill-1);text-align:left;transition:transform var(--dur-press) var(--ease-out),background-color .2s}
+.pr-num:active{transform:scale(.96);background:var(--fill-2)}
+.pr-num b{font:750 27px/1.12 var(--disp);font-stretch:var(--semi);letter-spacing:-.036em}
+.pr-num span{max-width:100%;font-size:var(--fs-meta);line-height:1.35;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-acts{margin-top:8px}
+#v-prof .write{margin-bottom:28px}
+.pr-set{flex:none;height:44px;gap:8px;padding:0 17px 0 13px}
+.pr-set svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+@media (hover:hover) and (pointer:fine){.pr-num:hover{background:var(--fill-2)}}

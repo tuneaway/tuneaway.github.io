@@ -1,103 +1,174 @@
 /* =====================================================================
-   COLLECTION — profil, grades, passeport, réglages (les briques communes sont dans design/style.css)
+   COLLECTION ET PROFIL : mes disques d'abord, puis moi.
+   Un fond clair à coins ronds = on peut le toucher. Le reste est posé à même la page.
    ===================================================================== */
-/* ---------- profil ---------- */
-.pcard{margin:0 20px 20px;padding:0;background:none;border:0;border-radius:0;display:flex;flex-direction:column;gap:12px}
-.ptop{display:flex;align-items:center;gap:12px}
-.avatar{position:relative;flex:none;width:56px;height:56px;border-radius:0;overflow:hidden;display:grid;place-items:center;background:var(--card2);border:0;font:700 var(--fs-xl) var(--disp);letter-spacing:var(--track-tight);color:var(--ink)}
-/* la photo remplit toujours toute la case, quelle que soit sa taille (sinon elle se calait sur 56 px dans le grand aperçu) */
+/* ---------- portrait : rond, la photo remplit toute la case ---------- */
+.avatar{position:relative;flex:none;width:56px;height:56px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--fill-3);font:720 22px/1 var(--disp);font-stretch:var(--semi);letter-spacing:-.03em;color:var(--ink)}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.avatar.big{width:160px;height:160px;font-size:var(--fs-num)}
-.pwho{flex:1;min-width:0;display:flex;flex-direction:column}
-.pwho b{font:700 var(--fs-xl)/1.15 var(--disp);letter-spacing:var(--track-tight);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.pstatus{font-size:var(--fs-sm);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pbio{font-size:var(--fs-sm);line-height:1.45;color:var(--ink-soft)}
-.pgrade{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-
-
-
-.pinfo{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-8px 0 -8px auto;padding:0;color:var(--mut);font-size:var(--fs-sm);font-weight:600;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.pinfo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-/* sous la barre d'XP : reste à gagner + aide, une ligne */
-.pnext{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:var(--fs-xs);color:var(--mut);margin-top:-2px}
-.pnext span{min-width:0}
-.xphow{flex:none;padding:8px 0;font-size:var(--fs-xs)}
-/* 10 000 XP et plus : le nombre entier tient dans sa case, même sur un petit iPhone */
-.pstats:has(.long){grid-template-columns:1.35fr .8fr 1.1fr}
-/* le grade est une information, pas une étiquette : du texte, sans fond */
-.gbadge{font:400 var(--fs-meta) var(--sans);white-space:nowrap;color:var(--mut)}
-.gbadge.g3,.gbadge.g4,.gbadge.g5,.gbadge.g6{color:var(--ink-soft)}
-.xprules{margin-top:12px;border-radius:0;background:var(--card);border:0;overflow:hidden}
-.xprule{display:grid;grid-template-columns:minmax(0,1fr) 44px 36px;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
-.xprule:last-child{border-bottom:0}
-.xprule span{font-size:var(--fs-sm)}
-.xprule b{font:600 var(--fs-sm) var(--sans);color:var(--ink);text-align:right}
-.xprule i{font:400 var(--fs-sm) var(--sans);font-style:normal;color:var(--mut);text-align:right}
-.glist{display:flex;flex-direction:column;gap:8px;margin-top:4px}
-.grow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;opacity:.8}
-.grow.done,.grow.on{opacity:1}
-.grow.on{padding:8px 12px;border-radius:0;background:var(--card);box-shadow:inset 3px 0 0 var(--cop)}
-.grow em{flex:none;width:22px;font:400 var(--fs-meta) var(--sans);font-style:normal;color:var(--mut);text-align:right}
-.grow i{margin-left:auto;font:400 var(--fs-meta) var(--sans);font-style:normal;color:var(--mut)}
-/* édition du profil */
-.pphoto{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px}
-.pphoto .togs{margin-top:0;justify-content:center}
-.pfield{display:flex;flex-direction:column;gap:8px;margin-top:16px}
-.pfield span{font:400 var(--fs-meta) var(--sans);color:var(--mut)}
-.pfield input,.pfield textarea{width:100%;padding:12px 12px;border:0;border-radius:0;background:var(--card);box-shadow:inset 0 -1px 0 var(--line2);font:var(--fs-input) var(--sans);color:var(--ink);outline:none;resize:none}
-.pedit .big.cop{margin-top:16px}
+.avatar::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .24)}
+.avatar.sm{width:38px;height:38px;font-size:15px}
+.avatar.big{width:120px;height:120px;font-size:48px}
+.co-me{position:relative;flex:none;border-radius:50%;transition:transform var(--dur-press) var(--ease-out)}
+.co-me:active{transform:scale(.93)}
+.co-me .avatar{width:44px;height:44px;font-size:17px}
+.seg.coll{margin-bottom:24px}
 
 /* ---------- bibliothèque ---------- */
-.bibchips{margin:0 20px 12px;padding:0}
+.cbody>.sec:first-child{margin-top:2px}
+.cbody>.bibsec{margin-top:44px}
+/* écoutés récemment : le dernier en grand, les autres alignés sur sa base */
+.hs-row{display:flex;align-items:flex-end;gap:14px;overflow-x:auto;padding:0 var(--gut) 4px;scroll-snap-type:x proximity;scroll-padding:0 var(--gut);scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.hs-row::-webkit-scrollbar{display:none}
+.hs-card{flex:none;width:124px;display:flex;flex-direction:column;text-align:left;scroll-snap-align:start;transition:transform var(--dur-fast) var(--ease-out)}
+.hs-card:active{transform:scale(.97)}
+.hs-card:first-child{width:204px}
+.hs-card .cov{width:100%;margin-bottom:10px}
+.hs-card b,.hs-card span{padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-card b{font-size:var(--fs-sm);font-weight:640;line-height:1.28;letter-spacing:-.014em}
+.hs-card span{font-size:var(--fs-meta);line-height:1.35;color:var(--ink-2)}
+.hs-card:first-child .cov{border-radius:14px;margin-bottom:12px}
+.hs-card:first-child b{font:720 20px/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.032em}
+.hs-card:first-child span{font-size:var(--fs-sm)}
+.bibhint.empty.sm{padding-top:0;padding-bottom:0;line-height:1.5;text-wrap:pretty}
+.bibgap{height:36px}
+/* rayon déplié : filtrer, trier */
+.bibtools{display:flex;flex-direction:column;gap:10px;margin:0 var(--gut) 16px}
+.bibtools input{height:48px;padding:0 18px;border:0;border-radius:var(--r-pill);background:var(--fill-2);outline:none;font-size:var(--fs-input);transition:box-shadow .2s}
+.bibtools input:focus{box-shadow:inset 0 0 0 1px rgb(var(--lum) / .3)}
+.bibtools .togs{margin-top:0}
+.bibtools .tog{height:36px;padding:0 15px;font-weight:560}
+.bibtools .tog.on{background:var(--ink);color:var(--bg);font-weight:640}
+/* rien encore : les deux chemins, sous le texte */
+#v-coll .deck-ways{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:20px var(--gut) 0}
+#v-coll .deck-ways .pill{height:46px;padding:0 20px}
+/* journal d'écoute */
+.kick.hs-day{margin:30px 22px 6px;font:720 var(--fs-lg)/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.028em;color:var(--ink)}
+.kick.hs-day::first-letter{text-transform:uppercase}
+.hs .lrow{width:calc(100% - 44px);margin:0 22px}
+.hs .big{width:calc(100% - 44px);margin:18px 22px 0}
+.hs .sh-pad .inrow{margin-bottom:0}
+i.hs-t{flex:none;font-size:var(--fs-meta);color:var(--ink-2)}
+
+/* ---------- playlists : des piles de disques ---------- */
+.cbody>.inrow{margin:0 var(--gut) 12px}
+.crts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px;padding:0 var(--gut)}
+.crt{display:flex;flex-direction:column;min-width:0;text-align:left;transition:transform var(--dur-fast) var(--ease-out)}
+.crt:active{transform:scale(.97)}
+.stk{position:relative;aspect-ratio:1/1.14}
+.stk .cov{position:absolute;left:0;bottom:0;width:100%;transform-origin:50% 0;transform:translateY(calc(var(--i,0) * -8px)) scale(calc(1 - var(--i,0) * .085));z-index:calc(5 - var(--i,0));box-shadow:0 -4px 16px rgb(0 0 0 / .34)}
+.stk .cov::after{background:rgb(0 0 0 / calc(var(--i,0) * .17))}
+.stk .empty0{background:var(--fill-1);box-shadow:none}
+.crt>div:not(.stk){display:flex;flex-direction:column;min-width:0;margin-top:11px;padding:0 2px}
+.crt b{font-weight:660;line-height:1.25;letter-spacing:-.018em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.crt span{margin-top:2px;font-size:var(--fs-meta);color:var(--ink-2)}
+/* une playlist ouverte */
+.cbody>.lnk{margin-left:var(--gut)}
+.crhero{width:min(54vw,220px);margin:8px auto 0}
+.crhero .cov{border-radius:14px}
+.ch2{margin:22px var(--gut) 0;font:760 32px/1.06 var(--disp);font-stretch:var(--semi);letter-spacing:-.044em;text-align:center;text-wrap:balance;overflow-wrap:break-word}
+.ch2+.sh-sub{margin:6px var(--gut) 0;text-align:center}
+.cbody>.togs{display:grid;grid-template-columns:1fr 1fr;max-width:440px;margin:20px auto 22px;padding:0 var(--gut)}
+.cbody>.togs .pill{height:48px;padding:0 14px}
+.cbody>.togs .pill.cop{grid-column:1/-1;height:52px;font-size:var(--fs-md)}
+.lrow>.ib{background:none;box-shadow:none;margin-right:-11px}
+.lrow>.ib svg{width:20px;height:20px;stroke:var(--ink-2)}
+
+/* =====================================================================
+   PROFIL
+   ===================================================================== */
+.pcard{display:flex;flex-direction:column;margin:0 var(--gut) 30px}
+.ptop{display:flex;flex-direction:column;align-items:center;gap:15px;text-align:center}
+.ptop .avatar{width:124px;height:124px;font-size:50px;box-shadow:0 18px 54px rgb(0 0 0 / .4)}
+.pwho{max-width:100%;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pwho b{font:770 33px/1.04 var(--disp);font-stretch:var(--wide);letter-spacing:-.048em;overflow-wrap:anywhere}
+.pstatus{line-height:1.35;color:var(--ink-2);text-wrap:balance}
+.pbio{margin:14px auto 0;max-width:34em;text-align:center;line-height:1.46;color:var(--ink-soft);text-wrap:pretty}
+/* où j'en suis : le grade, l'XP, ce qu'il reste */
+.pgrade{display:flex;align-items:baseline;gap:10px;margin-top:34px}
+.pgrade .kick{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gbadge{font-size:var(--fs-meta);line-height:1.4;color:var(--ink-2);white-space:nowrap}
+.gbadge.g3,.gbadge.g4,.gbadge.g5,.gbadge.g6{color:var(--ink-soft)}
+.pgrade .gbadge{flex:1;min-width:0;font:720 var(--fs-xl)/1.12 var(--disp);font-stretch:var(--semi);letter-spacing:-.034em;color:var(--ink);white-space:normal}
+.pinfo{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin:-6px 0;font-size:var(--fs-sm);font-weight:600;color:var(--ink-2)}
+.pinfo::after{content:"";position:absolute;inset:-5px -8px}
+.pinfo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.pinfo:active{opacity:.5}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.pstats:has(.long){grid-template-columns:1.35fr .8fr 1.1fr}
+.pstat{min-width:0;display:flex;flex-direction:column}
+.pstat b{font:750 30px/1.14 var(--disp);font-stretch:var(--semi);letter-spacing:-.036em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstat span{font-size:var(--fs-meta);line-height:1.3;color:var(--ink-2)}
+.xpbar{height:8px;margin-top:14px;border-radius:4px;overflow:hidden;background:var(--fill-3)}
+.xpbar i{display:block;height:100%;min-width:8px;border-radius:4px;background:var(--cop)}
+.pnext{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-top:4px;font-size:var(--fs-meta);line-height:1.4;color:var(--ink-2)}
+.pnext span{min-width:0}
+.xphow{flex:none;font-size:var(--fs-meta)}
+/* tous les grades, tout ce qui rapporte de l'XP */
+.xprules{margin-top:10px}
+.xprule,.grow{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 0}
+.xprule+.xprule::before,.grow+.grow:not(.on)::before{content:"";position:absolute;left:0;right:0;top:0;height:.5px;background:rgb(var(--lum) / .15)}
+.xprule span{flex:1;min-width:0;line-height:1.35}
+.xprule span::first-letter{text-transform:uppercase}
+.xprule b{flex:none;font-weight:680}
+.xprule i{flex:none;width:44px;text-align:right;color:var(--ink-2)}
+.glist{display:flex;flex-direction:column}
+.grow em{flex:none;width:24px;font-size:var(--fs-meta);color:var(--ink-2)}
+.grow .gbadge{flex:1;min-width:0;font-size:var(--fs-md);font-weight:520;white-space:normal;color:var(--ink-2)}
+.grow.done .gbadge{color:var(--ink)}
+.grow i{flex:none;font-size:var(--fs-meta);color:var(--ink-2)}
+.grow.on{margin:4px -14px;padding:12px 14px;border-radius:var(--r-md);background:var(--ink);color:var(--bg)}
+.grow.on :is(em,.gbadge,i){color:inherit}
+.grow.on .gbadge{font-weight:700}
+.grow.on+.grow::before{display:none}
+/* modifier mon profil */
+.pphoto{display:flex;flex-direction:column;align-items:center;gap:15px;margin-top:14px}
+.pphoto .togs{margin-top:0;justify-content:center}
+.pfield{display:flex;flex-direction:column;gap:7px;margin-top:18px}
+.pfield>span{padding:0 4px;font-size:var(--fs-sm);font-weight:600;letter-spacing:-.01em}
+.pfield input,.pfield textarea{width:100%;min-height:52px;padding:13px 18px;border:0;border-radius:18px;background:var(--fill-2);font-size:var(--fs-input);line-height:1.4;outline:none;resize:none;transition:box-shadow .2s}
+.pfield input:focus,.pfield textarea:focus{box-shadow:inset 0 0 0 1px rgb(var(--lum) / .3)}
+.pedit .big.cop{margin-top:20px}
 
 /* ---------- passeport ---------- */
-.passport{margin:0 20px;padding:0}
-.pp-id{display:flex;align-items:center;gap:12px}
-.pp-id>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-.pp-id .kick{color:var(--mut)}
-.pp-id b{font:650 var(--fs-lg)/1.1 var(--disp);letter-spacing:var(--track-tight)}
-.pbig.four{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media (max-width:374px){.pbig.four{grid-template-columns:1fr 1fr}}
-.pbig.four b{font-size:var(--fs-2xl)}
-.tampons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 20px}
-.tampon{display:flex;flex-direction:column;gap:4px;padding:12px 12px;border-radius:0;border:0;background:var(--card);color:var(--mut)}
-.tampon b{font:650 var(--fs-sm) var(--sans)}
-.tampon span{font-size:var(--fs-xs);line-height:1.35}
-.tampon.got{border:0;color:var(--ink);background:var(--card2);transform:none}
+.passport{margin:30px var(--gut) 0}
+.pp-id{display:flex;align-items:center;gap:14px}
+.pp-id>div:not(.avatar){min-width:0;display:flex;flex-direction:column}
+.pp-id b{font:720 var(--fs-xl)/1.12 var(--disp);font-stretch:var(--semi);letter-spacing:-.034em;overflow-wrap:anywhere}
+#v-prof .pp-id{display:none}      /* le portrait et le nom sont déjà en haut de cet écran */
+.pbig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 14px}
+.pbig.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pbig>div{min-width:0;display:flex;flex-direction:column}
+.pbig b{font:760 44px/1.02 var(--disp);font-stretch:var(--wide);letter-spacing:-.055em}
+.pbig.four b{font-size:62px;line-height:.98}
+.pbig span{font-size:var(--fs-meta);line-height:1.3;color:var(--ink-2)}
+.pbig.four span{font-size:var(--fs-md)}
+.cbody>.pline{margin:6px var(--gut)}
+.pweek{display:flex;flex-direction:column;gap:2px;margin:0 var(--gut);padding:12px 0}
+.pweek+.pweek{border-top:.5px solid rgb(var(--lum) / .15)}
+.pweek b{font-weight:600;letter-spacing:-.012em}
+.pweek span{font-size:var(--fs-meta);color:var(--ink-2)}
+/* tampons : gagné = une pastille de verre pleine ; à gagner = un rond en pointillés, avec la façon de l'obtenir */
+.tampons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 12px;padding:0 var(--gut);align-items:start}
+.tampon{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0;text-align:center}
+.tampon b{display:grid;place-items:center;width:100%;max-width:120px;aspect-ratio:1;padding:9%;border-radius:50%;border:1.2px dashed rgb(var(--lum) / .26);font-size:clamp(11px,3.3vw,13.5px);font-weight:600;font-stretch:88%;line-height:1.16;letter-spacing:-.01em;color:var(--ink-2);text-wrap:balance;hyphens:auto;-webkit-hyphens:auto}
+.tampon span{font-size:var(--fs-xs);line-height:1.34;color:var(--ink-2);text-wrap:balance}
+.tampon.got b{border:0;background:var(--lens);box-shadow:var(--lens-rim),inset 0 -8px 20px rgb(0 0 0 / .22);font-weight:700;color:var(--ink)}
+.tampon.got span{color:var(--ink-soft)}
+/* pays, genres : une liste qui se lit, pas un tas de boîtes */
+.stamps{display:flex;flex-wrap:wrap;gap:3px 16px}
+.stamps.pad{margin:0 var(--gut)}
+.stamps .stamp{min-height:0;padding:0;border-radius:0;background:none;font-size:19px;font-weight:620;line-height:1.36;letter-spacing:-.024em}
+.gdisc{display:flex;flex-wrap:wrap;gap:3px 17px;margin:0 var(--gut)}
+.gchip{display:inline-flex;align-items:center;gap:7px;font-size:var(--fs-md);font-weight:520;line-height:1.55;letter-spacing:-.012em}
+.gchip::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--f,var(--ink))}
+/* la semaine */
+.passcard{margin:0 var(--gut)}
+.passcard .kick{margin:-8px 0 16px}
+.passcard .stamps{margin:18px 0 12px}
 
-.tampon.got span{color:var(--ink)}
-.stamps.pad{margin:0 20px}
-.gdisc{display:flex;flex-wrap:wrap;gap:8px;margin:0 20px}
-.gchip{padding:4px 12px 4px 12px;border-radius:0;font:400 var(--fs-meta) var(--sans);border:0;background:var(--card2);box-shadow:inset 3px 0 0 var(--f,var(--line2))}
+/* ---------- réglages : l'aperçu de la platine et du disque ---------- */
 
-/* ---------- réglages : finitions de la platine ---------- */
-
-/* bibliothèque en sections : titre + « Tout voir » à droite ; consigne courte quand une section est vide */
-.cbody .bibsec{margin-top:24px}
-.cbody .bibsec:first-child{margin-top:4px}
-.bibsec .lnk{flex:none;padding:8px 0}
-.bibhint{color:var(--mut2);padding:2px 20px 4px}
-.bibgap{height:14px}
-
-/* tableau de bord du profil : trois chiffres et leur libellé, sans cadre */
-.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pstat{display:flex;flex-direction:column;gap:4px;min-width:0}
-.pstat b{font:650 var(--fs-2xl)/1.15 var(--disp);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pstat span{font:400 var(--fs-meta)/1.2 var(--sans);color:var(--mut)}
-.pbig{gap:8px}
-/* bibliothèque : galerie aérée, grandes pochettes sur deux colonnes, sans filets */
-.cbody .grid3{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px;padding:0 20px;border:0}
-.cbody .grid3>*{border:0}
-.cbody .grid3 .acard .am{padding:12px 0 0}
-.cbody .grid3 .acard .am b{font-size:var(--fs-md)}
-@media (min-width:700px){.cbody .grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.cbody .grid3>*{border:0}}
-.bibtools{display:flex;flex-direction:column;gap:0;margin:0 20px 14px}
-.bibtools input{height:44px;padding:0 14px;border:0;border-radius:0;background:var(--card);box-shadow:inset 0 -1px 0 var(--line2);outline:none;font-size:var(--fs-input)}
-.cbody [hidden]{display:none!important}
-.pp-id .avatar{align-items:center;justify-content:center;flex-direction:row}
-
-/* bibliothèque vide : les deux boutons au milieu, sous le texte */
-#v-coll .deck-ways{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px auto 0}
-
-/* Réglages › Écoute : extrait ou morceau entier */
-#v-prof .lw{margin:4px 20px 8px}
+@media (max-width:350px){.ptop .avatar{width:104px;height:104px;font-size:42px}.pwho b{font-size:29px}.pstat b{font-size:26px}.pbig.four b{font-size:52px}.hs-card:first-child{width:184px}}
+@media (min-width:560px){.crts{grid-template-columns:repeat(3,minmax(0,1fr))}.tampons{grid-template-columns:repeat(4,minmax(0,1fr))}.pbig.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1080px){.crts{grid-template-columns:repeat(5,minmax(0,1fr));gap:30px 20px}.tampons{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (hover:hover) and (pointer:fine){.pinfo:hover{color:var(--ink)}.crt:hover .cov,.hs-card:hover .cov{filter:none}}

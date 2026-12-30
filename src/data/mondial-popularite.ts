@@ -532,7 +532,6 @@ zeuhl|49|14|31635|wd
 nouvellechanson|49|6|642972|wd
 frenchrock|51|5|2331346|wd
 frenchjazz|26|5||w
-rockidentitairefra|21|5|3664|wd
 popurbaine|52|4|14749138|wd
 frenchpunk|7|2||w
 kaneka|2|1||w

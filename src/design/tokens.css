@@ -1,118 +1,140 @@
 /* =====================================================================
-   Tuneaway · TOKENS DE DESIGN — la seule source des couleurs, typos, rayons, espacements, durées.
-   Changer l'identité visuelle = changer ce fichier. Les écrans n'utilisent que ces variables.
-   Direction artistique (refonte du 29/12/2026, voulue par Tao : « ça fait IA ») : les pochettes apportent la couleur, l'interface s'efface.
-   Noir et gris neutres (jamais bleutés), une seule police, pas de capitales forcées, deux graisses, angles droits,
-   écarts de 4, 8, 12, 16, 20, 24 ou 32 px, une boîte seulement si on peut la toucher.
-   L'accent est réservé à : l'action principale de l'écran, l'onglet choisi, ce qui est en marche, la progression.
-   Le globe de l'Atlas (WebGL, textures, shaders) n'utilise pas ces variables : il reste tel quel.
-   (Les anciens noms courts --bg, --cop, --ink… restent valables : tout le CSS les utilise.)
+   Tuneaway VF · TOKENS. La seule source des couleurs, matières, tailles, rayons et mouvements.
+   Idée : « la lumière du disque ». Une salle d'écoute la nuit, éclairée par la pochette qu'on a devant soi.
+   · L'interface n'a pas de couleur à elle : du blanc posé sur du noir, à différentes forces. La couleur vient des disques (app/aura.ts).
+   · L'accent (orange, ou la couleur choisie) : l'action principale et ce qui est en marche. Rien d'autre.
+   · Le verre : réservé à ce qui FLOTTE au-dessus du contenu (barre du bas, fiches courtes, messages, outils posés sur le globe). Jamais un bouton de page.
+   · Trois niveaux pleins sous le verre : le creux (--fill-1), le relief (--fill-2, --raise), l'action (--cop).
+   Le globe de l'Atlas (WebGL) n'utilise pas ces variables.
    ===================================================================== */
-@import "@fontsource-variable/inter-tight/index.css";
+@font-face{font-family:"Mona Sans Variable";font-style:normal;font-display:swap;font-weight:200 900;font-stretch:75% 125%;src:url("@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2") format("woff2");unicode-range:U+20-7E,U+A0-AC,U+AE-B4,U+B6-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212}
+@font-face{font-family:"Mona Sans Variable";font-style:normal;font-display:swap;font-weight:200 900;font-stretch:75% 125%;src:url("@fontsource-variable/mona-sans/files/mona-sans-latin-ext-wdth-normal.woff2") format("woff2");unicode-range:U+100-130,U+132-151,U+154-17F,U+192,U+1A0-1A1,U+1AF-1B0,U+1E6-1E7,U+218-21B,U+237,U+2C7,U+2DD,U+1E80-1E85,U+1E9E,U+1EF2-1EF9,U+20A9-20AA,U+20B8-20BA,U+20BF,U+2113}
+@font-face{font-family:"Mona Sans Variable";font-style:normal;font-display:swap;font-weight:200 900;font-stretch:75% 125%;src:url("@fontsource-variable/mona-sans/files/mona-sans-extra-wdth-normal.woff2") format("woff2");unicode-range:U+2D8-2D9,U+2DB,U+2030,U+2070,U+2074-2079,U+2080-2089,U+2116-2117,U+2190,U+2192,U+2194,U+2248,U+2260,U+2264-2265,U+25CF,U+2713}
 :root{
-  /* ---------- couleurs : fonds ---------- */
-  --space:#020306;            /* noir spatial derrière le globe (inchangé) */
-  --bg:#09090B;               /* noir profond mat */
-  --bg2:#09090B;
-  --card:#141414;             /* bloc posé sur le fond (cartes, champs) */
-  --card2:#1E1E1E;            /* filtres, boutons secondaires, survol */
-  --card3:#2A2A2A;
-  --line:#222222;             /* filet de la grille */
-  --line2:#3A3A3A;            /* filet appuyé (contours de boutons) */
+  /* ---------- lumière : tout ce qui n'est pas une pochette est du blanc sur du noir ---------- */
+  --lum:255 255 255;
+  --space:#020306;                      /* noir derrière le globe (inchangé) */
+  --bg:#000000;
+  --ink:#FFFFFF;
+  --ink-2:rgb(var(--lum) / .72);        /* détails : artiste, année, date */
+  --ink-3:rgb(var(--lum) / .40);        /* dessins au repos, jamais du texte à lire */
+  /* ---------- surfaces PLEINES, teintées par le disque (app/aura.ts recalcule les trois) : le contenu ne se voit jamais à travers ---------- */
+  --fill-1:#1b1b1f;                     /* en creux : groupes, champs, rails */
+  --fill-2:#34343a;                     /* en relief : boutons secondaires */
+  --fill-3:#4a4a52;                     /* appui, choisi */
+  --raise:inset 0 1px 0 rgb(255 255 255 / .15),0 1px 2px rgb(0 0 0 / .34),0 5px 14px rgb(0 0 0 / .20);          /* ce qui se touche dépasse */
+  --raise-cop:inset 0 1px 0 rgb(255 255 255 / .34),0 1px 2px rgb(0 0 0 / .36),0 8px 22px rgb(0 0 0 / .30);
+  --hair:rgb(var(--lum) / .10);         /* filets */
+  --solid:#121214;                      /* fiche pleine hauteur, bandes opaques */
 
-  /* ---------- couleurs : texte ---------- */
-  --ink:#F5F5F5;              /* blanc cassé */
-  --mut:#969696;              /* gris neutre des détails : 6,7:1 sur le noir, 5,6:1 sur un bouton */
-  --mut2:#969696;
-  --ink-soft:#CCCCCC;         /* texte d'explication (un cran sous --ink) */
-
-  /* ---------- couleur d'accent unique : orange « coucher de soleil » (lecture, coups de cœur, actions clés, en-têtes)
-     Palette validée par Tao le 02/12/2026 (prototype « Coucher de soleil », ciel vermillon de la pochette-icône) ---------- */
-  /* chacun peut changer cette couleur (Réglages) : design/accents.ts recalcule --cop, --cop2, --copt, --on-cop, --head-ink… */
+  /* ---------- accent : chacun peut le changer (design/accents.ts recalcule ces neuf variables) ---------- */
   --cop:#FF6B1F;
-  --cop2:#FF8A4C;             /* le même, un cran plus clair (appui, texte) */
-  --copt:#FF6B1F;             /* l'accent en texte sur le noir (éclairci pour les couleurs foncées) */
-  --cop-dim:#40281A;          /* l'accent très sombre (pays choisi sur la carte du Défi) */
-  --on-cop:#09090B;           /* texte posé sur le vermillon : noir (le blanc ne fait que 3,6:1) */
+  --cop2:#FF8A4C;
+  --copt:#FF6B1F;                       /* l'accent en texte sur le noir */
+  --cop-dim:#40281A;                    /* très sombre : pays choisi sur la carte du Défi */
+  --on-cop:#09090B;                     /* texte posé sur l'accent */
   --gold:#FF6B1F;
-  --a:#FF6B1F;                /* accent courant (les scènes ne recolorent plus l'interface) */
-  --heart:#FF6B1F;            /* coups de cœur */
-  --sheet:#09090B;            /* fond des fiches qui montent du bas */
-  --head:var(--bg);           /* fond des en-têtes d'écran : noir depuis la refonte du 29/12 */
-  --top:var(--bg);            /* bande sous l'heure et la batterie */
-  --head-ink:var(--mut);      /* détail sous le titre d'un écran */
+  --a:#FF6B1F;
+  --heart:#FF6B1F;
+  --bad:#FF8379;                        /* supprimer, bloquer, une erreur : jamais l'accent */
 
-  /* ---------- typographie ----------
-     Une seule police (Inter Tight). Titre d'écran 28, titre de section ou de fiche 20, titre d'élément 17, texte 15, détails 13.
-     Deux graisses : 650-700 pour les titres, 400 pour le reste (500-600 sur les boutons).
-     Polices hébergées dans le site (aucune requête vers Google). */
-  --sans:"Inter Tight Variable",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
-  --disp:"Inter Tight Variable",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
-  --track-tight:-.02em;
-  --fs-meta:13px;             /* détails : artiste, année, date */
-  --fs-2xs:12px;              /* libellés minuscules */
-  --fs-xs:12px;               /* légendes */
-  --fs-sm:13px;               /* texte secondaire, puces, petits boutons */
-  --fs-md:15px;               /* texte courant, boutons */
-  --fs-lg:17px;               /* titres de carte et de section */
-  --fs-xl:20px;               /* titres de section et de fiche */
-  --fs-2xl:28px;              /* titres d'écran */
-  --fs-input:16px;            /* champs de saisie : en dessous, l'iPhone zoome la page */
-  --fs-num:32px;              /* grands chiffres et symboles */
+  /* ---------- verre : une matière, trois épaisseurs (petit bouton, barre, fiche) ---------- */
+  --glass:linear-gradient(180deg,rgb(var(--lum) / .13),rgb(var(--lum) / .055)),rgb(18 18 20 / .40);
+  --glass-2:linear-gradient(180deg,rgb(var(--lum) / .09),rgb(var(--lum) / .03) 60%),rgb(18 18 20 / .38);
+  --glass-3:linear-gradient(180deg,rgb(var(--lum) / .07),rgb(var(--lum) / .02) 180px),rgb(17 17 19 / .80);
+  --glass-pic:linear-gradient(180deg,rgb(255 255 255 / .12),rgb(255 255 255 / .03)),rgb(10 10 12 / .50);   /* posé sur une pochette, même blanche */
+  --blur-1:blur(14px) saturate(180%) brightness(1.1);
+  --blur-2:blur(26px) saturate(230%) brightness(.6);          /* plus de couleur, moins de lumière : du blanc dessous reste lisible, une couleur reste vive */
+  --blur-3:blur(44px) saturate(180%);
+  --blur-pic:blur(16px) saturate(230%) brightness(.6);
+  /* bord du verre : la lumière accroche en haut à gauche, et un peu en bas à droite */
+  --rim:linear-gradient(150deg,rgb(var(--lum) / .50),rgb(var(--lum) / .13) 26%,rgb(var(--lum) / .06) 58%,rgb(var(--lum) / .30));
+  --lift-1:0 2px 10px rgb(0 0 0 / .22),0 .5px 1.5px rgb(0 0 0 / .28);
+  --lift-2:0 12px 40px rgb(0 0 0 / .42),0 2px 8px rgb(0 0 0 / .26);
+  --lift-3:0 -2px 60px rgb(0 0 0 / .55);
+  /* la lentille : ce qui est choisi dans une barre */
+  --lens:var(--fill-3);
+  --lens-rim:var(--raise);
 
-  /* ---------- espacements et rayons : angles droits partout (seuls les objets ronds restent ronds) ---------- */
-  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-8:32px;
-  --r-sm:0;--r-md:0;--r-lg:0;--r-pill:0;
+  /* ---------- texte : Mona Sans, une seule famille, dont on règle aussi la LARGEUR ----------
+     titres larges et serrés (112 %), texte normal (100 %), petits libellés étroits (84 %). */
+  --sans:"Mona Sans Variable",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Helvetica Neue",Arial,sans-serif;
+  --disp:var(--sans);
+  --wide:112%;--semi:106%;--slim:84%;
+  --fs-micro:10.5px;                    /* sous une icône */
+  --fs-meta:13.5px;                     /* détails */
+  --fs-2xs:12px;--fs-xs:12.5px;
+  --fs-sm:14px;                         /* petits boutons, texte secondaire */
+  --fs-md:16px;                         /* texte courant, titres de ligne */
+  --fs-lg:18px;                         /* titre de carte */
+  --fs-xl:23px;                         /* section */
+  --fs-h2:28px;                         /* disque, fiche */
+  --fs-2xl:36px;                        /* écran */
+  --fs-num:40px;                        /* grands nombres */
+  --fs-input:17px;                      /* champs : jamais sous 16 px, l'iPhone zoomerait la page */
 
-  /* ---------- mouvement : courbes fortes (jamais d'« ease-in » sur l'interface) ---------- */
-  --ease-out:cubic-bezier(.23,1,.32,1);        /* entrées, sorties, retours d'appui */
-  --ease-in-out:cubic-bezier(.77,0,.175,1);    /* déplacement à l'écran */
-  --ease-drawer:cubic-bezier(.32,.72,0,1);     /* fiches qui montent du bas (courbe iOS) */
+  /* ---------- espacements, rayons ---------- */
+  --gut:20px;
+  --r-xs:8px;--r-sm:12px;--r-md:18px;--r-lg:26px;--r-xl:38px;--r-pill:999px;
+  --r-cov:10px;
+
+  /* ---------- mouvement ---------- */
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);
+  --ease-drawer:cubic-bezier(.32,.72,0,1);
   --ease:var(--ease-out);
-  --dur-press:.16s;           /* retour d'appui */
-  --dur-fast:.2s;--dur:.28s;--dur-slow:.4s;
-  --dur-sheet:.45s;           /* fiches */
-  /* lancement de la platine (alignés sur player.ts : ARM_SWING_MS, CUE_DROP_MS — vérifié par les tests) */
-  --arm-swing:1s;             /* 1) le bras pivote au-dessus du sillon, le plateau tourne */
-  --cue-drop:1s;              /* 2) le diamant descend sur le vinyle ; 3) la musique part */
-  --disc-flip:1.5s;           /* changement de face : le disque se soulève, se retourne, se repose (DISC_FLIP_MS) */
-  --spin-33:1.8s;             /* un tour de disque à l'écran (33 tours stylisé) */
+  --spring:var(--ease-drawer);--spring-2:cubic-bezier(.3,1.25,.4,1);   /* remplacés plus bas par de vrais ressorts quand le navigateur sait faire ; à jouer en --dur-spring */
+  --dur-spring:.46s;
+  --dur-press:.14s;--dur-fast:.2s;--dur:.28s;--dur-slow:.42s;--dur-sheet:.46s;
+  /* lancement de la platine (alignés sur player.ts : ARM_SWING_MS, CUE_DROP_MS, DISC_FLIP_MS ; vérifié par les tests) */
+  --arm-swing:.42s;
+  --cue-drop:.33s;
+  --disc-flip:1s;
+  --spin-33:1.8s;
 
-  /* ---------- gabarit iPhone ---------- */
-  --tab:58px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
+  /* ---------- gabarit ---------- */
+  --sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);
+  --tab:60px;                           /* étage des onglets */
+  --play:62px;                          /* étage du lecteur */
+  --dock-b:max(10px,calc(var(--sb) - 12px));
+  --dock:calc(var(--tab) + var(--dock-b));   /* place prise en bas ; + le lecteur quand il est là (body.hasmini) */
+
+  /* anciens noms, encore lus par le dessin de la platine et quelques calculs */
+  --bg2:var(--bg);--card:var(--fill-1);--card2:var(--fill-2);--card3:var(--fill-3);--line:var(--hair);--line2:rgb(var(--lum) / .22);
+  --mut:var(--ink-2);--mut2:var(--ink-2);--ink-soft:rgb(var(--lum) / .86);--sheet:var(--solid);--head:transparent;--top:transparent;--head-ink:var(--ink-2)
 }
+/* ressort critique (réponse .38 s) et ressort vif (amorti .82) : courbes calculées, pas dessinées à la main (tools/design/ressorts.mjs) */
+@supports (transition-timing-function:linear(0,1)){:root{
+  --spring:linear(0,.0162,.0572,.1139,.1795,.2492,.3195,.3882,.4536,.5149,.5714,.6229,.6695,.7114,.7486,.7817,.8109,.8365,.859,.8786,.8956,.9104,.9233,.9343,.9439,.9521,.9591,.9652,.9704,.9748,.9786,.9818,.9846,.9869,.9889,.9906,.9921,.9933,.9943,.9952,1);
+  --spring-2:linear(0,.0436,.1459,.2745,.4084,.5347,.6464,.7405,.8168,.8764,.9214,.9542,.9772,.9926,1.0023,1.0078,1.0104,1.0111,1.0106,1.0095,1.0081,1.0066,1.0052,1.0039,1.0029,1)
+}}
 
 /* =====================================================================
-   PROTOTYPES DE COULEURS (déc. 2026) — gardés pour comparer : …/next/?palette=nuit | galerie
-   Sans paramètre, rien ne change. Le globe et la platine ne sont pas concernés.
+   PROTOTYPES DE COULEURS : …?palette=nuit | galerie. Sans paramètre, rien ne change.
    ===================================================================== */
-/* « Nuit » : la pochette originale (bleu nuit de Tokyo), accent orange coucher de soleil */
 html[data-pal=nuit]{
-  --bg:#0B1036;--bg2:#0B1036;--card:#141B4D;--card2:#1B2460;--card3:#26306E;
-  --line:#232C66;--line2:#3A4686;
-  --ink:#F4F4F5;--mut:#A3ABD6;--mut2:#A3ABD6;--ink-soft:#D6DAF0;
-  --cop:#FF5A1F;--cop2:#FF7A45;--on-cop:#0B1036;--a:#FF5A1F;--heart:#FF5A1F;--sheet:#0B1036;--top:#0B1036;--head:var(--bg);--head-ink:var(--mut)}
-/* « Coucher de soleil » est devenue la palette de base (:root) ; ?palette=soleil ne change donc rien. */
-/* « Galerie » : le blanc galerie de la pochette D — thème clair, encre noire, vermillon */
+  --bg:#0B1036;--solid:#141B4D;--cop:#FF5A1F;--cop2:#FF7A45;--on-cop:#0B1036;--a:#FF5A1F;--heart:#FF5A1F}
 html[data-pal=galerie]{color-scheme:light;
-  --bg:#F4F4F5;--bg2:#F4F4F5;--card:#E9E9EC;--card2:#E1E1E5;--card3:#D4D4D8;
-  --line:#D9D9DE;--line2:#B9B9C0;
-  --ink:#09090B;--mut:#5E5E66;--mut2:#5E5E66;--ink-soft:#26262B;
-  --cop:#FF3B00;--cop2:#C42D00;--on-cop:#09090B;--a:#FF3B00;--heart:#FF3B00;--sheet:#F4F4F5;--top:#F4F4F5;--head:var(--bg);--head-ink:var(--mut)}
+  --lum:0 0 0;--bg:#F4F4F5;--ink:#09090B;--solid:#FFFFFF;--ink-soft:#26262B;--fill-1:#E9E9EC;--fill-2:#FFFFFF;--fill-3:#D6D6DB;
+  --glass:rgb(255 255 255 / .62);--glass-2:rgb(255 255 255 / .70);--glass-3:rgb(250 250 252 / .88);--lens:rgb(0 0 0 / .09);
+  --rim:linear-gradient(150deg,#fff,rgb(255 255 255 / .4) 30%,rgb(0 0 0 / .06) 60%,rgb(255 255 255 / .8));
+  --cop:#FF3B00;--cop2:#C42D00;--copt:#C42D00;--on-cop:#09090B;--a:#FF3B00;--heart:#FF3B00}
 /* l'Atlas reste une nuit étoilée, même en thème clair (le globe ne change jamais) */
-html[data-pal=galerie] #v-atlas{--bg:#09090B;--card:#141414;--card2:#1E1E1E;--card3:#2A2A2A;--line:#222222;--line2:#3A3A3A;--ink:#F5F5F5;--mut:#969696;--mut2:#969696;--ink-soft:#CCCCCC;--cop2:#FF5A26}
-html[data-pal=galerie] body[data-view=atlas] #tabs{--bg:#09090B;--ink:#F4F4F5;--mut:#8A8A93;--line:#262626}
+html[data-pal=galerie] #v-atlas{--bg:#09090B;--lum:255 255 255;--ink:#FFFFFF;--ink-2:rgb(255 255 255 / .66);--glass:rgb(18 18 20 / .5);color:#fff}
 
 /* =====================================================================
-   PLATINE DJ : valeurs par défaut des --tt-* (la finition couleur + matériau les remplace : platine/finish.ts).
-   Les reliefs (ombres, reflets) sont permis ici : la platine est un objet, pas l'interface.
+   PLATINE : valeurs par défaut des --tt-* (la finition couleur + matériau les remplace : platine/finish.ts).
+   La platine est un objet dessiné, pas l'interface.
    ===================================================================== */
 .rega{
   --tt-plinth:#1f2023;--tt-top1:rgba(255,255,255,.06);--tt-top2:rgba(0,0,0,.18);--tt-edge:rgba(255,255,255,.14);--tt-shadow:rgba(0,0,0,.6);
   --tt-platter:#0b0b0d;--tt-rim:rgba(255,255,255,.28);--tt-glint:rgba(255,255,255,.14);--tt-dots:rgba(232,232,238,.62);
   --tt-base:#16171a;--tt-ring:rgba(255,255,255,.16);--tt-metal:#c9c9ce;--tt-arm:#dcdce0;--tt-armshadow:rgba(0,0,0,.45);--tt-accent:var(--cop);--tt-ink:rgba(244,244,245,.55);
   --tt-key:#2a2b2f;--tt-keytop:#323338;--tt-slot:#060607;--tt-screw:#8d8d93;
-  --tt-led:var(--cop)}           /* voyants « en marche », lampe stroboscopique */
+  --tt-led:var(--cop)}
 /* taille du texte (Réglages) : les petits textes grandissent plus que les titres */
-html[data-text="l"]{--fs-meta:15px;--fs-2xs:13.5px;--fs-xs:14px;--fs-sm:15px;--fs-md:17px;--fs-lg:19px;--fs-xl:23px;--fs-input:17px}
-html[data-text="xl"]{--fs-meta:17px;--fs-2xs:15px;--fs-xs:16px;--fs-sm:17px;--fs-md:19px;--fs-lg:21px;--fs-xl:26px;--fs-input:19px}
+html[data-text="l"]{--fs-micro:11.5px;--fs-meta:15.5px;--fs-2xs:13.5px;--fs-xs:14.5px;--fs-sm:16px;--fs-md:18px;--fs-lg:20px;--fs-xl:25px;--fs-h2:30px;--fs-input:18px}
+html[data-text="xl"]{--fs-micro:12px;--fs-meta:17.5px;--fs-2xs:15px;--fs-xs:16.5px;--fs-sm:18px;--fs-md:20px;--fs-lg:22px;--fs-xl:27px;--fs-h2:32px;--fs-input:20px}
+/* réglages du téléphone : moins de transparence, plus de contraste */
+@media (prefers-reduced-transparency:reduce){:root{--glass:#2A2A2D;--glass-2:#1B1B1E;--glass-3:#141416;--blur-1:none;--blur-2:none;--blur-3:none;--blur-pic:none}}
+@media (prefers-contrast:more){:root{--ink-2:rgb(var(--lum) / .86);--fill-1:#0e0e10!important;--fill-2:#3d3d44!important;--hair:rgb(var(--lum) / .34);--glass:#242427;--glass-2:#161618;--glass-3:#0C0C0E}}

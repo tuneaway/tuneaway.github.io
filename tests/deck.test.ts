@@ -62,8 +62,8 @@ describe("écran Platine", () => {
     expect(text(V, ".kick")).toBe("Face A");
     expect([...V.querySelectorAll(".sides button")].map(b => b.textContent)).toEqual(["Face A", "Face B"]);
     expect(V.querySelectorAll(".trk").length).toBe(3);
-    expect(text(V, ".dk-ctx")).toBe("Pourquoi ce disque : Sélection City Pop");
-    expect(text(V, ".dk-msg")).toBe("Touche lecture : le disque tourne, le bras se pose, la musique part.");
+    expect(text(V, ".dk-ctx")).toBe("Sélection City Pop");
+    expect(text(V, ".dk-msg")).toBe("");                                                      // prêt : le bouton lecture suffit
     expect(V.querySelector(".rega")!.getAttribute("data-mat")).toBe("alu");                     // par défaut : la platine de référence, aluminium brossé graphite
     expect(V.querySelector(".rega")!.getAttribute("data-color")).toBe("graphite"); expect(V.querySelector(".rega")!.getAttribute("data-model")).toBe("ref");
   });
@@ -191,7 +191,7 @@ describe("écran Platine", () => {
     const x = sheet.querySelector<HTMLButtonElement>(".grab .sheet-x")!;
     expect(x).not.toBeNull();
     expect(x.getAttribute("aria-label")).toBe("Fermer");
-    expect(x.innerHTML).toContain("m5 9 7 7 7-7");                       // chevron vers le bas
+    expect(x.innerHTML).toContain("m5.500 9.200 6.500 6.300 6.500-6.300");                      // chevron vers le bas
     x.dispatchEvent(new PointerEvent("pointerdown", {bubbles: true}));  // l'appui ne lance pas le glissement…
     expect(sheet.style.transform).toBe("");
     x.click();                                                          // …et le referme
@@ -385,12 +385,12 @@ describe("textes de la Platine", () => {
     }
   });
 
-  it("« Écouter en entier » : 4 plateformes, lien direct si connu, et l'extrait se met en pause avant d'ouvrir", async () => {
+  it("« Ouvrir dans » : 4 plateformes, lien direct si connu, et l'extrait se met en pause avant d'ouvrir", async () => {
     TRACKS["1"] = mkTracks(3).map((t, i) => ({...t, url: i === 0 ? "https://music.apple.com/fr/album/for-you/1?i=11" : null}));
     const {pl, V} = await freshDeck();
     await pl.load(FOR_YOU);
     const b = V.querySelector<HTMLButtonElement>(".lbtn")!;
-    expect(b.textContent).toBe("Écouter en entier");
+    expect(b.textContent).toBe("Ouvrir dans");
     (V.querySelector(".tt-hit.ss") as HTMLButtonElement).click(); vi.advanceTimersByTime(pl.ARM_SWING_MS + pl.CUE_DROP_MS);
     expect(pl.P.state).toBe("playing");
     b.click();

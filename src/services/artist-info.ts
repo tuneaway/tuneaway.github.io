@@ -8,6 +8,7 @@ import {fetchT} from "./net";
 import {artistSongs, findAny} from "./data";
 import {trimText, wikiLangs, type History} from "./liner";
 import {ukey} from "../core/util";
+import {numberOf} from "../data/numeros";
 import type {Album} from "../core/types";
 type Json = any;
 export interface ArtistId { dz?: number | null; am?: number | null; ja?: string | null }
@@ -18,13 +19,13 @@ export interface ArtistCard { am: number | null; top: ArtistTop[] }
 const cards = new Map<string, Promise<ArtistCard>>(), ams = new Map<string, Promise<number | null>>();
 /** son numéro Apple seulement (les albums n'attendent pas ses morceaux) */
 export function artistAm(n: string, o: ArtistId = {}): Promise<number | null> {
-  if (o.am) return Promise.resolve(o.am);
+  const known = o.am || (o.ja || o.dz ? null : numberOf(n)); if (known) return Promise.resolve(known);
   const k = ukey(n), had = ams.get(k); if (had) return had;
   const p = (async () => { const names = [n, o.ja].filter(Boolean).map(v => ukey(v)), d = await (findAny as unknown as (q: string, l: number, only: string, tag: string) => Promise<{artists: {n: string; am: number}[]}>)(n, 12, "artist", ""); return d.artists.find(a => names.includes(ukey(a.n)))?.am || null; })();
   ams.set(k, p); p.catch(() => ams.delete(k)); return p;
 }
 export function artistCard(n: string, o: ArtistId = {}): Promise<ArtistCard> {
-  const k = o.am ? "#" + o.am : ukey(n), had = cards.get(k); if (had) return had;
+  const known = o.am || (o.ja || o.dz ? null : numberOf(n)), k = known ? "#" + known : ukey(n), had = cards.get(k); if (had) return had;
   const p = (async (): Promise<ArtistCard> => {
     const am = await artistAm(n, o);
     if (!am) return {am: null, top: []};

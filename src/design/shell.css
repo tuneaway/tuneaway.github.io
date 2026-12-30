@@ -1,0 +1,162 @@
+/* =====================================================================
+   Tuneaway VF · LA COQUE : la lumière du fond, la barre flottante (lecteur + onglets), les fiches, les messages.
+   Trois plans : la lumière (fond), le contenu (défile d'un bord à l'autre), le verre (flotte au-dessus).
+   ===================================================================== */
+
+/* ---------- la matière ---------- */
+.lg,.glass,#dock,#toast{background:var(--glass);-webkit-backdrop-filter:var(--blur-1);backdrop-filter:var(--blur-1);box-shadow:var(--lift-1)}
+/* le bord : une lumière de 1 px qui tourne autour de la forme (dégradé découpé en anneau) */
+.lg::before,.glass::before,#dock::before,#toast::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none;opacity:.72}
+.glass{position:relative;flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;color:var(--ink);transition:transform var(--dur-fast) var(--spring-2),background-color .2s}
+.glass:active{transform:scale(.92)}
+.glass svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass:#29292c;--glass-2:#1a1a1d;--glass-3:#141416}}
+
+/* ---------- la lumière du disque (dessinée par app/aura.ts : deux toiles qui se fondent, aucun filtre en direct) ---------- */
+#aura{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:var(--bg);transition:opacity .5s var(--ease-out)}
+#aura canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1s cubic-bezier(.4,0,.3,1)}
+#aura canvas.on{opacity:1}
+body[data-view=atlas] #aura{opacity:0;transition:none}
+
+/* ---------- haut de l'écran : le contenu s'efface sous l'heure et la batterie, sans trait ---------- */
+#edge{position:fixed;left:0;right:0;top:0;height:calc(var(--st) + 26px);z-index:30;pointer-events:none;opacity:0;transition:opacity .22s}
+#edge::before{content:"";position:absolute;inset:0;background:linear-gradient(rgb(0 0 0 / .66) 30%,rgb(0 0 0 / 0));-webkit-backdrop-filter:blur(12px) saturate(170%) brightness(.8);backdrop-filter:blur(12px) saturate(170%) brightness(.8);-webkit-mask:linear-gradient(#000 42%,transparent);mask:linear-gradient(#000 42%,transparent)}
+body.scrolled #edge{opacity:1}
+body[data-view=atlas] #edge{display:none}
+
+/* ---------- la barre : un seul objet à deux étages, le lecteur au-dessus des onglets ---------- */
+#dock{position:fixed;left:12px;right:12px;bottom:var(--dock-b);max-width:540px;margin:0 auto;z-index:40;border-radius:30px;background:var(--glass-2);-webkit-backdrop-filter:var(--blur-2);backdrop-filter:var(--blur-2);box-shadow:var(--lift-2);transition:border-radius .3s var(--ease-out)}
+/* le verre réagit : quand une pochette claire passe dessous, une ombre monte dans la barre (app/dock.ts pose --dim, de 0 à 1) */
+#dock::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#08080A;opacity:calc(var(--dim,0) * .56);transition:opacity .4s var(--ease-out);pointer-events:none}
+@media (prefers-reduced-transparency:reduce){#dock::after{display:none}}
+body.hasmini{--dock:calc(var(--tab) + var(--play) + var(--dock-b))}
+#tabs{--n:7;--i:0;position:relative;display:flex;height:var(--tab);padding:0 5px;touch-action:none;transition:height .34s var(--ease-drawer)}
+#tabs button{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink);transition:color .22s}
+#tabs button svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--dur-spring) var(--spring-2)}
+#tabs svg g{transition:opacity .16s}
+#tabs .f{opacity:0;fill:currentColor;stroke:none}
+#tabs button.on{color:var(--copt)}
+#tabs button.on span{color:var(--cop2)}
+#tabs button.on .f{opacity:1}
+#tabs button.on .o{opacity:0}
+#tabs button span{max-width:100%;overflow:hidden;font-size:min(var(--fs-micro),2.72vw);line-height:1.12;font-weight:600;font-stretch:76%;letter-spacing:.004em;white-space:nowrap;transition:opacity .2s}
+/* la lentille : elle suit l'onglet choisi, et le doigt quand on glisse (app/dock.ts pose --i) */
+#tabs::before{content:"";position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px) / var(--n));border-radius:25px;background:linear-gradient(180deg,rgb(var(--lum) / .19),rgb(var(--lum) / .09));box-shadow:var(--lens-rim);transform:translateX(calc(var(--i) * 100%));transition:transform var(--dur-spring) var(--spring)}
+#tabs.hold::before{transform:translateX(calc(var(--i) * 100%)) scale(1.1,1.12);transition:transform .16s var(--ease-out)}
+#tabs.hold button.near svg{transform:scale(1.14)}
+/* en descendant dans une page, les noms s'effacent et la barre s'amincit : tout reste à un seul appui */
+/* le japonais n'a pas de coupe étroite : les signes sont resserrés */
+html:lang(ja) #tabs button span{max-width:none;overflow:visible;font-size:min(10px,2.5vw);letter-spacing:-.07em;transform:scaleX(.84)}
+body.slim #tabs{height:48px}
+body.slim #tabs button span{opacity:0}
+body.slim #tabs button svg{transform:translateY(8px)}
+/* nombre de nouveautés, posé sur le coin de l'icône */
+.tabdot{position:absolute;left:50%;top:5px;margin-left:4px;min-width:17px;height:17px;padding:0 4.5px;border-radius:9px;display:grid;place-items:center;background:var(--cop);color:var(--on-cop);font-size:11px;font-weight:720;font-stretch:90%;line-height:1;letter-spacing:0}
+body.slim .tabdot{top:3px;margin-left:5px}
+
+/* le lecteur : il pousse au-dessus des onglets quand un disque est posé */
+#dock{display:grid;grid-template-rows:0fr auto;transition:grid-template-rows var(--dur-spring) var(--spring)}
+body.hasmini #dock{grid-template-rows:1fr auto}
+#mini,#mini[hidden]{position:relative;display:flex;align-items:center;gap:12px;min-height:0;height:100%;padding:0 8px 0 10px;overflow:hidden;cursor:pointer;border-radius:30px 30px 0 0;-webkit-user-select:none;user-select:none;transition:opacity .25s,visibility 0s}
+body.hasmini #mini{height:var(--play)}
+#mini[hidden]{opacity:0;visibility:hidden;transition:none}
+#mini .mv{width:44px;height:44px;flex:none;border-radius:11px;box-shadow:0 2px 10px rgb(0 0 0 / .35);transition:border-radius .4s var(--ease-out),transform .2s var(--ease-out)}
+#mini.pl .mv{border-radius:50%;animation:spin 5.4s linear infinite}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+#mini .mt{flex:1;min-width:0;display:flex;flex-direction:column}
+#mini .mt b{font-size:15px;font-weight:640;line-height:1.28;letter-spacing:-.014em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .mt span{font-size:12.5px;line-height:1.3;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .mp{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:50%;transition:transform var(--dur-press) var(--ease-out),background-color .2s}
+#mini .mp:active{transform:scale(.88);background:var(--fill-2)}
+#mini .mp svg{width:27px;height:27px;fill:currentColor}
+/* la progression est la couture entre les deux étages */
+#mini .mbar{position:absolute;left:18px;right:18px;bottom:0;height:2px;border-radius:2px;overflow:hidden;background:rgb(var(--lum) / .16)}
+#mini .mbar i{display:block;height:100%;width:0;border-radius:2px;background:var(--cop)}
+/* clavier ouvert : la barre laisse la place */
+body.typing #dock{visibility:hidden}
+
+/* ---------- fiches : elles flottent quand elles sont courtes, se posent sur les bords quand elles prennent l'écran ---------- */
+#scrim{position:fixed;inset:0;background:rgb(0 0 0 / .46);opacity:0;visibility:hidden;transition:opacity var(--dur-sheet) var(--ease-drawer),visibility 0s var(--dur-sheet);z-index:50}
+#scrim.on{opacity:1;visibility:visible;transition:opacity var(--dur-sheet) var(--ease-drawer)}
+#scrim.clear{background:rgb(0 0 0 / .06)}
+#scrim.drag{transition:none}
+#sheet{--m:8px;position:fixed;left:var(--m);right:var(--m);bottom:var(--m);max-height:min(86%,calc(100% - var(--st) - 30px));overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:var(--r-xl);background:var(--glass-3);-webkit-backdrop-filter:var(--blur-3);backdrop-filter:var(--blur-3);box-shadow:inset 0 .5px 0 rgb(var(--lum) / .34),inset 0 0 0 .5px rgb(var(--lum) / .13),var(--lift-3);transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform var(--dur-sheet) var(--ease-drawer),visibility 0s var(--dur-sheet),max-height .4s var(--ease-drawer),left .4s var(--ease-drawer),right .4s var(--ease-drawer),bottom .4s var(--ease-drawer),border-radius .4s var(--ease-drawer);z-index:51;padding-bottom:max(22px,var(--sb))}
+#sheet::-webkit-scrollbar{display:none}
+#sheet.on{transform:none;visibility:visible;transition:transform var(--dur-spring) var(--spring),max-height .4s var(--ease-drawer),left .4s var(--ease-drawer),right .4s var(--ease-drawer),bottom .4s var(--ease-drawer),border-radius .4s var(--ease-drawer)}
+#sheet.drag{transition:none}
+/* à demi ouverte : la moitié de l’écran, mais jamais moins que ce qu’il faut pour montrer une rangée de disques (petits téléphones) */
+#sheet.half{max-height:max(62%,min(540px,100% - var(--st) - 12px))}
+#sheet.tall,#sheet.find{--m:0px;border-radius:34px 34px 0 0;background:linear-gradient(180deg,rgb(var(--lum) / .05),rgb(var(--lum) / 0) 220px),var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none;padding-bottom:calc(var(--sb) + 28px)}
+#sheet.tall{max-height:calc(100% - var(--st) - 12px)}
+/* recherche : pleine hauteur, champ collé en haut, au-dessus du clavier */
+#sheet.find{top:calc(var(--st) + 12px);max-height:none;padding-bottom:calc(var(--sb) + 28px + var(--kb,0px))}
+#sheet.find .stick{position:sticky;top:48px;z-index:2;padding-bottom:6px}
+.stick>*{margin-top:0!important}
+.stick>.search{background:var(--fill-2)}
+html[data-pal=galerie] .stick>.search{background:#e9e9ec}
+/* la liste s'éteint derrière le champ au lieu de ressortir autour de ses bords ronds */
+#sheet.find.moved .stick::before{content:"";position:absolute;z-index:-1;inset:-10px -22px -8px;background:linear-gradient(color-mix(in srgb,rgb(var(--lum)) 4%,var(--solid)),color-mix(in srgb,rgb(var(--lum)) 3%,var(--solid)) 80%,transparent);pointer-events:none}
+html[data-pal=galerie] #sheet.find .stick::before{display:none}
+/* poignée : la fiche suit le doigt ; le contenu s'efface dessous au lieu d'être coupé */
+#sheet .grab{position:sticky;top:0;height:58px;margin-bottom:-24px;z-index:3;cursor:grab;touch-action:none;pointer-events:none}
+#sheet:is(.tall,.find).moved .grab{background:linear-gradient(color-mix(in srgb,rgb(var(--lum)) 5%,var(--solid)) 42%,transparent)}
+#sheet.find.moved:has(.stick) .grab{background:linear-gradient(#1e1e20 41px,rgb(30 30 32 / 0) 49px)}
+#sheet.moved:not(.tall):not(.find) .grab{background:linear-gradient(rgb(18 18 20 / .92) 34%,rgb(18 18 20 / 0))}
+html[data-pal=galerie] #sheet .grab{background:none!important}
+#sheet .grab>*,#sheet .grab::after{pointer-events:auto}
+#sheet .grab::before{content:"";position:absolute;left:50%;top:7px;width:38px;height:5px;margin-left:-19px;border-radius:5px;background:rgb(var(--lum) / .34);z-index:1}
+#sheet .grab::after{content:"";position:absolute;left:0;right:0;top:0;height:34px}
+#sheet .sheet-x{position:absolute;top:9px;right:9px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;z-index:2;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sheet .sheet-x::before{content:"";position:absolute;width:32px;height:32px;border-radius:50%;background:rgb(58 58 62 / .82);box-shadow:inset 0 .5px 0 rgb(var(--lum) / .26);transition:transform var(--dur-press) var(--ease-out),background-color .15s}
+#sheet .sheet-x svg{position:relative;width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#sheet .sheet-x:active::before{transform:scale(.88)}
+@media (hover:hover) and (pointer:fine){#sheet .sheet-x:hover::before{background:rgb(84 84 89 / .9)}}
+html[data-pal=galerie] #sheet .sheet-x::before{background:rgb(0 0 0 / .1)}
+
+/* bouton posé sur une liste qui défile : la liste s'éteint derrière lui (le fond du bouton passe sur ::after, le fondu est dessous).
+   Un « sticky » se cale sur le contenu de la fiche, sans sa marge du bas (28px + --sb) : on la retire, sinon la liste reparaît sous le bouton. */
+:is(.bac-pick-go,.imp-go).big{position:sticky;bottom:calc(var(--go-b) - 28px);z-index:2;margin-top:18px;background:none;box-shadow:none}
+:is(.bac-pick-go,.imp-go)::before{content:"";position:absolute;z-index:-2;left:-22px;right:-22px;top:-34px;bottom:calc(-1 * var(--go-b) - var(--sb));background:linear-gradient(rgb(18 18 20 / 0),var(--solid) 40px);pointer-events:none}
+:is(.bac-pick-go,.imp-go)::after{content:"";position:absolute;z-index:-1;inset:0;border-radius:inherit;background:var(--cop);box-shadow:inset 0 1px 0 rgb(255 255 255 / .30),inset 0 0 0 .5px rgb(255 255 255 / .16)}
+
+/* contenu d'une fiche */
+.sh-pad,.albsheet,.liner{padding:6px 22px 0}
+.sh-h{font:740 var(--fs-h2)/1.06 var(--disp);font-stretch:var(--semi);letter-spacing:-.04em;padding-right:44px;text-wrap:balance;overflow-wrap:break-word}
+@media (max-width:350px){.sh-h{font-size:24px;padding-right:38px}}
+:is(.sh-h,.ln-top h2)+.kick{margin-top:6px}
+.sh-h+:is(.stick,.search){margin-top:16px}
+.sh-sub{color:var(--ink-2);font-size:var(--fs-meta);line-height:1.5;margin-top:8px}
+.sh-pad .big{width:100%;margin-left:0;margin-right:0}
+/* la marge est déjà là : rien n'est décalé une deuxième fois */
+:is(.sh-pad,.albsheet,.liner) :is(.fine,.search,.srow,.lrow,.as-reviews,.note,.mrow,.seg,.langs,.diag,.honest){margin-left:0;margin-right:0}
+:is(.sh-pad,.albsheet,.liner) .lrow{width:100%}
+:is(.sh-pad,.albsheet,.liner) :is(.sec,.grid3){padding-left:0;padding-right:0}
+.sh-pad .sc-decs{margin:0 -22px;padding-left:22px;padding-right:22px}
+
+/* ---------- pleins écrans (bilan, Mes goûts, Défi, Musée, Racines) : une pièce à part, avec sa propre lampe (app/aura.ts) ---------- */
+.recap,.tq,.quiz,.musee,.layer{position:fixed;inset:0;z-index:48;display:flex;flex-direction:column;background:var(--bg);animation:layerin .42s var(--ease-drawer)}
+.tq{z-index:47}
+@keyframes layerin{from{opacity:0;transform:translateY(34px) scale(.985)}to{opacity:1;transform:none}}
+.roomlight{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.roomlight canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s cubic-bezier(.4,0,.3,1)}
+.roomlight canvas.on{opacity:1}
+
+/* ---------- messages : une capsule qui sort du haut de l'écran ---------- */
+#toast{position:fixed;left:50%;top:calc(var(--st) + 10px);z-index:60;width:max-content;max-width:min(440px,calc(100% - 32px));padding:12px 20px;border-radius:24px;background:linear-gradient(180deg,rgb(255 255 255 / .10),rgb(255 255 255 / .03)),rgb(24 24 27 / .82);-webkit-backdrop-filter:var(--blur-2);backdrop-filter:var(--blur-2);box-shadow:var(--lift-2);color:#fff;font-size:var(--fs-sm);font-weight:580;line-height:1.35;text-align:center;text-wrap:balance;transform:translate(-50%,calc(-100% - var(--st) - 30px)) scale(.9);visibility:hidden;transition:transform .34s var(--ease-out),visibility 0s .34s}
+#toast.on{transform:translate(-50%,0);visibility:visible;transition:transform var(--dur-spring) var(--spring-2)}
+#toast.low{top:auto;bottom:calc(var(--dock) + 14px);transform:translate(-50%,calc(100% + var(--dock) + 30px)) scale(.9)}
+#toast.low.on{transform:translate(-50%,0)}
+
+/* ---------- ordinateur, tablette ---------- */
+@media (min-width:700px){
+  #sheet{left:50%;right:auto;width:560px;bottom:24px;transform:translate(-50%,calc(100% + 40px))}
+  #sheet.on{transform:translate(-50%,0)}
+  #sheet.tall,#sheet.find{bottom:0;border-radius:34px 34px 0 0;width:640px}
+  #sheet.tall{max-height:calc(100% - 40px)}#sheet.find{top:40px}
+  #dock{bottom:max(18px,var(--dock-b))}
+}
+@media (prefers-reduced-motion:reduce){
+  #dock,#tabs,#tabs::before,#sheet,#sheet.on,#toast,#toast.on{transition-property:opacity,visibility}
+  #aura canvas,.roomlight canvas{transition-duration:.3s!important}
+  .recap,.tq,.quiz,.musee,.layer{animation-name:viewin}
+}

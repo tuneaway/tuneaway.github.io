@@ -2,7 +2,7 @@
    LECTEUR : un seul moteur, un disque entier, face A puis face B. Pas d'aléatoire.
    · Le moteur (engine.ts) joue le son SANS traitement du flux.
    · Le craquement est un son SUPERPOSÉ (Web Audio, à part), jamais mélangé au flux.
-   · Lancer = le plateau tourne, le bras se pose (~0,9 s), la musique part.
+   · Sortir un disque (Bac, fiche, genre…) = la musique part À L'APPUI ; le bras la rejoint. Sur la Platine, touche lecture = le bras se pose (0,75 s), puis la musique, déjà chargée.
    · Fin de face → le disque se retourne tout seul (bras écarté, disque retourné, bras reposé, musique). Reprise exacte après fermeture. Écran verrouillé (MediaSession, ±15 s).
    ===================================================================== */
 import {albumTracks, refreshTrack, forgetTracks} from "../../services/data";
@@ -12,17 +12,18 @@ import {sidesOf} from "./sides";
 import {createPreviewEngine, type Engine} from "./engine";
 import {ukey} from "../../core/util";
 import {discKey, findVideos, playlistOf} from "../../data/youtube";
+import {dial} from "../../services/net";
 import {t as T} from "../../i18n/i18n";
 
 export {sidesOf};
 /* Lancement en trois temps (durées alignées sur tokens.css : --arm-swing, --cue-drop) :
    1) le plateau tourne et le bras pivote au-dessus du sillon ; 2) le diamant descend ; 3) la musique part. */
-export const ARM_SWING_MS = 1000;
-export const CUE_DROP_MS = 1000;
+export const ARM_SWING_MS = 420;
+export const CUE_DROP_MS = 330;
 export const ARM_DROP_MS = ARM_SWING_MS + CUE_DROP_MS;
 /* Changement de face : le bras s'écarte (ARM_OUT_MS), le disque se retourne (--disc-flip), puis le même lancement que ci-dessus. */
-export const ARM_OUT_MS = 800;
-export const DISC_FLIP_MS = 1500;
+export const ARM_OUT_MS = 450;
+export const DISC_FLIP_MS = 1000;
 /** sauvegarde régulière de la position pendant la lecture */
 export const SAVE_EVERY_MS = 2000;
 
@@ -68,7 +69,13 @@ export function unlock() {
     } catch (e) { actx = null; }
   } else if (actx.state !== "running") actx.resume().catch(() => {});
 }
-if (typeof document !== "undefined") document.addEventListener("pointerdown", unlock, {once: true, capture: true});
+/* iPhone : le son se débloque quand le doigt se RELÈVE (« touchend », « click »), pas quand il se pose. Chaque appui réveille les lecteurs qui ne le sont pas encore. */
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", unlock, {once: true, capture: true});
+  for (const type of ["touchend", "click", "keydown"]) document.addEventListener(type, () => { engine.unlock(); if (refused) { const go = refused; refused = null; go(); } }, {capture: true, passive: true});
+}
+/** le téléphone a refusé de lancer le son : le prochain appui, où qu'il soit, le lance */
+let refused: (() => void) | null = null;
 /** anti-skate (0 à 3, bien réglé sur 2) : mal réglé, le craquement superposé monte d'un côté. La musique, elle, ne bouge pas. */
 export const CRACKLE = {level: [.2, .12, .07, .2], side: [.8, .45, 0, -.8]};
 export function setSkate(n: number) { skate = n; crackle(); }
@@ -85,7 +92,10 @@ function showcase(tr: Track[]) {
   const top = tr.map((_t, i) => i).filter(playable).slice(0, 8);
   return top[Math.floor(Math.random() * top.length)];
 }
-export const isRadio = () => (P.ctx as {kind?: string} | null)?.kind === "radio";
+const kindOf = () => (P.ctx as {kind?: string} | null)?.kind;
+export const isRadio = () => kindOf() === "radio";
+/** une suite de disques, un morceau chacun, avec une fin (« Racines » : d'un genre à l'autre) */
+export const isTrail = () => kindOf() === "trail";
 /** ajoute des disques à la suite ; replace = repart d'une file vide */
 export function enqueue(list: Album[], replace = false) { if (replace) P.queue = []; P.queue.push(...list); emit("queue"); save(); }
 let sleepT = 0, duds = 0;
@@ -93,7 +103,7 @@ export const sleepAt = () => sleepT;
 export const setSleep = (at: number) => { sleepT = at; };
 
 /* ---------- charger un disque ---------- */
-export interface LoadOpts { queue?: Album[]; ctx?: unknown; autoplay?: boolean; /** écouté hors de la Platine : l'extrait, même si « En entier » est choisi (une vidéo ne joue jamais cachée) */ aside?: boolean; at?: {i: number; t?: number; n?: string} }
+export interface LoadOpts { queue?: Album[]; ctx?: unknown; autoplay?: boolean; /** la musique part tout de suite, sans attendre le bras (disque qu'on vient de sortir) */ now?: boolean; /** écouté hors de la Platine : l'extrait, même si « En entier » est choisi (une vidéo ne joue jamais cachée) */ aside?: boolean; at?: {i: number; t?: number; n?: string} }
 let loadTok = 0, aside = false;
 export const wantsFull = () => SET.listen === "youtube" && !aside;
 /** « lecture » touchée pendant que le disque charge : la musique partira dès qu'il est prêt (avant, l'appui était perdu) */
@@ -120,17 +130,23 @@ function backOnline() {
 }
 if (typeof window !== "undefined") window.addEventListener("online", () => { clearTimeout(backT); reloads = 0; backT = setTimeout(backOnline, BACK_MS); });
 export const playWanted = () => wanted;
+/** le disque de devant dans le Bac : ses pistes, puis le son de la première, arrivent d'avance */
+export function warmDisc(al: Album) {
+  const c = (typeof navigator !== "undefined" && (navigator as Navigator & {connection?: {saveData?: boolean}}).connection) || null;
+  if (offline() || wantsFull()) return Promise.resolve(); dial();
+  return albumTracks(al, -5).then((tr: Track[]) => { const t = tr[sidesOf(tr)[0]?.idx.find(i => tr[i].src) ?? -1]; if (t && !c?.saveData && P.al !== al) engine.warm?.(t); }).catch(() => {});
+}
 export async function load(al: Album, opts: LoadOpts = {}) {
-  const tok = ++loadTok; wanted = false; aside = !!opts.aside; cutAt = 0; missed = opts.at; clearTimeout(backT); engine.pause(); clearTimeout(startT); turning = chained = waiting = false; flipEnd = outEnd = 0;
+  const tok = ++loadTok; wanted = false; refused = null; aside = !!opts.aside; cutAt = 0; missed = opts.at; clearTimeout(backT); engine.pause(); clearTimeout(startT); turning = chained = waiting = false; flipEnd = outEnd = 0;
   P.al = al; P.tracks = []; P.sides = []; P.side = 0; P.i = -1; P.started = false; P.pendingSeek = null;
   if (opts.queue) P.queue = opts.queue.slice(); if (opts.ctx !== undefined) P.ctx = opts.ctx;
-  setState("loading", ""); emit("load", al);
+  setState("loading", ""); emit("load", al); if (!offline()) dial();
   let tr: Track[] = [], down = false;
   try { tr = await albumTracks(al); } catch (e) { down = true; }
   if (tok !== loadTok) return false;
   P.tracks = tr; P.sides = sidesOf(tr);
   /* radio : un disque muet ne bloque pas la suite (4 d'affilée au plus : au-delà, c'est le réseau) */
-  if (isRadio() && !(down && offline()) && !tr.some(t => t.src) && duds++ < 4 && advance()) return false;
+  if ((isRadio() || isTrail()) && !(down && offline()) && !tr.some(t => t.src) && duds++ < 4 && advance()) return false;
   duds = 0;
   if (down) {
     /* une panne, pas un disque introuvable : on le dit, et on réessaie (3 fois au plus si le téléphone se croit en ligne) */
@@ -150,11 +166,11 @@ export async function load(al: Album, opts: LoadOpts = {}) {
   else if (isRadio()) { P.i = showcase(tr); P.side = Math.max(0, sideOfTrack(P.i)); }
   else { P.side = 0; P.i = firstPlayable(0); }
   face = P.side;
-  if (P.i >= 0) engine.cue?.(P.tracks[P.i], P.pendingSeek || 0);
+  if (P.i >= 0) { engine.cue?.(P.tracks[P.i], P.pendingSeek || 0); if (!opts.autoplay && !P.pendingSeek) engine.warm?.(P.tracks[P.i]); }
   setState(at ? "paused" : "ready", ""); emit("load", al); emit("track", current());
   /* un disque en remplace un autre : les mêmes gestes qu'au premier lancement (le bras vient se poser, PUIS le son).
      Platine pas sous les yeux ou téléphone verrouillé : tout de suite (l'iPhone endort les minuteries d'une page cachée) */
-  if (opts.autoplay && !watched()) drop(true); else if (opts.autoplay || wanted) { drop(); chained = !!opts.autoplay; }
+  if (opts.autoplay && (!watched() || (opts.now && !engine.patient))) drop(true); else if (opts.autoplay || wanted) { drop(); chained = !!opts.autoplay; }
   return true;
 }
 
@@ -186,7 +202,7 @@ function startTrack(i: number, at: number | null) {
   P.i = i; face = P.side = Math.max(0, sideOfTrack(i)); flipEnd = 0; P.pendingSeek = at || null; confirmSeek = null; needsReload = false; cutAt = 0;
   engine.load(tr, at || 0);
   if (engine.patient) { if (watched()) awaitVideo(); else { setState("paused", ""); } emit("track", tr); save(); return; }
-  watch(); const p = engine.play(); if (p && p.catch) p.catch((err: {name?: string}) => { if (err && err.name === "NotAllowedError") { setState("paused", T("Touche lecture pour lancer le son.")); } });
+  watch(); const p = engine.play(); if (p && p.catch) p.catch((err: {name?: string}) => { if (err && err.name === "NotAllowedError" && current() === tr) { setState("paused", T("Touche lecture pour lancer le son.")); refused = () => { if (P.state === "paused" && current() === tr) toggle(); }; } });
   begun(); setState("playing", ""); emit("track", tr); save();
 }
 /** le disque compte dans le journal dès son vrai départ */
@@ -261,7 +277,7 @@ function switchTo() {
 /* ---------- garde-fou : jamais de disque qui tourne sans son ----------
    Si le son n'a pas démarré après STALL_MS : on relance le chargement une fois ; toujours rien → pause + message,
    la position est gardée et la touche lecture recharge la piste. */
-export const STALL_MS = 5000;
+export const STALL_MS = 3500;
 let stallT: ReturnType<typeof setTimeout> | undefined, watchTok = 0, heard = false, needsReload = false;
 function watch() { clearTimeout(stallT); if (engine.patient) return; heard = false; const tok = ++watchTok; stallT = setTimeout(() => stalled(tok, 1), STALL_MS); }
 function stalled(tok: number, attempt: number) {
@@ -303,6 +319,7 @@ function go(i: number) {
   if (dropping) land(); else if (P.state !== "flip") { face = P.side = Math.max(0, sideOfTrack(i)); drop(); }
 }
 export function next() {
+  if (isTrail()) { unlock(); if (!advance()) { engine.pause(); setState("end", T("Fin du disque")); clearResume(); } return; }
   if (isRadio()) {
     unlock(); if (advance()) return;
     /* le disque suivant n'est pas encore trouvé (premier démarrage, réseau lent) : un autre morceau du même disque, jamais de silence */
@@ -329,7 +346,7 @@ function endOfSide() {
   setState("end", T("Fin du disque")); clearResume();
 }
 /** disque suivant de la file (escale de l'avion, bac) ; false s'il n'y en a plus */
-function advance() { const nx = P.queue.shift(); if (!nx) return false; emit("advance", nx); void load(nx, {autoplay: true}); return true; }
+function advance() { const nx = P.queue.shift(); if (!nx) return false; emit("advance", nx); void load(nx, {autoplay: true, aside: aside && !watched()}); return true; }   // écouté sur place : la suite aussi (une vidéo ne joue jamais cachée)
 /** passer tout de suite au disque suivant, sans finir celui-ci (« Escale suivante ») */
 export function skipDisc() { if (!P.queue.length) return; unlock(); advance(); }
 /* ---------- changer de face, sans rien toucher ----------

@@ -132,7 +132,6 @@ zeuhl|Zeuhl|France||
 nouvellechanson|Nouvelle chanson|France||
 frenchrock|French rock|France||
 frenchjazz|French jazz|France||
-rockidentitairefra|Rock identitaire français|France||
 popurbaine|Pop urbaine|France||
 frenchpunk|French punk|France||
 kaneka|Kaneka|France||

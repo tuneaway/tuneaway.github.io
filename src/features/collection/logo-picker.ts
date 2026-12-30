@@ -5,7 +5,7 @@ import {currentLogo, logoImg, logoLink, setLogo} from "../../core/logo";
 import {LOGO_ART, type LogoStyle} from "../../design/logo-art";
 import {t as T, tk, nb} from "../../i18n/i18n";
 
-const STYLES: [LogoStyle, string][] = [["uni", tk("Uni")], ["nuance", tk("Nuancé")], ["degrade", tk("Dégradé")], ["lumiere", tk("Lumière")]];
+export const STYLES: [LogoStyle, string][] = [["uni", tk("Uni")], ["nuance", tk("Nuancé")], ["degrade", tk("Dégradé")], ["lumiere", tk("Lumière")]];
 tk("Orange"); tk("Noir"); tk("Blanc"); tk("Rouge"); tk("Rose"); tk("Jaune"); tk("Vert"); tk("Turquoise"); tk("Bleu ciel"); tk("Bleu"); tk("Bleu nuit"); tk("Violet"); tk("Bordeaux"); tk("Marron"); tk("Gris");   // noms de logo-art.ts
 
 export function logoPicker(o: {preview?: boolean} = {}): HTMLElement {
@@ -45,13 +45,13 @@ export function logoChoice(): HTMLElement {
 export function openIconSwap(o: {account?: boolean; save?: () => void} = {}) {
   const root = el("div", "sh-pad lgswap"), pic = el("div", "lgprev"), ol = el("ol", "inst-steps"); pic.append(logoImg(96));
   root.append(el("h2", "sh-h", T("Changer l'icône")), pic);
-  const step = (text: string, act?: HTMLElement) => { const li = el("li"), d = el("div"); d.appendChild(el("p", "", nb(text))); if (act) d.appendChild(act); li.append(el("i", "", String(ol.children.length + 1).padStart(2, "0")), d); ol.appendChild(li); };
+  const step = (text: string, act?: HTMLElement) => { const li = el("li"), d = el("div"); d.appendChild(el("p", "", nb(text))); if (act) d.appendChild(act); li.append(el("i", "", String(ol.children.length + 1)), d); ol.appendChild(li); };
   const copy = async () => { const u = logoLink(); try { await navigator.clipboard.writeText(u); toast(T("Lien copié")); } catch (e) { prompt(T("Copie ce lien :"), u); } };
   if (!o.account && o.save) step(T("Exporte tes données et garde le fichier dans « Fichiers »."), btn("pill", T("Exporter"), o.save));
   step(T("Copie ce lien, puis ouvre-le dans Safari."), btn("pill", T("Copier le lien"), () => { void copy(); }));
   step(T("Dans Safari : ≡ › Partager › Sur l'écran d'accueil › Ajouter. La nouvelle icône arrive à côté de l'ancienne."));
   if (o.account) step(T("Ouvre-la et connecte-toi à ton compte : tes données reviennent."));
-  else if (o.save) step(T("Ouvre-la, puis Profil › Réglages › Importer : choisis ton fichier."));
+  else if (o.save) step(T("Ouvre-la, puis Profil › Réglages › Sauvegarde › Importer : choisis ton fichier."));
   step(T("Vérifie que tout est là, puis supprime l'ancienne icône."));
   root.appendChild(ol); openSheet(root, {closeButton: true});
 }

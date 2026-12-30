@@ -1,0 +1,59 @@
+/* Mon étagère : les disques vus par la tranche. La couleur vient des pochettes, la planche est une ligne de lumière, rien d'autre. */
+.eg-body{display:block;overflow:hidden auto;overscroll-behavior:contain;padding-bottom:calc(var(--sb) + 110px);scrollbar-width:none}
+.eg-body::-webkit-scrollbar{display:none}
+.eta .ra-gap+.eg-seg{margin:0}
+.eg-seg{flex-wrap:nowrap;margin:0;padding:3px;gap:2px;border-radius:var(--r-pill);background:var(--fill-2);box-shadow:var(--raise)}
+.eg-seg .tog{height:38px;padding:0 15px;background:none;box-shadow:none}
+.eg-seg .tog.on{background:var(--ink);color:#000}
+
+/* ---------- ce soir ---------- */
+.eg-top{padding:8px var(--gut) 0}
+.eg-top .ra-h{min-height:2em;display:flex;align-items:flex-end}
+.eg-stage{--s:min(58vw,30svh,270px);position:relative;height:var(--s);margin-top:18px}
+.eg-pair{position:relative;width:calc(var(--s) * 1.400);height:var(--s);transform-origin:20% 100%}
+.eg-pair>.ra-d{position:absolute;left:calc(var(--s) * .3);top:3%;width:calc(var(--s) * .94);transform:translateX(0);transition:transform .7s var(--spring)}
+.eg-pair.on>.ra-d{transform:translateX(calc(var(--s) * .14))}
+.eg-pair>.ra-d img{inset:33%;width:34%;height:34%;animation:raspin 1.800s linear infinite;animation-play-state:paused}
+.eta.playing .eg-pair.on>.ra-d img{animation-play-state:running}
+.eg-cov{position:relative;display:block;width:var(--s);height:var(--s);padding:0;border-radius:6px;box-shadow:10px 0 26px rgb(0 0 0 / .46),0 22px 50px rgb(0 0 0 / .5);transition:transform var(--dur-press) var(--ease-out)}
+.eg-cov:active{transform:scale(.985)}
+.eg-cov .cov{width:100%;height:100%;border-radius:6px}
+.eg-cov .hic{position:absolute;right:12px;bottom:12px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;color:var(--on-cop);background:var(--cop);box-shadow:var(--raise-cop)}
+.eg-cov .hic svg{width:24px;height:24px;fill:currentColor}
+.eg-name{position:relative;display:block;width:100%;margin-top:20px;text-align:left}
+.eg-name b,.eg-name span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eg-name b{font:720 var(--fs-xl)/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.03em}
+.eg-name span{margin-top:2px;color:var(--ink-2);font-size:var(--fs-md)}
+.eg-acts{position:relative;display:flex;gap:10px;margin-top:18px}
+.eg-acts .pill{height:52px;padding:0 22px}
+.eg-acts .pill.cop{flex:1 1 auto;max-width:300px}
+.eg-acts .pill svg,.eg-pb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}
+.eg-pose{gap:9px}
+.eg-pose.done,.eg-pb.on{background:var(--ink);color:#000}
+.eg-pose.done svg,.eg-pb.on svg{stroke:#000;stroke-width:2.500}
+
+/* ---------- les planches ---------- */
+.eta .eg-h{margin-top:46px;align-items:baseline}
+.eg-h .lnk{margin-left:auto}
+.eg-by{flex-wrap:nowrap;overflow:auto hidden;margin:12px 0 2px;padding:0 var(--gut);scrollbar-width:none;overscroll-behavior-x:contain}
+.eg-by::-webkit-scrollbar{display:none}
+.eg-by .tog{flex:none}
+.eg-shelf{--pad:20;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.eg-row{position:relative;display:flex;align-items:flex-end;height:158px;padding:0 20px 2px;content-visibility:auto;contain-intrinsic-size:auto 158px}
+.eg-row::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,rgb(255 255 255 / .3) 20px calc(100% - 20px),transparent)}
+.eg-s{position:relative;flex:none;width:var(--w);height:var(--h);padding:9px 0 6px;border-radius:2px 2px 0 0;background:var(--c);color:var(--t);writing-mode:vertical-rl;font:500 10px/var(--w) var(--disp);font-stretch:84%;font-style:normal;letter-spacing:.012em;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 1px 0 rgb(255 255 255 / .17),inset -1px 0 rgb(0 0 0 / .32),inset 0 1px rgb(255 255 255 / .32);transition:transform .24s var(--ease-out);touch-action:pan-y}
+.eg-s b{font-weight:760}
+.eg-s.out{transform:translateY(-9px)}
+.eg-s.on{transform:translateY(-19px);z-index:1}
+.eg-div{flex:none;width:20px;height:140px;margin:0 2px;padding:9px 0 6px;border-radius:5px 5px 0 0;background:#f2efe9;color:#111;writing-mode:vertical-rl;font:700 11px/20px var(--disp);font-stretch:88%;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eg-when{color:var(--ink-2)}
+.eg-foot{position:absolute;left:0;right:0;bottom:0;z-index:3;background:#1b1b1e;box-shadow:var(--raise),0 -20px 50px 20px rgb(0 0 0 / .5)}
+.eg-foot .ib{flex:none;width:46px;height:46px;background:var(--fill-2)}
+
+/* ---------- dans la Collection ---------- */
+.eg-strip{display:block;width:100%;padding:0;text-align:left;transition:transform var(--dur-press) var(--ease-out)}
+.eg-strip:active{transform:scale(.985)}
+.eg-strip .eg-row{height:136px}
+@media (max-width:374px){.eg-top .ra-h{font-size:var(--fs-h2)}.eg-acts .pill{padding:0 16px}}
+@media (min-width:900px){.eta>.ra-top,.eg-body>*{width:100%;max-width:820px;margin-left:auto;margin-right:auto}.eg-foot{max-width:640px;margin-left:auto;margin-right:auto}.eg-top{display:grid;grid-template:"s h" 1fr "s n" auto "s a" auto/auto 1fr;column-gap:34px;padding-top:26px}.eg-stage{--s:min(320px,40vh);grid-area:s;width:calc(var(--s) * 1.4);margin:0}.eg-top .ra-h{grid-area:h;align-self:end}.eg-name{grid-area:n}.eg-acts{grid-area:a}}
+@media (prefers-reduced-motion:reduce){.eg-s,.eg-pair>.ra-d{transition:none}.eg-pair>.ra-d img{animation:none}}

@@ -2,7 +2,7 @@ import {describe, it, expect, beforeEach, afterEach, vi} from "vitest";
 import type {Album} from "../src/core/types";
 
 /* --- catalogue factice : chaque disque de la Sélection est trouvé ; « Ailleurs » aussi. Aucun appel réseau --- */
-vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
+vi.mock("../src/services/data", () => ({VARIOUS: /^(multi-interprètes|various artists)$/i, appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
   resolveItem: async (it: {a: string; t: string; y: number}) => ({id: "x" + it.t, t: it.t, a: it.a, year: it.y, src: "apple", cover: null}),
   resolvedSync: () => false, loadArtist: async () => [], itunesDown: () => false,
   srcOf: () => "apple", albumTracks: async () => [], refreshTrack: async () => null, forgetTracks: () => {},
@@ -25,7 +25,7 @@ async function freshBac(last: string | null = "citypop") {
   const st = await import("../src/core/store");
   const {NAV} = await import("../src/app/nav");
   const played: {al: Album; o: unknown}[] = [];
-  NAV.play = (al: Album, o?: unknown) => { played.push({al, o}); };
+  NAV.play = NAV.start = (al: Album, o?: unknown) => { played.push({al, o}); };
   const V = document.getElementById("v-bac")!;
   bac.mountBac(V); bac.showBac();
   await vi.advanceTimersByTimeAsync(50);   // le flux sort ses premiers disques
@@ -87,7 +87,7 @@ describe("Bac plein écran", () => {
     expect(r.querySelector(".rec-top span")!.textContent).toBe(al.a + " · " + al.year);
     expect(r.style.getPropertyValue("--tint")).toMatch(/^#[0-9a-f]{6}$/);
     expect(["#17140f", "#f6f0e6"]).toContain(r.style.getPropertyValue("--tint-ink"));
-    expect(text(V, "#bwhy")).toBe("Pourquoi ce disque : Sélection City Pop");
+    expect(text(V, "#bwhy")).toBe("Sélection City Pop");                          // la raison seule : la ligne se lit d'un coup
   });
 
   it("le disque de devant est entier et droit ; ceux de derrière montent, reculent et s'inclinent", async () => {

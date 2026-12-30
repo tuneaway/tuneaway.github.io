@@ -1,8 +1,8 @@
 /* =====================================================================
-   ATLAS · styles de l'écran (déplacés tels quels depuis style.css v18). Couleurs : tokens.css.
+   ATLAS : la planète va d'un bord à l'autre. Tout le reste flotte dessus, en verre, et le moins possible.
+   Le globe (WebGL) ne change jamais ; ici, seulement ce qui l'entoure.
    ===================================================================== */
 #v-atlas{inset:0;padding:0;overflow:hidden;background:var(--space)}
-body[data-view=atlas] #tabs{background:var(--bg)}
 .atlas{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 44%,#05070d 0,var(--space) 60%)}
 .gholder{position:absolute;inset:0;touch-action:none}
 /* pincer zoome le globe seul : aucun élément de l'Atlas ne laisse Safari agrandir la page (voir pinch.ts).
@@ -11,146 +11,210 @@ body[data-view=atlas] #tabs{background:var(--bg)}
 #v-atlas .a-decs,#v-atlas .a-decs *{touch-action:pan-x}
 #v-atlas .atlas.pagezoom,#v-atlas .atlas.pagezoom *{touch-action:pinch-zoom}
 .gholder canvas{position:absolute;inset:0;width:100%;height:100%}
-.g-earth{opacity:0;transition:opacity 1.2s var(--ease)}
+.g-earth{opacity:0;transition:opacity 1.2s var(--ease-out)}
 .gholder.tex .g-earth{opacity:1}
 .gholder .g-stars,.gholder .g-earth{pointer-events:none}
-.a-top{position:absolute;left:18px;top:calc(var(--st) + 14px);pointer-events:none;z-index:2}
-.brand .phono{display:flex;align-items:center;gap:9px;color:var(--ink)}
-.brand .phono img{display:block;width:30px;height:30px;flex:none}
-.brand .phono b{font:700 23px/1 var(--disp);letter-spacing:var(--track-tight)}
-.brand .kick{margin-top:8px;color:var(--mut)}
-.a-decs{position:absolute;left:0;right:0;top:calc(var(--st) + 66px);display:flex;gap:8px;overflow-x:auto;padding:8px 16px;scrollbar-width:none;z-index:2}
+
+/* ---------- haut : la marque, la loupe, les époques dans une seule capsule ---------- */
+.a-top{position:absolute;left:20px;top:calc(var(--st) + 14px);pointer-events:none;z-index:2}
+.brand .phono img{width:32px;height:32px;flex:none}
+.brand .kick{margin-top:5px;font-size:var(--fs-xs);color:var(--ink-2)}
+.a-find{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(var(--st) + 12px);z-index:3}
+.a-decs{position:absolute;left:16px;right:calc(max(16px,env(safe-area-inset-right,0px)) + 54px);top:calc(var(--st) + 80px);height:44px;display:flex;align-items:center;gap:0;overflow-x:auto;padding:0 4px;border-radius:22px;background:rgb(22 22 25 / .66);box-shadow:inset 0 .5px 0 rgb(var(--lum) / .26),inset 0 0 0 .5px rgb(var(--lum) / .10);scrollbar-width:none;z-index:2;isolation:isolate}
 .a-decs::-webkit-scrollbar{display:none}
-
-.reticle{position:absolute;left:50%;top:44%;width:70px;height:70px;transform:translate(-50%,-50%);color:rgba(244,244,245,.4);pointer-events:none;transition:color .3s,transform .3s var(--ease),opacity .25s .6s;z-index:1}
-body.sheeted .reticle{opacity:0;transition-delay:0s}   /* une fiche est ouverte : la caméra se décale pour elle, le cercle ne montrerait plus le lieu */
-.reticle.lock{color:var(--gold);transform:translate(-50%,-50%) scale(.9)}
-.aimp{position:absolute;right:12px;top:calc(44% + 46px);width:min(220px,58vw);padding:12px 16px 16px;border-radius:0;background:var(--card);border:0;border-top:2px solid var(--cop);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out);z-index:3}
-.aimp.on{opacity:1;transform:none;pointer-events:auto}
-.aimp b{display:block;font:650 var(--fs-lg)/1.05 var(--disp);letter-spacing:var(--track-tight);margin-top:4px}
-.aimp p{font-size:var(--fs-sm);color:var(--mut);margin-top:4px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.aimp .astat{display:block;font:400 var(--fs-meta) var(--sans);color:var(--mut);margin:8px 0 0;min-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.aimp .pill{margin-top:12px}
-/* la ligne du musée prend 52 px en bas : le panneau raccourcit là où la place manque */
-body.hasmini .aimp p{-webkit-line-clamp:2}
-@media (max-height:700px){.aimp{top:calc(44% + 24px);padding:8px 12px 12px}.aimp p,body.hasmini .aimp p{-webkit-line-clamp:1}}
-/* zoom : une seule capsule discrète (comme Plans), « + » au-dessus, « − » dessous */
-.zctl{position:absolute;left:12px;bottom:calc(var(--tab) + var(--sb) + 128px);display:flex;flex-direction:column;border-radius:0;background:var(--card);border:0;z-index:2}
-.zctl .glass{width:42px;height:44px;border-radius:0;background:none;box-shadow:none;font:300 var(--fs-xl)/1 var(--sans);color:var(--ink)}
-.zctl .glass+.glass{border-top:1px solid var(--line)}
-body.hasmini .zctl{bottom:calc(var(--tab) + var(--sb) + 192px)}
-.glass{width:38px;height:38px;border-radius:0;background:var(--card);border:0;font-size:var(--fs-lg);color:var(--ink)}
-.fchip{position:absolute;left:50%;top:calc(var(--st) + 108px);transform:translateX(-50%);display:none;align-items:center;gap:8px;padding:4px 8px 4px 12px;border-radius:0;background:var(--bg);border:1px solid var(--cop);font:400 var(--fs-meta) var(--sans);z-index:2}
+.a-decs::before{content:"";position:absolute;z-index:-1;left:0;top:4px;bottom:4px;width:var(--lw,0);border-radius:var(--r-pill);background:var(--lens);box-shadow:var(--lens-rim);transform:translateX(var(--lx,0));transition:transform var(--dur-spring) var(--spring),width var(--dur-spring) var(--spring);opacity:0}
+.a-decs.lit::before{opacity:1}
+.a-decs.still::before{transition:none}
+.a-decs .dchip{height:36px;padding:0 13px;background:none;color:var(--ink-soft)}
+.a-decs .dchip.on{color:var(--ink);background:none;box-shadow:none}
+.a-decs:not(.lit) .dchip.on{background:var(--lens);box-shadow:var(--lens-rim)}
+/* sous la loupe, à hauteur des décennies : plus bas, il couvrait un nom du globe à chaque ouverture */
+.zctl{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:calc(var(--st) + 80px);display:flex;flex-direction:column;width:46px;border-radius:23px;background:rgb(22 22 25 / .66);box-shadow:inset 0 .5px 0 rgb(var(--lum) / .26),inset 0 0 0 .5px rgb(var(--lum) / .10);z-index:2}
+.zctl .glass{height:44px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;font:400 24px/1 var(--sans)}
+.zctl .glass::before{display:none}
+.fchip{position:absolute;left:50%;top:calc(var(--st) + 136px);transform:translateX(-50%);display:none;align-items:center;gap:0;height:44px;padding:0 4px 0 6px;border-radius:22px;background:var(--ink);color:#000;font-size:var(--fs-sm);font-weight:640;z-index:2;max-width:calc(100% - 150px);white-space:nowrap}
 .fchip.on{display:flex}
-.fchip button{width:24px;height:24px;display:grid;place-items:center}
-.fchip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
-/* dock : deux boutons en verre dépoli qui flottent sur la planète (même matière que la barre d'onglets), sans plaque sombre autour */
-.a-dock{position:absolute;left:14px;right:14px;bottom:calc(var(--tab) + var(--sb) + 14px);z-index:2;transition:bottom .3s var(--ease-out)}
-body.hasmini .a-dock{bottom:calc(var(--tab) + var(--sb) + 74px)}
-.dock-row{display:flex;gap:8px;border:0;background:none}
-.dbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:0;background:var(--card);font-weight:650;font-size:var(--fs-md)}
-.dbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
-.dbtn:active{background:var(--card)}
-@media (max-width:374px){.dbtn{font-size:var(--fs-sm);gap:4px}.dbtn svg{width:18px;height:18px}}
-/* l'entrée du musée, au-dessus des trois boutons du globe */
-.dock-musee{display:flex;align-items:center;gap:8px;width:100%;height:44px;margin-bottom:8px;padding:0 16px;background:var(--card);text-align:left;font-size:var(--fs-md);font-weight:650;transition:transform var(--dur-press) var(--ease-out)}
-.dock-musee svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
-.dock-musee:active{transform:scale(.98)}
+/* texte agrandi : la ligne sous la marque prend sa place, tout descend d'un cran */
+html[data-text=l] :is(.a-decs,.zctl){top:calc(var(--st) + 84px)}html[data-text=l] .fchip{top:calc(var(--st) + 140px)}
+html[data-text=xl] :is(.a-decs,.zctl){top:calc(var(--st) + 89px)}html[data-text=xl] .fchip{top:calc(var(--st) + 145px)}
+.fchip span{overflow:hidden;text-overflow:ellipsis}
+.fchip button{width:38px;height:44px;flex:none;display:grid;place-items:center;transition:opacity .15s}.fchip button:active{opacity:.5}
+/* le nom du pays ouvre sa page */
+.fchip .fc-n{width:auto;min-width:0;flex:0 1 auto;display:flex;align-items:center;gap:3px;padding:0 6px 0 12px;font-weight:inherit}.fchip .fc-n svg{flex:none;width:14px;height:14px;opacity:.6}
+.fchip svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 
-/* ---------- fiche d'une scène ---------- */
-.scene{--a:#C98A5B}
-.sc-hero{position:relative;height:190px;margin:-24px 0 0;overflow:hidden;background:var(--card);border-bottom:1px solid var(--line)}
-.sc-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1) brightness(.75);opacity:0;transition:opacity .6s}
-.sc-hero.ok img{opacity:1}
-.sc-hero .tint{position:absolute;inset:0;background:rgba(9,9,11,.55)}
-.sc-ht{position:absolute;left:20px;right:20px;bottom:14px}
-.sc-ht .kick{color:var(--ink-soft)}
-.sc-ht h2{font:700 var(--fs-2xl)/1.05 var(--disp);letter-spacing:var(--track-tight);margin-bottom:4px}
-.sc-hist{padding:16px 20px 0}
-.sc-hist p{font-size:var(--fs-md);line-height:1.55;color:var(--ink-soft);margin-bottom:8px}
-.sc-hist p:first-child{color:var(--ink);font-size:var(--fs-md)}
-.curator{margin:4px 20px 0;font:400 var(--fs-meta) var(--sans);color:var(--mut)}
-.sc-acts{display:flex;gap:8px;padding:16px 20px 4px}
-.sc-acts .big{margin:0;width:auto;flex:1;font-size:var(--fs-md);min-height:48px;padding:0 12px;gap:8px;white-space:nowrap}
-.sc-acts .big.cop{flex:1.3}
-.farban{display:flex;align-items:center;gap:12px;margin:16px 20px 0;padding:12px;border-radius:0;background:var(--card);border:0;box-shadow:inset 3px 0 0 var(--cop)}
-.farban .cov{width:58px;flex:none}
-.farban>div{flex:1;min-width:0;display:flex;flex-direction:column}
-.farban .kick{color:var(--mut)}
-.farban b{font-size:var(--fs-md);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.farban span{font-size:var(--fs-sm);color:var(--mut)}
-.pp.sm{width:44px;height:44px}
+/* ---------- le viseur et l'encart du genre visé ---------- */
+.reticle{position:absolute;left:50%;top:44%;width:70px;height:70px;transform:translate(-50%,-50%);color:rgb(255 255 255 / .42);pointer-events:none;transition:color .3s,transform var(--dur-spring) var(--spring-2),opacity .25s .6s;z-index:1}
+body.sheeted .reticle{opacity:0;transition-delay:0s}   /* une fiche est ouverte : la caméra se décale pour elle, le cercle ne montrerait plus le lieu */
+.reticle.lock{color:var(--cop2);transform:translate(-50%,-50%) scale(.86)}
+.aimp{position:absolute;left:16px;right:16px;bottom:calc(var(--dock) + 112px);max-width:460px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:14px 14px 15px 19px;border-radius:24px;background:linear-gradient(180deg,rgb(var(--lum) / .10),rgb(var(--lum) / .03)),rgb(18 18 20 / .84);box-shadow:inset 0 .5px 0 rgb(var(--lum) / .30),inset 0 0 0 .5px rgb(var(--lum) / .11),0 14px 40px rgb(0 0 0 / .45);opacity:0;transform:translateY(14px) scale(.97);pointer-events:none;transition:opacity .18s var(--ease-out),transform var(--dur-spring) var(--spring);z-index:3}
+.aimp.on{opacity:1;transform:none;pointer-events:auto}
+.aimp>*{grid-column:1}
+.aimp>.kick{font-size:var(--fs-xs)}
+.aimp b{font:700 21px/1.12 var(--disp);font-stretch:var(--semi);letter-spacing:-.034em;margin-top:1px}
+.aimp p{margin-top:5px;font-size:var(--fs-meta);line-height:1.38;color:var(--ink-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.aimp .astat{display:block;margin-top:5px;font-size:var(--fs-xs);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aimp .astat:empty{display:none}
+.aimp .pill{grid-column:2;grid-row:1 / span 6;height:44px;padding:0 19px;font-size:15px}
 
-/* ---------- avion ---------- */
-.vol{padding:0 20px}
-.vol .big{width:100%;margin:12px 0 0}
-.ticket{margin-top:16px;padding:16px;border-radius:0;background:var(--card);border:0}
-.route{font:400 var(--fs-meta) var(--sans);color:var(--mut);margin-bottom:12px;line-height:1.6}
-.stop{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.12)}
-.stop>i{width:22px;height:22px;flex:none;display:grid;place-items:center;border-radius:0;background:var(--card3);color:var(--ink);font:600 var(--fs-meta) var(--sans);font-style:normal}
-.stop .cov{width:48px;flex:none}
-.stop>div{flex:1;min-width:0;display:flex;flex-direction:column}
-.stop-x{width:44px;height:44px;flex:none;margin-right:-8px;display:grid;place-items:center;color:var(--mut);touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.stop-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.stop-x:active{color:var(--ink)}
-.stop b{font-size:var(--fs-md);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stop span{font-size:var(--fs-sm);color:var(--mut)}
+/* ---------- les quatre voyages : des ronds de verre, un nom dessous ---------- */
+.a-dock{position:absolute;left:12px;right:12px;bottom:calc(var(--dock) + 14px);max-width:460px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:2}
+.dock-row{display:contents}
+.dock-musee,.dbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;font-size:var(--fs-xs);font-weight:600;letter-spacing:0;color:var(--ink)}
+.dock-musee svg,.dbtn svg{width:56px;height:56px;padding:15.500px;border-radius:50%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;background:linear-gradient(160deg,rgb(var(--lum) / .20),rgb(var(--lum) / .07)),rgb(18 18 20 / .42);-webkit-backdrop-filter:blur(10px) saturate(170%);backdrop-filter:blur(10px) saturate(170%);box-shadow:inset 0 .5px 0 rgb(var(--lum) / .46),inset 0 0 0 .5px rgb(var(--lum) / .15),0 4px 14px rgb(0 0 0 / .28);transition:transform var(--dur-spring) var(--spring-2)}
+.dock-musee span,.dbtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 6px rgb(0 0 0 / .7)}
+.dock-musee:active svg,.dbtn:active svg{transform:scale(.9);transition-duration:var(--dur-press)}
+@media (max-height:700px){
+  .dock-musee svg,.dbtn svg{width:48px;height:48px;padding:13px}
+  .aimp{bottom:calc(var(--dock) + 98px);padding:11px 12px 12px 16px}
+  .aimp p{-webkit-line-clamp:1}
+}
 
-
-/* ---------- recherche de genre (loupe en haut à droite) ---------- */
-.a-find{position:absolute;right:max(14px,env(safe-area-inset-right,0px));top:calc(var(--st) + 14px);width:44px;height:44px;display:grid;place-items:center;z-index:3;touch-action:manipulation}
-.a-find svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
-.gs-in{width:100%;height:48px;margin-top:16px;padding:0 16px;border-radius:0;border:0;background:var(--card);box-shadow:inset 0 -1px 0 var(--line2);color:var(--ink);font-size:var(--fs-input)}
-.gs-in:focus{outline:none;box-shadow:inset 0 -2px 0 var(--cop)}
-.gs-fams .dchip.on{box-shadow:inset 0 -2px 0 var(--f,var(--cop))}
-.gs-count{margin:12px 0 0;min-height:1em}
-.gs-res{display:flex;flex-direction:column;margin-top:2px}
-.gs-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 2px;border-bottom:1px solid var(--line);text-align:left;touch-action:manipulation}
-.gs-row:active{background:var(--card)}
-.gs-row>div{flex:1;min-width:0;display:flex;flex-direction:column}
-.gs-row b{font:650 var(--fs-md)/1.2 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gs-row span{font:400 var(--fs-meta) var(--sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gs-dot{width:9px;height:9px;flex:none;border-radius:0;background:var(--a,var(--mut2))}
-/* recherche multi-entités : une rubrique par type, vignettes carrées pour ce qui vient de Deezer */
-.gs-sec{margin:20px 0 2px;font:400 var(--fs-meta)/1.3 var(--sans);color:var(--mut)}
-.gs-websec{margin-top:24px;padding-top:12px;border-top:1px solid var(--line2);color:var(--ink)}
-.gs-wait{margin-top:24px}
-.gs-web{display:flex;flex-direction:column}
-
-.gs-row.art .gs-dot{border-radius:50%;background:var(--ink)}
-.gs-row.cty .gs-dot{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mut)}
-.gs-pic{width:40px;height:40px;flex:none;object-fit:cover;background:var(--card2)}
-.gs-row.art .gs-pic{border-radius:50%}
-.gs-more{align-self:flex-start;margin:12px 0 0;padding:8px 0}
-.gs-back{align-self:flex-start;margin-top:16px}
-
-/* ---------- fiche d'un genre mondial ---------- */
-.wg-meta{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px 0}
-.wg-fam{padding:4px 12px 4px 12px;border-radius:0;border:0;background:var(--card2);box-shadow:inset 3px 0 0 var(--f);font:400 var(--fs-meta) var(--sans);color:var(--ink)}
-.wg-adn{padding:4px 12px;border-radius:0;border:0;background:var(--card2);font:400 var(--fs-meta) var(--sans);color:var(--mut)}
-/* présentation Wikipédia, citée */
-.wg-wiki{margin:12px 20px 0;padding:12px 0 12px 16px;border-radius:0;background:transparent;border-left:1px solid var(--line2)}
-.wg-wiki .kick{margin-bottom:8px}
-.wg-wiki p{font-size:var(--fs-md);line-height:1.55;color:var(--ink-soft)}
-.wg-wiki .wg-wait{color:var(--mut);font:400 var(--fs-xs) var(--sans)}
-.wg-wiki .wg-src{margin-top:8px;font:400 var(--fs-xs) var(--sans);line-height:1.5;color:var(--mut)}
-.wg-src a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
-/* artistes vérifiés : puces, albums de l'artiste choisi */
-.wg-arts{display:flex;gap:8px;overflow-x:auto;padding:12px 20px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* ---------- fiche d'un genre : la musique d'abord. Tout ce qui s'écoute tient dans la fiche à demi ouverte ---------- */
+.scene{--a:#C98A5B;position:relative;isolation:isolate;padding-bottom:6px}
+.scene>.roomlight{bottom:auto;top:-34px;height:640px;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+.sc-hero{display:flex;align-items:center;gap:14px;padding:2px 56px 0 var(--gut)}
+.sc-pic{position:relative;flex:none;width:68px;height:68px;border-radius:18px;overflow:hidden;background:var(--a);box-shadow:var(--raise)}
+.sc-pic img,.sc-big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s var(--ease-out)}
+.sc-pic.ok img,.sc-big.ok img{opacity:1}
+.sc-ht{flex:1;min-width:0}
+.sc-ht h2{font:760 28px/1.04 var(--disp);font-stretch:var(--wide);letter-spacing:-.045em;text-wrap:balance;overflow-wrap:break-word}
+.sc-ht h2.long{font-size:22px;font-stretch:var(--semi);letter-spacing:-.036em}
+.sc-ht .kick{margin-top:5px;line-height:1.3;text-wrap:balance}
+.sc-acts{display:flex;gap:8px;padding:16px var(--gut) 0}
+.sc-acts .big{margin:0;width:auto;flex:1 1 0;min-width:0;padding:0 14px}
+.sc-acts .big.cop{flex:1.3 1 0}
+.scene>.sc-decs,.wg-arts{display:flex;gap:7px;overflow-x:auto;padding:14px var(--gut) 12px;scrollbar-width:none}
 .wg-arts::-webkit-scrollbar{display:none}
-.wg-art{flex:none;min-height:36px;padding:0 12px;border-radius:0;border:0;background:var(--card2);color:var(--ink);font:600 var(--fs-sm) var(--sans);white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.wg-art.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.wg-albums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0}
-.wg-albums:not(:empty){border-top:1px solid var(--line)}
-.wg-albums:not(:empty){margin-top:12px}
-/* genres voisins : jamais mélangés au bac */
-.wg-near{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:8px 0 4px;padding:0;border-top:1px solid var(--line)}
-.wg-nb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:56px;padding:12px 20px;border-radius:0;background:var(--bg);text-align:left;touch-action:manipulation}
-.wg-nb b{font:650 var(--fs-sm)/1.2 var(--disp);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wg-nb span{font:400 var(--fs-meta) var(--sans);color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* retour d'appui : système commun (style.css) */
+.wg-art{position:relative;flex:none;height:36px;padding:0 15px;border-radius:var(--r-pill);background:var(--fill-2);box-shadow:var(--raise);font-size:var(--fs-sm);font-weight:580;white-space:nowrap;transition:transform var(--dur-press) var(--ease-out),background-color .2s,color .2s}
+.wg-art::after{content:"";position:absolute;inset:-5px -3px}
+.wg-art.on{background:var(--cop);color:var(--on-cop);font-weight:660}
+.wg-art:active{transform:scale(.95)}
+/* l'étagère : les pochettes se poussent du doigt et se calent au bord */
+.scene .shelf:not(.open){display:flex;gap:12px;overflow-x:auto;padding:0 var(--gut) 4px;scroll-snap-type:x proximity;scroll-padding-left:var(--gut);scrollbar-width:none;overscroll-behavior-x:contain}
+.shelf::-webkit-scrollbar{display:none}
+.shelf:not(.open) .acard{flex:none;width:142px;scroll-snap-align:start}
+.scene .shelf.open{padding:2px var(--gut) 0}
+.sh-ghost{flex:none;width:142px;animation:shwait 1.200s ease-in-out infinite alternate}.sh-ghost:nth-child(2){animation-delay:.15s}.sh-ghost:nth-child(3){animation-delay:.3s}
+.sh-ghost i{display:block;aspect-ratio:1;border-radius:var(--r-sm);background:var(--fill-2)}.sh-ghost u{display:block;width:78%;height:12px;margin-top:12px;border-radius:6px;background:var(--fill-2)}.sh-ghost u+u{width:46%;height:10px;margin:8px 0 5px}
+@keyframes shwait{to{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.sh-ghost{animation:none}}
+.shelf>.muted{min-height:142px;display:grid;place-items:center;flex:1}
+.acard .ac-open{display:flex;flex-direction:column;gap:9px;width:100%;min-width:0;text-align:left}
+.shelf .acard{gap:0}.shelf .acard:has(.ac-hear:active){transform:none}
+.shelf:not(.open) .am b{-webkit-line-clamp:1}
+.ac-hear{position:absolute;right:7px;top:0;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#0c0c0e;color:#fff;box-shadow:0 0 0 2px rgb(255 255 255 / .16),0 4px 12px rgb(0 0 0 / .45);transition:transform var(--dur-press) var(--ease-out),background-color .2s,color .2s}
+.shelf .acard{container-type:inline-size}
+.ac-hear{top:calc(100cqw - 49px)}
+.ac-hear svg{width:18px;height:18px;fill:currentColor}
+.ac-hear:active{transform:scale(.88)}
+.ac-hear.live{background:var(--cop);color:var(--on-cop);box-shadow:var(--raise-cop)}
+.ac-hear.wait svg{opacity:.35}
+.shelf-all{display:flex;align-items:center;gap:7px;min-height:44px;margin:4px var(--gut) 0;font-size:var(--fs-sm);font-weight:640}
+.sh-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px var(--gut) 0}.sh-row .shelf-all{margin:0}
+.sh-more{display:flex;align-items:center;gap:3px;min-height:44px;margin-left:auto;font-size:var(--fs-sm);font-weight:640;transition:opacity .15s}
+.sh-more:active{opacity:.55}.sh-more svg{width:17px;height:17px;margin-right:-5px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.shelf-all i{padding:1px 8px;border-radius:var(--r-pill);background:var(--fill-2);font-size:var(--fs-xs);font-weight:600}
+.shelf-all i:empty{display:none}
+/* lancer la découverte d'un genre */
+/* l'histoire : trois lignes, le reste à la demande */
+.sc-hist{padding:30px var(--gut) 0}
+.sc-hist h3,.sc-h3{font:720 21px/1.15 var(--disp);font-stretch:var(--semi);letter-spacing:-.032em;margin-bottom:10px}
+.sc-h3{margin:30px var(--gut) 14px}
+.sc-hist p{font-size:var(--fs-md);line-height:1.55;color:var(--ink-soft);margin-bottom:12px;text-wrap:pretty}
+.sc-full:empty{display:none}
+.sc-hist:not(.open) .sc-full{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sc-hist:not(.open) .sc-full p{display:inline;margin:0}
+.sc-hist:not(.open) .sc-full p::after{content:" "}
+.sc-hist:not(.open) .sc-full:not(:empty)~.wg-wiki{display:none}
+.sc-hist:not(.open) .wg-wiki>p:not(.wg-src,.wg-wait){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sc-hist.bare:not(.open) h3,.sc-hist.bare .sc-more{display:none}
+.sc-more{position:relative;margin:4px 0 8px;font-size:var(--fs-sm);font-weight:640;color:var(--copt)}
+.sc-more::after{content:"";position:absolute;inset:-13px -12px}
+.sc-big{position:relative;display:block;aspect-ratio:3/2;margin:2px 0 16px;border-radius:var(--r-md);overflow:hidden;background:var(--fill-1)}
+.curator{margin:12px 0 0;font-size:var(--fs-meta)!important;color:var(--ink-2)!important}
+.scene .sec{padding:0 var(--gut)}
+.scene .grid3,.scene .wg-albums{padding:0 var(--gut)}
+/* lancer la découverte d'un genre */
+.sc-radio{display:flex;align-items:center;gap:15px;width:calc(100% - 2 * var(--gut));margin:8px var(--gut) 0;padding:14px 18px 14px 15px;border-radius:var(--r-lg);background:var(--fill-1);text-align:left;transition:transform var(--dur-press) var(--ease-out),background-color .2s}
+.sc-radio:active{transform:scale(.98);background:var(--fill-2)}
+.sc-radio svg{width:44px;height:44px;flex:none;padding:10.5px;border-radius:50%;background:var(--fill-2);box-shadow:var(--raise);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sc-radio div{flex:1;min-width:0;display:flex;flex-direction:column}
+.sc-radio b{font-weight:640;line-height:1.3;letter-spacing:-.014em}
+.sc-radio span{font-size:var(--fs-meta);line-height:1.35;color:var(--ink-2)}
+.sc-radio i{color:var(--ink-2)}
+/* famille, puis l'ADN : du texte, pas des étiquettes */
+.wg-meta{display:flex;flex-wrap:wrap;gap:3px 14px;padding:12px 0 0;font-size:var(--fs-sm)}
+.wg-fam{display:flex;align-items:center;gap:8px;font-weight:620}
+.wg-fam::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--f,var(--ink))}
+.wg-adn{color:var(--ink-2)}
+.wg-wiki .kick{margin-bottom:6px}
+.wg-wiki .wg-wait{color:var(--ink-2);font-size:var(--fs-meta)}
+.wg-wiki .wg-src{margin:0;font-size:var(--fs-xs);line-height:1.5;color:var(--ink-2)}
+.wg-src a{text-decoration:underline;text-decoration-color:rgb(var(--lum) / .35);text-underline-offset:3px;text-decoration-thickness:1px}
+.wg-near{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 var(--gut)}
+.wg-nb{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-height:64px;padding:12px 16px;border-radius:var(--r-md);background:var(--fill-1);text-align:left;transition:transform var(--dur-press) var(--ease-out),background-color .2s}
+.wg-nb:active{transform:scale(.97);background:var(--fill-2)}
+.wg-nb b{max-width:100%;font-size:15px;font-weight:620;line-height:1.3;letter-spacing:-.012em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wg-nb span{max-width:100%;font-size:var(--fs-meta);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* « Ailleurs » : d'où vient le disque sur une ligne à lui, puis le disque ; le titre a deux lignes avant d'être coupé */
+.farban{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;align-items:center;column-gap:10px;margin:18px var(--gut) 0;padding:11px 12px 12px;border-radius:22px;background:var(--fill-1)}
+.farban>div:not(.cov){display:contents}
+.farban .kick{grid-column:1/-1;grid-row:1;padding:0 2px 9px;font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.farban .cov{grid-column:1;grid-row:2/4;width:64px;border-radius:12px}
+.farban b{grid-column:2;grid-row:2;align-self:end;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-left:4px;font-weight:640;line-height:1.24;letter-spacing:-.016em;overflow:hidden;overflow-wrap:anywhere}
+.farban span{grid-column:2;grid-row:3;align-self:start;margin-left:4px;font-size:var(--fs-meta);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.farban .pp{grid-column:3;grid-row:2/4}
+.farban .rb{grid-column:4;grid-row:2/4;width:46px;height:46px}
+.farban .rb svg{width:21px;height:21px}
+.pp.sm{width:46px;height:46px;flex:none}
+.pp.sm svg{width:21px;height:21px}
 
-.sc-radio{display:flex;align-items:center;gap:12px;width:calc(100% - 40px);margin:8px 20px 0;padding:12px 16px;background:var(--card);text-align:left;transition:transform var(--dur-press) var(--ease-out)}
-.sc-radio:active{transform:scale(.98)}.sc-radio svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--cop);stroke-width:1.6}
-.sc-radio div{flex:1;min-width:0;display:flex;flex-direction:column}.sc-radio b{font:650 var(--fs-md)/1.25 var(--disp)}.sc-radio span{font-size:var(--fs-sm);color:var(--mut)}.sc-radio i{font-style:normal;color:var(--mut)}
+/* ---------- avion : la carte d'embarquement, les escales reliées par un fil ---------- */
+.vol{padding:6px var(--gut) 0}
+.vol .big{width:100%;margin:12px 0 0}
+.ticket{position:relative;margin-top:20px;padding:18px 18px 8px;border-radius:var(--r-lg);background:var(--fill-1)}
+.route{padding-bottom:15px;margin-bottom:6px;font-size:15px;line-height:1.5;font-weight:580;border-bottom:1px dashed rgb(var(--lum) / .22)}
+/* numéro et pochette calés en haut : le fil va d'un numéro à l'autre, même quand un titre prend deux lignes */
+.stop{--c:54px;position:relative;display:flex;align-items:flex-start;gap:12px;padding:11px 0}
+.stop>i{position:relative;margin-top:calc(var(--c) / 2 - 12px);width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:700}
+.stop:has(+.stop)::before{content:"";position:absolute;left:11px;top:calc(var(--c) / 2 + 27px);bottom:calc(5px - var(--c) / 2);width:2px;border-radius:2px;background:rgb(var(--lum) / .20)}
+.stop .cov{width:var(--c);flex:none}
+.stop>div:not(.cov){flex:1;min-width:0;min-height:var(--c);display:flex;flex-direction:column;justify-content:center}
+.stop .kick{font-size:var(--fs-xs)}
+.stop b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-weight:640;line-height:1.24;letter-spacing:-.014em;overflow:hidden;overflow-wrap:anywhere}
+.stop span{font-size:var(--fs-meta);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stop-x{width:44px;height:44px;flex:none;margin:calc(var(--c) / 2 - 22px) -10px 0 -4px;display:grid;place-items:center;color:var(--ink-2)}
+.stop-x svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.stop-x:active{color:var(--ink)}
+@media (max-width:350px){.ticket{padding-left:15px;padding-right:15px}.stop{--c:46px;gap:10px}}
+
+/* ---------- recherche : genres, pays, artistes, disques ---------- */
+.gs-in{width:100%;height:50px;margin-top:16px;padding:0 20px;border:0;border-radius:var(--r-pill);background:var(--fill-2);outline:none;font-size:var(--fs-input);transition:box-shadow .2s}
+.gs-in:focus{box-shadow:inset 0 0 0 1px rgb(var(--lum) / .34)}
+.gs-in::-webkit-search-cancel-button{display:none}
+html[data-pal=galerie] .gs-in{background:#e9e9ec}
+.gs-fams{margin:0 -22px;padding:12px 22px 6px}
+.gs-fams .dchip:not(.on)[style]::before{content:"";width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--f)}
+.gs-count{margin:10px 0 0;min-height:1em;font-size:var(--fs-meta)}
 .gs-count:empty{display:none}
+.gs-res{display:flex;flex-direction:column;margin-top:4px}
+.gs-web{display:flex;flex-direction:column}
+.gs-sec{margin:26px 0 4px;font:720 var(--fs-lg)/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.028em}
+.gs-websec{margin-top:32px}
+.gs-wait{margin-top:24px;color:var(--ink-2)}
+.gs-row{position:relative;display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 0;text-align:left;transition:opacity .15s}
+.gs-row:active{opacity:.55}
+.gs-row>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.gs-row b{font-weight:620;line-height:1.28;letter-spacing:-.014em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-row span{font-size:var(--fs-meta);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-dot{width:10px;height:10px;margin:0 5px;flex:none;border-radius:50%;background:var(--a,var(--ink-3))}
+.gs-row.art .gs-dot{background:var(--ink)}
+.gs-row.cty .gs-dot{background:none;box-shadow:inset 0 0 0 2px var(--ink-2)}
+.gs-pic{width:46px;height:46px;flex:none;object-fit:cover;border-radius:var(--r-xs);background:var(--fill-2)}
+.gs-row.art .gs-pic{border-radius:50%}
+.gs-more{align-self:flex-start;margin:10px 0 0}
+.gs-back{align-self:flex-start;margin-top:14px}
+@media (hover:hover) and (pointer:fine){.sc-radio:hover,.wg-nb:hover{background:var(--fill-2)}.gs-row:hover b{text-decoration:underline;text-decoration-color:rgb(var(--lum) / .4);text-underline-offset:3px}.wg-art:not(.on):hover{background:var(--fill-3)}}
+@media (min-width:700px){.a-decs{right:auto;width:max-content;max-width:calc(100% - 86px)}.shelf:not(.open) .acard,.sh-ghost{width:168px}}
+@media (min-width:1000px){.a-decs{left:50%;max-width:calc(100% - 420px);transform:translateX(-50%);top:calc(var(--st) + 14px)}.zctl,.fchip{top:calc(var(--st) + 74px)}}

@@ -1,0 +1,25 @@
+/** Sorties : l'agenda des nouveaux disques de ses artistes et de chaque genre */
+export const SORTIES: Record<string, [string, string, string, string, string]> = {
+  "Sorties": ["New releases", "Novedades", "Neuheiten", "Novità", "新譜"],
+  "EP": ["EP", "EP", "EP", "EP", "EP"],
+  "Single": ["Single", "Sencillo", "Single", "Singolo", "シングル"],
+  "Singles": ["Singles", "Sencillos", "Singles", "Singoli", "シングル"],
+  "Réédition": ["Reissue", "Reedición", "Neuauflage", "Ristampa", "再発"],
+  "Nouveau": ["New", "Nuevo", "Neu", "Nuovo", "新着"],
+  "{n} nouveau": ["{n} new", "{n} nuevo", "{n} neu", "{n} nuovo", "新着{n}枚"],
+  "{n} nouveaux": ["{n} new", "{n} nuevos", "{n} neu", "{n} nuovi", "新着{n}枚"],
+  "Bientôt": ["Coming soon", "Próximamente", "Bald", "In arrivo", "近日発売"],
+  "Tes artistes": ["Your artists", "Tus artistas", "Deine Künstler", "I tuoi artisti", "フォロー中のアーティスト"],
+  "Tout écouter": ["Play all", "Escuchar todo", "Alles anhören", "Ascolta tutto", "すべて聴く"],
+  "Sort demain": ["Out tomorrow", "Sale mañana", "Erscheint morgen", "Esce domani", "明日発売"],
+  "Sort le {0}": ["Out on {0}", "Sale el {0}", "Erscheint am {0}", "Esce il {0}", "{0}発売"],
+  "Sorti aujourd'hui": ["Out today", "Salió hoy", "Heute erschienen", "Uscito oggi", "本日発売"],
+  "Sorti hier": ["Out yesterday", "Salió ayer", "Gestern erschienen", "Uscito ieri", "昨日発売"],
+  "Sorti {0}": ["Released {0}", "Salió {0}", "{0} erschienen", "Uscito {0}", "{0}に発売"],
+  "Rien de neuf pour l'instant": ["Nothing new right now", "Nada nuevo por ahora", "Gerade nichts Neues", "Niente di nuovo per ora", "今のところ新譜はありません"],
+  "Suis tes artistes": ["Follow your artists", "Sigue a tus artistas", "Folge deinen Künstlern", "Segui i tuoi artisti", "好きなアーティストをフォロー"],
+  "Un cœur, un vinyle, ou « Suivre » sur la page d'un artiste : ses nouveaux disques arrivent ici.": ["A heart, a record, or “Follow” on an artist's page: their new records show up here.", "Un corazón, un vinilo o «Seguir» en la página de un artista: sus discos nuevos llegan aquí.", "Ein Herz, eine Platte oder „Folgen“ auf der Seite eines Künstlers: Neue Platten landen hier.", "Un cuore, un vinile o «Segui» sulla pagina di un artista: i suoi nuovi dischi arrivano qui.", "ハート、レコード、またはアーティストページの「フォロー」。新しいレコードがここに届きます。"],
+  "Apple Music ne répond pas": ["Apple Music isn't responding", "Apple Music no responde", "Apple Music antwortet nicht", "Apple Music non risponde", "Apple Musicが応答しません"],
+  "Suivi": ["Following", "Siguiendo", "Gefolgt", "Segui già", "フォロー中"],
+  "Ses nouveaux disques arrivent dans ta Collection": ["Their new records will show up in your Collection", "Sus discos nuevos llegarán a tu Colección", "Neue Platten erscheinen in deiner Sammlung", "I suoi nuovi dischi arriveranno nella tua Collezione", "新しいレコードはコレクションに届きます"]
+};

@@ -10,21 +10,26 @@ const LIC: Record<string, string> = {"Public domain": tk("Domaine public")};
 export const when = (w: When) => whenText(w, y => T("vers {0}", {0: y}));
 export const find = (g: Genre, id: string) => g.archives.find(a => a.id === id)!;
 
-/* file d'attente : 6 images à la fois, une seconde chance si Wikimedia est occupé */
-let busy = 0; const line: (() => void)[] = [];
-const pump = () => { while (busy < 6 && line.length) { busy++; line.shift()!(); } };
+/* file d'attente : 6 images à la fois, la plus proche des yeux d'abord, une seconde chance si Wikimedia est occupé ; une image d'un écran quitté attend qu'on y revienne */
+type Spot = HTMLElement & {go?: () => void};
+let busy = 0; const line: {box: Spot; now: boolean; load(): void}[] = [];
+const away = (box: HTMLElement) => { const r = box.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) + Math.max(0, r.left - innerWidth) + Math.max(0, -r.right); };
+const pump = () => {
+  for (let i = line.length; i--;) if (!line[i].box.isConnected && !line[i].now) { const [x] = line.splice(i, 1); near?.observe(x.box); }
+  while (busy < 6 && line.length) { let k = 0; if (line.length > 1) { let best = Infinity; line.forEach((x, i) => { const d = x.now ? -1 : away(x.box); if (d < best) { best = d; k = i; } }); } busy++; line.splice(k, 1)[0].load(); }
+};
 /* les images se préparent un écran et demi avant d'arriver. Il faut donner la zone qui défile : une marge comptée depuis la fenêtre serait coupée par le musée lui-même. */
 let near: IntersectionObserver | null = null;
-export function watchIn(root: HTMLElement) { near?.disconnect(); line.length = 0; near = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((es, io) => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); (e.target as HTMLElement & {go?: () => void}).go?.(); } }), {root, rootMargin: "150% 300px"}); }
+export function watchIn(root: HTMLElement) { near?.disconnect(); line.length = 0; near = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((es, io) => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); (e.target as Spot).go?.(); } }), {root, rootMargin: "150% 300px", scrollMargin: "0px 400px"} as IntersectionObserverInit); }
 function fill(box: HTMLElement, src: string, alt: string, now: boolean, lost?: () => void) {
-  const go = () => { let again = true; line.push(() => {
+  const go = () => { let again = true; line.push({box, now, load: () => {
     const im = new Image(); im.decoding = "async"; im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer"; im.draggable = false; im.alt = alt;
     const free = () => { busy--; pump(); };
     im.onload = () => { free(); box.appendChild(im); requestAnimationFrame(() => box.classList.add("ok")); };
     im.onerror = () => { if (again && navigator.onLine) { again = false; setTimeout(() => { im.src = src + "?r=1"; }, 1800 + Math.random() * 1500); } else { free(); box.classList.add("no"); lost?.(); } };
     im.src = src;
-  }); pump(); };
-  if (now || !near) go(); else { (box as HTMLElement & {go?: () => void}).go = go; near.observe(box); }
+  }}); pump(); };
+  if (now || !near) go(); else { (box as Spot).go = go; near.observe(box); }
 }
 /** motif : dessin de secours · small : la version légère · mute : ne pas donner la réponse · now : sans attendre d'être à l'écran */
 export function picture(pic: Picture, draw: Genre["motif"], o: {title?: string; sub?: string; mute?: boolean; small?: boolean; now?: boolean; alt?: string; lost?: () => void} = {}) {

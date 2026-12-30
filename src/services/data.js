@@ -78,13 +78,13 @@ async function viaFetch(url, ms) {
   try { const r = await fetch(url, {mode: "cors", signal: ac ? ac.signal : undefined}); if (!r.ok) throw new Error("http " + r.status); return await r.json(); } finally { clearTimeout(to); }
 }
 /** une question à Apple ; il refuse parfois une demande au hasard : 3 essais espacés, chacun compté dans la limite */
-async function ask(path, prio = 0, tag = "", asked = false) {
+async function ask(path, prio = 0, tag = "", asked = false, ms = 0) {
   /* asked = la personne vient de taper une recherche : essayé même pendant la pause qui suit un refus */
   const paused = () => offline() || !asked && itunesDown();
   if (paused()) throw new Error(net.err || "apple");
   const url = "https://itunes.apple.com/" + path; let last;
   for (let k = 0; k < 3; k++) {
-    try { const d = await limited(() => k < 2 ? viaFetch(url, k ? 6000 : 4000) : jsonp(url), prio, tag); net.err = ""; down.n = 0; down.until = 0; return d; }
+    try { const d = await limited(() => k < 2 || ms ? viaFetch(url, ms || (k ? 6000 : 4000)) : jsonp(url), prio, tag); net.err = ""; down.n = 0; down.until = 0; return d; }
     catch (e) { last = e; if (e && e.message === STALE) throw e; net.err = String(e && e.message || e); if (paused()) break; if (k < 2) await sleep(k ? 1500 : 500); }
   }
   markDown(); throw last;
@@ -241,6 +241,13 @@ const discoWrite = (key, albums) => { try { localStorage.setItem(key, JSON.strin
 /** les lignes d'Apple → une discographie propre (aussi utilisé par tools/apple/bacs.mjs, qui prépare les bacs à l'avance) */
 export const VARIOUS = /^(various( artists)?|multi-interpr[eè]tes|v\.?\s?a\.?|varios( artistas)?|artisti vari|verschiedene interpreten|ヴァリアス.*|オムニバス)$/i;
 export const albumsOf = (list, cc, ok = () => true) => cleanDiscography(list.filter(r => r.wrapperType === "collection" && !VARIOUS.test(r.artistName || "") && r.collectionType !== "Compilation" && ok(r)).map(r => albumOf(r, cc, r.artistName)));
+/* ---------- Sorties : UNE question pour les derniers disques de 40 artistes, avec leur date exacte ---------- */
+/** le numéro Apple de l'artiste de chaque disque : sans risque d'homonyme */
+export const ownersOf = async (ids, prio = 3, tag = "news") => !ids.length || CONFIG.source === "mock" ? [] : rows(await ask("lookup?id=" + ids.slice(0, 150).join(",") + "&country=FR", prio, tag, false, 12000)).filter(r => r.wrapperType === "collection" && r.artistId).map(r => ({id: String(r.collectionId), am: +r.artistId}));
+export const recentOf = async (ams, limit, prio = 3, tag = "news") => !ams.length || CONFIG.source === "mock" ? [] : rows(await ask("lookup?id=" + ams.join(",") + "&entity=album&limit=" + limit + "&sort=recent&country=FR", prio, tag, false, 14000))
+  .filter(r => r.wrapperType === "collection" && r.collectionId && r.collectionType !== "Compilation" && !VARIOUS.test(r.artistName || "")).map(r => ({al: albumOf(r, "FR", r.artistName), d: String(r.releaseDate || "").slice(0, 10), am: +r.artistId, n: r.trackCount || 0, clean: r.collectionExplicitness === "cleaned"})).filter(x => x.al);
+/** le numéro Apple d'un artiste connu seulement par son nom, écrit exactement pareil ; passe après tout le reste */
+export const artistNum = async n => { if (CONFIG.source === "mock") return null; const k = ukey(n), r = rows(await ask("search?term=" + enc(n) + "&entity=musicArtist&limit=8&country=FR", 8, "who")).find(x => x.artistId && ukey(x.artistName) === k); return r ? +r.artistId : null; };
 const lookupAlbums = async (id, cc, prio, tag, ok) => albumsOf(rows(await ask("lookup?id=" + id + "&entity=album&limit=200&country=" + cc, prio, tag)), cc, ok);
 /** discographie officielle maigre (artiste peu présent en streaming) : on la complète avec les albums de ses morceaux */
 export const THIN_DISCO = 6;

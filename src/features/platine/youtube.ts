@@ -124,6 +124,7 @@ export function createDualEngine(preview: Engine, full: Engine, chosen: () => bo
     can: tr => !!tr && (!!tr.src || video(tr)), videosIn: full.videosIn,
     cue(tr, at) { if (video(tr)) pick(tr).load(tr, at); else pick(tr); on = false; },
     load(tr, at) { const e = pick(tr); if (!(e === full && full.isLoaded(tr) && !at)) e.load(tr, at); on = false; },
+    warm(tr) { if (!video(tr)) preview.warm?.(tr); },
     early() { if (cur === full) full.early?.(); },
     play() { on = true; return cur.play(); }, retry() { on = true; return cur.retry(); }, pause() { on = false; cur.pause(); }, seek(t) { cur.seek(t); },
     get t() { return cur.t; }, get d() { return cur.d; },

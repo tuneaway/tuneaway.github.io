@@ -11,6 +11,8 @@ export const NAV = {
   view: (): string => "atlas",
   /** charge le disque sur la platine */
   play: (_al: Album, _o?: PlayOpts) => {},
+  /** la musique part à l'instant, l'écran ne change pas encore (le disque sort du bac) ; puis go("deck") */
+  start: (_al: Album, _o?: PlayOpts) => {},
   /** fait entendre le disque sans changer d'écran (extraits Apple ; la vidéo, elle, doit rester visible) */
   listen: (_al: Album, _o?: PlayOpts) => {},
   /** éditions et prix du vinyle */

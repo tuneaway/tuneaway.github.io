@@ -15,7 +15,8 @@ vi.mock("../src/features/atlas/globe", () => ({
       focusWorld: (id: string, o: FocusOpts = {}) => { mockGlobe.calls.push(["focusWorld", [id, o]]); o.done?.(); }};
   }
 }));
-vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
+vi.mock("../src/services/data", () => ({
+  unpack: () => null, readyDisco: async () => null,appleUrl: () => "https://music.apple.com/fr/album/1", artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
   resolveItem: async (it: {a: string; t: string; y: number}) => ({id: "x" + it.t, t: it.t, a: it.a, year: it.y, src: "apple", cover: null}),
   resolvedSync: () => false, loadArtist: async () => [], itunesDown: () => false, srcOf: () => "apple",
   albumTracks: async () => [{i: 0, n: 1, disc: 1, t: "Piste 1", ms: 200000, src: "https://audio.test/p.m4a", id: "t0"}],
@@ -97,7 +98,7 @@ describe("écran Atlas", () => {
     expect(text(V, ".brand .kick")).toMatch(/^Atlas · \d{3,4} genres$/);   // 394 + genres ajoutés le 06/12
     const chips = [...V.querySelectorAll<HTMLButtonElement>(".a-decs .dchip")].map(b => b.textContent);
     expect(chips[0]).toBe("Toutes"); expect(chips).toContain("70s"); expect(chips).toContain("80s");
-    expect([...V.querySelectorAll(".dbtn span")].map(s => s.textContent)).toEqual(["Ailleurs", "Avion", "Défi"]);
+    expect([...V.querySelectorAll(".dbtn span")].map(s => s.textContent)).toEqual(["Racines", "Ailleurs", "Avion", "Défi"]);
     expect(V.textContent).not.toMatch(/taxi/i);                                  // le mot « taxi » est banni
   });
 
@@ -173,7 +174,7 @@ describe("écran Atlas", () => {
 
   it("« Ailleurs » saute vers une scène lointaine et propose un disque", async () => {
     const {V} = await freshAtlas();
-    (V.querySelector(".dbtn") as HTMLButtonElement).click();
+    [...V.querySelectorAll<HTMLButtonElement>(".dbtn")].find(b => b.textContent === "Ailleurs")!.click();
     for (let i = 0; i < 400 && !sheet()?.querySelector(".farban"); i++) await vi.advanceTimersByTimeAsync(20);
     expect(mockGlobe.calls.some(c => /^focus(Scene|World)$/.test(c[0]))).toBe(true);
     expect(sheet().querySelector(".farban")).not.toBeNull();
@@ -182,7 +183,7 @@ describe("écran Atlas", () => {
 
   it("« Ailleurs » : le globe s'arrête pile sur la ville, PUIS le genre s'affiche ; la fiche fermée, la ville revient dans le cercle", async () => {
     const {V} = await freshAtlas();
-    (V.querySelector(".dbtn") as HTMLButtonElement).click();
+    [...V.querySelectorAll<HTMLButtonElement>(".dbtn")].find(b => b.textContent === "Ailleurs")!.click();
     const [id, o] = mockGlobe.calls.find(c => /^focus(Scene|World)$/.test(c[0]))![1] as [string, FocusOpts];
     expect(o.dy).toBeUndefined();                                               // pas de visée décalée : jamais dans l'océan
     expect(sheet().classList.contains("on")).toBe(false);
@@ -200,7 +201,7 @@ describe("écran Atlas", () => {
     const {V, cb, atlas} = await freshAtlas(), {SCENES10} = await import("../src/features/discovery/curation") as unknown as {SCENES10: Scene[]};
     const g = atlas.atlasGlobe()! as unknown as {focusScene: (id: string, o: FocusOpts) => void; focusWorld: unknown}; let arrive = () => {};
     g.focusScene = (_id, o) => { arrive = () => o.done?.(); }; g.focusWorld = g.focusScene;
-    (V.querySelector(".dbtn") as HTMLButtonElement).click();
+    [...V.querySelectorAll<HTMLButtonElement>(".dbtn")].find(b => b.textContent === "Ailleurs")!.click();
     cb.onAim!(SCENES10[0]);
     expect(V.querySelector(".aimp")!.classList.contains("on")).toBe(false);
     arrive();
@@ -212,7 +213,7 @@ describe("écran Atlas", () => {
 
   it("« Avion » : trois escales (ville + année), puis embarquement en file d'attente", async () => {
     const {V, calls} = await freshAtlas();
-    [...V.querySelectorAll<HTMLButtonElement>(".dbtn")][1].click();
+    [...V.querySelectorAll<HTMLButtonElement>(".dbtn")].find(b => b.textContent === "Avion")!.click();
     for (let i = 0; i < 400 && sheet().querySelectorAll(".ticket .stop").length < 3; i++) await vi.advanceTimersByTimeAsync(20);
     const s = sheet();
     expect(s.querySelector(".sheet-x")).not.toBeNull();
@@ -268,27 +269,32 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     const {V} = await freshAtlas();
     (V.querySelector(".a-find") as HTMLButtonElement).click();
     const s = sheet(), inp = s.querySelector<HTMLInputElement>(".gs-in")!;
-    expect(inp.placeholder).toBe("Artiste, titre, album, genre, pays…");
+    expect(inp.placeholder).toBe("Artiste, titre, genre, pays…");
     inp.value = "Sting"; inp.dispatchEvent(new Event("input"));
     await vi.advanceTimersByTimeAsync(650);
     const web = s.querySelector(".gs-web")!;
-    expect([...web.querySelectorAll(".gs-sec")].map(x => x.textContent)).toEqual(["Partout · en écoute sur Apple Music", "Artistes", "Albums", "Titres"]);
+    expect([...web.querySelectorAll(".gs-sec")].map(x => x.textContent)).toEqual(["Partout · en écoute sur Apple Music", "Titres", "Albums"]);
     expect(web.querySelector(".gs-row.trk")!.textContent).toContain("Englishman in New York");
-    [...web.querySelectorAll<HTMLButtonElement>(".gs-row.art")].find(r => r.textContent!.startsWith("Sting"))!.click();
+    expect(text(web, ".sq-top b")).toBe("Sting");                              // le meilleur résultat, en grand
+    web.querySelector<HTMLElement>(".sq-top")!.click();
     expect(text(sheet(), ".art-page h2")).toBe("Sting");
   });
 
-  it("un artiste du catalogue ouvre SA page (plus le lieu de son genre) ; un pays montre ses genres", async () => {
+  it("un artiste du catalogue ouvre SA page (plus le lieu de son genre) ; un pays ouvre la sienne, avec tous ses genres", async () => {
     const {V} = await freshAtlas();
     (V.querySelector(".a-find") as HTMLButtonElement).click();
     let inp = sheet().querySelector<HTMLInputElement>(".gs-in")!;
     inp.value = "turquie"; inp.dispatchEvent(new Event("input"));
     [...sheet().querySelectorAll<HTMLButtonElement>(".gs-row.cty")][0].click();
-    expect(sheet().querySelector(".gs-back")!.textContent).toBe("× Turquie");
-    expect([...sheet().querySelectorAll(".gs-row b")].some(b => b.textContent === "Arabesk")).toBe(true);
+    expect(text(sheet(), ".cy h2")).toBe("Turquie");
+    sheet().querySelector<HTMLButtonElement>(".cy .shelf-all")!.click(); const names = [...sheet().querySelectorAll(".cy .acard .am b")].map(b => b.textContent);
+    expect(names).toContain("Arabesk"); expect(new Set(names).size).toBe(names.length);
+    expect(text(sheet(), ".cy .kick span")).toBe(names.length + " genres");
+    expect(sheet().querySelector(".cy-p.not")).not.toBeNull();                                                // jamais visité : pas de tampon
+    (V.querySelector(".a-find") as HTMLButtonElement).click();
     inp = sheet().querySelector<HTMLInputElement>(".gs-in")!;
     inp.value = "müslüm"; inp.dispatchEvent(new Event("input"));
-    [...sheet().querySelectorAll<HTMLButtonElement>(".gs-row.art")][0].click();
+    sheet().querySelector<HTMLElement>(".sq-top.art")!.click();
     await vi.advanceTimersByTimeAsync(750);
     expect(text(sheet(), ".art-page h2")).toBe("Müslüm Gürses");
     expect([...sheet().querySelectorAll(".art-g .dchip")].some(b => b.textContent === "Arabesk")).toBe(true);   // son genre reste à un geste
@@ -302,7 +308,7 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     expect(s.querySelector(".gs-in")).not.toBeNull();
     const inp = s.querySelector<HTMLInputElement>(".gs-in")!;
     inp.value = "kizomba"; inp.dispatchEvent(new Event("input"));
-    const row = [...s.querySelectorAll<HTMLButtonElement>(".gs-row")].find(r => r.textContent!.startsWith("Kizomba"))!;
+    const row = s.querySelector<HTMLElement>(".sq-top.gen")!; expect(text(row, "b")).toBe("Kizomba");
     row.click();
     expect(mockGlobe.calls.some(c => c[0] === "focusWorld" && c[1][0] === "kizomba")).toBe(true);
     expect(sheet().classList.contains("on")).toBe(false);                       // on voit d'abord le lieu dans le cercle
@@ -334,7 +340,7 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     await vi.advanceTimersByTimeAsync(20);
     expect(text(s, ".wg-wiki p")).toMatch(/genre musical turc/);
     expect(text(s, ".wg-src")).toMatch(/Wikipédia · Arabesk/); expect(text(s, ".wg-src")).toMatch(/CC BY-SA/);
-    expect([...s.querySelectorAll(".wg-art")].map(b => b.textContent)).toEqual(["Orhan Gencebay", "Müslüm Gürses"]);
+    expect([...s.querySelectorAll(".wg-art")].map(b => b.textContent)).toEqual(["Tous", "Orhan Gencebay", "Müslüm Gürses"]);
     expect(text(s, ".curator")).toMatch(/2 artistes vérifiés/);
     expect(s.textContent).not.toMatch(/Sélection Tuneaway/);                       // réservé aux 10 scènes signées
     [...s.querySelectorAll<HTMLButtonElement>(".sc-acts .big")].find(b => b.textContent === "Remplir le bac")!.click();
@@ -352,7 +358,7 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
   it("filtre de famille mémorisé (ph17:set) ; la décennie estompe les genres pas encore nés", async () => {
     const {V} = await freshAtlas();
     (V.querySelector(".a-find") as HTMLButtonElement).click();
-    [...sheet().querySelectorAll<HTMLButtonElement>(".gs-fams .dchip")].find(b => b.textContent === "Électronique")!.click();
+    [...sheet().querySelectorAll<HTMLButtonElement>(".gs-fams .sq-div")].find(b => b.textContent!.startsWith("Électronique"))!.click();
     expect(JSON.parse(localStorage.getItem("ph17:set")!).fam).toBe("electro");
     const last = mockGlobe.calls.filter(c => c[0] === "setWorldFilter").at(-1)![1] as [(g: {fam: string}) => boolean, (g: {debut: number | null}) => boolean];
     expect(last[0]({fam: "rock"})).toBe(true);                                 // autre famille : masquée

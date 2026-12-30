@@ -66,24 +66,26 @@ export function variety(a: Activity) {
   return Math.round(100 * (f(a.countries, 30) * .35 + f(a.decades, 8) * .2 + f(a.genres, 40) * .3 + f(a.families, 10) * .15));
 }
 
-/** tampons du passeport : gagnés par des actions réelles ; chacun dit comment l'obtenir */
-export interface Stamp { id: string; name: string; how: string; got: boolean }
+/** succès : gagnés par des actions réelles ; chacun dit comment l'obtenir, et où on en est (n sur of) */
+export interface Stamp { id: string; name: string; how: string; got: boolean; n: number; of: number }
 export function stamps(a: Activity): Stamp[] {
-  const S: [string, string, string, boolean][] = [
-    ["first", tk("Premier sillon"), tk("Écouter un premier disque sur la platine"), a.albums >= 1],
-    ["pilot", tk("Pilote"), tk("Faire un premier vol en mode Avion"), a.flights >= 1],
-    ["longhaul", tk("Long-courrier"), tk("Faire 10 vols en mode Avion"), a.flights >= 10],
-    ["globe", tk("Globe-trotter"), tk("Visiter 10 pays dans l'Atlas"), a.countries >= 10],
-    ["world", tk("Tour du monde"), tk("Visiter 30 pays"), a.countries >= 30],
-    ["decades", tk("Machine à remonter le temps"), tk("Écouter des disques de 5 décennies"), a.decades >= 5],
-    ["families", tk("Six familles"), tk("Explorer des genres de 6 familles différentes"), a.families >= 6],
-    ["rare", tk("Oreille rare"), tk("Écouter un micro-genre rare (3 artistes vérifiés ou moins)"), a.rareHeard >= 1],
-    ["collector", tk("Collectionneur"), tk("Avoir 10 vinyles « Je l'ai »"), a.vinyls >= 10],
-    ["curator", tk("Curateur"), tk("Créer 3 playlists"), a.crates >= 3],
-    ["critic", tk("Plume"), tk("Écrire 5 avis"), a.reviews >= 5],
-    ["signed", tk("Les dix scènes"), tk("Écouter un disque de chacune des 10 scènes signées"), a.signedHeard >= SCENE_ORDER.length]];
-  return S.map(([id, name, how, got]) => ({id, name, how, got}));
+  const S: [id: string, name: string, how: string, n: number, of: number][] = [
+    ["first", tk("Premier sillon"), tk("Écouter un premier disque sur la platine"), a.albums, 1],
+    ["pilot", tk("Pilote"), tk("Faire un premier vol en mode Avion"), a.flights, 1],
+    ["longhaul", tk("Long-courrier"), tk("Faire 10 vols en mode Avion"), a.flights, 10],
+    ["globe", tk("Globe-trotter"), tk("Visiter 10 pays dans l'Atlas"), a.countries, 10],
+    ["world", tk("Tour du monde"), tk("Visiter 30 pays"), a.countries, 30],
+    ["decades", tk("Machine à remonter le temps"), tk("Écouter des disques de 5 décennies"), a.decades, 5],
+    ["families", tk("Six familles"), tk("Explorer des genres de 6 familles différentes"), a.families, 6],
+    ["rare", tk("Oreille rare"), tk("Écouter un micro-genre rare (3 artistes vérifiés ou moins)"), a.rareHeard, 1],
+    ["collector", tk("Collectionneur"), tk("Avoir 10 vinyles « Je l'ai »"), a.vinyls, 10],
+    ["curator", tk("Curateur"), tk("Créer 3 playlists"), a.crates, 3],
+    ["critic", tk("Plume"), tk("Écrire 5 avis"), a.reviews, 5],
+    ["signed", tk("Les dix scènes"), tk("Écouter un disque de chacune des 10 scènes signées"), a.signedHeard, SCENE_ORDER.length]];
+  return S.map(([id, name, how, n, of]) => ({id, name, how, got: n >= of, n: Math.min(n, of), of}));
 }
+/** à l'écran : les plus proches d'être gagnés d'abord, les gagnés à la fin */
+export const byNear = (L: readonly Stamp[]) => [...L].sort((x, y) => Number(x.got) - Number(y.got) || y.n / y.of - x.n / x.of || x.of - y.of);
 
 /** tout, d'après tes données actuelles */
 export function myProgress() {

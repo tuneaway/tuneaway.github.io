@@ -32,7 +32,7 @@ const atlasNames = new Set(atlas.map(p => norm(p[1])));
 /* parties des noms de l'Atlas (« Soul & R&B » → soul, r b) : « Soul » seul serait un doublon */
 const atlasParts = new Set(atlas.flatMap(p => p[1].split(/&| et | and |\/| · /).map(norm)).filter(x => x.length > 2));
 /* pas des genres : pratique religieuse, étiquette régionale trop large (06/12) */
-const NOT_GENRE = new Set(["mantra", "latin music"]);
+const NOT_GENRE = new Set(["mantra", "latin music", "french identity rock", "rock identitaire francais"]);   // les deux derniers : une étiquette politique (extrême droite), écartée le 30/12/2026
 /* doublons d'un genre de l'Atlas sous un autre nom (vus dans le Bac le 06/12 : « Chicago house » = « House de Chicago ») */
 const DUP_Q = new Set(["Q106508649", "Q1026089", "Q1071961", "Q3437823", "Q65943851", "Q7855391"]);
 

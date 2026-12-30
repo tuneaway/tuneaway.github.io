@@ -35,6 +35,9 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
   under.forEach(n => { n.inert = true; });
   let page: "hello" | "install" | "tuto" | "signup" | "login" = "hello", tutSeen = false;
 
+  /* l'éclipse : le disque reste d'une page à l'autre, il monte quand on avance (onboarding.css) */
+  const rec = el("div", "w-rec"); rec.setAttribute("aria-hidden", "true"); rec.append(el("i"), logoImg(150)); w.appendChild(rec);
+
   const head = (kick: string, title: string) => { const h = el("header", "vhead"), tt = el("div"); tt.append(el("div", "kick", kick), el("h1", "", title)); h.appendChild(tt); w.appendChild(h); };
   const foot = (...kids: HTMLElement[]) => { const f = el("div", "w-foot"); f.append(...kids); w.appendChild(f); };
   const later = () => { saveOnb({install: "later"}); finish(); };
@@ -46,8 +49,8 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
     head(T("Bienvenue"), "Tuneaway");
     w.appendChild(el("div", "w-lab", T("Langue")));
     w.appendChild(langPicker(() => draw()));            // la langue d'abord : tout l'écran se traduit aussitôt
-    const hero = el("div", "w-hero"), im = logoImg(84);
-    hero.append(im, el("p", "w-tag", T("La musique du monde, lieu par lieu, époque par époque, disque par disque.")));
+    const hero = el("div", "w-hero");
+    hero.append(el("p", "w-tag", T("La musique du monde, lieu par lieu, époque par époque, disque par disque.")));
     w.appendChild(hero);
     const ol = el("ol", "w-list");
     [T("Un globe : {0} genres du monde entier.", {0: SCENES10.length + WORLD.length}), T("Un bac à feuilleter et une platine : extraits de 30 s."), T("Un shop : les prix vinyle de Discogs, en direct.")]
@@ -71,6 +74,7 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
     head(pc ? T("Ordinateur") : T("Écran d'accueil"), T("Installer Tuneaway"));
     w.append(el("p", "w-q", nb(pc ? T("Tu veux installer Tuneaway sur ton ordinateur comme un vrai logiciel ?") : T("Tu veux installer Tuneaway sur ton écran d'accueil comme une vraie application ?"))),
       el("p", "w-sub", pc ? T("Sa propre fenêtre, une icône dans le menu Démarrer ou le Dock. Gratuit.") : T("Plein écran, une icône à toi, et l'app s'ouvre d'un geste. Gratuit, sans App Store.")));
+    const ic = el("div", "w-icon"); ic.append(logoImg(124), el("span", "", "Tuneaway")); w.appendChild(ic);
     foot(btn("big cop", T("Voir le tuto d'installation"), () => { saveOnb({install: "tuto"}); page = "tuto"; draw(); }), btn("big ghost", T("Plus tard"), later));
   };
   const tuto = () => {
@@ -79,7 +83,7 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
     foot(btn("big cop", T("C'est fait"), () => finish()), btn("big ghost", T("Plus tard"), later));
   };
   function draw() {
-    w.textContent = ""; w.setAttribute("aria-label", T("Bienvenue"));
+    [...w.children].forEach(n => { if (n !== rec) n.remove(); }); w.dataset.page = page; w.setAttribute("aria-label", T("Bienvenue"));
     if (page === "hello") hello(); else if (page === "install") install(); else if (page === "tuto") tuto(); else auth(page);
     w.scrollTop = 0;
   }

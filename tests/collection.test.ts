@@ -3,8 +3,9 @@ import {describe, it, expect, beforeEach, vi} from "vitest";
 vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY: ""}));
 import type {Album} from "../src/core/types";
 
-vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", searchAlbumsAny: async () => [], findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, resolveItem: async () => null, probe: async () => [], loadArtist: async () => [], resolvedSync: () => false, srcOf: () => "apple", itunesDown: () => false}));
+vi.mock("../src/services/data", () => ({unpack: () => null, VARIOUS: /^various/i, NOW: -9, bump: () => {}, ownersOf: async () => [], recentOf: async () => [], artistNum: async () => null, appleUrl: () => "https://music.apple.com/fr/album/1", searchAlbumsAny: async () => [], findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, resolveItem: async () => null, probe: async () => [], loadArtist: async () => [], resolvedSync: () => false, srcOf: () => "apple", itunesDown: () => false}));
 vi.mock("../src/features/platine/player", () => ({on: () => {}, toggle: () => {}, setCrackle: () => {}, P: {al: null}}));
+vi.mock("../src/features/country/ui-country", () => ({openCountry: () => {}}));   // la page d'un pays a ses propres tests (atlas.test.ts)
 vi.mock("../src/shared/ui-common", () => ({albumSheet: () => {}, typoSleeve: () => document.createElement("div")}));
 
 const SHELL = `<div id="app"><main id="views"><section class="view" id="v-coll"></section><section class="view" id="v-prof"></section></main>
@@ -76,6 +77,9 @@ describe("progression : XP, grades, variété, tampons", () => {
     expect(pr.variety(many)).toBeGreaterThan(0);
   });
 });
+
+/** ouvre une page des Réglages depuis le Profil */
+const page = (prof: (t?: string) => void, p: string) => { prof("set"); const S = document.querySelector<HTMLElement>(".layer.stg")!; S.querySelector<HTMLButtonElement>(`[data-p="${p}"]`)!.click(); return S; };
 
 describe("écran Collection", () => {
   it("profil : pseudo, statut, bio enregistrés (le pseudo signe aussi les bacs) ; grade et XP affichés", async () => {
@@ -158,19 +162,22 @@ describe("écran Collection", () => {
     const {prof, st, VP} = await freshColl();
     st.markExplore({sc: "citypop", c: "JP"}); st.markExplore({g: "gnawa", c: "MA"}); st.markFlight(3);
     prof("pass");
-    expect([...VP.querySelectorAll(".stamps.pad .stamp")].map(s => s.textContent)).toEqual(["Japon", "Maroc"]);
-    expect([...VP.querySelectorAll(".gdisc .gchip")].map(s => s.textContent)).toEqual(["Gnawa", "City Pop"]);
-    expect(VP.querySelector(".tampon.got b")!.textContent).toBe("Pilote");
-    expect(VP.querySelectorAll(".tampon:not(.got)").length).toBeGreaterThan(5);
+    const day = new Date().toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"}), names = () => [...VP.querySelectorAll(".pb-s")].map(s => s.getAttribute("aria-label"));
+    expect(names()).toEqual([`Japon, ${day}, City Pop`, `Maroc, ${day}, Gnawa`]);                        // le jour, et le genre par lequel on est entré
+    expect([...VP.querySelectorAll(".pi-n dd")].slice(0, 2).map(x => x.textContent)).toEqual(["2", "2"]);
+    expect([...VP.querySelectorAll(".pg-row b")].map(s => s.textContent).sort()).toEqual(["City Pop", "Gnawa"]);
+    const wins = () => [...VP.querySelectorAll(".win")], more = VP.querySelector<HTMLButtonElement>(".wins-all")!; expect(wins().length).toBe(3); more.click();
+    expect(wins().filter(w => w.classList.contains("got")).map(w => w.querySelector("b")!.textContent)).toEqual(["Pilote"]);
+    expect(wins().filter(w => !w.classList.contains("got")).every(w => /^\d+\/\d+$/.test(w.querySelector("em")!.textContent!))).toBe(true);
     expect(JSON.parse(localStorage.getItem("ph17:explore")!)).toMatchObject({fl: 1, stops: 3});
-    const i18n = await import("../src/i18n/i18n"); await i18n.setLang("en", {save: false, quiet: true}); prof("pass");   // les tampons aussi changent de langue
-    expect(VP.querySelector(".tampon.got b")!.textContent).toBe("Pilot"); await i18n.setLang("fr", {save: false, quiet: true});
+    const i18n = await import("../src/i18n/i18n"); await i18n.setLang("en", {save: false, quiet: true}); prof("pass");   // le livret aussi change de langue
+    expect(names()[0]).toMatch(/^Japan, .*City Pop$/); expect(VP.querySelector(".win.got b")!.textContent).toBe("Pilot"); more.click(); await i18n.setLang("fr", {save: false, quiet: true});
   });
 
   it("réglages : finition de la platine = matériau + couleur, avec aperçu ; « Noyer » seulement en bois ; appliquée tout de suite", async () => {
-    const {prof, st, VP} = await freshColl();
+    const {prof, st} = await freshColl();
     document.body.insertAdjacentHTML("beforeend", '<div class="rega" id="deckrega"></div>');   // la platine déjà affichée
-    prof("set");
+    const VP = page(prof, "platine");
     const rows = () => [...VP.querySelectorAll(".ttfinish:not(.vyset) .ttthemes")];
     const names = (r: Element) => [...r.querySelectorAll(".ttth span")].map(s => s.textContent);
     expect(VP.querySelector(".ttprev .rega")).not.toBeNull();                                   // aperçu de la platine
@@ -193,9 +200,9 @@ describe("écran Collection", () => {
   });
 
   it("réglages : le disque en grand sous la platine, puis Style et Couleur ; changé tout de suite et gardé ; suit le tiroir de la Platine", async () => {
-    const {prof, VP} = await freshColl();
+    const {prof} = await freshColl();
     const vs = await import("../src/features/platine/vinyl-style");
-    prof("set");
+    const VP = page(prof, "platine");
     const box = VP.querySelector<HTMLElement>(".vyset")!, lab = () => [...box.querySelectorAll(".ttlab")].map(p => p.textContent);
     const tap = (name: string) => [...box.querySelectorAll<HTMLButtonElement>(".ttth")].find(b => b.textContent === name)!.click();
     expect(box.querySelector(".vyprev .rg-disc .rg-label")).not.toBeNull();
@@ -215,11 +222,36 @@ describe("écran Collection", () => {
     expect(document.documentElement.dataset.vy).toBeUndefined();
   });
 
-  it("réglages : langue, logo, couleur, puis « Prise en main » (tuto d'installation, relancer la visite guidée)", async () => {
-    const {prof, VP, calls} = await freshColl();
-    prof("set");
-    expect([...VP.querySelectorAll(".sec h2")].slice(0, 4).map(h => h.textContent)).toEqual(["Langue", "Logo", "Couleur de l'appli", "Prise en main"]);
-    const rows = [...VP.querySelectorAll(".srow")];
+  it("réglages : un sommaire qui dit la valeur choisie, une page par sujet, le retour revient d'un pas", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({matches: false, media: q, addEventListener() {}, removeEventListener() {}}));   // un téléphone
+    const {VP, prof} = await freshColl(); prof();
+    expect([...VP.querySelectorAll(".seg button")].map(b => b.textContent)).toEqual(["Passeport", "Avis"]);
+    VP.querySelector<HTMLButtonElement>(".pr-set")!.click();
+    const S = document.querySelector<HTMLElement>(".layer.stg")!, page = () => S.dataset.p, names = () => [...S.querySelectorAll(".stg-row b")].map(b => b.textContent);
+    expect(names()).toEqual(["Langue", "Écoute", "Découverte", "Sauvegarde", "Prise en main", "Sources & mentions", "Légal"]);
+    expect([...S.querySelectorAll(".stg-tile b")].map(b => b.textContent)).toEqual(["Platine et disque", "Couleur", "Logo", "Texte"]);
+    expect(S.querySelector('[data-p="langue"] i')!.textContent).toBe("Français");
+    S.querySelector<HTMLButtonElement>('[data-p="texte"]')!.click(); expect(page()).toBe("texte");
+    [...S.querySelectorAll<HTMLButtonElement>(".tsz")].at(-1)!.click(); expect(document.documentElement.dataset.text).toBe("xl");
+    S.querySelector<HTMLButtonElement>(".stg-back .ib")!.click(); expect(page()).toBe("");
+    expect(S.querySelector('[data-p="texte"] i')!.textContent).toBe("Très grand");      // le sommaire suit
+    S.querySelector<HTMLButtonElement>('[data-p="langue"]')!.click();
+    document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", cancelable: true})); expect(page()).toBe("");   // Échap = un pas en arrière
+    document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", cancelable: true})); expect(document.querySelector(".stg")).toBeNull();
+    delete document.documentElement.dataset.text;
+    /* ordinateur : le sommaire reste à gauche, la page à droite ; un réglage changé se lit aussitôt dans le sommaire */
+    vi.stubGlobal("matchMedia", (q: string) => ({matches: q.includes("min-width"), media: q, addEventListener() {}, removeEventListener() {}}));
+    prof("set"); const W = document.querySelector<HTMLElement>(".layer.stg")!; expect(W.dataset.p).not.toBe(""); expect(W.querySelector(".stg-r h1")).not.toBeNull();
+    W.querySelector<HTMLButtonElement>('[data-p="texte"]')!.click(); expect(document.activeElement).toBe(W.querySelector('.stg-l [data-p="texte"]'));
+    W.querySelectorAll<HTMLButtonElement>(".tsz")[1].click(); await new Promise(r => setTimeout(r, 5)); expect(W.querySelector('.stg-l [data-p="texte"] i')!.textContent).toBe("Grand");
+    document.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", cancelable: true})); expect(document.querySelector(".stg")).toBeNull();
+    delete document.documentElement.dataset.text; vi.unstubAllGlobals();
+  });
+
+  it("réglages › Prise en main : tuto d'installation, relancer la visite guidée", async () => {
+    const {prof, calls} = await freshColl();
+    prof("set"); const S = document.querySelector<HTMLElement>(".layer.stg")!; S.querySelector<HTMLButtonElement>('[data-p="aide"]')!.click();
+    const rows = [...S.querySelectorAll(".stg-body .srow")];
     const inst = rows.find(r => r.querySelector("b")!.textContent === "Installer l'app sur l'ordinateur")!;   // les tests tournent « sur ordinateur »
     inst.querySelector<HTMLButtonElement>("button")!.click();
     expect(document.getElementById("sheetin")!.textContent).toContain("Installer Tuneaway");

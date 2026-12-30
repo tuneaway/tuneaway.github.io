@@ -21,7 +21,7 @@ export const TOUR: TourStep[] = [
   {id: "bac", target: tab("bac"), tap: tk("Touche « {0} »"), name: tk("Bac"), title: tk("Le bac à vinyles"),
     text: tk("Feuillette les disques du doigt, comme chez un disquaire. Touche une pochette pour la poser sur la platine.")},
   {id: "deck", target: tab("deck"), tap: tk("Touche « {0} »"), name: tk("Platine"), title: tk("La platine"), infoTop: true,
-    text: tk("Extraits de 30 s, face A et face B. Le cœur garde un morceau, le marque-page met un disque de côté. « Écouter en entier » ouvre ton service de musique.")},
+    text: tk("Extraits de 30 s, face A et face B. Le cœur garde un morceau, le marque-page met un disque de côté. « Ouvrir dans » passe à ton service de musique.")},
   {id: "shop", target: tab("shop"), tap: tk("Touche « {0} »"), name: tk("Shop"), title: tk("Le comparateur de prix"),
     text: tk("Les prix vinyle de Discogs en direct, le scanner de code-barres en magasin et ta wishlist avec alertes.")},
   {id: "coll", target: tab("coll"), tap: tk("Touche « {0} »"), name: tk("Collection"), title: tk("Tes coups de cœur"),
