@@ -113,6 +113,13 @@ describe("lecteur : lancer un disque", () => {
     eng.play = play; document.body.click(); expect(pl.P.state).toBe("playing"); await vi.advanceTimersByTimeAsync(0);
     pl.toggle(); document.body.click(); expect(pl.P.state).toBe("paused");       // une seule fois : ensuite la pause reste une pause
   });
+  it("l'iPhone refuse le son : si le prochain appui est le bouton lecture lui-même, il le lance sans le couper aussitôt", async () => {
+    TRACKS["1"] = mkTracks(8); const {pl, eng} = await freshPlayer(), play = eng.play, b = document.body.appendChild(document.createElement("button")); b.addEventListener("click", () => pl.tapPlay());
+    eng.play = () => Promise.reject(Object.assign(new Error("non"), {name: "NotAllowedError"}));
+    await pl.load(album("1"), {autoplay: true, now: true}); await vi.advanceTimersByTimeAsync(0); expect(pl.P.state).toBe("paused"); eng.play = play;
+    b.dispatchEvent(new Event("touchend", {bubbles: true})); await vi.advanceTimersByTimeAsync(40); b.click(); expect(pl.P.state).toBe("playing");      // un doigt : « touchend » puis « click »
+    await vi.advanceTimersByTimeAsync(900); b.click(); expect(pl.P.state).toBe("paused"); await vi.advanceTimersByTimeAsync(100); b.click(); expect(pl.P.state).toBe("playing"); b.remove();   // ensuite, un appui sur deux
+  });
   it("touche lecture sur la Platine : le bras se pose en moins d'une seconde, PUIS la musique", async () => {
     TRACKS["1"] = mkTracks(8);
     const {pl, eng} = await freshPlayer();

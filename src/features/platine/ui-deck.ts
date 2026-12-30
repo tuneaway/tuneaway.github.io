@@ -10,7 +10,7 @@ import {appleAff} from "../money/money";
 import "./platine.css";
 import "./deck.css";
 import {el, btn, svgBtn, link, outArrow, ICON, cover, bigCover, toast, fmtTime, emptyState, openSheet, closeSheet} from "../../core/dom";
-import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, pickSide, playTrack, seekFrac, time, setCrackle, setSkate, canPlay, onVideo, hideVideo, videoStuck, setListen, playFull, fullState, engineInfo, current, isRadio, isTrail, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
+import {playWanted, unlock, P, on, toggle, tapPlay, next, prev, skipDisc, goSide, pickSide, playTrack, seekFrac, time, setCrackle, setSkate, canPlay, onVideo, hideVideo, videoStuck, setListen, playFull, fullState, engineInfo, current, isRadio, isTrail, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
 import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
@@ -339,7 +339,7 @@ function cueLever() {
   airT = setTimeout(() => { if (air === "down" && P.state === "paused") toggle(); }, CUE_DROP_MS);
 }
 /** bouton lecture, bras levé : il redescend d'abord, la musique part quand il touche le disque */
-function playPause() { if (P.state === "paused" && (air === "spin" || air === "still")) { unlock(); setAir("down"); airT = setTimeout(() => { if (air === "down" && P.state === "paused") toggle(); }, CUE_DROP_MS); } else if (air === "down") setAir("spin"); else toggle(); }
+function playPause() { if (P.state === "paused" && (air === "spin" || air === "still")) { unlock(); setAir("down"); airT = setTimeout(() => { if (air === "down" && P.state === "paused") toggle(); }, CUE_DROP_MS); } else if (air === "down") setAir("spin"); else tapPlay(); }
 /** bras levé et disque qui tourne : START · STOP arrête le plateau ; sinon, comme le bouton lecture */
 function startStop() { if (P.state === "paused" && (air === "spin" || air === "down")) setAir("still"); else playPause(); }
 /** touche A/B de la Console : l'autre face, tout de suite */

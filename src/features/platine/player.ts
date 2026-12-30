@@ -72,10 +72,10 @@ export function unlock() {
 /* iPhone : le son se débloque quand le doigt se RELÈVE (« touchend », « click »), pas quand il se pose. Chaque appui réveille les lecteurs qui ne le sont pas encore. */
 if (typeof document !== "undefined") {
   document.addEventListener("pointerdown", unlock, {once: true, capture: true});
-  for (const type of ["touchend", "click", "keydown"]) document.addEventListener(type, () => { engine.unlock(); if (refused) { const go = refused; refused = null; go(); } }, {capture: true, passive: true});
+  for (const type of ["touchend", "click", "keydown"]) document.addEventListener(type, () => { engine.unlock(); if (refused) { const go = refused; refused = null; go(); woke = Date.now(); } }, {capture: true, passive: true});
 }
 /** le téléphone a refusé de lancer le son : le prochain appui, où qu'il soit, le lance */
-let refused: (() => void) | null = null;
+let refused: (() => void) | null = null, woke = 0;
 /** anti-skate (0 à 3, bien réglé sur 2) : mal réglé, le craquement superposé monte d'un côté. La musique, elle, ne bouge pas. */
 export const CRACKLE = {level: [.2, .12, .07, .2], side: [.8, .45, 0, -.8]};
 export function setSkate(n: number) { skate = n; crackle(); }
@@ -292,6 +292,8 @@ function cutOff() {
   clearTimeout(stallT); engine.pause(); needsReload = true; P.pendingSeek = keep; confirmSeek = null; cutAt = Date.now(); badRow = 0;
   setState("paused", m); emit("error", m); save();
 }
+/** un bouton lecture / pause : l'appui qui vient de relancer un son refusé ne le coupe pas aussitôt (un doigt levé fait « touchend » PUIS « click ») */
+export function tapPlay() { const same = Date.now() - woke < 600; woke = 0; if (!same) toggle(); }
 export function toggle() {
   if (!P.al) return;
   cutAt = 0;

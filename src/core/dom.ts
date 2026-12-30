@@ -96,7 +96,7 @@ export function phono(cls?: string) {
 
 /* ---------- toast ---------- */
 let tt: ReturnType<typeof setTimeout> | undefined;
-export function toast(msg: string) { const e = document.getElementById("toast"); if (!e) return; e.textContent = msg; const v = document.querySelector("#v-deck.on.hasvideo .dk-video"); e.classList.toggle("low", !!v && v.getBoundingClientRect().top < 130);   /* jamais sur la vidéo */ e.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => e.classList.remove("on"), 2800); }
+export function toast(msg: string) { const e = document.getElementById("toast"); if (!e) return; e.textContent = msg; const v = document.querySelector("#v-deck.on.hasvideo .dk-video"); e.classList.toggle("low", !!v && v.getBoundingClientRect().top < 130);   /* jamais sur la vidéo */ e.classList.add("on"); const w = document.getElementById("views"); w?.toggleAttribute("data-say", !e.classList.contains("low"));   /* le titre s'efface sous le message, au lieu de le traverser */ clearTimeout(tt); tt = setTimeout(() => { e.classList.remove("on"); w?.removeAttribute("data-say"); }, 2800); }
 
 /* ---------- pochettes ---------- */
 type CoverLike = Pick<Album, "a" | "t"> & {cover?: string | null};

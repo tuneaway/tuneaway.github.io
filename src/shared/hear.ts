@@ -2,7 +2,7 @@
    Un bouton « .hear » suit le lecteur : pause quand c'est lui qu'on entend, un nouvel appui met en pause ou reprend. */
 import {ICON} from "../core/dom";
 import {NAV, type PlayOpts} from "../app/nav";
-import {P, on, toggle} from "../features/platine/player";
+import {P, on, tapPlay} from "../features/platine/player";
 import type {Album} from "../core/types";
 import {t as T} from "../i18n/i18n";
 
@@ -24,7 +24,7 @@ export function hear(b: HTMLElement, k: string, name: string, get: () => Heard |
   b.classList.add("hear"); WHO.set(b, {k, ic, name}); paint(b);
   b.addEventListener("click", async e => {
     e.stopPropagation();
-    if (mine(k) && P.state !== "ready" && P.state !== "end") { if (P.state !== "loading") toggle(); return; }
+    if (mine(k) && P.state !== "ready" && P.state !== "end") { if (P.state !== "loading") tapPlay(); return; }
     if (busy) return; busy = true; b.classList.add("wait");
     try { const h = await get(); if (h) hearNow(k, h); }
     finally { busy = false; b.classList.remove("wait"); }

@@ -9,7 +9,7 @@ import {NAV} from "./nav";
 import {initBack} from "./back";
 import {initKeys} from "./keys";
 import {applyText} from "./text-size";
-import {P, on, load, unlock, wantsFull, toggle, next, prev, restore, time, current, setEngine, onVideo, hideVideo} from "../features/platine/player";
+import {P, on, load, unlock, wantsFull, tapPlay, next, prev, restore, time, current, setEngine, onVideo, hideVideo} from "../features/platine/player";
 import {mountAtlas, startGlobe, stopGlobe, openGenre, atlasGlobe, relabelAtlas, openArtist} from "../features/atlas/ui-atlas";
 import {mountBac, showBac, bacSet, refreshBac} from "../features/bac/ui-bac";
 import {mountDeck, refreshDeck} from "../features/platine/ui-deck";
@@ -81,7 +81,7 @@ function mini() {
     M.__al = P.al; M.textContent = "";
     const c = cover(P.al); c.classList.add("mv");
     const d = el("div", "mt"); d.append(el("b", "", P.al.t), el("span", "", P.al.a));
-    const pp = svgBtn("mp", ICON.play, T("Lecture / pause"), e => { e.stopPropagation(); if (onVideo()) go("deck"); toggle(); });
+    const pp = svgBtn("mp", ICON.play, T("Lecture / pause"), e => { e.stopPropagation(); if (onVideo()) go("deck"); tapPlay(); });
     const bar = el("div", "mbar"); bar.appendChild(el("i"));
     M.append(c, d, pp, bar);
   }
@@ -124,7 +124,7 @@ export function start() {
   if (started) return; started = true;
   applyText(); relabel();
   initBack({canStep: () => view !== "atlas", step: () => { if (view === "shop" && shopDeep()) showShop(null); else go(view === "deck" && back !== "deck" ? back : "atlas"); }});
-  initKeys({has: () => !!P.al, view: () => view, toggle, next, prev});
+  initKeys({has: () => !!P.al, view: () => view, toggle: tapPlay, next, prev});
   mountAtlas($("v-atlas")); mountBac($("v-bac")); mountDeck($("v-deck")); mountShop($("v-shop")); mountCommunity($("v-comm")); mountColl($("v-coll")); mountProf($("v-prof"));
   go("atlas");
   try { const v = sessionStorage.getItem("ph17auth:vue"); sessionStorage.removeItem("ph17auth:vue"); if (v && v !== "atlas" && $("v-" + v)) go(v); } catch (e) { /* */ }   // rechargée pour prendre la version du compte : même onglet

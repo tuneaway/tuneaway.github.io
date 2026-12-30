@@ -15,7 +15,7 @@ import {lamp} from "../../app/aura";
 import {hear} from "../../shared/hear";
 import {openLayer} from "../../shared/layer";
 import {albumSheet} from "../../shared/ui-common";
-import {P, on, toggle, warmDisc} from "../platine/player";
+import {P, on, tapPlay, warmDisc} from "../platine/player";
 import {FAMILIES, familyOf, worldById} from "../../data/mondial";
 import {sceneById} from "../discovery/discover";
 import {bacOwn} from "../bac/ui-bac";
@@ -116,7 +116,7 @@ export function openSorties(o: {genre?: string} = {}) {
     if (!here) { foot.className = "ra-foot off"; foot.dataset.k = ""; return; }
     if (foot.dataset.k !== idOf(x!)) {
       foot.dataset.k = idOf(x!); foot.className = "ra-foot eg-foot"; const pic = btn("ra-cov", null, () => sheet(x!)), tx = el("div", "ra-tx"); pic.appendChild(cover(x!.al)); pic.setAttribute("aria-label", T("Fiche du disque") + " : " + x!.al.t); tx.append(el("b", "", name(x!)), el("span", "", x!.al.a), appleLink(x!.al));
-      foot.replaceChildren(pic, tx, svgBtn("ib", ICON.deck, T("Platine"), () => { layer.close(); NAV.go("deck"); }), btn("ra-play cop", null, () => toggle())); glow(x!.al.cover || null);
+      foot.replaceChildren(pic, tx, svgBtn("ib", ICON.deck, T("Platine"), () => { layer.close(); NAV.go("deck"); }), btn("ra-play cop", null, () => tapPlay())); glow(x!.al.cover || null);
     }
     const pb = foot.lastElementChild as HTMLElement; pb.innerHTML = playing ? ICON.pause : ICON.play; pb.setAttribute("aria-label", playing ? T("Mettre en pause") : T("Écouter"));
   };

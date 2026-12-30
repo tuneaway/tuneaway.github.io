@@ -144,6 +144,9 @@ html[data-pal=galerie] #sheet .sheet-x::before{background:rgb(0 0 0 / .1)}
 /* ---------- messages : une capsule qui sort du haut de l'écran ---------- */
 #toast{position:fixed;left:50%;top:calc(var(--st) + 10px);z-index:60;width:max-content;max-width:min(440px,calc(100% - 32px));padding:12px 20px;border-radius:24px;background:linear-gradient(180deg,rgb(255 255 255 / .10),rgb(255 255 255 / .03)),rgb(24 24 27 / .82);-webkit-backdrop-filter:var(--blur-2);backdrop-filter:var(--blur-2);box-shadow:var(--lift-2);color:#fff;font-size:var(--fs-sm);font-weight:580;line-height:1.35;text-align:center;text-wrap:balance;transform:translate(-50%,calc(-100% - var(--st) - 30px)) scale(.9);visibility:hidden;transition:transform .34s var(--ease-out),visibility 0s .34s}
 #toast.on{transform:translate(-50%,0);visibility:visible;transition:transform var(--dur-spring) var(--spring-2)}
+#views .vhead>:first-child,#views .a-top>.brand{transition:opacity var(--dur-fast) ease}
+#views[data-say] .vhead>:first-child,#views[data-say] .bac-title,#views[data-say] .a-top>.brand{opacity:.1}
+#views .daybadge{transition:opacity var(--dur-fast) ease,transform var(--dur-fast) var(--spring-2)}#views[data-say] .daybadge{opacity:.3}
 #toast.low{top:auto;bottom:calc(var(--dock) + 14px);transform:translate(-50%,calc(100% + var(--dock) + 30px)) scale(.9)}
 #toast.low.on{transform:translate(-50%,0)}
 
