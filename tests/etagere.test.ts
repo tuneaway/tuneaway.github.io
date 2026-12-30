@@ -1,4 +1,6 @@
 import {describe, expect, it} from "vitest";
+import {plan} from "../src/features/etagere/image";
+import {thick} from "../src/features/etagere/planches";
 import {arrange, DAY, MONTH, planks, reasons, tally, tonight, type Rec} from "../src/features/etagere/soir";
 
 const now = +new Date(2026, 11, 30, 20), rec = (k: string, o: Partial<Rec> = {}): Rec => ({k, al: null, at: now - 400 * DAY, last: 0, n: 0, fam: null, year: null, artist: k, ...o}), ids = (r: Rec, v: string[] = []) => reasons(r, new Set(v), now).map(x => x.id);
@@ -22,5 +24,15 @@ describe("Mon étagère : le disque de ce soir", () => {
   it("les planches se remplissent sans déborder, un intercalaire ne reste jamais seul au bout", () => {
     const L = Array.from({length: 57}, (_, i) => rec("r" + i, {year: 1960 + i})), P = planks(arrange(L, "year", () => "#000"), 300, () => 15, 20); expect(P.flat().filter(x => "k" in x)).toHaveLength(57);
     for (const row of P) { expect(row.reduce((s, x) => s + ("k" in x ? 15 : 20), 0)).toBeLessThanOrEqual(300); expect("k" in row[row.length - 1]).toBe(true); }
+  });
+});
+describe("Mon étagère : l'image à partager", () => {
+  const L = (n: number) => Array.from({length: n}, (_x, i) => rec("d" + i, {year: 1960 + i % 60, fam: "jazz"})), room = 1080 - 120, width = (r: ({key: string} | Rec)[]) => r.reduce((s, x) => s + ("k" in x ? thick(x) : 24), 0);
+  it("tout tient, en grand quand il y a peu de disques, et aucun ne se perd", () => {
+    let last = 99; for (const n of [1, 5, 18, 60, 150]) for (const o of ["color", "year"] as const) { const p = plan(L(n), o, () => "#888888", false, now)!; expect(p.rows.length * 158 * p.k).toBeLessThanOrEqual(1350 - 306 - 190); p.rows.forEach(r => expect(width(r) * p.k).toBeLessThanOrEqual(room + .5)); expect(p.rows.flat().filter(x => "k" in x)).toHaveLength(n); if (o === "color") { expect(p.k).toBeLessThanOrEqual(last); last = p.k; } }
+  });
+  it("une collection énorme garde des planches entières ; le disque de face a toujours sa place au bout", () => {
+    const p = plan(L(900), "color", () => "#888888", false, now)!; expect(p.rows.length * 158 * p.k).toBeLessThanOrEqual(1350 - 306 - 190);
+    for (const n of [0, 4, 17, 59]) { const f = plan(L(n), "color", () => "#888888", true, now)!; expect((width(f.rows.at(-1)!) + 136) * f.k).toBeLessThanOrEqual(room + .5); }
   });
 });

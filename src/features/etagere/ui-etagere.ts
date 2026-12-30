@@ -17,6 +17,8 @@ import {P, on, warmDisc} from "../platine/player";
 import {appleLink, calm} from "../racines/disc";
 import {famName, shelfOf, sureYear, tintOf, veinOf} from "./mine";
 import {planksOf} from "./planches";
+import {shelfPNG} from "./image";
+import {shareFile} from "../../shared/poster";
 import {MONTH, tonight, type Order, type Pick, type Rec, type Why} from "./soir";
 import {locale, t as T, tk, tn} from "../../i18n/i18n";
 
@@ -42,6 +44,14 @@ export function openEtagere() {
 
   top.append(svgBtn("ib", ICON.x, T("Fermer"), () => layer.close()), el("span", "ra-gap"));
   if (own.length && all.length > own.length) { const seg = el("div", "togs eg-seg"), draw = () => seg.replaceChildren(...([[false, T("Vinyles")], [true, T("Tout")]] as [boolean, string][]).map(([v, l]) => { const b = btn("tog" + (every === v ? " on" : ""), l, () => { if (every === v) return; every = v; SET.shelfAll = v; saveSet(); draw(); drop(); count(); shelf.set(list(), order, true); if (!v && now && !owns(now.r)) next(); }); b.setAttribute("aria-pressed", String(every === v)); return b; })); draw(); top.appendChild(seg); }
+
+  /* l'étagère en image, rangée comme à l'écran */
+  const share = svgBtn("ib", ICON.share, T("Partager"), async () => {
+    if (share.classList.contains("wait")) return; share.classList.add("wait"); const L = list(), n = L.length;
+    try { const f = await shelfPNG({title: T("Mon étagère"), kick: [SET.name, tn(n, "{n} disque", "{n} disques")].filter(Boolean).join(" · "), list: L, order, label, star: held || now?.r}); if (f) await shareFile(f, "etagere-tuneaway.png", "image/png", T("Mon étagère")); }
+    finally { share.classList.remove("wait"); }
+  });
+  top.append(share);
 
   /* ---------- ce soir ---------- */
   const hero = el("section", "eg-top"), h = el("h1", "ra-h"), stage = el("div", "eg-stage"), name = btn("eg-name", null, () => { if (now) albumSheet(now.r.al, {ctx: ctx()}); }), acts = el("div", "eg-acts"); h.tabIndex = -1; hero.append(h, stage, name, acts);

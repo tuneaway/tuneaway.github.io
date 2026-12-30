@@ -6,17 +6,17 @@ import {calm} from "../racines/disc";
 import {arrange, planks, type Order, type Rec} from "./soir";
 import {tintOf} from "./mine";
 
-const DIV = 24, READ = 8, hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
+export const DIV = 24; const READ = 8, hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
 /** une tranche noire sur fond noir ne se verrait pas : elle garde sa teinte, juste assez éclaircie */
 export function seen(c: string): string { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), m = Math.max(...v); if (!(m < 72)) return c; const k = 72 - m; return "#" + v.map(x => Math.min(255, Math.round(x + k * (m ? .45 + .55 * x / m : 1))).toString(16).padStart(2, "0")).join(""); }
 /** l'épaisseur et la hauteur changent un peu d'un disque à l'autre : c'est ce qui fait une vraie étagère */
-const thick = (r: Rec) => 15 + hash(r.k) % 6;
+export const thick = (r: Rec) => 15 + hash(r.k) % 6, tall = (r: Rec) => 128 - hash(r.k + "h") % 7;
 export interface Planks { box: HTMLElement; set(L: Rec<Album>[], order: Order, fly?: boolean): void; hold(k: string | null, show?: boolean): void; end(): void }
 export function planksOf(o: {label(order: Order, key: string): string; pick?(r: Rec<Album>): void; out?(r: Rec<Album>): boolean; lines?: number}): Planks {
   const box = el("div", "eg-shelf" + (o.pick ? "" : " still")); let at = new Map<string, HTMLElement>(), recs = new Map<string, Rec<Album>>(), list: Rec<Album>[] = [], order: Order = "color", W = 0, held: string | null = null, turn = 0, dead = false;
   const dye = (n: HTMLElement, c0: string) => { const c = seen(c0); n.style.setProperty("--c", c); n.style.setProperty("--t", textOn(c)); };
   const spine = (r: Rec<Album>) => {
-    const n = o.pick ? btn("eg-s", null) : el("i", "eg-s"), w = thick(r); n.style.cssText = `--w:${w}px;--h:${128 - hash(r.k + "h") % 7}px`; dye(n, tintOf(r)); n.append(el("b", "", r.al.a), " " + r.al.t);
+    const n = o.pick ? btn("eg-s", null) : el("i", "eg-s"), w = thick(r); n.style.cssText = `--w:${w}px;--h:${tall(r)}px`; dye(n, tintOf(r)); n.append(el("b", "", r.al.a), " " + r.al.t);
     if (o.pick) { n.dataset.k = r.k; n.setAttribute("aria-label", r.al.t + ", " + r.al.a); } if (o.out?.(r)) n.classList.add("out"); if (r.k === held) n.classList.add("on"); at.set(r.k, n); return n;
   };
   const draw = (fly: boolean) => {

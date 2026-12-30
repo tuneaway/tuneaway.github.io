@@ -156,6 +156,13 @@
 .qz-inv .sh-h{padding:0}
 .qz-inv .big.cop{margin-top:22px}
 
+/* téléphone : les réponses sous le pouce, le disque au milieu de ce qui reste */
+@media (max-width:699px){
+  .asking .qz-ask{flex:1 0 auto;justify-content:center;padding-top:8px;padding-bottom:18px}
+  .asking .qz-disc{--d:min(58vw,27dvh,250px)}
+  .asking .qz-decs{flex:1;grid-auto-rows:1fr}
+  .asking .qz-dec{height:auto}
+}
 @media (min-width:700px){
   .quiz .qz-top,.quiz .qz-ask,.quiz .qz-low,.quiz .fin>*{width:100%;max-width:640px;margin-left:auto;margin-right:auto}
   .quiz .fin>.big{max-width:420px;margin:10px auto 0}
