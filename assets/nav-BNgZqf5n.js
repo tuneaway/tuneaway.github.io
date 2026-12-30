@@ -1,0 +1,1 @@
+var e={back:`atlas`,go:e=>{},view:()=>`atlas`,play:(e,t)=>{},start:(e,t)=>{},listen:(e,t)=>{},shop:e=>{},scene:(e,t)=>{},artist:(e,t)=>{},bac:(e,t)=>{},refresh:()=>{}};export{e as t};
