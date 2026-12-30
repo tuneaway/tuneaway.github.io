@@ -556,14 +556,18 @@ async function renderAlbum(al: Album) {
 
   /* 1) les éditions : lien MusicBrainz → Discogs ; s'il manque (ou si MusicBrainz ne répond pas), recherche Discogs directe */
   const term = shopTerm(al.a, al.t);
-  const m0 = MOCK ? null : await Promise.race([mbAlbum(al).catch(() => null), new Promise<null>(r => { setTimeout(r, 1800, null); })]);   // MusicBrainz est souvent lent : passé 1,8 s, on cherche directement chez Discogs
+  /* MusicBrainz donne le lien exact, mais il est souvent lent : passé un quart de seconde, on cherche aussi chez Discogs, sans attendre ; le lien exact l'emporte s'il est arrivé entre-temps */
+  let exact: number | null = null, list: ClassedEdition[] = [], down = false;
+  const mb = MOCK ? null : mbAlbum(al).then(r => { exact = r?.discogsMaster || null; }, () => { /* on s'en passe */ });
+  if (mb) await Promise.race([mb, new Promise<void>(r => { setTimeout(r, 250); })]);
   if (!eds.isConnected) return;
-  let master: number | null = m0 && m0.discogsMaster ? m0.discogsMaster : null, list: ClassedEdition[] = [], down = false;
-  if (master) { try { list = classify(await versions(master)); } catch (e) { down = true; } }
-  /* lien MusicBrainz vers le mauvais disque (ex. un single du même nom, sans vinyle) : on cherche directement sur Discogs */
-  if (!master || (!list.length && !down)) {
-    master = null;
+  const byLink = async (m: number) => { const L = classify(await versions(m)); if (L.length) { list = L; master = m; down = false; } };
+  let master: number | null = null;
+  if (exact) { try { await byLink(exact); } catch (e) { down = true; } }
+  /* pas de lien, ou un lien vers le mauvais disque (ex. un single du même nom, sans vinyle) : la recherche de Discogs */
+  if (!master && !down) {
     try { const r = await searchEditions(al.a, al.t); master = r.master; list = classify(r.list); } catch (e) { down = true; }
+    if (exact && exact !== master) { try { await byLink(exact); } catch (e) { /* on garde ce qu'on a */ } }
   }
   if (!eds.isConnected) return;
   const searchUrl = SHOPS[0][1](term), masterUrl = master ? "https://www.discogs.com/master/" + master : searchUrl;
