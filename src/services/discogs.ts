@@ -248,16 +248,16 @@ export function sameAlbum(a: string, t: string, discogsTitle: string): boolean {
  *  rien de « deviné » : seulement ce qui correspond exactement. Cache 5 h 30. */
 export async function searchEditions(a: string, t: string): Promise<{master: number | null; list: Edition[]}> {
   const k = "ph17ds:" + nArtist(a) + "|" + nTitle(t), c = rd<{master: number | null; list: Edition[]}>(k, VERSIONS_TTL_H); if (c) return c;
-  const e = encodeURIComponent;
+  const e = encodeURIComponent, name = shopTerm("", t);   // sans « (Remastered 2020) » : avec ces mots, Discogs ne trouve rien et la page annonçait « aucun vinyle »
   let master: number | null = null, list: Edition[] = [];
-  for (const q of [`type=master&artist=${e(a)}&release_title=${e(t)}`, `type=master&q=${e(a + " " + t)}`]) {
+  for (const q of [`type=master&artist=${e(a)}&release_title=${e(name)}`, `type=master&q=${e(a + " " + name)}`]) {
     const d = await dGet(`database/search?${q}&per_page=15`);
     const hit = ((d && d.results) || []).find((x: Json) => sameAlbum(a, t, x.title || ""));
     if (hit) { master = hit.id; break; }
   }
   if (master) list = await versions(master);
   else {
-    const d = await dGet(`database/search?type=release&format=Vinyl&artist=${e(a)}&release_title=${e(t)}&per_page=50`);
+    const d = await dGet(`database/search?type=release&format=Vinyl&artist=${e(a)}&release_title=${e(name)}&per_page=50`);
     const hits: Json[] = ((d && d.results) || []).filter((x: Json) => sameAlbum(a, t, x.title || ""));
     const m = hits.find(x => x.master_id);
     if (m) { master = m.master_id; list = await versions(m.master_id); }
