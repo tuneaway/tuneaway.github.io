@@ -44,8 +44,9 @@ type Wide = "extra-condensed" | "condensed" | "semi-condensed" | "normal" | "sem
 const font = (c: C, z: number, w: number, wide: Wide) => { c.font = `${w} ${z}px ${DISP}`; if (wide !== "normal") c.font = `${wide} ${w} ${z}px ${DISP}`; };
 /** une ligne centrée en x, qui rapetisse jusqu'à tenir */
 function line(c: C, s: string, x: number, y: number, max: number, z: number, w = 700, wide: Wide = "normal", left = false) {
-  if (!s) return 0; font(c, z, w, wide); while (z > 5 && c.measureText(s).width > max) { z -= .5; font(c, z, w, wide); }
-  c.textAlign = left ? "left" : "center"; c.textBaseline = "alphabetic"; c.fillText(s, x, y); return c.measureText(s).width;
+  if (!s) return 0; font(c, z, w, wide); let n = c.measureText(s).width; if (n > max) { z = Math.max(5, Math.floor(z * max / n * 2) / 2); font(c, z, w, wide); n = c.measureText(s).width; }   // la largeur suit la taille : une seule mesure de plus, au lieu d'une par demi-pixel
+  while (z > 5 && n > max) { z -= .5; font(c, z, w, wide); n = c.measureText(s).width; }
+  c.textAlign = left ? "left" : "center"; c.textBaseline = "alphabetic"; c.fillText(s, x, y); return n;
 }
 /** le nom : une ligne, ou deux quand il est long ; y = pied de la dernière ligne */
 function title(c: C, s: string, x: number, y: number, max: number, z: number, left = false) {
@@ -55,7 +56,7 @@ function title(c: C, s: string, x: number, y: number, max: number, z: number, le
 /** un texte le long d'un cercle ; `under` = en bas, lu de gauche à droite */
 function around(c: C, s: string, r: number, mid: number, room: number, z: number, w: number, under = false) {
   if (!s) return; c.textAlign = "center"; c.textBaseline = "alphabetic"; let sp = z * .10; const len = () => [...s].reduce((t, ch) => t + c.measureText(ch).width + sp, -sp);
-  font(c, z, w, "normal"); while (z > 5 && len() / r > room) { z -= .4; sp = z * .06; font(c, z, w, "normal"); }
+  font(c, z, w, "normal"); if (len() / r > room) { sp = z * .06; const k = room * r / len(); if (k < 1) z = Math.max(5, Math.floor(z * k * 5) / 5); sp = z * .06; font(c, z, w, "normal"); } while (z > 5 && len() / r > room) { z -= .4; sp = z * .06; font(c, z, w, "normal"); }
   let a = mid - (under ? -1 : 1) * len() / r / 2;
   for (const ch of s) { const k = c.measureText(ch).width, h = k / 2 / r; a += under ? -h : h; c.save(); c.rotate(a); c.translate(0, under ? r : -r); c.fillText(ch, 0, 0); c.restore(); a += under ? -(h + sp / r) : h + sp / r; }
 }

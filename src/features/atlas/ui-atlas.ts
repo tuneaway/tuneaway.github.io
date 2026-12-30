@@ -14,7 +14,7 @@ import {WORLD, worldById, familyOf, worldPhoto, activeIn, type WorldGenre} from 
 import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
 import {ukey} from "../../core/util";
 import {VEDETTES, VEDETTE_ERA, SCENE_FAM} from "../../data/vedettes";
-import {nameRank, type WebFound} from "../artist/find";
+import {nameKey, nameRank, rankOf, type NameKey, type WebFound} from "../artist/find";
 import {openSearch} from "../search/ui-search";
 import {SHELF_MAX, discCard, genreHead, genreStory, shelf} from "../../shared/shelf";
 import {artistPage} from "../artist/ui-artist";
@@ -35,7 +35,7 @@ import {setGenreSearch} from "../tastes/ui-tastes";
 import {startRadio} from "../platine/radio";
 import type {Album, Track} from "../../core/types";
 import type {Scene, CurItem, Artist} from "../discovery/types";
-import {t as T, tk, tn, lbl, countryName, langNote} from "../../i18n/i18n";
+import {t as T, tk, tn, lbl, countryName, langNote, getLang, onLang} from "../../i18n/i18n";
 
 const SCENES10 = CUR.SCENES10 as unknown as Scene[];
 const SC = CUR.SC as unknown as Map<string, Scene>;
@@ -56,36 +56,43 @@ const sceneHit = (sc: Scene): SearchHit => ({kind: "scene", id: sc.id, nom: sc.n
 /* ---------- recherche (pure : testée) ---------- */
 export interface SearchHit { kind: "scene" | "world"; id: string; nom: string; sub: string; acc: string; fam: string | null }
 /** cherche un genre par son nom, sa ville, son pays, son ADN musical ou ses artistes fondateurs (sans accents ni majuscules) */
+/* l'index : chaque nom est préparé une fois par langue (avant, plus de mille noms étaient nettoyés à chaque lettre) */
+interface GenreKey { h: SearchHit; N: string[]; x: string[] }
+let GIDX: {l: string; list: GenreKey[]} | null = null, LAND: {c: string; name: string; n: number; a: NameKey; b: NameKey}[] | null = null;
+onLang(() => { GIDX = null; LAND = null; });
+const byFr = new Intl.Collator("fr").compare;
+function genreIndex(): GenreKey[] {
+  const l = getLang(); if (GIDX?.l === l) return GIDX.list; const K = (a: (string | undefined)[]) => a.map(x => ukey(x || "")).filter(Boolean);
+  const list = [
+    ...SCENES10.map(sc => ({h: sceneHit(sc), N: K([sc.nom, sc.nom0]), x: K([sc.lieu, COUNTRY_NAME[sc.pays], cn(sc.pays), ...sc.items.map(i => i.a)])})),
+    ...WORLD.map((g): GenreKey => ({h: {kind: "world", id: g.id, nom: g.nom, sub: place(g), acc: g.acc, fam: g.fam}, N: K([g.nom, g.nom0]), x: K([g.ville, COUNTRY_NAME[g.pays], cn(g.pays), ...g.adn, ...g.fondateurs])}))
+  ].sort((a, b) => byFr(a.h.nom, b.h.nom)); GIDX = {l, list}; return list;
+}
 export function searchGenres(q: string, fam: string | null = null, max = Infinity): SearchHit[] {
-  const k = ukey(q), hits: (SearchHit & {score: number})[] = [];
-  const score = (name: string, name0: string | undefined, extra: string[]) => { const N = [ukey(name), ukey(name0 || name)]; if (!k) return 1; if (N.some(n => n.startsWith(k))) return 3; if (N.some(n => n.includes(k))) return 2; return extra.some(x => ukey(x).includes(k)) ? 1 : 0; };
-  for (const sc of SCENES10) { if (fam && SCENE_FAM[sc.id] !== fam) continue; const s = score(sc.nom, sc.nom0, [sc.lieu, COUNTRY_NAME[sc.pays] || "", cn(sc.pays), ...sc.items.map(x => x.a)]); if (s) hits.push({...sceneHit(sc), score: s}); }
-  for (const g of WORLD) {
-    if (fam && g.fam !== fam) continue;
-    const s = score(g.nom, g.nom0, [g.ville, COUNTRY_NAME[g.pays] || "", cn(g.pays), ...g.adn, ...g.fondateurs]);
-    if (s) hits.push({kind: "world", id: g.id, nom: g.nom, sub: place(g), acc: g.acc, fam: g.fam, score: s});
-  }
-  return hits.sort((a, b) => b.score - a.score || a.nom.localeCompare(b.nom, "fr")).slice(0, max).map(({score: _s, ...h}) => h);
+  const k = ukey(q), G4: SearchHit[][] = [[], [], [], []];
+  for (const g of genreIndex()) { if (fam && g.h.fam !== fam) continue; const s = !k ? 1 : g.N.some(n => n.startsWith(k)) ? 3 : g.N.some(n => n.includes(k)) ? 2 : g.x.some(x => x.includes(k)) ? 1 : 0; if (s) G4[s].push(g.h); }
+  return [...G4[3], ...G4[2], ...G4[1]].slice(0, max).map(h => ({...h}));
 }
 
 /* ---------- recherche multi-entités dans le catalogue (pure : testée) : genres, pays, artistes, albums de la Sélection ---------- */
 export interface CatArtist { n: string; dz?: number; am?: number; at: {kind: "scene" | "world"; id: string; nom: string}[] }
 export interface CatAlbum { it: CurItem; scene: string; nom: string }
 export interface CatHits { genres: SearchHit[]; countries: {c: string; name: string; n: number}[]; artists: CatArtist[]; albums: CatAlbum[] }
-let ARTIDX: (CatArtist & {k: string})[] | null = null;
-/** index des artistes du catalogue (une entrée par nom, avec tous ses genres) */
-function artistIndex() {
+type ArtKey = {a: CatArtist; r: NameKey};
+let ARTIDX: ArtKey[] | null = null;
+/** index des artistes du catalogue (une entrée par nom, avec tous ses genres), déjà dans l'ordre de l'alphabet */
+function artistIndex(): ArtKey[] {
   if (ARTIDX) return ARTIDX;
-  const m = new Map<string, CatArtist & {k: string}>();
+  const m = new Map<string, CatArtist>();
   const add = (n: string, at: CatArtist["at"][0], dz?: number, am?: number | null) => {
     const k = ukey(n); if (!k) return;
-    let a = m.get(k); if (!a) { a = {n, k, at: [], ...(dz ? {dz} : {})}; m.set(k, a); }
+    let a = m.get(k); if (!a) { a = {n, at: [], ...(dz ? {dz} : {})}; m.set(k, a); }
     if (!a.dz && dz) a.dz = dz; if (!a.am && am) a.am = am;
     if (!a.at.some(x => x.id === at.id)) a.at.push(at);
   };
   for (const sc of SCENES10) for (const it of sc.items) add(it.a, {kind: "scene", id: sc.id, nom: sc.nom});
   for (const [gid, arts] of WORLD_ARTISTS) { const g = worldById.get(gid); if (g) for (const a of arts) add(a.n, {kind: "world", id: gid, nom: g.nom}, a.dz, a.am); }
-  const all = [...m.values()]; if (WORLD_ARTISTS.size) ARTIDX = all;   // artistes pas encore arrivés (toute première visite) : on refera la liste
+  const all = [...m.values()].map(a => ({a, r: nameKey(a.n)})).sort((x, y) => byFr(x.a.n, y.a.n)); if (WORLD_ARTISTS.size) ARTIDX = all;   // artistes pas encore arrivés (toute première visite) : on refera la liste
   return all;
 }
 /** genres nés dans un pays (scènes signées comprises) */
@@ -93,18 +100,17 @@ export function genresIn(c: string): SearchHit[] {
   const out: SearchHit[] = [];
   for (const sc of SCENES10) if (sc.pays === c) out.push(sceneHit(sc));
   for (const g of WORLD) if (g.pays === c) out.push({kind: "world", id: g.id, nom: g.nom, sub: place(g), acc: g.acc, fam: g.fam});
-  return out.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  return out.sort((a, b) => byFr(a.nom, b.nom));
 }
 export {nameRank};
 /** tout ce qui correspond, sans accents ni majuscules ni espaces en trop : genres, pays, artistes, albums */
 export function searchCatalog(q: string, fam: string | null = null): CatHits {
   const k = ukey(q), out: CatHits = {genres: searchGenres(q, fam), countries: [], artists: [], albums: []};
   if (k.length < 2) return out;
-  const rank = (name: string) => nameRank(name, k);
-  const per = new Map<string, number>(); for (const g of WORLD) per.set(g.pays, (per.get(g.pays) || 0) + 1); for (const sc of SCENES10) per.set(sc.pays, (per.get(sc.pays) || 0) + 1);
-  out.countries = [...per.keys()].map(c => ({c, name: cn(c), n: per.get(c)!, r: Math.max(rank(cn(c)), rank(COUNTRY_NAME[c] || ""))}))
-    .filter(x => x.r).sort((a, b) => b.r - a.r || a.name.localeCompare(b.name, "fr")).map(({r: _r, ...x}) => x);
-  out.artists = artistIndex().map(a => ({a, r: rank(a.n)})).filter(x => x.r).sort((x, y) => y.r - x.r || x.a.n.localeCompare(y.a.n, "fr")).map(({a: {k: _k, ...a}}) => a);
+  const rank = (name: string) => nameRank(name, k), best = <X, Y>(L: X[], r: (x: X) => number, get: (x: X) => Y) => { const B: Y[][] = [[], [], [], [], []]; for (const x of L) { const n = r(x); if (n) B[n].push(get(x)); } return [...B[4], ...B[3], ...B[2]]; };   // listes déjà rangées par nom : il ne reste qu'à trier par ressemblance
+  if (!LAND) { const per = new Map<string, number>(); for (const g of WORLD) per.set(g.pays, (per.get(g.pays) || 0) + 1); for (const sc of SCENES10) per.set(sc.pays, (per.get(sc.pays) || 0) + 1); LAND = [...per].map(([c, n]) => ({c, n, name: cn(c), a: nameKey(cn(c)), b: nameKey(COUNTRY_NAME[c] || "")})).sort((a, b) => byFr(a.name, b.name)); }
+  out.countries = best(LAND, x => Math.max(rankOf(x.a, k), rankOf(x.b, k)), ({c, name, n}) => ({c, name, n}));
+  out.artists = best(artistIndex(), x => rankOf(x.r, k), x => ({...x.a}));
   for (const sc of SCENES10) for (const it of sc.items) { const r = rank(it.t) || (it.ja ? rank(it.ja) : 0); if (r) out.albums.push({it, scene: sc.id, nom: sc.nom}); }
   return out;
 }
@@ -177,6 +183,10 @@ export function mountAtlas(view: HTMLElement) {
   onPlayer("advance", (al: Album) => { if (al && al.sc && NAV.view() === "atlas") travel(al.sc, {k: 2.6}); });
   hideAim = () => aimAt(null, aim, ret);
   onSheetClosed(() => { const f = recentre; recentre = null; f?.(); });
+  /* un plein écran (Musée, Racines, Défi…) ou la recherche le couvre : il s'arrête derrière, les gestes et la batterie y gagnent ; rien ne change à son dessin */
+  const views = document.getElementById("views"), sheet = document.getElementById("sheetin"), hidden = () => !!views?.inert || (innerWidth < 700 && !!document.querySelector("#sheet.on .gsearch")); let nap: ReturnType<typeof setTimeout> | undefined;
+  const watch = () => { clearTimeout(nap); if (NAV.view() !== "atlas") return; if (hidden()) nap = setTimeout(() => { if (NAV.view() === "atlas" && hidden()) G?.stop(); }, 600); else G?.start(); };
+  if (views && sheet && typeof MutationObserver === "function") { const o = new MutationObserver(watch); o.observe(views, {attributes: true, attributeFilter: ["inert"]}); o.observe(sheet, {childList: true}); onSheetClosed(watch); }
   onPlayer("state", (s: string) => { if (s === "playing") stopPreview(); });
 }
 /* ---------- ce qu'on voit de loin (VEDETTES, les plus connus) et ce qui apparaît en zoomant (tous les autres, à égalité) ---------- */
@@ -231,7 +241,7 @@ let hideAim = () => {}, recentre: (() => void) | null = null;
 const aimed = (f: () => void) => { if (travelling) aimLater = f; else f(); };
 function landed() { clearTimeout(travelT); if (!travelling) return; travelling = false; const f = aimLater; aimLater = null; f?.(); }
 function travel(id: string, o: FocusOpts = {}) {
-  if (!G) { o.done?.(); return; }
+  if (!G) { o.done?.(); return; } if (NAV.view() === "atlas") G.start();
   hideAim(); travelling = true; aimLater = null; clearTimeout(travelT); travelT = setTimeout(landed, (o.ms || 1400) + 1500);   // filet : trajet interrompu
   focusOn(id, {...o, done: () => { landed(); o.done?.(); }});
 }
@@ -408,6 +418,7 @@ const link_ = (href: string, txt: string) => link("", txt, href);
    Le catalogue d'abord (tout de suite, hors ligne) ; puis « Partout » : Apple Music (artistes, albums, titres en écoute). */
 const find = findAny as unknown as (q: string) => Promise<WebFound>;
 function searchSheet() {
+  setTimeout(artistIndex, 380);   // prêt avant la première lettre
   openSearch({
     catalog: searchCatalog, web: find, land: openCountry, fam: famPick,
     setFam: id => { SET.fam = id; saveSet(); applyWorldFilter(); },
@@ -419,7 +430,7 @@ function searchSheet() {
 }
 /** la page d'un artiste, d'après son nom (Platine, Shop) ; « A & B » introuvable → A */
 export function openArtist(n: string, o: {dz?: number; am?: number; shop?: boolean} = {}) {
-  const a = knownArtist(n), k = ukey(a?.n || n), c = artistIndex().find(x => x.k === k && (!o.dz || !x.dz || x.dz === o.dz) && (!o.am || !x.am || x.am === o.am));
+  const a = knownArtist(n), k = ukey(a?.n || n), c = artistIndex().find(({a: x, r}) => r.k === k && (!o.dz || !x.dz || x.dz === o.dz) && (!o.am || !x.am || x.am === o.am))?.a;
   artistPage(a?.n || n, {dz: o.dz || c?.dz, am: o.am || c?.am, ja: a?.ja, shop: o.shop, genres: (c?.at || []).map(x => ({id: x.id, nom: x.nom})), retry: m => openArtist(m, {shop: o.shop})});
 }
 

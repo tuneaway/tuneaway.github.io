@@ -47,7 +47,7 @@
 .mu-none{position:absolute;inset:0;display:grid;place-items:center;color:rgb(var(--lum) / .5);opacity:0;animation:munone .3s .5s forwards}
 .mu-pic.no .mu-none{opacity:1;animation:none}
 @keyframes munone{to{opacity:1}}
-.mu-none svg{position:absolute;inset:0;width:100%;height:100%;opacity:.42}
+.mu-mo{position:absolute;inset:0;background:center/cover no-repeat}
 .mu-nt{position:relative;display:block;max-width:84%;padding:12px 15px;border-radius:12px;background:#fff;color:#0a0a0b;text-align:left}
 .mu-nt b{display:block;font-weight:680;font-size:var(--fs-sm);line-height:1.25;letter-spacing:-.014em}
 .mu-nt i{display:block;margin-top:3px;font-size:var(--fs-xs);line-height:1.35}

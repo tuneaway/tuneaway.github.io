@@ -11,7 +11,10 @@ export const btn = (cls: string | null, txt: string | null, fn?: (e: MouseEvent)
 export const svgBtn = (cls: string, icon: string, label: string | null, fn?: (e: MouseEvent) => void) => { const b = btn(cls, null, fn); b.innerHTML = icon; if (label) b.setAttribute("aria-label", label); return b; };
 /** adresse web sûre pour un lien (https/http seulement) : jamais « javascript: » ni « data: », même venue d'une sauvegarde importée */
 export const safeHref = (href: unknown): string | null => typeof href === "string" && /^https?:\/\/[^\s"'<>\\]+$/i.test(href) ? href : null;
-export const link = (cls: string, txt: string, href: string) => { const a = el("a", cls, txt), h = safeHref(href); if (h) a.href = h; a.target = "_blank"; a.rel = "noopener"; return a; };
+/** la petite flèche « ça s'ouvre ailleurs », dessinée comme les autres icônes (le signe ↗ changeait de police selon la langue et le téléphone) */
+export const outArrow = () => { const i = el("i", "xout"); i.setAttribute("aria-hidden", "true"); i.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6.500 17.500 17 7M8.200 6.500h9.300v9.300"/></svg>'; return i; };
+/** « ↗ » au bout du libellé devient cette flèche */
+export const link = (cls: string, txt: string, href: string) => { const x = /[\s\u00a0]*↗$/.exec(txt), a = el("a", cls, x ? txt.slice(0, x.index) : txt), h = safeHref(href); if (x) a.appendChild(outArrow()); if (h) a.href = h; a.target = "_blank"; a.rel = "noopener"; return a; };
 
 /* une seule famille d'icônes : grille de 24, trait rond (l'épaisseur vient du CSS), coins arrondis comme les boutons */
 export const ICON = {
@@ -119,7 +122,7 @@ const sheetClosed = new Set<() => void>();
 export const onSheetClosed = (fn: () => void) => { sheetClosed.add(fn); };
 export function openSheet(node: Node, opts: {tall?: boolean; half?: boolean; find?: boolean; onClose?: () => void; closeButton?: boolean; clear?: boolean} = {}) {
   const s = $("sheet"), inner = $("sheetin"); inner.textContent = "";
-  const grab = el("div", "grab"); inner.append(grab, node);
+  const grab = el("div", "grab"), kind = node instanceof HTMLElement ? node : null; if (kind) { grab.dataset.of = kind.className; if (kind.querySelector(".stick")) grab.classList.add("g-stick"); } inner.append(grab, node);   // la poignée sait ce que porte la fiche (:has() faisait recalculer toute la page à chaque geste)
   /* bouton « refermer » (chevron bas) en haut à droite : reste visible pendant le défilement ;
      le glissement vers le bas reste possible */
   if (opts.closeButton) {

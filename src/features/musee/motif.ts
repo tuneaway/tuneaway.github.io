@@ -7,4 +7,9 @@ const DRAW: Record<Genre["motif"], string> = {
   ondes: Array.from({length: 11}, (_, i) => `<path d="M0 ${i * 20}q25 ${i % 2 ? 16 : -16} 50 0t50 0t50 0t50 0t50 0t50 0"/>`).join(""),
   grille: Array.from({length: 16}, (_, i) => `<path d="M${i * 20} 0v200M0 ${i * 20}h300"/>`).join("")
 };
-export const motif = (m: Genre["motif"]) => `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1">${DRAW[m]}</g></svg>`;
+/** une seule image par dessin, partagée par tous les cadres (avant : jusqu'à 1 700 traits dans la page, pour des images qui les recouvraient aussitôt) */
+const URLS = new Map<string, string>();
+export function motif(m: Genre["motif"]) {
+  let u = URLS.get(m); if (!u) { u = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#9a9aa4" stroke-opacity=".34" stroke-width="1">${DRAW[m]}</g></svg>`)}")`; URLS.set(m, u); }
+  const i = document.createElement("i"); i.className = "mu-mo"; i.style.backgroundImage = u; return i;
+}

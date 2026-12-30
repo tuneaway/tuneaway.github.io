@@ -15,6 +15,7 @@ export const GENERAL: Dict = {
   "Partout · recherche…": ["Everywhere · searching…", "En todas partes · buscando…", "Überall · Suche läuft …", "Ovunque · ricerca in corso…", "すべて · 検索中…"],
   "Partout · en écoute sur Apple Music": ["Everywhere · to listen on Apple Music", "En todas partes · para escuchar en Apple Music", "Überall · auf Apple Music anhören", "Ovunque · da ascoltare su Apple Music", "すべて · Apple Musicで試聴"],
   "Garder": ["Keep", "Guardar", "Behalten", "Tieni", "キープ"],
+  "Gardé": ["Kept", "Guardado", "Gemerkt", "Tenuto", "キープ中"],
   "Page de l'artiste": ["Artist page", "Página del artista", "Künstlerseite", "Pagina dell'artista", "アーティストのページ"],
   "Artiste": ["Artist", "Artista", "Künstler", "Artista", "アーティスト"],
   "Albums": ["Albums", "Álbumes", "Alben", "Album", "アルバム"],

@@ -20,9 +20,9 @@ const SC = CUR.SC as unknown as Map<string, Scene>;
 /* bouton « mettre de côté » : le disque reste consultable, même hors ligne */
 const KEEPS = new Set<() => void>();
 onChange(w => { if (w === "side") KEEPS.forEach(f => f()); });
-export function keepBtn(getAl: () => Album | null | undefined, cls = "ib") {
+export function keepBtn(getAl: () => Album | null | undefined, cls = "ib", /** le mot écrit dessous suit l'état : « Garder », puis « Gardé » */ said?: (on: boolean) => void) {
   const b = svgBtn(cls + " keep", ICON.keep, T("Mettre de côté")) as HTMLButtonElement & {__seen?: boolean};
-  const upd = () => { if (!b.isConnected && b.__seen) { KEEPS.delete(upd); return; } if (b.isConnected) b.__seen = true; const al = getAl(); b.classList.toggle("on", !!al && isSide(al)); };
+  const upd = () => { if (!b.isConnected && b.__seen) { KEEPS.delete(upd); return; } if (b.isConnected) b.__seen = true; const al = getAl(), on = !!al && isSide(al); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); said?.(on); };
   KEEPS.add(upd); upd();
   b.addEventListener("click", e => {
     e.stopPropagation(); const al = getAl(); if (!al) return;
@@ -83,7 +83,8 @@ export function albumSheet(al: Album, ctx?: PlayOpts) {
   const play = btn("big cop", null, () => { closeSheet(); NAV.play(al, ctx || {}); }); play.innerHTML = ICON.vinyl + "<span>" + T("Sortir le disque") + "</span>";
   acts.appendChild(play); root.appendChild(acts);
   const named = (b: HTMLElement, name: string) => { b.appendChild(el("span", "", name)); return b; }, quick = el("div", "dk-quick as-quick");
-  quick.append(named(keepBtn(() => al, "dk-q"), T("Garder")), named(svgBtn("dk-q", ICON.plus, T("Ajouter à une playlist"), () => crateSheet(al)), T("Playlist")), named(svgBtn("dk-q", ICON.shop, T("Vinyle : éditions et prix"), () => { closeSheet(); NAV.shop(al); }), T("Shop")));
+  const word = el("span"), kept = keepBtn(() => al, "dk-q", on => { word.textContent = on ? T("Gardé") : T("Garder"); }); kept.appendChild(word);
+  quick.append(kept, named(svgBtn("dk-q", ICON.plus, T("Ajouter à une playlist"), () => crateSheet(al)), T("Playlist")), named(svgBtn("dk-q", ICON.shop, T("Vinyle : éditions et prix"), () => { closeSheet(); NAV.shop(al); }), T("Shop")));
   if (!(MANY as RegExp).test(al.a)) quick.appendChild(named(svgBtn("dk-q", ICON.who, T("Page de l'artiste"), () => NAV.artist(al.a)), T("Artiste")));
   root.appendChild(quick);
   const notes = el("div", "as-notes"); notes.appendChild(el("div", "kick", T("Histoire"))); const p = el("p", "", T("Recherche dans Wikipédia…")); notes.appendChild(p); root.appendChild(notes);

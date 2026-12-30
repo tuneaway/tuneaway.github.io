@@ -112,7 +112,7 @@
 .cm-pid .pill{margin-top:8px}
 .cm-prof .cm-hidden{margin-top:18px}
 .cm-prof>.togs{justify-content:center}
-.cm-prof>.togs:has(.cop) .cop{height:46px;padding:0 24px}
+.cm-prof>.togs .pill.cop{height:46px;padding:0 24px}
 .cm-prof>.togs .pill.ghost{height:36px;padding:0 10px;background:none;box-shadow:none;font-weight:560;color:var(--ink-soft)}
 .cm-prof>.togs .pill.ghost:active{opacity:.5}
 .cm-prof .cm-tabs.seg{margin-top:26px}

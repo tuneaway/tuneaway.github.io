@@ -35,7 +35,7 @@ export function showFil(s: Stage, a: string, b: string, keep: (p: [string, strin
     }); share.disabled = !ids.length;
     s.top.replaceChildren(...s.lead(), el("span", "ra-gap"), btn("pill", T("Au hasard"), () => again(...surprise())), share);
     /* les deux bouts, qu'on change en les touchant */
-    const h = el("h1", "ra-ends"), end = (x: string, title: string, put: (id: string) => void) => { const e = btn("ra-end", null, () => pickGenre(title, put)); e.appendChild(el("span", "", x)); e.insertAdjacentHTML("beforeend", ICON.down); return e; };
+    const h = el("h1", "ra-ends"), end = (x: string, title: string, put: (id: string) => void) => { const e = btn("ra-end" + (x.length > 14 ? " long" : ""), null, () => pickGenre(title, put)); e.appendChild(el("span", "", x)); e.insertAdjacentHTML("beforeend", ICON.down); return e; };
     h.append(end(A.nom, T("Départ"), id => { if (id !== b) again(id, b); }), end(B.nom, T("Arrivée"), id => { if (id !== a) again(a, id); })); h.tabIndex = -1; const lands = new Set(ids.map(x => info(x)!.pays)).size;
     if (!ids.length) { s.body.replaceChildren(h, el("p", "ra-none", T("Aucun lien connu entre ces deux genres."))); s.foot.replaceChildren(); s.foot.className = "ra-foot off"; s.glow(null); return () => { /* rien à arrêter */ }; }
     const chain = el("div", "ra-chain"), cv = el("canvas"); cv.setAttribute("aria-hidden", "true"); chain.appendChild(cv);

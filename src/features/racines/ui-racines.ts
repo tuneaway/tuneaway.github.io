@@ -33,6 +33,7 @@ export const middleOut = <X>(l: X[]): X[] => { const out: X[] = []; l.forEach((x
 
 /** ouvre Racines sur un genre (sinon celui du disque en cours), ou sur le fil qui relie deux genres */
 export function openRacines(id?: string | null, pair?: [string, string] | null) {
+  if (pair && !pair.every(x => !!info(x))) pair = null;   // lien reçu vers un genre qui n'existe pas (ou plus) : Racines s'ouvre normalement, au lieu d'un écran vide
   const first = [id, P.al?.sc, SET.lastSc as string | undefined].find(x => !!x && linked(x) && !!info(x)) || "soul";
   if (open) { closeSheet(); if (pair) open.tie(...pair); else open.go(first); return; }
   const past: (() => void)[] = []; let leave = () => {}, cur = "", rec: HTMLElement | null = null;

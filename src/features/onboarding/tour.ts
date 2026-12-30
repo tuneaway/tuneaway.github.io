@@ -68,7 +68,7 @@ export function startTour(onEnd?: (how: How) => void) {
   const quitB = () => btn("tour-quit", T("Quitter le tuto"), () => stop("left"));
   const draw = () => {
     const s = TOUR[i]; card.textContent = "";
-    card.className = "tour-card " + phase + (s.top || (s.infoTop && phase === "info") ? " top" : "");
+    card.className = "tour-card " + phase + (s.top || (s.infoTop && phase === "info") ? " top" : ""); document.body.classList.toggle("tour-low", phase === "tap" && !s.top);
     if (phase === "tap") card.append(kick(), el("b", "tour-h", nb(s.name ? T(s.tap, {0: T(s.name)}) : T(s.tap))), quitB());
     else {
       const last = i === TOUR.length - 1;
@@ -106,7 +106,7 @@ export function startTour(onEnd?: (how: How) => void) {
     document.removeEventListener("keydown", onKey, true);
     window.removeEventListener("resize", place);
     offLang();
-    layer.remove();
+    layer.remove(); document.body.classList.remove("tour-low");
     if (how === "replaced") return;
     saveOnb({tour: how});
     toast(how === "done" ? T("Bonne écoute ! La visite se relance dans Profil › Réglages.") : T("Visite arrêtée : elle se relance dans Profil › Réglages."));

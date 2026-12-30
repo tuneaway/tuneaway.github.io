@@ -66,7 +66,7 @@ export function openSorties(o: {genre?: string} = {}) {
     r.append(c, who, acts); void warmDisc(x.al); return r;
   };
   const day = (d: string, inMonth: boolean, kids: HTMLElement[]) => {
-    const s = el("div", "so-day"), n = el("div", "so-n"), a = dayOf(d), col = el("div", "so-col"); n.append(el("b", "", String(a.getDate())), el("span", "", a.toLocaleDateString(locale(), inMonth ? {weekday: "short"} : {month: "short"}))); col.append(...kids); s.append(n, col); return s;
+    const s = el("div", "so-day"), n = el("div", "so-n"), a = dayOf(d), col = el("div", "so-col"); n.append(el("b", "", String(a.getDate())), el("span", "", a.toLocaleDateString(locale(), inMonth ? {weekday: "short"} : {month: "short"}))); col.append(...kids); s.append(n, col); if (kids.some(k => k.classList.contains("so-hero"))) s.classList.add("so-top"); return s;
   };
   const days = (X: Out[], inMonth: boolean, big?: Out) => { const G: Out[][] = []; X.forEach(x => { const g = G[G.length - 1]; if (g && g[0].d === x.d) g.push(x); else G.push([x]); }); return G.map(g => day(g[0].d, inMonth, g.map(x => x === big ? hero(x) : row(x)))); };
 

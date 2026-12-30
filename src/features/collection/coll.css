@@ -57,7 +57,8 @@ i.hs-t{flex:none;font-size:var(--fs-meta);color:var(--ink-2)}
 .stk{position:relative;aspect-ratio:1/1.14}
 .stk .cov{position:absolute;left:0;bottom:0;width:100%;transform-origin:50% 0;transform:translateY(calc(var(--i,0) * -8px)) scale(calc(1 - var(--i,0) * .085));z-index:calc(5 - var(--i,0));box-shadow:0 -4px 16px rgb(0 0 0 / .34)}
 .stk .cov::after{background:rgb(0 0 0 / calc(var(--i,0) * .17))}
-.stk .empty0{background:var(--fill-1);box-shadow:none}
+/* une playlist sans disque : un vinyle vierge */
+.stk .empty0{background:radial-gradient(circle closest-side,var(--fill-1) 0 4%,var(--fill-3) 5% 29%,transparent 30% 77%,var(--fill-1) 78%),repeating-radial-gradient(circle closest-side,#0c0c0e 0 3%,#18181b 3% 4%);box-shadow:none}
 .crt>div:not(.stk){display:flex;flex-direction:column;min-width:0;margin-top:11px;padding:0 2px}
 .crt b{font-weight:660;line-height:1.25;letter-spacing:-.018em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .crt span{margin-top:2px;font-size:var(--fs-meta);color:var(--ink-2)}

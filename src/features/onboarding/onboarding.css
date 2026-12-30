@@ -91,7 +91,7 @@
 /* posée au ras de la barre : aucun bout de bouton ne dépasse dessous. Pendant « Touche … », les raccourcis de l'Atlas s'effacent (ils ne répondent pas à ce moment-là). */
 .tour-card.info:not(.top){bottom:calc(var(--dock) + 8px)}
 :is(.a-dock,.crow){transition:opacity .2s}
-body:has(.tour-card.tap:not(.top)) :is(.a-dock,.crow){opacity:0}
+body.tour-low :is(.a-dock,.crow){opacity:0}
 @keyframes tour-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 .tour-card.tap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:15px 20px 16px}
 .tour-card.tap .kick{grid-column:1/-1}

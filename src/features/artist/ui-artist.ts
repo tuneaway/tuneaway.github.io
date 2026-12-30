@@ -66,7 +66,7 @@ export function artistPage(n: string, o: ArtistPage = {}) {
   let faced = false;
   const face = (al?: Album | null) => {
     const u = al && !faced && !hero.matches(".ok,.none") ? cover(al, true).querySelector("img")?.src : ""; if (!u) return; faced = true;
-    const im = new Image(); im.alt = ""; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.className = "art-face"; im.onload = () => im.classList.add("in"); im.onerror = () => { im.remove(); hero.classList.add("none"); }; im.src = u; hero.prepend(im);
+    const im = new Image(); im.alt = ""; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.className = "art-face"; im.onload = () => { im.classList.add("in"); grab?.classList.add("onpic"); }; im.onerror = () => { im.remove(); hero.classList.add("none"); }; im.src = u; hero.prepend(im);
   };
   const bare = () => { if (!faced) hero.classList.add("none"); };
   const card = artistCard(n, o).catch(() => null);
@@ -85,7 +85,7 @@ export function artistPage(n: string, o: ArtistPage = {}) {
   void card.then(c => artistBio(n, {dz: o.dz, am: o.am || (c && c.am), ja: o.ja})).then(h => {
     if (h && h.pic) {
       const pic = h.pic, im = new Image(); im.alt = ""; im.decoding = "async"; im.referrerPolicy = "no-referrer"; im.onerror = () => { im.remove(); bare(); };
-      im.onload = () => { lit = true; glow(pic.src); hero.classList.add("ok"); im.classList.add("in"); setTimeout(() => hero.querySelector(".art-face")?.remove(), 700); src.appendChild(link("art-credit", T("Photo") + " · " + pic.by + "\u00a0↗", pic.url)); story.s.hidden = false; }; im.src = pic.src; hero.insertBefore(im, id);
+      im.onload = () => { lit = true; glow(pic.src); hero.classList.add("ok"); im.classList.add("in"); grab?.classList.add("onpic"); setTimeout(() => hero.querySelector(".art-face")?.remove(), 700); src.appendChild(link("art-credit", T("Photo") + " · " + pic.by + "\u00a0↗", pic.url)); story.s.hidden = false; }; im.src = pic.src; hero.insertBefore(im, id);
     } else bare();
     if (!h || !h.text) { story.more.remove(); story.s.classList.add("bare"); return; }
     story.full.appendChild(el("p", "", h.text)); src.prepend(link("src", T("Wikipédia") + langNote(h.lang) + " · CC BY-SA\u00a0↗", h.url)); story.s.hidden = false;

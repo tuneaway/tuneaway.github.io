@@ -5,7 +5,7 @@
    · L'extrait de Tuneaway se met en pause avant d'ouvrir la plateforme (jamais deux sons en même temps).
    ===================================================================== */
 import {appleAff} from "../money/money";
-import {el, openSheet, closeSheet} from "../../core/dom";
+import {el, outArrow, openSheet, closeSheet} from "../../core/dom";
 import {t as T, nb} from "../../i18n/i18n";
 
 export type Platform = "deezer" | "spotify" | "apple" | "ytmusic";
@@ -95,7 +95,7 @@ export function openListen(anchor: HTMLElement, x: ListenTarget, before?: () => 
   pop.appendChild(el("div", "kick", T("Écouter en entier sur")));
   PLATFORMS.forEach(([id, name, icon]) => {
     const a = el("a", "lrow"); a.href = listenUrl(id, x); a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("role", "menuitem"); a.dataset.p = id;
-    a.innerHTML = icon; a.append(el("span", "", name), el("i", "", "↗"));
+    a.innerHTML = icon; a.append(el("span", "", name), outArrow());
     a.addEventListener("click", e => {
       e.preventDefault();
       try { if (before) before(); } catch (err) { /* la pause ne doit jamais bloquer l'ouverture */ }

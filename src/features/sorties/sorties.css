@@ -17,9 +17,9 @@
 .so-n{position:sticky;top:10px;align-self:start;padding-top:13px}
 .so-n b{display:block;font:760 27px/1 var(--disp);font-stretch:var(--semi);font-variant-numeric:tabular-nums;letter-spacing:-.045em}
 .so-n span{display:block;margin-top:3px;color:var(--ink-2);font-size:var(--fs-xs);line-height:1.2}
-.so-day:has(.so-hero) .so-n{padding-top:0}
-.so-day:has(.so-hero) .so-n b{font-size:42px;letter-spacing:-.06em}
-.so-day:has(.so-hero) .so-n span{font-size:var(--fs-sm)}
+.so-day.so-top .so-n{padding-top:0}
+.so-day.so-top .so-n b{font-size:42px;letter-spacing:-.06em}
+.so-day.so-top .so-n span{font-size:var(--fs-sm)}
 .so-new{display:inline-block;width:8px;height:8px;margin:0 7px 2px 0;border-radius:50%;background:var(--copt)}
 .sor .now .hmain b{color:var(--copt)}
 
@@ -73,8 +73,8 @@
 .so-ghost{flex:none;width:142px;aspect-ratio:1;margin-bottom:50px;border-radius:var(--r);background:var(--fill-1)}
 .sec .so-count{color:var(--copt);font-size:var(--fs-sm);font-weight:640}
 
-@media (max-width:350px){.sor{--rail:50px}.so-day:has(.so-hero) .so-n b{font-size:34px}.so-n b{font-size:23px}.sor .eg-seg .tog{padding:0 12px}.so-hero .eg-acts .pill{padding:0 12px}}
+@media (max-width:350px){.sor{--rail:50px}.so-day.so-top .so-n b{font-size:34px}.so-n b{font-size:23px}.sor .eg-seg .tog{padding:0 12px}.so-hero .eg-acts .pill{padding:0 12px}}
 @media (min-width:700px){.sor{--rail:104px}.sor>.ra-top,.so-page{width:100%;max-width:900px;margin-left:auto;margin-right:auto}.so-body>.so-by{flex-wrap:wrap;max-width:900px;margin:6px auto 0}
   .so-hero{display:grid;grid-template:"c ." 1fr "c n" auto "c a" auto/300px minmax(0,1fr);column-gap:30px;padding-bottom:34px}.so-hero .eg-cov{grid-area:c}.so-hero .eg-name{grid-area:n}.so-hero .eg-acts{grid-area:a}.so-hero .eg-acts .pill{flex:0 1 auto;padding:0 24px}
-  .so-day:has(.so-hero) .so-n b{font-size:58px}.so-n b{font-size:34px}.so-gc{width:300px;margin-bottom:34px}.so-row .acard{width:168px}}
+  .so-day.so-top .so-n b{font-size:58px}.so-n b{font-size:34px}.so-gc{width:300px;margin-bottom:34px}.so-row .acard{width:168px}}
 @media (prefers-reduced-motion:reduce){.so-wait{animation:none}.so-ch svg{transition:none}}

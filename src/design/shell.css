@@ -100,7 +100,7 @@ html[data-pal=galerie] #sheet.find .stick::before{display:none}
 /* poignée : la fiche suit le doigt ; le contenu s'efface dessous au lieu d'être coupé */
 #sheet .grab{position:sticky;top:0;height:58px;margin-bottom:-24px;z-index:3;cursor:grab;touch-action:none;pointer-events:none}
 #sheet:is(.tall,.find).moved .grab{background:linear-gradient(color-mix(in srgb,rgb(var(--lum)) 5%,var(--solid)) 42%,transparent)}
-#sheet.find.moved:has(.stick) .grab{background:linear-gradient(#1e1e20 41px,rgb(30 30 32 / 0) 49px)}
+#sheet.find.moved .grab.g-stick{background:linear-gradient(#1e1e20 41px,rgb(30 30 32 / 0) 49px)}
 #sheet.moved:not(.tall):not(.find) .grab{background:linear-gradient(rgb(18 18 20 / .92) 34%,rgb(18 18 20 / 0))}
 html[data-pal=galerie] #sheet .grab{background:none!important}
 #sheet .grab>*,#sheet .grab::after{pointer-events:auto}

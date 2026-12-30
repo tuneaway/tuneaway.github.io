@@ -9,7 +9,7 @@ import {fullOn} from "../../data/youtube";
 import {appleAff} from "../money/money";
 import "./platine.css";
 import "./deck.css";
-import {el, btn, svgBtn, link, ICON, cover, bigCover, toast, fmtTime, emptyState, openSheet, closeSheet} from "../../core/dom";
+import {el, btn, svgBtn, link, outArrow, ICON, cover, bigCover, toast, fmtTime, emptyState, openSheet, closeSheet} from "../../core/dom";
 import {playWanted, unlock, P, on, toggle, next, prev, skipDisc, goSide, pickSide, playTrack, seekFrac, time, setCrackle, setSkate, canPlay, onVideo, hideVideo, videoStuck, setListen, playFull, fullState, engineInfo, current, isRadio, isTrail, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
@@ -151,7 +151,7 @@ function sleeve(al: Album) {
 
 /* ---------- extrait ou morceau entier ---------- */
 const showVideo = () => {
-  const b = videoBox(), on = !!P.al && onVideo(); if (b.hidden === on) b.hidden = !on; V?.classList.toggle("hasvideo", on);
+  const b = videoBox(), on = !!P.al && onVideo(); if (b.hidden === on) b.hidden = !on; V?.classList.toggle("hasvideo", on); document.body.classList.toggle("hasvideo", on);
   /* à l'arrêt : la pochette à la place du lecteur (le lecteur n'est pas affiché, rien n'est posé dessus) ; dès qu'il joue, on le voit */
   b.classList.toggle("off", P.state !== "playing" && P.state !== "starting");
   const u = on && P.al!.cover ? 'url("' + (bigCover(P.al!.cover) || "").replace(/["\\\n]/g, "") + '")' : ""; if (b.dataset.c !== u) { b.dataset.c = u; b.style.backgroundImage = u; }
@@ -159,7 +159,7 @@ const showVideo = () => {
 /** d'où vient le son, avec son lien : la page Apple Music de l'extrait, ou la vidéo sur YouTube */
 function source() {
   if (!R.badge || !R.src || !P.al) return; const t = current(), yt = onVideo() && t?.yt;
-  R.badge.textContent = sourceBadge(P.al, engineInfo().full); R.src.textContent = T("Écouter sur Apple Music") + " ↗";
+  R.badge.textContent = sourceBadge(P.al, engineInfo().full); R.src.replaceChildren(T("Écouter sur Apple Music"), outArrow());
   R.src.hidden = !!yt; if (!yt) R.src.href = appleAff(appleUrl(P.al, t));   // « YouTube » est déjà écrit sur le bouton du choix
 }
 /** extrait ou morceau entier : toujours sous les commandes ; allumé = ce qu'on entend vraiment avec ce disque */
@@ -202,7 +202,7 @@ let lastId: string | null | undefined = null;
 function render() {
   if (!V) return; closeListen(); const vb = videoBox(); [...V.childNodes].forEach(x => { if (x !== vb) x.remove(); }); R = {}; showVideo();
   if ((P.al && P.al.id) !== lastId) { lastId = P.al && P.al.id; V.scrollTop = 0; }
-  const al = P.al;
+  const al = P.al; V.classList.toggle("loaded", !!al);
   if (!al) {
     V.appendChild(header(T("Aucun disque")));
     const st = el("div", "dk-stage idle"); st.appendChild(turntable(null, lookFor(SET), {model: ttModel(SET)})); V.appendChild(st);
@@ -220,7 +220,7 @@ function render() {
 
   /* pochette + titre */
   const now = el("div", "dk-now");
-  const m = el("div", "dk-meta"); R.h2 = el("h2"); R.by = el("p"); R.ctx = el("p", "dk-ctx", ""); R.msg = el("p", "dk-msg", ""); R.msg.setAttribute("role", "status"); m.append(R.h2, R.by, R.ctx, R.msg); names();
+  const m = el("div", "dk-meta"); R.h2 = el("h2"); R.by = el("p"); R.ctx = el("p", "dk-ctx", ""); R.msg = el("p", "dk-msg", ""); R.msg.setAttribute("role", "status"); m.append(R.h2, R.by, R.msg, R.ctx); names();
   now.append(sleeve(al), m); V.appendChild(now);   // (« Mettre de côté » est passé à côté de « Suivant »)
   if (fullState(al) === "list" && !SET.listen) askListen(al);
 

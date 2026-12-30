@@ -66,14 +66,16 @@ export function hallView(st: HallState, o: Doors) {
   /* ---------- le rangement ---------- */
   let R: Room[] = []; const sorts = el("div", "seg mu-sort"), list = el("div", "mu-list"), ix = el("nav", "mu-ix"); sorts.setAttribute("role", "group"); sorts.setAttribute("aria-label", T("Ranger par")); ix.setAttribute("aria-label", T("Tous les genres"));
   SORTS.forEach(([id, name]) => { const b = btn(id === st.sort ? "on" : "", null, () => { if (id === st.sort) return; st.sort = id; sorts.querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); }); fill(true); }); b.appendChild(el("span", "", T(name))); b.setAttribute("aria-pressed", String(id === st.sort)); sorts.appendChild(b); });
-  const fill = (fly: boolean) => {
-    R = rooms(st.sort); S.set(R, fly); list.replaceChildren(...R.map(room)); ix.replaceChildren(...R.map(r => { const b = btn("", r.tag, () => toRoom(r.id)); b.dataset.room = r.id; return b; })); spy();
+  /* deux salles tout de suite, les autres l'une après l'autre : l'écran s'ouvre sans attendre ses 240 histoires (un téléphone lent restait figé une seconde) */
+  let todo: Room[] = [], job = 0; const build = (n = Infinity) => { while (todo.length && n-- > 0) list.appendChild(room(todo.shift()!)); }, later = (ms: number) => { clearTimeout(job); if (todo.length) job = window.setTimeout(() => { build(1); later(24); }, ms); };
+  const fill = (fly: boolean, whole = false) => {
+    R = rooms(st.sort); S.set(R, fly); list.replaceChildren(); todo = [...R]; build(whole ? Infinity : 2); later(420); ix.replaceChildren(...R.map(r => { const b = btn("", r.tag, () => toRoom(r.id)); b.dataset.room = r.id; return b; })); spy();
   };
   const secs = () => [...list.children] as HTMLElement[], edge = () => (parseFloat(getComputedStyle(body).paddingTop) || 70) - 4;
   const top = (s: HTMLElement) => Math.max(0, s.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - edge());
   /** va à une salle ; de loin, on saute d'abord tout près : jamais dix écrans qui défilent */
   const toRoom = (id: string) => {
-    const s = secs().find(x => x.dataset.room === id); if (!s) return; const y = top(s), d = y - body.scrollTop, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    build(); const s = secs().find(x => x.dataset.room === id); if (!s) return; const y = top(s), d = y - body.scrollTop, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!calm && Math.abs(d) > body.clientHeight * 1.4) body.scrollTop = y - Math.sign(d) * 320; body.scrollTo({top: y, behavior: calm ? "auto" : "smooth"});
   };
   /* en descendant, l'étagère cède la place à sa version courte, dans la barre du haut */
@@ -99,7 +101,7 @@ export function hallView(st: HallState, o: Doors) {
   return {
     head: [svgBtn("ib mu-x", ICON.x, T("Fermer le musée"), o.close), ix, seek] as Node[], nodes: [hd, find, main] as Node[],
     /** une fois à l'écran : l'étagère se range à la bonne largeur, un disque dépasse déjà, et on retrouve sa place */
-    shown() { fill(false); const free = all.filter(p => !done(p) && (p.long || p.bref!.small)), p = held || (free.length ? free : all)[Math.floor(rng([...dayKey()].reduce((n, c) => n * 31 + c.charCodeAt(0) | 0, 7))() * (free.length || all.length))]; peek(p, true); S.hold(p); body.scrollTop = st.at; spy(); if (!st.at) S.wave(); },
-    end() { cancelAnimationFrame(tk0); clearTimeout(soon); body.removeEventListener("scroll", onScroll); S.end(); }
+    shown() { fill(false, st.at > 0); const free = all.filter(p => !done(p) && (p.long || p.bref!.small)), p = held || (free.length ? free : all)[Math.floor(rng([...dayKey()].reduce((n, c) => n * 31 + c.charCodeAt(0) | 0, 7))() * (free.length || all.length))]; peek(p, true); S.hold(p); body.scrollTop = st.at; spy(); if (!st.at) S.wave(); },
+    end() { clearTimeout(job); cancelAnimationFrame(tk0); clearTimeout(soon); body.removeEventListener("scroll", onScroll); S.end(); }
   };
 }

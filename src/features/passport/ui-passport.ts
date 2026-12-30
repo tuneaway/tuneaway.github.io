@@ -74,11 +74,12 @@ function book(V: Visit[]): HTMLElement[] {
   const share = btn("pill", null, () => void sharePage(V)); share.innerHTML = ICON.share; share.append(el("span", "", T("Partager"))); share.hidden = !V.length;
   row.append(back, num, next, share);
   /* seules les pages voisines gardent leur encre : le téléphone n'a jamais cent dessins en mémoire */
-  const ink = (now: number) => {
+  let pass = 0; const ink = (now: number) => {
     const w = Math.max(120, Math.round((P[2].clientWidth || 353) * .448)), dpr = Math.min(3, devicePixelRatio || 1), near = slots.filter(s => Math.abs(Math.floor(s.p / step) - now) < 2), first = near.filter(s => Math.floor(s.p / step) === now);
     const lay = (s: typeof slots[number]) => { if (s.b.firstChild || !box.isConnected) return; const cv = inked(s.v, w, dpr); if (cv) s.b.appendChild(cv); };
-    slots.forEach(s => { if (!near.includes(s)) s.b.replaceChildren(); }); first.forEach(lay); const rest = near.filter(s => !first.includes(s)); let i = 0;
-    const more = () => { if (i < rest.length) { lay(rest[i++]); setTimeout(more, 0); } }; setTimeout(more, 60);
+    slots.forEach(s => { if (!near.includes(s)) s.b.replaceChildren(); }); const my = ++pass, line = [...first, ...near.filter(s => !first.includes(s))]; let i = 0;
+    /* par petites tranches : la page ouverte d'abord, et jamais plus de quelques millisecondes d'un coup */
+    const more = () => { if (my !== pass) return; const t = performance.now(); do { const s = line[i++]; if (s) lay(s); } while (i < line.length && performance.now() - t < 7); if (i < line.length) setTimeout(more, 0); }; more();
   };
   const tell = () => { const a = at(); num.textContent = a + 1 + " / " + pages; num.setAttribute("aria-label", T("Page {0} sur {1}", {0: a + 1, 1: pages})); back.disabled = a < 1; next.disabled = a > pages - 2; return a; };
   let was = -1, tick = false;

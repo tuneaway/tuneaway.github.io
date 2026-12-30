@@ -33,9 +33,10 @@ function fill(box: HTMLElement, src: string, alt: string, now: boolean, lost?: (
 }
 /** motif : dessin de secours · small : la version légère · mute : ne pas donner la réponse · now : sans attendre d'être à l'écran */
 export function picture(pic: Picture, draw: Genre["motif"], o: {title?: string; sub?: string; mute?: boolean; small?: boolean; now?: boolean; alt?: string; lost?: () => void} = {}) {
-  const box = el("span", "mu-pic"), card = el("span", "mu-none"); card.innerHTML = motif(draw);
-  if (o.title && !o.mute) { const c = el("span", "mu-nt"); c.append(el("b", "", nb(o.title))); if (o.sub) c.append(el("i", "", o.sub)); card.appendChild(c); } box.appendChild(card);
-  if (pic.status === "ok") { box.style.aspectRatio = `${pic.w} / ${pic.h}`; box.style.setProperty("--r", (pic.w / pic.h).toFixed(3)); fill(box, (o.small && pic.small) || pic.src, o.alt || (o.mute ? T("Image d'archive") : o.title || ""), !!o.now, o.lost); } else box.classList.add("no");
+  const box = el("span", "mu-pic");
+  const draft = () => { if (box.querySelector(".mu-none")) return; const card = el("span", "mu-none"); card.appendChild(motif(draw)); if (o.title && !o.mute) { const c = el("span", "mu-nt"); c.append(el("b", "", nb(o.title))); if (o.sub) c.append(el("i", "", o.sub)); card.appendChild(c); } box.prepend(card); };
+  if (!o.small || pic.status !== "ok") draft();   // une vignette attend sur un fond uni ; le dessin ne vient que si l'image manque
+  if (pic.status === "ok") { box.style.aspectRatio = `${pic.w} / ${pic.h}`; box.style.setProperty("--r", (pic.w / pic.h).toFixed(3)); fill(box, (o.small && pic.small) || pic.src, o.alt || (o.mute ? T("Image d'archive") : o.title || ""), !!o.now, () => { draft(); o.lost?.(); }); } else box.classList.add("no");
   return box;
 }
 export const art = (s: Shown, a: Archive, o: {mute?: boolean; small?: boolean; now?: boolean; lost?: () => void} = {}) => { const x = s.tx.archives[a.id]; return picture(a.pic, s.g.motif, {title: x.title, sub: a.when.y ? `${x.place}, ${when(a.when)}` : "", ...o}); };

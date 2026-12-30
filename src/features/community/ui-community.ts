@@ -74,6 +74,11 @@ function avatarOf(r: Review, pub?: PubReview) {
   else a.textContent = ((r.by ? r.by.name : SET.name) || "?").slice(0, 1).toUpperCase();
   return a;
 }
+/** les actions d'un de MES avis, avec leur nom (avant : sept icônes en ligne, à deviner) ; la dernière enlève quelque chose */
+function ownMenu(r: Pick<Review, "t" | "tr" | "a">, rows: [string, () => void][]) {
+  const root = el("div", "sh-pad cm-menu"); root.append(el("h2", "sh-h", r.tr || r.t), el("div", "kick", r.a));
+  rows.forEach(([x, go], i) => root.appendChild(btn("cm-mrow" + (i === rows.length - 1 ? " warn" : ""), x, go))); openSheet(root, {closeButton: true});
+}
 export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = {}) {
   const pb = o.pub || null, me = pb ? pb.user_id === myId() : !r.by;
   const by = me ? {...myBy(), ...(pb && r.by ? {name: r.by.name} : {})} : r.by || myBy(), c = el("article", "cm-card" + (me ? " mine" : "") + (o.compact ? " compact" : ""));
@@ -113,17 +118,23 @@ export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = 
   if (pb && !pb.hidden) acts.appendChild(likeBtn(pb, me));
   acts.append(svgBtn("hb", ICON.shop, T("Fiche vinyle (Shop)"), () => { closeSheet(); NAV.shop(al()); }));
   if (pb) {
-    if (me) acts.append(svgBtn("hb", ICON.notes, T("Modifier mon avis"), () => { const loc = localOf(pb); reviewEditor(loc && loc.al ? loc.al as Album : al(), r.tr); }),
-      svgBtn("hb", ICON.x, T("Retirer de la Communauté"), async () => {
+    if (me) acts.appendChild(svgBtn("hb", ICON.more, T("Plus d'options"), () => ownMenu(r, [
+      [T("Modifier mon avis"), () => { const loc = localOf(pb); reviewEditor(loc && loc.al ? loc.al as Album : al(), r.tr); }],
+      [T("Retirer de la Communauté"), async () => {
         if (!confirm(T("Retirer ton avis sur « {0} » de la Communauté ? Il reste sur ton téléphone.", {0: r.tr || r.t}))) return;
+        closeSheet();
         try { await unpublishId(pb.id); const loc = localOf(pb); if (loc) setReviewPub(loc.id, false); invalidateFeed(); toast(T("Retiré de la Communauté")); showCommunity(); }
         catch (e) { toast((e as Error).message); }
-      }));
+      }]])));
     else acts.appendChild(svgBtn("hb", ICON.more, T("Plus d'options"), () => moreSheet(pb)));
   } else if (!r.by) {
-    acts.append(svgBtn("hb", ICON.share, T("Partager mon avis"), () => shareReview(r)), svgBtn("hb", ICON.notes, T("Modifier mon avis"), () => reviewEditor(al(), r.tr)));
-    if (pubReady()) { const g = svgBtn("hb globe" + (r.pub ? " on" : ""), ICON.globe, r.pub ? T("Retirer de la Communauté") : T("Publier dans la Communauté"), () => { void (r.pub ? unpublishFlow(r) : publishFlow(r)); }); acts.appendChild(g); }
-    acts.appendChild(svgBtn("hb", ICON.x, T("Supprimer mon avis"), () => removeMine(r)));
+    acts.appendChild(svgBtn("hb", ICON.share, T("Partager mon avis"), () => shareReview(r)));
+    const line = () => { closeSheet(); void (r.pub ? unpublishFlow(r) : publishFlow(r)); };
+    if (pubReady() && r.pub) acts.appendChild(svgBtn("hb globe on", ICON.globe, T("Retirer de la Communauté"), line));   // en ligne : ça se voit
+    acts.appendChild(svgBtn("hb", ICON.more, T("Plus d'options"), () => ownMenu(r, [
+      [T("Modifier mon avis"), () => reviewEditor(al(), r.tr)],
+      ...(pubReady() ? [[r.pub ? T("Retirer de la Communauté") : T("Publier dans la Communauté"), line] as [string, () => void]] : []),
+      [T("Supprimer mon avis"), () => { closeSheet(); removeMine(r); }]])));
   } else acts.appendChild(svgBtn("hb", ICON.x, T("Retirer de mon fil"), () => { removeReceived(r.id); toast(T("Avis retiré de ton fil")); }));
   c.appendChild(acts);
   return c;

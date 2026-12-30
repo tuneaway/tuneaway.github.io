@@ -40,8 +40,8 @@
 .shop-two .big{flex:1 1 0;min-width:0;width:auto;min-height:48px;margin:0;padding:0 14px;font-size:var(--fs-sm)}
 .shop-two .big svg{width:19px;height:19px}
 /* à deux, les mots d'abord : les icônes laissent la place, chaque bouton prend la largeur de son texte */
-.shop-two .big+.big,.shop-two .big:has(+.big){flex:1 1 auto;padding:0 13px}
-.shop-two .big+.big svg,.shop-two .big:has(+.big) svg{display:none}
+.shop-two.pair .big{flex:1 1 auto;padding:0 13px}
+.shop-two.pair .big svg{display:none}
 
 /* ---------- fiche vinyle d'un disque : la pochette d'abord ---------- */
 .sh-top{align-items:center;justify-content:flex-start;padding-bottom:4px}
@@ -75,7 +75,7 @@ p.mine:empty{display:none}
 
 /* éditions, par catégorie : une vraie liste, l'année d'abord */
 .eds{margin-top:12px}
-.eds>.muted{margin:18px var(--gut)}
+.eds>.muted{margin:22px var(--gut) 6px;text-align:center}#v-shop .eds>.sh-again{margin-left:auto;margin-right:auto}
 .ed-sec{margin:28px var(--gut) 0}
 .ed-h{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
 .ed-h b{font:720 var(--fs-lg)/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.028em}

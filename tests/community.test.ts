@@ -118,6 +118,10 @@ describe("onglet Communauté", () => {
     expect(env.calls.play[2][1]).toMatchObject({at: {i: 1}});
     (card.querySelector('.hb[aria-label="Fiche vinyle (Shop)"]') as HTMLButtonElement).click();
     expect(env.calls.shop[0].t).toBe("Ride on Time");
+    /* mon avis : quatre icônes au plus, le reste dans un menu avec des mots */
+    expect(tr.querySelectorAll(".cm-acts .hb").length).toBeLessThanOrEqual(5); expect(tr.querySelector('.hb[aria-label="Supprimer mon avis"]')).toBeNull();
+    (tr.querySelector('.hb[aria-label="Plus d\'options"]') as HTMLButtonElement).click(); const rows = [...document.querySelectorAll("#sheet .cm-mrow")];
+    expect(rows[0].textContent).toBe("Modifier mon avis"); expect(rows.at(-1)!.textContent).toBe("Supprimer mon avis"); expect(rows.at(-1)!.classList.contains("warn")).toBe(true);
     expect(env.st.addReceived(got)).toBe(false);                                         // pas de doublon
     void ui; void V; void calls;
   });
