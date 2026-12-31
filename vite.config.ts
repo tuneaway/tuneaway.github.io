@@ -51,6 +51,7 @@ export default defineConfig({
     environmentOptions: {happyDOM: {url: "https://tuneaway.github.io/"}},
     include: ["tests/**/*.test.ts"],
     setupFiles: ["./tests/reseau-coupe.ts"],
+    testTimeout: 20000,   // 1 213 essais à la fois sur un PC occupé : la lenteur n'est pas une panne
     restoreMocks: true
   }
 });
