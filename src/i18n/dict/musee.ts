@@ -72,7 +72,7 @@ export const MUSEE: Dict = {
   "Courant": ["Style", "Estilo", "Stil", "Stile", "ジャンル"],
   "Région": ["Region", "Región", "Region", "Regione", "地域"],
   "Reprendre": ["Pick up again", "Retomar", "Weitermachen", "Riprendi", "続きから"],
-  "Pour commencer": ["Start here", "Para empezar", "Zum Einstieg", "Per cominciare", "まずはここから"],
+  "{0} autres genres": ["{0} more genres", "{0} géneros más", "{0} weitere Genres", "Altri {0} generi", "ほか{0}ジャンル"],
   "{n} histoire": ["{n} story", "{n} historia", "{n} Geschichte", "{n} storia", "{n}の物語"],
   "{n} histoires": ["{n} stories", "{n} historias", "{n} Geschichten", "{n} storie", "{n}の物語"],
   "{n} lue sur {1}": ["{n} of {1} read", "{n} de {1} leída", "{n} von {1} gelesen", "{n} su {1} letta", "{1}中{n}読了"],

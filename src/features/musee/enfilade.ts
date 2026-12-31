@@ -6,13 +6,13 @@ import {el} from "../../core/dom";
 import {dragScroll} from "../../shared/drag";
 import {calm} from "../genres/disc";
 
-/** l'angle d'une toile sur le mur ; combien de toiles de chaque côté */
+/** l'angle d'une toile sur le mur ; combien de toiles de chaque côté sur un téléphone (un écran large en demande plus) */
 export const TURN = 57, SIDE = 4;
 const ease = (u: number) => u * u * (3 - 2 * u), RAD = Math.PI / 180;
 export interface Hung { i: number; x: number; z: number; r: number; /** 0 = de face, 1 = sur le mur */ k: number }
 /** où sont les toiles quand on est à `p` (2,5 = entre la troisième et la quatrième). Chacune commence là où la précédente finit : elles ne peuvent pas se traverser (pur : testé) */
-export function hang(p: number, wide: number[], h: number): Hung[] {
-  const at = Math.min(Math.floor(p), wide.length - 1), from = Math.max(0, at - SIDE), to = Math.min(wide.length - 1, at + 1 + SIDE), out: Hung[] = []; let edge = 0;
+export function hang(p: number, wide: number[], h: number, side = SIDE): Hung[] {
+  const at = Math.min(Math.floor(p), wide.length - 1), from = Math.max(0, at - side), to = Math.min(wide.length - 1, at + 1 + side), out: Hung[] = []; let edge = 0;
   for (let i = from; i <= to; i++) {
     const d = i - p, k = ease(Math.min(1, Math.abs(d))), r = -Math.sign(d) * k * TURN, half = wide[i] / 2 * Math.cos(r * RAD); if (i > from) edge += half + h * .05;
     out.push({i, x: edge, z: -k * h * .1, r, k}); edge += half;
@@ -27,7 +27,7 @@ interface Node { root: HTMLElement; art: HTMLElement; shade: HTMLElement; big: b
 export function enfilade({list, ...o}: Opts) {
   const box = el("div", "mu-enf"), stage = el("div", "mu-enf-s"), rail = el("div", "mu-enf-r"), ink = el("div", "mu-enf-i"), nodes = new Map<number, Node>(), last = list.length - 1; ink.append(...list.map(() => el("i"))); rail.appendChild(ink); box.append(stage, rail);
   rail.tabIndex = 0; rail.setAttribute("role", "slider"); rail.setAttribute("aria-label", o.label); rail.setAttribute("aria-valuemin", "1"); rail.setAttribute("aria-valuemax", String(list.length));
-  let now = Math.max(0, list.findIndex(w => w.id === o.at)), wide: number[] = [], h = 0, step = 1, raf = 0, dead = false, held = false, still: ReturnType<typeof setTimeout> | undefined, shown: Hung[] = [];
+  let now = Math.max(0, list.findIndex(w => w.id === o.at)), wide: number[] = [], h = 0, side = SIDE, step = 1, raf = 0, dead = false, held = false, still: ReturnType<typeof setTimeout> | undefined, shown: Hung[] = [];
   const pos = () => Math.max(0, Math.min(last, rail.scrollLeft / step));
   /** la toile : l'image, l'épaisseur du châssis à gauche et à droite, l'ombre du mur, son reflet au sol */
   const make = (i: number): Node => {
@@ -35,7 +35,7 @@ export function enfilade({list, ...o}: Opts) {
     const n = {root, art, shade, big: false}; nodes.set(i, n); return n;
   };
   const paint = () => {
-    raf = 0; if (dead || !h) return; const p = pos(), mid = Math.round(p); shown = hang(p, wide, h); nodes.forEach((n, i) => { if (!shown.some(s => s.i === i)) { n.root.hidden = true; n.root.classList.remove("front"); } });
+    raf = 0; if (dead || !h) return; const p = pos(), mid = Math.round(p); shown = hang(p, wide, h, side); nodes.forEach((n, i) => { if (!shown.some(s => s.i === i)) { n.root.hidden = true; n.root.classList.remove("front"); } });
     shown.forEach(s => { const n = nodes.get(s.i) || make(s.i); n.root.hidden = false; n.root.style.transform = `translate3d(${(s.x - wide[s.i] / 2).toFixed(1)}px,0,${s.z.toFixed(1)}px) rotateY(${s.r.toFixed(2)}deg)`; n.shade.style.opacity = (s.k * .34).toFixed(3); n.root.classList.toggle("front", s.i === mid); });
     if (mid !== now) { now = mid; say(); if (held) try { navigator.vibrate?.(4); } catch { /* iPhone */ } o.pass(mid); }
   };
@@ -53,7 +53,7 @@ export function enfilade({list, ...o}: Opts) {
   rail.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); o.open(now); return; } const n = ({ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5, Home: -999, End: 999} as Record<string, number>)[e.key]; if (!n) return; e.preventDefault(); e.stopPropagation(); go(Math.round(pos()) + n); });
   dragScroll(rail, {start: () => { held = true; }, end: () => { held = false; go(Math.round(pos())); settled(); }});
   const measure = () => {
-    const y = stage.clientHeight; if (dead || !y) return; h = y; wide = list.map(w => Math.round(h * Math.max(.74, Math.min(1, w.ratio)))); nodes.forEach((n, i) => { n.root.style.width = wide[i] + "px"; });
+    const y = stage.clientHeight; if (dead || !y) return; h = y; side = Math.max(SIDE, Math.min(10, Math.ceil(box.clientWidth / 2 / (h * .58)))); wide = list.map(w => Math.round(h * Math.max(.74, Math.min(1, w.ratio)))); nodes.forEach((n, i) => { n.root.style.width = wide[i] + "px"; });
     step = parseFloat(getComputedStyle(ink.firstElementChild!).width) || step;   // la vraie largeur, avec ses décimales : arrondie, la cinquantième toile arrêterait de travers
     rail.scrollLeft = now * step; paint(); settled();
   };

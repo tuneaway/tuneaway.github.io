@@ -1,5 +1,5 @@
 /* =====================================================================
-   LE HALL DU MUSÉE : l'enfilade des grands parcours d'abord (enfilade.ts), puis une salle par époque, courant ou région.
+   LE HALL DU MUSÉE : l'enfilade des grands parcours d'abord (enfilade.ts), leurs noms tous ensemble (un appui et on entre), puis une salle par époque, courant ou région.
    Trois rangements des mêmes histoires : époque, courant, région (salles.ts). La loupe ouvre la recherche ; en descendant, les salles restent dans la barre du haut.
    Rien ne se perd au retour d'une histoire : rangement, place, recherche, salles dépliées (HallState, gardé tant que le musée est ouvert).
    ===================================================================== */
@@ -16,8 +16,6 @@ import {byFame, famColor, pieceName, pieces, rooms, type Piece, type Room, type 
 import {sceneById} from "../discovery/discover";
 
 const SORTS: [Sort, string][] = [["ere", tk("Époque")], ["fam", tk("Courant")], ["zone", tk("Région")]];
-/** par où entrer tant que rien n'est commencé */
-const FIRST = ["rock", "hiphop", "jazz", "reggae", "electro"];
 export interface HallState { sort: Sort; ask: string; find: boolean; at: number; open: Set<string>; /** la toile devant laquelle on était */ front: string }
 export const hallState = (): HallState => ({sort: "ere", ask: "", find: false, at: 0, open: new Set(), front: ""});
 interface Doors { body: HTMLElement; close(): void; /** l'image qu'on a sous les yeux a changé : la pièce prend sa lumière */ see(): void; enter(c: Card, b: HTMLElement): void; brief(x: Brief, list: Brief[], b: HTMLElement): void }
@@ -50,7 +48,8 @@ export function hallView(st: HallState, o: Doors) {
 
   /* ---------- l'enfilade : les grands parcours au fil du temps, et le nom de celui qu'on a en face ---------- */
   const walk = all.filter(p => p.long).sort((a, b) => a.born - b.born), cap = btn("mu-enf-c", null, () => enterAt(walk.findIndex(p => p.id === st.front))), ct = el("span", "mu-enf-t"), arrow = el("span", "mu-ic"); arrow.innerHTML = ICON.right; cap.append(ct, arrow);
-  if (!st.front) { const free = walk.filter(p => !done(p)), L = free.length ? free : walk; st.front = L[Math.floor(rng([...dayKey()].reduce((n, c) => n * 31 + c.charCodeAt(0) | 0, 7))() * L.length)].id; }   // chaque jour, une autre toile en face
+  const begun = walk.filter(p => done(p) > 0 && done(p) < 1);
+  if (!st.front) { const free = walk.filter(p => !done(p)), L = begun.length ? begun : free.length ? free : walk; st.front = L[Math.floor(rng([...dayKey()].reduce((n, c) => n * 31 + c.charCodeAt(0) | 0, 7))() * L.length)].id; }   // un parcours commencé nous attend ; sinon, chaque jour, une autre toile en face
   const enterAt = (i: number) => go(walk[i], [], cap), face = (i: number) => {
     const p = walk[i], c = p.long!, n = Math.min(c.chapters, read(c.id)); st.front = p.id;
     ct.style.setProperty("--n", String([...T(c.name)].reduce((s, x) => s + (x > "\u2e80" ? 1.9 : 1), 0)));   // un nom long s'écrit plus petit, jamais coupé
@@ -62,10 +61,17 @@ export function hallView(st: HallState, o: Doors) {
     image: (i, big) => picture(walk[i].long!.cover, "ondes", {now: true, small: !big, alt: "", mute: true})
   }); face(walk.findIndex(p => p.id === st.front));
 
+  /* ---------- tous les noms d'un coup, de A à Z : faire défiler cinquante toiles pour en trouver une était trop long (Tao, 31/12) ---------- */
+  const names = () => {
+    const g = el("div", "mu-names"); g.setAttribute("role", "group"); g.setAttribute("aria-label", T("Tous les genres"));
+    [...walk].sort((a, b) => pieceName(a).localeCompare(pieceName(b))).forEach(p => { const b = btn("mu-g" + (done(p) >= 1 ? " read" : done(p) ? " begun" : ""), T(p.long!.name), () => go(p, [], b)); if (done(p) >= 1) b.append(tick()); g.appendChild(b); });
+    const more = btn("mu-g more", null, () => { st.find = true; show(); body.scrollTop = 0; inp.focus({preventScroll: true}); }), ic = el("i"); ic.innerHTML = ICON.search; more.append(ic, el("span", "", T("{0} autres genres", {0: all.length - walk.length}))); g.appendChild(more); return g;
+  };
+
   /* ---------- par où continuer ---------- */
   const next = () => {
-    const begun = all.filter(p => p.long && done(p) > 0 && done(p) < 1), L = begun.length ? begun : FIRST.flatMap(id => all.filter(p => p.id === id && p.long && !done(p))); if (!L.length) return [];
-    const s = el("section", "mu-next0"), line = el("div", "mu-again"); s.append(el("h2", "", begun.length ? T("Reprendre") : T("Pour commencer")), line);
+    const L = begun; if (!L.length) return [];
+    const s = el("section", "mu-next0"), line = el("div", "mu-again"); s.append(el("h2", "", T("Reprendre")), line);
     L.forEach((p, i) => { const b = btn("mu-tile", null, () => go(p, [], b)), c = el("span", "mu-tp"); c.appendChild(pic(p, i < 3)); b.append(c, el("b", "", T(p.long!.name))); if (done(p)) b.append(bar(done(p))); b.setAttribute("aria-label", T(p.long!.name)); line.appendChild(b); }); return [s];
   };
 
@@ -92,7 +98,7 @@ export function hallView(st: HallState, o: Doors) {
   }, onScroll = () => { if (!tk0) tk0 = requestAnimationFrame(spy); }; body.addEventListener("scroll", onScroll, {passive: true});
 
   /* ---------- la recherche ---------- */
-  const find = el("div", "mu-find"), inp = el("input", "gs-in"), main = el("div", "mu-main"), hits = el("div", "mu-hits"), rest = [S.box, cap, ...next(), sorts, list];
+  const find = el("div", "mu-find"), inp = el("input", "gs-in"), main = el("div", "mu-main"), hits = el("div", "mu-hits"), rest = [S.box, cap, names(), ...next(), sorts, list];
   inp.type = "search"; inp.placeholder = T("Chercher un genre"); inp.setAttribute("aria-label", T("Chercher un genre")); inp.enterKeyHint = "search"; inp.autocomplete = "off"; inp.autocapitalize = "none"; inp.spellcheck = false; inp.value = st.ask; find.appendChild(inp);
   const draw = () => {
     const w = fold(st.ask).split(" ").filter(Boolean); if (!w.length) { if (hits.isConnected || !main.childElementCount) main.replaceChildren(...rest); return; }

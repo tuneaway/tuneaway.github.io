@@ -68,10 +68,10 @@
 @media (min-width:1080px){.seg.mu-sort{margin-left:auto;margin-right:auto}}
 .mu-sort button{flex:1 1 0}
 /* l'enfilade : un couloir ; la toile du fond est de face, sous sa lampe, les autres filent sur les murs (enfilade.ts) */
-.mu-enf{--h:clamp(214px,min(74vw,44svh),410px);position:relative;height:calc(var(--h) + 62px);margin-top:4px;container-type:inline-size;overflow-x:clip}   /* les toiles du fond et la lampe dépassent des bords : la page, elle, ne glisse pas de côté */
+.mu-enf{--h:clamp(140px,min(50vw,24svh),290px);position:relative;height:calc(var(--h) + 40px);margin-top:4px;container-type:inline-size;overflow-x:clip}   /* les toiles du fond et la lampe dépassent des bords : la page, elle, ne glisse pas de côté */
 /* la lumière de la lampe sur le mur, puis la ligne où le mur touche le sol */
 .mu-enf::before{content:"";position:absolute;left:50%;top:-70px;width:min(150vw,900px);height:calc(var(--h) + 130px);transform:translateX(-50%);background:radial-gradient(closest-side,rgb(255 238 214 / .2),transparent);pointer-events:none}
-.mu-enf-s{position:absolute;left:50%;top:14px;width:0;height:var(--h);perspective:760px;perspective-origin:50% 46%;transform-style:preserve-3d;pointer-events:none}
+.mu-enf-s{position:absolute;left:50%;top:14px;width:0;height:var(--h);perspective:calc(var(--h) * 2.6);perspective-origin:50% 46%;transform-style:preserve-3d;pointer-events:none}
 .mu-toile{position:absolute;left:0;top:0;height:100%;transform-style:preserve-3d;will-change:transform}
 .mu-toile[hidden]{display:block;visibility:hidden}
 .mu-toile>*{position:absolute;-webkit-backface-visibility:hidden;backface-visibility:hidden}
@@ -92,7 +92,7 @@
 .mu-enf-i{--step:calc(var(--h) * .56);display:flex;width:max-content;height:100%;padding:0 calc(50cqw - var(--step) / 2)}
 .mu-enf-i i{flex:none;width:var(--step);scroll-snap-align:center}
 /* le nom de la toile d'en face : on touche, on entre */
-.mu-enf-c{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;max-width:1080px;min-height:62px;margin:0 auto;padding:0 var(--gut);text-align:left;transition:transform var(--dur-press) var(--ease-out),opacity .15s}
+.mu-enf-c{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;max-width:1080px;min-height:56px;margin:0 auto;padding:0 var(--gut);text-align:left;transition:transform var(--dur-press) var(--ease-out),opacity .15s}
 .mu-enf-c:active{transform:scale(.985)}
 .mu-enf-c.wait{opacity:.55}
 .mu-enf-t{flex:1;min-width:0}
@@ -101,7 +101,16 @@
 .mu-enf-t .mu-prog{max-width:220px}
 .mu-enf-c>.mu-ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--cop);color:var(--on-cop)}
 .mu-enf-c>.mu-ic svg{width:22px;height:22px}
-/* reprendre, ou par où commencer : des pochettes carrées */
+/* tous les grands parcours d'un coup, de A à Z : un appui, on entre */
+.mu-names{display:flex;flex-wrap:wrap;gap:6px;max-width:1080px;margin:16px auto 0;padding:0 var(--gut)}
+.mu-g{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border-radius:21px;background:rgb(var(--lum) / .16);font-size:var(--fs-sm);font-weight:620;letter-spacing:-.012em;color:var(--ink);transition:transform var(--dur-press) var(--ease-out),background-color .15s,opacity .15s}
+.mu-g:active{transform:scale(.96);background:rgb(var(--lum) / .28)}
+.mu-g.wait{opacity:.55}
+.mu-g.begun{background:var(--cop-dim);color:var(--copt)}
+.mu-g .mu-ok,.mu-g i{display:grid;place-items:center;width:16px;height:16px;color:var(--copt)}
+.mu-g.more i{color:inherit}
+.mu-g svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* reprendre un parcours commencé : des pochettes carrées */
 .mu-next0{max-width:1080px;margin:24px auto 0}
 .mu-next0 h2,.mu-rh h2{font:740 var(--fs-h2)/1.05 var(--disp);font-stretch:var(--semi);letter-spacing:-.045em}
 .mu-next0 h2{padding:0 var(--gut)}
