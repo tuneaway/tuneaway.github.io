@@ -1,0 +1,87 @@
+/* REMONTER LE TEMPS : l'année en très grand au-dessus du globe, les pochettes posées sur les pays, les chansons et la règle sous le pouce */
+.atlas.in-time>:not(.gholder,.rtm){visibility:hidden;opacity:0;pointer-events:none}
+.rtm{position:absolute;inset:0;z-index:4;pointer-events:none;animation:rtmin .34s var(--ease-out)}
+@keyframes rtmin{from{opacity:0}}
+.rtm-top,.rtm-low>*{pointer-events:auto}
+
+/* ---------- l'année ---------- */
+.rtm-top{position:absolute;left:0;right:0;top:0;z-index:3;display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:end;gap:6px;padding:calc(var(--st) + 10px) 16px 26px;pointer-events:none;background:linear-gradient(rgb(5 7 13 / .82) 34%,rgb(5 7 13 / 0))}
+.rtm-top>button{pointer-events:auto;margin-bottom:8px}
+.rtm-x{width:44px;height:44px;background:var(--fill-2);box-shadow:var(--raise)}
+.rtm-tt{text-align:center;min-width:0}
+.rtm-tt span{display:block;font-size:var(--fs-sm);font-weight:600;letter-spacing:-.01em;color:var(--ink-2);text-wrap:balance}
+.rtm-y{font:800 clamp(66px,23vw,96px)/.98 var(--disp);font-stretch:var(--wide);letter-spacing:-.065em;font-variant-numeric:tabular-nums;margin-left:-.05em}
+.rtm-play{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;transition:transform var(--dur-press) var(--ease-out)}
+.rtm-play:active{transform:scale(.93)}
+.rtm-play svg{width:26px;height:26px;fill:currentColor}
+
+/* ---------- les pochettes sur le globe ---------- */
+.rtm-pins{position:absolute;inset:0;z-index:1}
+.rtm-pin{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;touch-action:none}
+.rtm-pin .cov{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #fff,0 5px 16px rgb(0 0 0 / .6);transition:transform var(--dur-spring) var(--spring),opacity .2s}
+.rtm-pin::after{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgb(255 255 255 / .7);opacity:0;transition:opacity .2s}
+.rtm-pin::before{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%}   /* de quoi le toucher */
+.rtm-pin.dot .cov{transform:scale(.1);opacity:0}.rtm-pin.dot::after{opacity:.9}.rtm-pin.dot{pointer-events:none}
+.rtm-pin.far{visibility:hidden}
+.rtm-pin.on{z-index:2}
+.rtm-pin.on .cov{transform:scale(1.62);box-shadow:0 0 0 2px var(--cop),0 6px 20px rgb(0 0 0 / .7)}
+.rtm-pin.on::before{content:"";position:absolute;left:-31px;top:-31px;width:62px;height:62px;border-radius:50%;box-shadow:0 0 0 2px var(--cop);opacity:0}
+.rtm.playing .rtm-pin.on::before{animation:tmpulse 1.9s var(--ease-out) infinite}
+@keyframes tmpulse{from{opacity:.75}to{opacity:0;transform:scale(1.75)}}
+
+/* ---------- les chansons ---------- */
+.rtm-low{position:absolute;left:0;right:0;bottom:calc(var(--dock) + 4px);z-index:2;padding-top:30px}
+/* le fond qui porte les textes : d'un bord à l'autre et jusqu'en bas, il se fond dans la nuit sans dessiner de rectangle */
+.rtm-low::before{content:"";position:absolute;z-index:-1;left:50%;top:0;bottom:calc(-1 * var(--dock) - 4px);width:100vw;margin-left:-50vw;background:linear-gradient(transparent,rgb(5 7 13 / .74) 40%);pointer-events:none}
+.rtm-cards{position:relative;display:flex;gap:8px;overflow:auto hidden;padding:0 16px;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
+.rtm-cards::-webkit-scrollbar{display:none}
+#v-atlas .atlas .rtm-cards,#v-atlas .atlas .rtm-cards *,#v-atlas .atlas .rtm-rule,#v-atlas .atlas .rtm-rule *{touch-action:pan-x}
+.rtm-card{flex:none;width:248px;display:flex;align-items:center;border-radius:20px;background:#1c1c20;box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .12);scroll-snap-align:center;transition:background-color .2s}
+.rtm-card.on{background:#2f2f35}
+.rtm-main{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:8px 0 8px 8px;text-align:left}
+.rtm-main:active{opacity:.6}
+.rtm-main .cov{position:relative;flex:none;width:58px;border-radius:12px}
+.rtm-main>div:last-child{min-width:0;flex:1;display:flex;flex-direction:column}
+.rtm-main :is(small,b,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rtm-main small{font-size:var(--fs-xs);font-weight:650;color:var(--ink-2)}
+.rtm-main b{font-size:var(--fs-md);font-weight:660;letter-spacing:-.018em;line-height:1.24}
+.rtm-main span{font-size:var(--fs-meta);line-height:1.3;color:var(--ink-2)}
+.rtm-card.on b{color:var(--copt)}
+.rtm-ic{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:rgb(0 0 0 / .32);color:#fff}
+.rtm-ic svg{width:21px;height:21px;fill:currentColor}
+.rtm-card .hb{margin-right:4px;color:var(--ink-2)}
+.rtm-more{width:auto;gap:9px;padding:0 20px 0 16px;font-size:var(--fs-sm);font-weight:640;white-space:nowrap}
+.rtm-more svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rtm-apple{display:flex;justify-content:center;gap:9px;height:26px;align-items:center;font-size:var(--fs-2xs);font-weight:600;color:var(--ink-2)}
+.rtm-apple a{color:var(--ink);text-decoration:none}.rtm-apple a i{font-style:normal}.rtm-apple a .ra-short{display:none}
+.rtm-apple a svg{width:11px;height:11px;margin-left:3px}
+
+/* ---------- la règle ---------- */
+.rtm-rule{position:relative;height:64px;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;outline:none;-webkit-mask:linear-gradient(90deg,transparent,#000 24% 76%,transparent);mask:linear-gradient(90deg,transparent,#000 24% 76%,transparent)}
+.rtm-rule::-webkit-scrollbar{display:none}
+.rtm-rule.drag{scroll-snap-type:none;cursor:grabbing}
+.rtm-ink{position:relative;height:100%;margin:0 50vw}
+#v-atlas .rtm-ink{margin:0 calc(50cqw)}
+.rtm-low{container-type:inline-size}
+.rtm-ink i{position:absolute;top:9px;width:2px;height:12px;margin-left:-1px;border-radius:1px;background:rgb(255 255 255 / .42);scroll-snap-align:center}
+.rtm-ink i.five{height:18px;background:rgb(255 255 255 / .66)}
+.rtm-ink i.ten{height:24px;background:#fff}
+.rtm-ink i.ten::after{content:attr(data-y);position:absolute;left:50%;top:29px;transform:translateX(-50%);font:640 13px/1 var(--sans);font-style:normal;font-variant-numeric:tabular-nums;color:#fff}
+.rtm-now{position:sticky;left:calc(50% - 2px);display:block;width:4px;height:38px;margin-top:-64px;border-radius:2px;background:var(--cop);box-shadow:0 0 14px color-mix(in srgb,var(--cop) 60%,transparent);pointer-events:none;top:0}
+.rtm-rule:focus-visible{border-radius:16px;box-shadow:inset 0 0 0 2px var(--ink)}
+
+@media (max-height:700px){.rtm-y{font-size:62px}.rtm-main{padding:6px 0 6px 6px}.rtm-main .cov{width:50px}.rtm-rule{height:56px}.rtm-low{padding-top:14px}}
+@media (max-width:350px){.rtm-y{font-size:60px}.rtm-card{width:226px}.rtm-tt span{font-size:var(--fs-xs)}.rtm-top{padding-left:12px;padding-right:12px}}
+@media (min-width:700px){.rtm-y{font-size:128px}.rtm-top{max-width:640px;margin:0 auto;background:none}.rtm-low{max-width:900px;margin:0 auto}
+  .rtm-cards{padding:0 34px;scroll-padding:0 34px;-webkit-mask:linear-gradient(90deg,transparent,#000 32px calc(100% - 32px),transparent);mask:linear-gradient(90deg,transparent,#000 32px calc(100% - 32px),transparent)}}
+/* téléphone couché : une seule ligne en haut (« Ce que le monde écoutait en 1990 »), puis les chansons et la règle, sans rien qui se chevauche */
+@media (max-height:500px){
+  .rtm-top{padding-top:calc(var(--st) + 8px);padding-bottom:0;align-items:center;background:none}.rtm-top>button{margin-bottom:0}
+  .rtm-tt{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 12px}
+  .rtm-y{margin-left:0;font-size:46px;letter-spacing:-.05em}.rtm-play{width:48px;height:48px;justify-self:end}
+  .rtm-low{padding-top:6px}.rtm-apple{height:22px}
+  .rtm-rule{height:46px}.rtm-ink i{top:4px}.rtm-ink i.ten::after{top:27px}.rtm-now{height:34px}
+  .rtm-cards{padding:0 max(34px,env(safe-area-inset-right,0px)) 0 max(34px,env(safe-area-inset-left,0px))}
+}
+@media (max-height:340px){.rtm-top{padding-top:4px}.rtm-y{font-size:38px}.rtm-play{width:44px;height:44px}.rtm-low{padding-top:2px}.rtm-apple{height:20px}}
+@media (prefers-reduced-motion:reduce){.rtm{animation:none}.rtm.playing .rtm-pin.on::before{animation:none}.rtm-pin .cov{transition:opacity .2s}}

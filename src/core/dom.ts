@@ -1,6 +1,7 @@
 /* Petits outils d'interface partagés : éléments, icônes, logo, pochettes, feuille, toast. */
 import type {Album} from "./types";
 import {logoImg} from "./logo";
+import {front} from "./front";
 import {t as T, fmtEur} from "../i18n/i18n";
 
 export const $ = (id: string) => document.getElementById(id)!;
@@ -37,6 +38,10 @@ export const ICON = {
   ext: '<svg viewBox="0 0 24 24"><path d="M7.500 16.500l9-9M9 7.500h7.500V15"/></svg>',
   deck: '<svg viewBox="0 0 24 24"><rect x="3.200" y="4.200" width="17.600" height="15.600" rx="3.400"/><circle cx="10" cy="12" r="4.300"/><path d="M10 12h.01" stroke-width="2.200"/><path d="M17.400 7.600v5.200l-1.900 2.600"/></svg>',
   vinyl: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.800"/><circle cx="12" cy="12" r="2.500"/><path d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500M12 17.500A5.500 5.500 0 0 1 6.500 12" stroke-width="1.300"/></svg>',
+  /* deux disques qui se chevauchent (Mélangeur), un dé, une horloge qui recule (Remonter le temps) */
+  mix: '<svg viewBox="0 0 24 24"><circle cx="8.700" cy="12" r="6"/><circle cx="15.300" cy="12" r="6"/></svg>',
+  dice: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.400"/><path d="M8.700 8.700h.01M15.300 8.700h.01M12 12h.01M8.700 15.300h.01M15.300 15.300h.01" stroke-width="2.600"/></svg>',
+  rewind: '<svg viewBox="0 0 24 24"><path d="M4.300 9.300A8.300 8.300 0 1 1 3.700 12.500"/><path d="M3.900 4.900v4.600h4.600"/><path d="M12 7.700V12l3 1.900"/></svg>',
   far: '<svg viewBox="0 0 24 24"><path d="M19.600 3.700 4 10c-.9.4-.8 1.600.1 1.900l5.900 1.700c.3.1.5.3.6.6l1.700 5.700c.3.900 1.500 1 1.900.1L20.500 4.600c.2-.6-.3-1.100-.9-.9z"/></svg>',
   plane: '<svg viewBox="0 0 24 24"><path d="M10.200 9.600V5.200a1.800 1.800 0 0 1 3.600 0v4.400l6.400 4.200c.3.200.5.500.5.900v.8c0 .4-.4.600-.7.5l-6.200-1.800v3.700l1.700 1.300c.2.100.3.300.3.500v.4c0 .4-.3.600-.6.500L12 19.700l-3.200.9c-.3.100-.6-.1-.6-.5v-.4c0-.2.100-.4.300-.5l1.700-1.300v-3.700L4 16c-.3.100-.7-.1-.7-.5v-.8c0-.4.200-.7.5-.9z"/></svg>',
   notes: '<svg viewBox="0 0 24 24"><path d="M7.500 3.600h6.300l4.700 4.700v9.800a2.300 2.300 0 0 1-2.300 2.300H7.500a2.300 2.300 0 0 1-2.300-2.300V5.900a2.300 2.300 0 0 1 2.300-2.300z"/><path d="M8.700 11.700h6.600M8.700 15.400h4.200"/></svg>',
@@ -53,14 +58,10 @@ export const ICON = {
   shield: '<svg viewBox="0 0 24 24"><path d="M12 3.400 18.900 6v5.300c0 4.400-2.800 7.700-6.900 9.300-4.100-1.600-6.900-4.900-6.900-9.300V6zM9 12l2.200 2.200 4-4.200"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path d="M12 3.900c.3 0 .6.200.7.400l2.100 4.400 4.800.7c.7.100 1 .9.5 1.400l-3.500 3.400.8 4.800c.1.700-.6 1.200-1.200.9L12 17.600l-4.300 2.300c-.6.300-1.300-.2-1.200-.9l.8-4.800-3.500-3.400c-.5-.5-.2-1.300.5-1.400l4.800-.7 2.100-4.400c.2-.2.500-.4.800-.4z"/></svg>',
   globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.800"/><ellipse cx="12" cy="12" rx="3.900" ry="8.800"/><path d="M3.400 12h17.200"/></svg>',
-  /* la Boussole : le disque, et l'aiguille qui part du centre */
-  bearing: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.600"/><path d="m13.300 10.700 4-4"/><path d="M13.900 6.600h3.500v3.500"/></svg>',
-  roots: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5.700" r="2.900"/><circle cx="5.900" cy="18.300" r="2.900"/><circle cx="18.100" cy="18.300" r="2.900"/><path d="M12 8.600v1.500c0 3.300-6.100 1.800-6.100 5.300M12 10.100c0 3.300 6.100 1.800 6.100 5.300"/></svg>',
-  thread: '<svg viewBox="0 0 24 24"><circle cx="6.400" cy="6.400" r="3.100"/><circle cx="17.600" cy="17.600" r="3.100"/><path d="M9.500 6.400h3.900a4.200 4.200 0 0 1 4.200 4.200v3.900"/></svg>',
   compass: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.800"/><path d="M15.700 8.300l-2 4.600c-.2.400-.4.600-.8.800l-4.600 2 2-4.600c.2-.4.400-.6.800-.8z"/></svg>',
   friends: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.300" r="3.500"/><path d="M2.800 19.300c.3-3.500 2.900-5.400 6.200-5.400s5.900 1.900 6.200 5.400z"/><path d="M15.600 5a3.500 3.500 0 0 1 0 6.600M17.800 14.400c2 .6 3.200 2.200 3.400 4.900"/></svg>',
   moon: '<svg viewBox="0 0 24 24"><path d="M19.700 14.700A8.300 8.300 0 0 1 9.300 4.300c.2-.6-.4-1-.9-.7a8.800 8.800 0 1 0 12 12c.3-.5-.1-1.100-.7-.9z"/></svg>',
-  target: '<svg viewBox="0 0 24 24"><path d="M12 20.800s-6.700-5.700-6.700-10.900a6.700 6.700 0 0 1 13.400 0c0 5.200-6.700 10.900-6.700 10.900z"/><circle cx="12" cy="9.900" r="2.400"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24"><path d="M7.300 4.200h9.400v5.600a4.700 4.700 0 0 1-9.400 0z"/><path d="M7.300 5.900H4.500c0 3.100 1 4.700 3.200 5.100M16.700 5.900h2.800c0 3.100-1 4.700-3.200 5.100M12 14.500v3.200M8.600 20.200v-.7c0-1 .8-1.800 1.800-1.800h3.200c1 0 1.800.8 1.800 1.800v.7z"/></svg>',
   museum: '<svg viewBox="0 0 24 24"><path d="M4.300 9.400 11.400 4.600c.4-.2.800-.2 1.200 0l7.100 4.800z"/><path d="M6.400 12.400v4.400M10.200 12.400v4.400M13.800 12.400v4.400M17.600 12.400v4.400M4.300 19.700h15.400"/></svg>',
   more: '<svg viewBox="0 0 24 24"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="3.200"/></svg>'
 };
@@ -118,7 +119,7 @@ export function cover(al: CoverLike | null | undefined, big?: boolean, cls?: str
 }
 
 /* ---------- feuille (panneau qui monte du bas) ---------- */
-let sheetClose: (() => void) | null = null;
+let sheetClose: (() => void) | null = null, sheetOff: (() => void) | null = null;
 /** prévenu quand la dernière fiche se referme (même si elle en a remplacé une autre : fiche d'un disque ouverte depuis une scène) */
 const sheetClosed = new Set<() => void>();
 export const onSheetClosed = (fn: () => void) => { sheetClosed.add(fn); };
@@ -136,7 +137,8 @@ export function openSheet(node: Node, opts: {tall?: boolean; half?: boolean; fin
   s.classList.remove("moved");
   s.onscroll = () => { s.classList.toggle("moved", s.scrollTop > 3); if (opts.half && s.scrollTop > 30 && s.classList.contains("half")) { s.classList.remove("half"); s.classList.add("tall"); } };   // moved : le contenu s'efface sous la poignée
   /* clear : pas de voile sombre (réglage à voir en direct derrière la fiche, ex. le pressage du disque) */
-  const scrim = $("scrim"); scrim.classList.toggle("clear", !!opts.clear); scrim.classList.add("on"); sheetClose = opts.onClose || null; document.body.classList.add("sheeted");
+  const scrim = $("scrim"), name = kind?.querySelector("h1,h2,h3")?.textContent; scrim.classList.toggle("clear", !!opts.clear); scrim.classList.add("on"); sheetClose = opts.onClose || null; document.body.classList.add("sheeted");
+  if (name) s.setAttribute("aria-label", name); else s.removeAttribute("aria-label"); sheetOff = front(s);
   /* glisser vers le bas pour fermer : la fiche suit le doigt 1:1, le voile s'éclaircit au même rythme ;
      elle se ferme si on la descend assez, OU d'un coup rapide ; vers le haut, elle résiste (élastique) */
   let y0: number | null = null, dy = 0, t0 = 0, h = 1, pid = -1;
@@ -185,7 +187,7 @@ export function sheetDismiss(dy: number, ms: number, h: number) {
 }
 export function closeSheet() {
   const s = $("sheet"); if (!s.classList.contains("on")) return;
-  s.classList.remove("on"); s.setAttribute("aria-hidden", "true"); $("scrim").classList.remove("on"); document.body.classList.remove("sheeted");
+  s.classList.remove("on"); s.setAttribute("aria-hidden", "true"); $("scrim").classList.remove("on"); document.body.classList.remove("sheeted"); sheetOff?.(); sheetOff = null;
   const f = sheetClose; sheetClose = null; if (f) f();
   sheetClosed.forEach(fn => fn());
 }

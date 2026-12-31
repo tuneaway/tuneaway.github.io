@@ -6,13 +6,13 @@
    · Fin de face → le disque se retourne tout seul (bras écarté, disque retourné, bras reposé, musique). Reprise exacte après fermeture. Écran verrouillé (MediaSession, ±15 s).
    ===================================================================== */
 import {albumTracks, refreshTrack, forgetTracks} from "../../services/data";
+import {tkey} from "../../core/util";
 import {SET, saveSet, saveResume, loadResume, clearResume, logPlay, markSeen, slim} from "../../core/store";
 import type {Album, Side, Track} from "../../core/types";
 import {sidesOf} from "./sides";
 import {createPreviewEngine, type Engine} from "./engine";
-import {ukey} from "../../core/util";
 import {discKey, findVideos, playlistOf} from "../../data/youtube";
-import {dial} from "../../services/net";
+import {dial, retryNow} from "../../services/net";
 import {t as T} from "../../i18n/i18n";
 
 export {sidesOf};
@@ -58,7 +58,7 @@ const firstPlayable = (s: number) => { const side = P.sides[s]; if (!side) retur
 /* ---------- déverrouillage audio (iOS : le son doit naître d'un geste) + craquement superposé ---------- */
 let actx: AudioContext | null = null, crG: GainNode | null = null, crP: StereoPannerNode | null = null, skate = 2;
 export function unlock() {
-  engine.unlock();
+  engine.unlock(); retryNow();
   if (!actx) {
     try {
       const AC = window.AudioContext || (window as unknown as {webkitAudioContext: typeof AudioContext}).webkitAudioContext;
@@ -94,7 +94,7 @@ function showcase(tr: Track[]) {
 }
 const kindOf = () => (P.ctx as {kind?: string} | null)?.kind;
 export const isRadio = () => kindOf() === "radio";
-/** une suite de disques, un morceau chacun, avec une fin (« Racines » : d'un genre à l'autre) */
+/** une suite de disques, un morceau chacun, avec une fin (Mélangeur, Remonter le temps) */
 export const isTrail = () => kindOf() === "trail";
 /** ajoute des disques à la suite ; replace = repart d'une file vide */
 export function enqueue(list: Album[], replace = false) { if (replace) P.queue = []; P.queue.push(...list); emit("queue"); save(); }
@@ -137,7 +137,8 @@ export function warmDisc(al: Album) {
   return albumTracks(al, -5).then((tr: Track[]) => { const t = tr[sidesOf(tr)[0]?.idx.find(i => tr[i].src) ?? -1]; if (t && !c?.saveData && P.al !== al) engine.warm?.(t); }).catch(() => {});
 }
 export async function load(al: Album, opts: LoadOpts = {}) {
-  const tok = ++loadTok; wanted = false; refused = null; aside = !!opts.aside; cutAt = 0; missed = opts.at; clearTimeout(backT); engine.pause(); clearTimeout(startT); turning = chained = waiting = false; flipEnd = outEnd = 0;
+  const start: LoadOpts["at"] = opts.at || (al.hit ? {i: -1, n: al.hit} : undefined);   // un disque choisi pour UN morceau commence par lui
+  const tok = ++loadTok; wanted = false; refused = null; aside = !!opts.aside; cutAt = 0; missed = start; clearTimeout(backT); engine.pause(); clearTimeout(startT); turning = chained = waiting = false; flipEnd = outEnd = 0;
   P.al = al; P.tracks = []; P.sides = []; P.side = 0; P.i = -1; P.started = false; P.pendingSeek = null;
   if (opts.queue) P.queue = opts.queue.slice(); if (opts.ctx !== undefined) P.ctx = opts.ctx;
   setState("loading", ""); emit("load", al); if (!offline()) dial();
@@ -160,8 +161,8 @@ export async function load(al: Album, opts: LoadOpts = {}) {
   if (wantsFull()) { setState("loading", ""); await lookFull(al, tr); if (tok !== loadTok) return false; } else void peekFull(al);
   if (!tr.some(canPlay)) { setState("ready", T("Pas d'extrait pour ce disque.")); emit("load", al); return false; }
   /* disque enregistré du temps de Deezer : l'ordre des pistes peut avoir changé, le morceau est retrouvé par son titre */
-  const bare = (s: string) => ukey(s.replace(/\s*[([].*?[)\]]/g, "")), same = opts.at?.n && P.tracks[opts.at.i]?.t !== opts.at.n ? P.tracks.findIndex(t => bare(t.t) === bare(opts.at!.n!)) : -1;
-  const at = opts.at && same >= 0 ? {...opts.at, i: same} : opts.at;
+  const n = start?.n, exact = n && P.tracks[start.i]?.t !== n ? P.tracks.findIndex(t => t.t === n) : -1, same = exact >= 0 ? exact : n && P.tracks[start.i]?.t !== n ? P.tracks.findIndex(t => tkey(t.t) === tkey(n)) : -1;
+  const at = start && same >= 0 ? {...start, i: same} : start;
   if (at && P.tracks[at.i]) { P.i = at.i; P.side = Math.max(0, sideOfTrack(at.i)); P.pendingSeek = fit(P.tracks[at.i], at.t || 0); P.started = !opts.autoplay; }
   else if (isRadio()) { P.i = showcase(tr); P.side = Math.max(0, sideOfTrack(P.i)); }
   else { P.side = 0; P.i = firstPlayable(0); }
@@ -478,7 +479,7 @@ function media() {
   if (!ms) return;
   try { ms.playbackState = P.state === "playing" || P.state === "flip" ? "playing" : (P.al ? "paused" : "none"); } catch (e) { /* */ }
   const tr = current(); if (!P.al || !tr) return;
-  const k = P.al.id + ":" + tr.i; if (k === metaKey) return; metaKey = k;
+  const k = (P.al.id || P.al.a + "|" + P.al.t) + ":" + tr.i; if (k === metaKey) return; metaKey = k;
   try {
     const art = P.al.cover ? [{src: P.al.cover.replace(/\/\d+x\d+bb\./, "/600x600bb."), sizes: "600x600", type: "image/jpeg"}] : [];
     ms.metadata = new MediaMetadata({title: tr.t, artist: tr.a || P.al.a, album: P.al.t + " · " + T("Face {0}", {0: P.sides[P.side] ? P.sides[P.side].l : "A"}), artwork: art});

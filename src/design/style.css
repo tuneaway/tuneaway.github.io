@@ -18,7 +18,10 @@ svg{display:block}
 i,em{font-style:normal}
 /* caché = caché, quel que soit l'affichage donné par l'écran (le mini-lecteur, lui, s'efface en douceur) */
 [hidden]:not(#mini){display:none!important}
-:focus-visible{outline:2.5px solid var(--cop2);outline-offset:3px}
+/* le cadre du clavier : seulement quand on s'en sert (core/front.ts pose « keys »). Un titre choisi par un script (écran qui s'ouvre) n'en a jamais */
+:focus-visible{outline:none}
+:where(.keys) :focus-visible{outline:2.5px solid var(--cop2);outline-offset:3px}
+:is(h1,h2):focus{outline:none}
 input:focus-visible,textarea:focus-visible{outline:none}
 #app{position:fixed;inset:0;height:100dvh;overflow:hidden}
 
@@ -76,7 +79,7 @@ input:focus-visible,textarea:focus-visible{outline:none}
 .fit1{font-stretch:86%;letter-spacing:-.022em}
 .fit2{font-stretch:78%}
 .fit2>svg{display:none}
-.fit3>span{white-space:normal;line-height:1.1;text-wrap:balance;text-align:center}
+.fit3>span,:is(.big,.tog).fit3{white-space:normal;line-height:1.1;text-wrap:balance;text-align:center}
 .cop,.pill.cop,.big.cop{background:var(--cop);color:var(--on-cop);box-shadow:var(--raise-cop)}
 .ghost{background:var(--fill-2)}
 .pill{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 17px;border-radius:var(--r-pill);background:var(--fill-2);font-size:var(--fs-sm);font-weight:620;letter-spacing:-.01em;white-space:nowrap;text-decoration:none}
@@ -100,6 +103,7 @@ input:focus-visible,textarea:focus-visible{outline:none}
 /* filtres : le choisi est en marche, il prend l'accent */
 .dchip{position:relative;flex:none;display:inline-flex;align-items:center;height:36px;padding:0 15px;border-radius:var(--r-pill);background:var(--fill-2);font-size:var(--fs-sm);font-weight:560;white-space:nowrap}
 .dchip.on{background:var(--cop);color:var(--on-cop);font-weight:660}
+.dchip.who{max-width:100%}.dchip.who>span{overflow:hidden;text-overflow:ellipsis}          /* un nom d'artiste, parfois très long */
 .sc-decs{display:flex;gap:7px;overflow-x:auto;padding:14px var(--gut) 18px;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 20px calc(100% - 20px),transparent);mask:linear-gradient(90deg,transparent,#000 20px calc(100% - 20px),transparent)}
 .sc-decs::-webkit-scrollbar{display:none}
 input:placeholder-shown{text-overflow:ellipsis}

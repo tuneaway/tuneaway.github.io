@@ -1,7 +1,9 @@
 /* Passeport : qui est entré où, quand, par quel genre ; la semaine ; les tampons toujours les mêmes et lisibles sur le papier. */
 import {describe, expect, it} from "vitest";
 import {daysOf, freshSince, machineLines, visits} from "../src/features/passport/visits";
-import {INKS, lookOf, SHAPES, split, twoLines} from "../src/features/passport/stamp";
+import {best, hasShape, INK, lookOf, PAPER, ratio, split, twoLines} from "../src/features/passport/stamp";
+import {GROUNDS, OWN, PALS} from "../src/features/passport/stamp-art";
+import {WORLD} from "../src/data/mondial";
 import {byNear, type Stamp} from "../src/features/collection/progress";
 import {COUNTRIES} from "../src/data/countries";
 import type {Explore, LogEntry} from "../src/core/store";
@@ -37,15 +39,20 @@ describe("la semaine", () => {
   });
 });
 
-describe("les tampons", () => {
-  const codes = (COUNTRIES as unknown as {c: string}[]).map(c => c.c);
-  it("un pays garde toujours le même tampon, et reste dans sa case", () => {
-    for (const c of codes) { const a = lookOf(c); expect(lookOf(c)).toEqual(a); expect(SHAPES).toContain(a.shape); expect(Math.abs(a.turn)).toBeLessThanOrEqual(12); expect(Math.max(Math.abs(a.dx), Math.abs(a.dy))).toBeLessThanOrEqual(1); }
-    expect(new Set(codes.map(c => lookOf(c).shape)).size).toBe(SHAPES.length);
+describe("les timbres", () => {
+  const codes = (COUNTRIES as unknown as {c: string}[]).map(c => c.c), played = [...new Set(WORLD.map(g => g.pays))];
+  it("un pays garde toujours le même timbre, et reste dans sa case", () => {
+    for (const c of codes) { const a = lookOf(c); expect(lookOf(c)).toEqual(a); expect(GROUNDS).toContain(a.ground); expect(Math.abs(a.turn)).toBeLessThanOrEqual(6); expect(Math.max(Math.abs(a.dx), Math.abs(a.dy))).toBeLessThanOrEqual(1); }
+    expect(lookOf("GB")).toEqual(lookOf("UK"));
   });
-  it("chaque encre se lit sur le papier, même un peu passée", () => {
-    const lin = (v: number) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), Y = (c: number[]) => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
-    const paper = rgb("#D5E0EA"); for (const [n, h] of Object.entries(INKS)) { const on = rgb(h).map((v, i) => v * .9 + paper[i] * .1); expect([n, (Y(paper) + .05) / (Y(on) + .05) > 4.5]).toEqual([n, true]); }
+  it("chaque pays de la carte a sa silhouette ; chaque pays qui a un genre a ses couleurs", () => {
+    expect(codes.filter(c => !hasShape(c))).toEqual([]); expect(played.filter(c => !PALS.has(c))).toEqual([]);
+    /* deux pays qui ont le même fond n'ont jamais aussi les mêmes couleurs et le même emblème : la silhouette n'est pas seule à les distinguer */
+    const sig = (c: string) => { const l = lookOf(c); return [l.pal.join(), l.ground, l.emblem].join("|"); }, seen = new Map<string, string>(); for (const c of played) { const k = sig(c); expect([c, seen.get(k)]).toEqual([c, undefined]); seen.set(k, c); }
+  });
+  it("la silhouette et l'emblème se détachent du fond ; l'encre se lit sur le papier", () => {
+    expect(ratio(INK, PAPER)).toBeGreaterThan(12);
+    for (const [c, [bg, land, hot]] of PALS) { expect([c, ratio(bg, land) > 1.65]).toEqual([c, true]); if (OWN[c]?.[1]) expect([c, ratio(OWN[c][2] || best(bg, [PAPER, land, hot, INK]), bg) > 2.4]).toEqual([c, true]); }
   });
   it("un long nom de pays se coupe entre deux mots ; la date se sépare de l'année", () => {
     expect(twoLines("JAPON")).toEqual(["JAPON"]); expect(twoLines("RÉPUBLIQUE DOMINICAINE")).toEqual(["RÉPUBLIQUE", "DOMINICAINE"]);

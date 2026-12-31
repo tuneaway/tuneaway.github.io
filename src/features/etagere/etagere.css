@@ -1,59 +1,113 @@
-/* Mon étagère : les disques vus par la tranche. La couleur vient des pochettes, la planche est une ligne de lumière, rien d'autre. */
-.eg-body{display:block;overflow:hidden auto;overscroll-behavior:contain;padding-bottom:calc(var(--sb) + 110px);scrollbar-width:none}
-.eg-body::-webkit-scrollbar{display:none}
+/* MES VINYLES : un rayon en relief (tranches, épaisseur, disque qui sort), puis le prix et la liste. Quelques pièces servent aussi aux Sorties. */
+.eta>.eg-body{display:block;overflow:hidden auto;overscroll-behavior:contain;padding-bottom:calc(var(--sb) + 110px);scrollbar-width:none}
+.eta>.eg-body::-webkit-scrollbar{display:none}
 .eta .ra-gap+.eg-seg{margin:0}
-.eg-seg{flex-wrap:nowrap;margin:0;padding:3px;gap:2px;border-radius:var(--r-pill);background:var(--fill-2);box-shadow:var(--raise)}
+.togs.eg-seg{flex-wrap:nowrap;margin:0;padding:3px;gap:2px;border-radius:var(--r-pill);background:var(--fill-2);box-shadow:var(--raise)}
 .eg-seg .tog{height:38px;padding:0 15px;background:none;box-shadow:none}
 .eg-seg .tog.on{background:var(--ink);color:#000}
 
-/* ---------- ce soir ---------- */
-.eg-top{padding:8px var(--gut) 0}
-.eg-top .ra-h{min-height:2em;display:flex;align-items:flex-end}
-.eg-stage{--s:min(58vw,30svh,270px);position:relative;height:var(--s);margin-top:18px}
-.eg-pair{position:relative;width:calc(var(--s) * 1.400);height:var(--s);transform-origin:20% 100%}
-.eg-pair>.ra-d{position:absolute;left:calc(var(--s) * .3);top:3%;width:calc(var(--s) * .94);transform:translateX(0);transition:transform .7s var(--spring)}
-.eg-pair.on>.ra-d{transform:translateX(calc(var(--s) * .14))}
-.eg-pair>.ra-d img{inset:33%;width:34%;height:34%;animation:raspin 1.800s linear infinite;animation-play-state:paused}
-.eta.playing .eg-pair.on>.ra-d img{animation-play-state:running}
-.eg-cov{position:relative;display:block;width:var(--s);height:var(--s);padding:0;border-radius:6px;box-shadow:10px 0 26px rgb(0 0 0 / .46),0 22px 50px rgb(0 0 0 / .5);transition:transform var(--dur-press) var(--ease-out)}
-.eg-cov:active{transform:scale(.985)}
-.eg-cov .cov{width:100%;height:100%;border-radius:6px}
-.eg-cov .hic{position:absolute;right:12px;bottom:12px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;color:var(--on-cop);background:var(--cop);box-shadow:var(--raise-cop)}
-.eg-cov .hic svg{width:24px;height:24px;fill:currentColor}
-.eg-name{position:relative;display:block;width:100%;margin-top:20px;text-align:left}
-.eg-name b,.eg-name span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.eg-name b{font:720 var(--fs-xl)/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.03em}
-.eg-name span{margin-top:2px;color:var(--ink-2);font-size:var(--fs-md)}
+/* ---------- le rayon en relief ---------- */
+.e3{--s:min(50vw,28svh,236px);--step:72px;position:relative;height:calc(var(--s) + 46px);container-type:inline-size;overflow:hidden}
+.e3-stage{position:absolute;left:50%;top:18px;width:0;height:var(--s);perspective:920px;perspective-origin:50% -22%;transform-style:preserve-3d;pointer-events:none}
+.e3-floor{position:absolute;left:0;right:0;bottom:0;height:56px;background:radial-gradient(60% 100% at 50% 0,rgb(0 0 0 / .5),transparent 72%);pointer-events:none}
+.e3-floor::before{content:"";position:absolute;left:0;right:0;top:27px;height:1.5px;background:linear-gradient(90deg,transparent,rgb(255 255 255 / .34) 18% 82%,transparent)}
+.e3-d{--w:11px;position:absolute;left:calc(var(--s) / -2);top:0;width:var(--s);height:var(--s);transform-style:preserve-3d;will-change:transform}
+.e3-d[hidden]{display:block;visibility:hidden}
+.e3-d>*{position:absolute;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.e3-f{inset:0;transform:translateZ(calc(var(--w) / 2));border-radius:2px;overflow:hidden;background:var(--c);box-shadow:0 14px 34px rgb(0 0 0 / .5)}
+.e3-f .cov{width:100%;height:100%;border-radius:0}
+/* la lumière glisse sur le carton : un liseré à gauche, une lueur en biais */
+.e3-f::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(255 255 255 / .34) 0,rgb(255 255 255 / .05) 1.4%,rgb(0 0 0 / .10) 2.4%,transparent 6%),linear-gradient(118deg,rgb(255 255 255 / .13),transparent 38%);pointer-events:none}
+/* les tranches : la couleur de la pochette, l'artiste et le titre, comme sur un vrai disque */
+.e3-l,.e3-r{top:0;width:var(--w);height:100%;background:linear-gradient(90deg,rgb(255 255 255 / .26),transparent 34%,rgb(0 0 0 / .26)),var(--c);color:var(--t);writing-mode:vertical-rl;font:500 8.6px/var(--w) var(--disp);font-stretch:86%;font-style:normal;letter-spacing:.02em;white-space:nowrap;overflow:hidden;padding:9px 0;text-align:left}
+.e3-l{left:calc(var(--w) / -2);transform:rotateY(-90deg)}
+.e3-r{right:calc(var(--w) / -2);transform:rotateY(90deg)}
+.e3-l b,.e3-r b{font-weight:760;margin-block-end:.8em;margin-inline-end:.8em}
+/* le dessus : l'ouverture de la pochette, le bord noir du vinyle dedans */
+.e3-t{left:0;right:0;top:calc(var(--w) / -2);height:var(--w);transform:rotateX(90deg);background:linear-gradient(rgb(255 255 255 / .22) 0 18%,#0b0b0d 18% 82%,rgb(255 255 255 / .22) 82%),var(--c)}
+.e3-t{background:linear-gradient(transparent 0 22%,#0b0b0d 22% 78%,transparent 78%),linear-gradient(rgb(255 255 255 / .34),rgb(255 255 255 / .16)),var(--c)}
+.e3-sh{inset:0;transform:translateZ(calc(var(--w) / 2 + .5px));background:#000;opacity:0;border-radius:2px}
+/* le vinyle, à moitié sorti quand le disque est de face */
+.e3-v{inset:2.5%;border-radius:50%;background:repeating-radial-gradient(circle,#0a0a0c 0 1px,#1b1b20 1.3px 2.4px);box-shadow:0 0 0 .5px rgb(255 255 255 / .2)}
+.e3-v i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent,rgb(255 255 255 / .2) 8%,transparent 18% 50%,rgb(255 255 255 / .16) 58%,transparent 68%),radial-gradient(circle,#0b0b0d 0 3%,var(--c) 3.6% 33%,transparent 33.6%)}
+.e3.playing .front .e3-v i{animation:raspin 1.8s linear infinite}
+/* ce qu'on touche : une bande invisible, avec un cran par disque */
+.e3-rail{position:absolute;inset:0;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;outline:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.e3-rail::-webkit-scrollbar{display:none}
+.e3-rail.drag{scroll-snap-type:none;cursor:grabbing}
+.e3-ink{display:flex;width:max-content;height:100%;padding:0 calc(50cqw - var(--step) / 2)}
+.e3-ink i{flex:none;width:var(--step);scroll-snap-align:center}
+.e3-rail:focus-visible{border-radius:var(--r-md);box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* ---------- le disque de devant : son nom, son édition, son prix ---------- */
+.mvy{margin-bottom:6px}
+.mvy-now{display:flex;align-items:center;gap:12px;min-height:72px;padding:6px var(--gut) 0}
+.mvy-tx{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left;transition:opacity .15s}
+.mvy-tx:active{opacity:.55}
+.mvy-tx>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mvy-tx b{font:720 21px/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.032em}
+.mvy-tx span{font-size:var(--fs-sm);line-height:1.35}
+.mvy-tx small{font-size:var(--fs-meta);line-height:1.4;color:var(--ink-2)}
+.mvy-tx.todo small{color:var(--copt);font-weight:600}
+.mvy-side{flex:none;display:flex;align-items:center;gap:10px}
+.mvy-cost{font:700 17px/1 var(--disp);font-stretch:var(--semi);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mvy-cost.none{max-width:70px;font-size:12px;font-weight:600;line-height:1.2;white-space:normal;text-align:right;color:var(--ink-2)}
+.mvy-cost.wait{color:var(--ink-2)}
+.mvy-side .ra-play{width:50px;height:50px}.mvy-side .ra-play svg{width:23px;height:23px}
+.mvy-side .ib{width:46px;height:46px;box-shadow:var(--raise)}
+.mvy-foot{display:flex;flex-direction:column;gap:3px;margin:10px var(--gut) 0}
+.mvy-foot.hush,.mvy-sum.hush{visibility:hidden}                  /* se tait, mais garde sa place */
+.mvy-sum{display:flex;align-items:baseline;min-height:calc(1.2 * 19px + 12px);justify-content:space-between;gap:12px;padding-top:11px;border-top:.5px solid var(--hair);font-size:var(--fs-md)}
+.mvy-sum b{font:720 19px/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mvy-foot .dgsattr{font-size:var(--fs-2xs);color:var(--ink-2);align-self:flex-start}
+/* pas encore de vinyle : un rayon vide, et les deux façons de le remplir */
+.mvy-none{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:6px var(--gut) 0}
+.mvy-none>b{font:700 19px/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.03em}
+.mvy-none .co-ways{margin:0}
+.mvy-ghost{width:100%;height:96px;border-radius:4px;background:repeating-linear-gradient(90deg,rgb(var(--lum) / .11) 0 9px,transparent 9px 12px);-webkit-mask:linear-gradient(90deg,#000 20%,transparent 86%);mask:linear-gradient(90deg,#000 20%,transparent 86%);border-bottom:1.5px solid rgb(var(--lum) / .34)}
+
+/* ---------- la page « Mes vinyles » ---------- */
+.mvy-head{padding:6px var(--gut) 0}
+.mvy-n{margin-left:10px;font:600 20px/1 var(--sans);font-style:normal;letter-spacing:-.02em;color:var(--ink-2)}
+.mvy-why{min-height:1.5em;margin-top:6px;font-size:var(--fs-lg);font-weight:640;letter-spacing:-.02em;color:var(--copt)}
+.eta .e3{--s:min(58vw,32svh,290px)}
+.mvy-pick{height:48px;margin:18px var(--gut) 0;padding:0 20px 0 16px;box-shadow:var(--raise)}
+.mvy-pick svg{width:21px;height:21px}
+.eta .togs.eg-by{margin-top:26px}
+.mvy-list{margin-top:14px}
+.mvy-list .lrow small{display:block;font-size:var(--fs-meta);color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mvy-list .lplay{content-visibility:auto;contain-intrinsic-size:auto 78px}
+.mvy-p{flex:none;margin-left:auto;font:680 15px/1 var(--disp);font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.mvy-p.none{max-width:64px;font-size:11.5px;font-weight:560;line-height:1.2;white-space:normal;text-align:right;color:var(--ink-2)}
+
+/* ce que coûterait de tout racheter */
+.valcard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:40px var(--gut) 0}
+.valcard>b{font:760 46px/1.08 var(--disp);font-stretch:var(--wide);letter-spacing:-.05em}
+.valcard.none>b{font-size:30px;color:var(--ink-2)}
+.valcard>span:not(.kick){font-size:var(--fs-sm);line-height:1.45}
+.valcard .fine{margin:10px 0 0;font-size:var(--fs-xs)}
+.valcard .pill{margin-top:14px;height:42px}
+.valcard+.fine.top{margin-top:18px}
+.valprog{margin-top:12px;font-size:var(--fs-sm);color:var(--ink-2)}
+.toprow .rank{flex:none;width:20px;font:720 var(--fs-lg)/1 var(--disp);color:var(--ink-2);text-align:center}
+
+/* ---------- pièces partagées avec les Sorties ---------- */
+
 .eg-acts{position:relative;display:flex;gap:10px;margin-top:18px}
 .eg-acts .pill{height:52px;padding:0 22px}
 .eg-acts .pill.cop{flex:1 1 auto;max-width:300px}
 .eg-acts .pill svg,.eg-pb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}
-.eg-pose{gap:9px}
-.eg-pose.done,.eg-pb.on{background:var(--ink);color:#000}
-.eg-pose.done svg,.eg-pb.on svg{stroke:#000;stroke-width:2.500}
 
-/* ---------- les planches ---------- */
-.eta .eg-h{margin-top:46px;align-items:baseline}
-.eg-h .lnk{margin-left:auto}
-.eg-by{flex-wrap:nowrap;overflow:auto hidden;margin:12px 0 2px;padding:0 var(--gut);scrollbar-width:none;overscroll-behavior-x:contain}
+.eg-pb.on{background:var(--ink);color:#000}
+.eg-pb.on svg{stroke:#000;stroke-width:2.500}
+
+.togs.eg-by{flex-wrap:nowrap;overflow:auto hidden;margin:12px 0 2px;padding:0 var(--gut);scrollbar-width:none;overscroll-behavior-x:contain}
 .eg-by::-webkit-scrollbar{display:none}
 .eg-by .tog{flex:none}
-.eg-shelf{--pad:20;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.eg-row{position:relative;display:flex;align-items:flex-end;height:158px;padding:0 20px 2px;content-visibility:auto;contain-intrinsic-size:auto 158px}
-.eg-row::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,rgb(255 255 255 / .3) 20px calc(100% - 20px),transparent)}
-.eg-s{position:relative;flex:none;width:var(--w);height:var(--h);padding:9px 0 6px;border-radius:2px 2px 0 0;background:var(--c);color:var(--t);writing-mode:vertical-rl;font:500 10px/var(--w) var(--disp);font-stretch:84%;font-style:normal;letter-spacing:.012em;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 1px 0 rgb(255 255 255 / .17),inset -1px 0 rgb(0 0 0 / .32),inset 0 1px rgb(255 255 255 / .32);transition:transform .24s var(--ease-out);touch-action:pan-y}
-.eg-s b{font-weight:760}
-.eg-s.out{transform:translateY(-9px)}
-.eg-s.on{transform:translateY(-19px);z-index:1}
-.eg-div{flex:none;width:20px;height:140px;margin:0 2px;padding:9px 0 6px;border-radius:5px 5px 0 0;background:#f2efe9;color:#111;writing-mode:vertical-rl;font:700 11px/20px var(--disp);font-stretch:88%;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.eg-when{color:var(--ink-2)}
 .eg-foot{position:absolute;left:0;right:0;bottom:0;z-index:3;background:#1b1b1e;box-shadow:var(--raise),0 -20px 50px 20px rgb(0 0 0 / .5)}
 .eg-foot .ib{flex:none;width:46px;height:46px;background:var(--fill-2)}
 
-/* ---------- dans la Collection ---------- */
-.eg-strip{display:block;width:100%;padding:0;text-align:left;transition:transform var(--dur-press) var(--ease-out)}
-.eg-strip:active{transform:scale(.985)}
-.eg-strip .eg-row{height:136px}
-@media (max-width:374px){.eg-top .ra-h{font-size:var(--fs-h2)}.eg-acts .pill{padding:0 16px}}
-@media (min-width:900px){.eta>.ra-top,.eg-body>*{width:100%;max-width:820px;margin-left:auto;margin-right:auto}.eg-foot{max-width:640px;margin-left:auto;margin-right:auto}.eg-top{display:grid;grid-template:"s h" 1fr "s n" auto "s a" auto/auto 1fr;column-gap:34px;padding-top:26px}.eg-stage{--s:min(320px,40vh);grid-area:s;width:calc(var(--s) * 1.4);margin:0}.eg-top .ra-h{grid-area:h;align-self:end}.eg-name{grid-area:n}.eg-acts{grid-area:a}}
-@media (prefers-reduced-motion:reduce){.eg-s,.eg-pair>.ra-d{transition:none}.eg-pair>.ra-d img{animation:none}}
+@media (max-width:374px){.eg-acts .pill{padding:0 16px}.mvy-tx b{font-size:19px}}
+@media (max-height:640px){.e3{--s:min(50vw,34svh,190px)}}
+@media (min-width:900px){.eta>.ra-top,.eg-body>*{width:100%;max-width:820px;margin-left:auto;margin-right:auto}.eg-foot{max-width:640px;margin-left:auto;margin-right:auto}.e3{--s:250px}}
+@media (prefers-reduced-motion:reduce){.e3.playing .front .e3-v i{animation:none}}

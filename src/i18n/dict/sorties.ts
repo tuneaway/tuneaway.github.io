@@ -21,5 +21,13 @@ export const SORTIES: Record<string, [string, string, string, string, string]> =
   "Un cœur, un vinyle, ou « Suivre » sur la page d'un artiste : ses nouveaux disques arrivent ici.": ["A heart, a record, or “Follow” on an artist's page: their new records show up here.", "Un corazón, un vinilo o «Seguir» en la página de un artista: sus discos nuevos llegan aquí.", "Ein Herz, eine Platte oder „Folgen“ auf der Seite eines Künstlers: Neue Platten landen hier.", "Un cuore, un vinile o «Segui» sulla pagina di un artista: i suoi nuovi dischi arrivano qui.", "ハート、レコード、またはアーティストページの「フォロー」。新しいレコードがここに届きます。"],
   "Apple Music ne répond pas": ["Apple Music isn't responding", "Apple Music no responde", "Apple Music antwortet nicht", "Apple Music non risponde", "Apple Musicが応答しません"],
   "Suivi": ["Following", "Siguiendo", "Gefolgt", "Segui già", "フォロー中"],
-  "Ses nouveaux disques arrivent dans ta Collection": ["Their new records will show up in your Collection", "Sus discos nuevos llegarán a tu Colección", "Neue Platten erscheinen in deiner Sammlung", "I suoi nuovi dischi arriveranno nella tua Collezione", "新しいレコードはコレクションに届きます"]
+  "Ses nouveaux disques arrivent dans le Shop, onglet Sorties": ["Their new records will show up in the Shop, under New releases", "Sus discos nuevos llegarán a la Tienda, en Novedades", "Neue Platten erscheinen im Shop unter Neuerscheinungen", "I suoi nuovi dischi arriveranno nello Shop, in Uscite", "新しいレコードはショップの「新譜」に届きます"],
+  "Mes artistes": ["My artists", "Mis artistas", "Meine Künstler", "I miei artisti", "フォロー中のアーティスト"],
+  "Nouveautés": ["New", "Novedades", "Neu", "Novità", "新譜"],
+  "Remasters": ["Remasters", "Remasters", "Remasters", "Remaster", "リマスター"],
+  "Remaster": ["Remaster", "Remaster", "Remaster", "Remaster", "リマスター"],
+  "À venir": ["Coming up", "Próximamente", "Demnächst", "In arrivo", "発売予定"],
+  "À la une": ["Just out", "En portada", "Ganz frisch", "In primo piano", "注目の新譜"],
+  "Voir par genre": ["Browse by genre", "Ver por género", "Nach Genre ansehen", "Vedi per genere", "ジャンルで見る"],
+  "Impossible d'ouvrir les sorties : vérifie ta connexion.": ["Couldn't open new releases: check your connection.", "No se pudieron abrir las novedades: comprueba tu conexión.", "Neuerscheinungen konnten nicht geöffnet werden: Prüfe deine Verbindung.", "Impossibile aprire le uscite: controlla la connessione.", "新譜を開けませんでした。接続を確認してください。"]
 };

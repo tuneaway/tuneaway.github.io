@@ -57,7 +57,13 @@ export function tc(id: string, fr: string): string { return (idx >= 0 && content
 export const fmtNum = (n: number) => { try { return n.toLocaleString(LOCALE[lang]); } catch (e) { return String(n); } };
 /** prix en euros : « 12,50 € » en français (format d'origine), sinon le format du pays (« €12.50 ») */
 export const fmtEur = (n: number) => { if (lang === "fr") return n.toFixed(2).replace(".", ",") + " €"; try { return n.toLocaleString(LOCALE[lang], {style: "currency", currency: "EUR"}); } catch (e) { return n.toFixed(2) + " €"; } };
-export const fmtDate = (d: Date | string | number, o?: Intl.DateTimeFormatOptions) => { try { return new Date(d).toLocaleDateString(LOCALE[lang], o); } catch (e) { return String(d); } };
+/** le modèle de date est préparé une fois par langue, forme et fuseau : toLocaleDateString le refait à chaque date, et mille coups de cœur prenaient une seconde sur un téléphone lent */
+const DATES = new Map<string, Intl.DateTimeFormat>();
+export const fmtDate = (d: Date | string | number, o?: Intl.DateTimeFormatOptions) => {
+  const day = new Date(d); if (isNaN(+day)) return String(d);
+  const k = [lang, day.getTimezoneOffset(), JSON.stringify(o)].join(); let f = DATES.get(k);
+  try { if (!f) DATES.set(k, f = new Intl.DateTimeFormat(LOCALE[lang], o)); return f.format(day); } catch (e) { return String(d); }
+};
 /** nom d'un pays dans la langue choisie, fourni par le téléphone (code ISO ; « UK » = Royaume-Uni), sinon le nom français */
 let regions: Intl.DisplayNames | null = null, regionsFor: Lang | null = null;
 /** « (anglais) » quand un texte (Wikipédia) n'est pas dans la langue choisie ; rien sinon */

@@ -1,0 +1,44 @@
+# Morceaux relus à la main : le bon morceau, que la règle stricte de morceaux.mjs refuserait (artiste crédité autrement, disque dont le nom contient « live »…).
+# artiste|titre        accepté tel que trouvé
+# artiste|titre|123    à prendre sur CE disque-là (numéro Apple)
+Run-DMC|Walk This Way
+Damian Marley|Welcome to Jamrock
+Machine Gun Kelly|my ex's best friend
+Big K.R.I.T.|Praying Man
+Warren G|Prince Igor
+DIVINE|Mere Gully Mein
+Justice|We Are Your Friends
+Janis Joplin|Piece of My Heart
+Mashrou' Leila|Lil Watan
+Mashrou' Leila|Roman
+Sukhwinder Singh|Chaiyya Chaiyya
+Michel Teló|Ai Se Eu Te Pego!
+Céline Dion|My Heart Will Go On
+Grover Washington, Jr.|Just the Two of Us
+Irakere|Bacalao Con Pan
+Django Reinhardt|Minor Swing
+The Make-Up|Here Comes the Judge
+Silk Sonic|Leave the Door Open
+Tim Maia|Ela Partiu
+Royal Philharmonic Orchestra|Hooked on Classics, Pts. 1 & 2
+Miami Sound Machine|Dr. Beat
+Steve Earle|The Galway Girl
+Ravi Shankar|Prabhati
+Ravi Shankar|Swara-Kakali
+Philip Glass|Meetings Along the Edge
+Alejandro Sanz|La Tortura
+Emel Mathlouthi|Kelmti Horra
+Royal Scots Dragoon Guards|Amazing Grace
+Lata Mangeshkar|Man Dole Mera Tan Dole
+Bob Marley & The Wailers|Get Up, Stand Up
+Ricchi e Poveri|Sarà perché ti amo
+Cheb Khaled & Safy Boutella|Chebba
+Dana International|Diva
+Kalush Orchestra|Stefania
+Arijit Singh|Kesariya
+Shakira|Shakira: Bzrp Music Sessions, Vol. 53
+Béla Fleck & The Flecktones|Sinister Minister|302069468
+Against Me!|Pints of Guinness Make You Strong|1435510474
+Nicoletta|Fio Maravilla|1443771095
+Mukesh|Awaara Hoon|1503618424
+Sérgio Mendes|Mas Que Nada|1440802728

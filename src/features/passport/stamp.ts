@@ -1,134 +1,116 @@
 /* =====================================================================
-   LES TAMPONS DU PASSEPORT. Un cachet encré par pays : sa forme, son encre et son angle ne dépendent que du pays,
-   donc le tampon du Japon est le même pour tout le monde. Dessus : le pays, le jour de l'entrée, le genre par lequel on est entré.
-   Aucune image : tout est dessiné ici, à la définition de l'écran. `lookOf`, `twoLines` = calcul pur, testé.
+   LES TIMBRES DU PASSEPORT. Un timbre-poste par pays : sa silhouette, les couleurs de son drapeau, un motif et parfois un emblème qui n'appartiennent
+   qu'à lui (stamp-art.ts). Le timbre du Japon est donc le même pour tout le monde. Sous l'image : le pays et le genre par lequel on y est entré ;
+   dessus, le cachet de la poste avec le jour de l'entrée. Aucune image : tout est dessiné ici, à la définition de l'écran.
+   `lookOf`, `twoLines`, `split`, `best` = calcul pur, testé.
    ===================================================================== */
 import {DISP} from "../../shared/poster";
+import {SHAPES} from "../../data/silhouettes";
+import {GROUNDS, OWN, PALS, REST, type Ground, type Pal} from "./stamp-art";
 
-export type Shape = "box" | "oval" | "round" | "hexa" | "octa" | "ticket" | "arch" | "plate";
-export interface Look { shape: Shape; ink: string; turn: number; dx: number; dy: number; seed: number }
-/** ce qui est écrit sur un tampon, déjà dans la langue de la personne ; code = deux lettres, sur les plaques */
+export interface Look { code: string; pal: Pal; ground: Ground; emblem: string | null; /** couleur de l'emblème, choisie à la main */ tint: string | null; turn: number; dx: number; dy: number; seed: number }
+/** ce qui est écrit sur un timbre, déjà dans la langue de la personne ; code = deux lettres */
 export interface Words { code: string; name: string; date: string; by: string }
 
-export const SHAPES: readonly Shape[] = ["box", "oval", "round", "hexa", "octa", "ticket", "arch", "plate"];
-/** encres de cachet : sombres sur le papier clair (contraste testé) */
-export const INKS = {blue: "#1D3F97", navy: "#1C2C52", violet: "#4F2A8C", plum: "#7F1A58", red: "#A81F2D", brown: "#6E3A17", green: "#13603F", teal: "#0B5869", black: "#29272E"} as const;
-type Ink = keyof typeof INKS;
-/** les pays où l'on passe le plus : choisis à la main, pour que deux voisins de page ne se ressemblent pas */
-const OWN: Record<string, readonly [Shape, Ink]> = {
-  US: ["plate", "blue"], UK: ["oval", "navy"], GB: ["oval", "navy"], BR: ["hexa", "green"], DE: ["box", "black"], JP: ["round", "red"], FR: ["octa", "blue"], ES: ["ticket", "red"], MX: ["arch", "green"],
-  IT: ["oval", "brown"], IN: ["arch", "plum"], AU: ["hexa", "brown"], SE: ["box", "teal"], NO: ["octa", "navy"], ID: ["ticket", "brown"], AR: ["round", "blue"], RU: ["octa", "violet"], NL: ["plate", "brown"],
-  JM: ["ticket", "green"], CO: ["oval", "plum"], KR: ["box", "violet"], IE: ["round", "green"], GR: ["arch", "blue"], CA: ["octa", "red"], CN: ["box", "red"], TR: ["round", "teal"], BE: ["plate", "black"],
-  PL: ["oval", "violet"], CU: ["round", "plum"], PE: ["hexa", "red"], ZA: ["plate", "green"], PT: ["arch", "teal"], NG: ["box", "green"], GH: ["hexa", "violet"], ML: ["round", "brown"], SN: ["ticket", "teal"],
-  ET: ["octa", "green"], CV: ["oval", "blue"], HT: ["ticket", "violet"], EG: ["hexa", "black"], MA: ["arch", "red"], DZ: ["octa", "teal"], TT: ["oval", "red"], KE: ["plate", "red"], CD: ["round", "violet"], VE: ["box", "blue"], CL: ["plate", "plum"]
-};
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 /** un hasard qui redonne toujours la même suite */
 export function dice(seed: number) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-export function lookOf(code: string): Look {
-  const seed = hash("tampon" + code), r = dice(seed), all = Object.keys(INKS) as Ink[], [shape, ink] = OWN[code] || [SHAPES[Math.floor(r() * SHAPES.length)], all[Math.floor(r() * all.length)]];
-  /* jamais tout droit : un cachet est toujours posé un peu de travers */
-  const t = r() * 2 - 1; return {shape, ink: INKS[ink], turn: Math.sign(t || 1) * (2.5 + Math.abs(t) * 9.5), dx: r() * 2 - 1, dy: r() * 2 - 1, seed};
+export function lookOf(code0: string): Look {
+  const code = code0 === "GB" ? "UK" : code0, seed = hash("timbre" + code), r = dice(seed), t = r() * 2 - 1, own = OWN[code];
+  /* jamais tout à fait droit : un timbre se colle à la main */
+  return {code, pal: PALS.get(code) || REST[seed % REST.length], ground: own?.[0] || GROUNDS[seed % GROUNDS.length], emblem: own?.[1] || null, tint: own?.[2] || null, turn: Math.sign(t || 1) * (1 + Math.abs(t) * 4.5), dx: r() * 2 - 1, dy: r() * 2 - 1, seed};
 }
 /** un nom long sur deux lignes, coupé là où les deux moitiés se valent (« RÉPUBLIQUE » / « DOMINICAINE ») */
 export function twoLines(s: string, max = 12): string[] {
-  if (s.length <= max) return [s]; let best = -1, gap = 1e9;
-  for (let i = 1; i < s.length - 1; i++) if (s[i] === " " || s[i] === "-") { const left = s[i] === "-" ? i + 1 : i, d = Math.abs(left - (s.length - i - 1)); if (d < gap) { gap = d; best = i; } }
-  return best < 0 ? [s] : [s.slice(0, s[best] === "-" ? best + 1 : best).trim(), s.slice(best + 1).trim()];
+  if (s.length <= max) return [s]; let at = -1, gap = 1e9;
+  for (let i = 1; i < s.length - 1; i++) if (s[i] === " " || s[i] === "-") { const left = s[i] === "-" ? i + 1 : i, d = Math.abs(left - (s.length - i - 1)); if (d < gap) { gap = d; at = i; } }
+  return at < 0 ? [s] : [s.slice(0, s[at] === "-" ? at + 1 : at).trim(), s.slice(at + 1).trim()];
 }
+/** « 12 DÉC 2026 » → « 12 DÉC » et « 2026 » (l'année peut être devant, au Japon) */
+export function split(d: string): [string, string] { const m = /^(.*?)[\s/.,]*(\d{4})$/.exec(d); if (m && m[1]) return [m[1].trim(), m[2]]; const y = /^(\d{4})[\s/.,]*(.+)$/.exec(d); return y ? [y[1], y[2].trim()] : [d, ""]; }
+
+/* ---------- les couleurs ---------- */
+type RGB = [number, number, number];
+const rgb = (h: string): RGB => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) as RGB, css = (c: RGB, a = 1) => `rgba(${c.map(v => Math.round(v)).join(",")},${a})`;
+const blend = (a: string, b: string, k: number) => { const x = rgb(a), y = rgb(b); return css([0, 1, 2].map(i => x[i] + (y[i] - x[i]) * k) as RGB); };
+const lum = (h: string) => { const l = rgb(h).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; };
+export const ratio = (a: string, b: string) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+export const PAPER = "#FBF8F0", INK = "#1D1C22";
+/** la première de ces couleurs qui se détache bien du fond, sinon celle qui se détache le mieux */
+export const best = (on: string, among: readonly string[], min = 2.9) => among.find(x => ratio(x, on) >= min) || [...among].sort((a, b) => ratio(b, on) - ratio(a, on))[0];
+/** la palette d'un pays pas encore visité : les mêmes formes, sans couleur */
+const pale = (p: Pal): Pal => p.map(h => { const v = Math.round(118 + 116 * Math.sqrt(lum(h))); return "#" + v.toString(16).padStart(2, "0").repeat(3); }) as unknown as Pal;
 
 /* ---------- le dessin, dans un repère de 160 × 124 dont le centre est (0, 0) ---------- */
 export const BOX_W = 160, BOX_H = 124;
 type C = CanvasRenderingContext2D;
 type Wide = "extra-condensed" | "condensed" | "semi-condensed" | "normal" | "semi-expanded" | "expanded";
 const font = (c: C, z: number, w: number, wide: Wide) => { c.font = `${w} ${z}px ${DISP}`; if (wide !== "normal") c.font = `${wide} ${w} ${z}px ${DISP}`; };
-/** une ligne centrée en x, qui rapetisse jusqu'à tenir */
+/** une ligne qui rapetisse jusqu'à tenir */
 function line(c: C, s: string, x: number, y: number, max: number, z: number, w = 700, wide: Wide = "normal", left = false) {
-  if (!s) return 0; font(c, z, w, wide); let n = c.measureText(s).width; if (n > max) { z = Math.max(5, Math.floor(z * max / n * 2) / 2); font(c, z, w, wide); n = c.measureText(s).width; }   // la largeur suit la taille : une seule mesure de plus, au lieu d'une par demi-pixel
+  if (!s) return; font(c, z, w, wide); let n = c.measureText(s).width; if (n > max) { z = Math.max(5, Math.floor(z * max / n * 2) / 2); font(c, z, w, wide); n = c.measureText(s).width; }   // la largeur suit la taille : une seule mesure de plus, au lieu d'une par demi-pixel
   while (z > 5 && n > max) { z -= .5; font(c, z, w, wide); n = c.measureText(s).width; }
-  c.textAlign = left ? "left" : "center"; c.textBaseline = "alphabetic"; c.fillText(s, x, y); return n;
+  c.textAlign = left ? "left" : "center"; c.textBaseline = "alphabetic"; c.fillText(s, x, y);
 }
-/** le nom : une ligne, ou deux quand il est long ; y = pied de la dernière ligne */
-function title(c: C, s: string, x: number, y: number, max: number, z: number, left = false) {
-  const L = twoLines(s); if (L.length === 1) { line(c, s, x, y, max, z, 800, "semi-condensed", left); return; }
-  const k = z * .62; line(c, L[0], x, y - k * .96, max, k, 800, "semi-condensed", left); line(c, L[1], x, y, max, k, 800, "semi-condensed", left);
+const X = 74, Y = 57, PIC = {x: -68, y: -51, w: 136, h: 75};
+/** le bord dentelé : de petites morsures rondes, régulières */
+function perforated(c: C) {
+  const r = 2.35, n = 21, m = 16, sx = 2 * X / n, sy = 2 * Y / m; c.beginPath(); c.moveTo(-X, -Y);
+  for (let i = 0; i < n; i++) { const x = -X + sx * (i + .5); c.lineTo(x - r, -Y); c.arc(x, -Y, r, Math.PI, 0, true); } c.lineTo(X, -Y);
+  for (let i = 0; i < m; i++) { const y = -Y + sy * (i + .5); c.lineTo(X, y - r); c.arc(X, y, r, -Math.PI / 2, Math.PI / 2, true); } c.lineTo(X, Y);
+  for (let i = n - 1; i >= 0; i--) { const x = -X + sx * (i + .5); c.lineTo(x + r, Y); c.arc(x, Y, r, 0, Math.PI, true); } c.lineTo(-X, Y);
+  for (let i = m - 1; i >= 0; i--) { const y = -Y + sy * (i + .5); c.lineTo(-X, y + r); c.arc(-X, y, r, Math.PI / 2, -Math.PI / 2, true); } c.closePath();
 }
-/** un texte le long d'un cercle ; `under` = en bas, lu de gauche à droite */
-function around(c: C, s: string, r: number, mid: number, room: number, z: number, w: number, under = false) {
-  if (!s) return; c.textAlign = "center"; c.textBaseline = "alphabetic"; let sp = z * .10; const len = () => [...s].reduce((t, ch) => t + c.measureText(ch).width + sp, -sp);
-  font(c, z, w, "normal"); if (len() / r > room) { sp = z * .06; const k = room * r / len(); if (k < 1) z = Math.max(5, Math.floor(z * k * 5) / 5); sp = z * .06; font(c, z, w, "normal"); } while (z > 5 && len() / r > room) { z -= .4; sp = z * .06; font(c, z, w, "normal"); }
-  let a = mid - (under ? -1 : 1) * len() / r / 2;
-  for (const ch of s) { const k = c.measureText(ch).width, h = k / 2 / r; a += under ? -h : h; c.save(); c.rotate(a); c.translate(0, under ? r : -r); c.fillText(ch, 0, 0); c.restore(); a += under ? -(h + sp / r) : h + sp / r; }
-}
-/** le petit disque, à la place de l'avion ou du bateau des vrais cachets */
-function record(c: C, x: number, y: number, r: number) { c.beginPath(); c.arc(x, y, r, 0, 7); c.arc(x, y, r * .2, 0, 7, true); c.fill("evenodd"); c.save(); c.globalCompositeOperation = "destination-out"; c.lineWidth = r * .1; for (const k of [.46, .72]) { c.beginPath(); c.arc(x, y, r * k, -2.2, .7); c.stroke(); } c.restore(); }
-const rule = (c: C, x: number, y: number, w: number, k = 1.1) => c.fillRect(x - w / 2, y - k / 2, w, k);
-function poly(c: C, P: readonly (readonly [number, number])[]) { c.beginPath(); P.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); }
-const stroke = (c: C, w: number) => { c.lineWidth = w; c.lineJoin = "miter"; c.stroke(); };
-function rounded(c: C, x: number, y: number, w: number, h: number, r: number) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-
-const DRAW: Record<Shape, (c: C, w: Words) => void> = {
-  /** le tampon des douanes : pays en haut, disque dans le coin, date au milieu */
-  box(c, w) {
-    rounded(c, -74, -50, 148, 100, 10); stroke(c, 3); rounded(c, -69, -45, 138, 90, 6); stroke(c, .9);
-    title(c, w.name, -60, -16.5, 92, 24, true); record(c, 52, -28, 11); rule(c, 0, -9.5, 126, 1.2);
-    line(c, w.date, 0, 15, 118, 23, 760, "semi-expanded"); rule(c, 0, 22.5, 126, 1.2); line(c, w.by, 0, 37, 122, 11.5, 640);
-  },
-  oval(c, w) {
-    c.beginPath(); c.ellipse(0, 0, 77, 53, 0, 0, 7); stroke(c, 2.8); c.beginPath(); c.ellipse(0, 0, 70.5, 46.5, 0, 0, 7); stroke(c, 1);
-    title(c, w.name, 0, -15.5, 98, 21); rule(c, 0, -9, 133, 1.1); line(c, w.date, 0, 9.5, 118, 19.5, 760, "semi-expanded"); rule(c, 0, 16.5, 131, 1.1); line(c, w.by, 0, 30, 92, 11, 640);
-  },
-  /** un disque vu de dessus : le pays tourne sur les sillons, la date est sur l'étiquette */
-  round(c, w) {
-    for (const [r, k] of [[59, 2.8], [54.6, .8], [38.5, 1.5]] as const) { c.beginPath(); c.arc(0, 0, r, 0, 7); stroke(c, k); }
-    const L = w.name, up = L.length > 16 ? 9.4 : 12; around(c, L, 42.8, 0, 3.5, up, 800); around(c, w.by, 51.2, 0, 2.35, 9.4, 660, true);
-    const [d, y] = split(w.date); line(c, d, 0, y ? 0 : 6, 62, 18.5, 780); if (y) line(c, y, 0, 19, 58, 18.5, 780, "semi-expanded");
-  },
-  hexa(c, w) {
-    const P = (a: number, b: number, t: number) => [[-a, 0], [-a + t, -b], [a - t, -b], [a, 0], [a - t, b], [-a + t, b]] as const;
-    poly(c, P(79, 50, 27)); stroke(c, 2.8); poly(c, P(72, 45, 24)); stroke(c, 1);
-    title(c, w.name, 0, -14.5, 94, 21); c.fillRect(-66, -8.5, 132, 22); c.save(); c.globalCompositeOperation = "destination-out"; line(c, w.date, 0, 9, 112, 18, 780, "semi-expanded"); c.restore(); line(c, w.by, 0, 30, 92, 11.5, 640);
-  },
-  octa(c, w) {
-    const P = (a: number, b: number, t: number) => [[-a + t, -b], [a - t, -b], [a, -b + t], [a, b - t], [a - t, b], [-a + t, b], [-a, b - t], [-a, -b + t]] as const;
-    poly(c, P(72, 53, 19)); stroke(c, 3.2); title(c, w.name, 0, -20, 114, 23); line(c, w.date, 0, 7, 120, 23, 760, "semi-expanded");
-    rule(c, -42, 23, 34, 1.1); rule(c, 42, 23, 34, 1.1); record(c, 0, 23, 8.5); line(c, w.by, 0, 45, 104, 11, 640);
-  },
-  /** quatre coins mordus, comme un billet de concert */
-  ticket(c, w) {
-    const T = (a: number, b: number, r: number) => { c.beginPath(); c.moveTo(-a + r, -b); c.lineTo(a - r, -b); c.arc(a, -b, r, Math.PI, Math.PI / 2, true); c.lineTo(a, b - r); c.arc(a, b, r, -Math.PI / 2, Math.PI, true); c.lineTo(-a + r, b); c.arc(-a, b, r, 0, -Math.PI / 2, true); c.lineTo(-a, -b + r); c.arc(-a, -b, r, Math.PI / 2, 0, true); c.closePath(); };
-    T(77, 47, 13); stroke(c, 2.8); T(71, 41, 13); c.setLineDash([3, 2.6]); stroke(c, 1); c.setLineDash([]);
-    title(c, w.name, 0, -12, 112, 23); line(c, w.date, 0, 12, 118, 20, 760, "semi-expanded"); line(c, w.by, 0, 30, 112, 11.5, 640);
-  },
-  /** une porte de ville : on entre par là */
-  arch(c, w) {
-    const A = (a: number, top: number, foot: number) => { c.beginPath(); c.moveTo(-a, foot); c.lineTo(-a, top + a); c.arc(0, top + a, a, Math.PI, 0); c.lineTo(a, foot); c.closePath(); };
-    A(60, -60, 58); stroke(c, 2.8); A(55, -55, 53); stroke(c, .9); around(c, w.name, 41, 0, 2.75, 12.5, 800);
-    record(c, 0, -17, 14); line(c, w.date, 0, 23, 98, 19, 760, "semi-expanded"); rule(c, 0, 31, 110, 1.1); line(c, w.by, 0, 44, 98, 11, 640);
-  },
-  /** plaque : les deux lettres du pays en réserve sur un aplat d'encre */
-  plate(c, w) {
-    rounded(c, -78, -39, 156, 78, 7); stroke(c, 2.8); c.beginPath(); c.rect(-78, -39, 47, 78); c.fill();
-    c.save(); c.globalCompositeOperation = "destination-out"; line(c, w.code, -54.5, 3, 37, 27, 800, "semi-condensed"); c.beginPath(); c.arc(-54.5, 20, 7.5, 0, 7); c.fill(); c.restore(); record(c, -54.5, 20, 6.4);
-    title(c, w.name, -23, -12, 92, 21, true); line(c, w.date, -23, 10, 94, 18.5, 760, "semi-expanded", true); line(c, w.by, -23, 28, 94, 11.5, 640, "normal", true);
-  }
+const G: Record<Ground, (c: C, on: string, hot: string) => void> = {
+  rays(c, on) { c.fillStyle = on; for (let i = 0; i < 22; i += 2) { const a = i / 22 * Math.PI * 2 + .12, b = a + Math.PI / 11; c.beginPath(); c.moveTo(8, 6); c.lineTo(8 + Math.cos(a) * 160, 6 + Math.sin(a) * 160); c.lineTo(8 + Math.cos(b) * 160, 6 + Math.sin(b) * 160); c.fill(); } },
+  bands(c, on, hot) { c.fillStyle = on; for (let y = PIC.y; y < 24; y += 15) c.fillRect(PIC.x, y, PIC.w, 7.500); c.fillStyle = hot; c.fillRect(PIC.x, 14, PIC.w, 3); },
+  slant(c, on) { c.fillStyle = on; for (let x = -150; x < 90; x += 19) { c.beginPath(); c.moveTo(x, 24); c.lineTo(x + 75, -51); c.lineTo(x + 84.500, -51); c.lineTo(x + 9.500, 24); c.fill(); } },
+  waves(c, on) { c.strokeStyle = on; c.lineWidth = 1.7; for (let r = 0; r < 8; r++) for (let i = -5; i < 6; i++) { const x = i * 17 + (r % 2) * 8.500, y = 26 - r * 8.500; for (const k of [8.500, 5.400, 2.300]) { c.beginPath(); c.arc(x, y, k, Math.PI, 0); c.stroke(); } } },
+  hills(c, on, hot) { c.fillStyle = hot; c.globalAlpha = .9; c.beginPath(); c.arc(42, -26, 13, 0, 7); c.fill(); c.globalAlpha = 1; c.fillStyle = on; for (const [h, p, k] of [[-6, 0, .55], [6, 2.1, 1]] as const) { c.globalAlpha = k; c.beginPath(); c.moveTo(-70, 26); for (let x = -70; x <= 70; x += 4) c.lineTo(x, h + Math.sin(x * .052 + p) * 9 + Math.sin(x * .13 + p) * 3); c.lineTo(70, 26); c.fill(); } c.globalAlpha = 1; },
+  dots(c, on) { c.fillStyle = on; for (let y = 0; y < 9; y++) for (let x = 0; x < 17; x++) { c.beginPath(); c.arc(-66 + x * 8.400 + (y % 2) * 4.200, -48 + y * 8.600, .7 + y * .36, 0, 7); c.fill(); } },
+  tiles(c, on, hot) { for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) { const u = -60 + x * 15.500, v = -44 + y * 15.500; c.fillStyle = on; c.beginPath(); c.moveTo(u, v - 7.200); c.lineTo(u + 7.200, v); c.lineTo(u, v + 7.200); c.lineTo(u - 7.200, v); c.fill(); c.fillStyle = hot; c.beginPath(); c.arc(u + 7.750, v + 7.750, 1.500, 0, 7); c.fill(); } },
+  grooves(c, on) { c.strokeStyle = on; c.lineWidth = 2.1; for (let r = 7; r < 110; r += 6.400) { c.beginPath(); c.arc(8, -12, r, 0, 7); c.stroke(); } },
+  zigzag(c, on, hot) { for (let r = 0; r < 7; r++) { c.strokeStyle = r % 3 === 2 ? hot : on; c.lineWidth = 3; c.beginPath(); for (let i = 0; i <= 18; i++) { const x = -72 + i * 8, y = -46 + r * 11 + (i % 2 ? 6 : 0); if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); } },
+  arcades(c, on) { c.fillStyle = on; for (let r = 0; r < 3; r++) for (let i = -4; i < 5; i++) { const x = i * 17.500 + 4, y = -26 + r * 25; c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x - 6, y - 10); c.arc(x, y - 10, 6, Math.PI, 0); c.lineTo(x + 6, y); c.fill(); } },
+  weave(c, on, hot) { const s = 11.200; for (let y = 0; y < 7; y++) for (let x = 0; x < 13; x++) { const u = PIC.x + x * s - 4, v = PIC.y + y * s; c.fillStyle = (x + y) % 5 === 0 ? hot : on; if ((x + y) % 2) for (let k = 0; k < 3; k++) c.fillRect(u + 1, v + 1.400 + k * 3.400, s - 2, 1.700); else for (let k = 0; k < 3; k++) c.fillRect(u + 1.400 + k * 3.400, v + 1, 1.700, s - 2); } },
+  drops(c, on, hot) { for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) { const u = -62 + x * 16 + (y % 2) * 8, v = -42 + y * 15; c.save(); c.translate(u, v); c.rotate((x + y) % 2 ? .7 : -.7); c.fillStyle = (x + 2 * y) % 5 ? on : hot; c.beginPath(); c.moveTo(0, -7); c.quadraticCurveTo(5.500, 0, 0, 7); c.quadraticCurveTo(-5.500, 0, 0, -7); c.fill(); c.restore(); } }
 };
-/** « 12 DÉC 2026 » → « 12 DÉC » et « 2026 » (l'année peut être devant, au Japon) */
-export function split(d: string): [string, string] { const m = /^(.*?)[\s/.,]*(\d{4})$/.exec(d); if (m && m[1]) return [m[1].trim(), m[2]]; const y = /^(\d{4})[\s/.,]*(.+)$/.exec(d); return y ? [y[1], y[2].trim()] : [d, ""]; }
-
-/** le cachet encré, centré, sur un fond transparent ; k = largeur voulue de l'appui, en pixels d'écran */
-export function drawStamp(cv: HTMLCanvasElement, w: Words, look: Look, width: number, dpr: number, color = look.ink): boolean {
-  const c = cv.getContext("2d"); if (!c) return false; if (!w.date) w = {...w, date: w.by || "Tuneaway", by: ""}; const W = Math.round(width * dpr), H = Math.round(width * BOX_H / BOX_W * dpr); cv.width = W; cv.height = H;
-  c.save(); c.translate(W / 2, H / 2); c.scale(W / BOX_W, W / BOX_W); c.fillStyle = c.strokeStyle = color; DRAW[look.shape](c, w); c.restore();
-  wear(c, W, H, look.seed, dpr); return true;
+const LAND = new Map<string, {w: number; h: number; d: string}>(); for (const l of SHAPES.split("\n")) { const [c, w, h, d] = l.split("|"); LAND.set(c, {w: +w, h: +h, d}); }
+export const hasShape = (code: string) => LAND.has(code);
+/** le soleil d'Argentine ou des Philippines ; l'Atomium : plus simples à calculer qu'à écrire */
+function emblemPath(e: string): Path2D {
+  if (e !== "sun" && e !== "atom") return new Path2D(e); const p = new Path2D();
+  if (e === "sun") { for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, r = i % 2 ? 11.500 : i % 4 ? 16.500 : 19.500; if (i) p.lineTo(20 + Math.cos(a) * r, 20 + Math.sin(a) * r); else p.moveTo(20 + r, 20); } p.closePath(); p.moveTo(28, 20); p.arc(20, 20, 8, 0, 7); return p; }
+  const B: [number, number][] = [[20, 4], [7, 10], [33, 10], [7, 27], [33, 27], [20, 34], [20, 19]]; for (const [x, y] of B) { p.moveTo(x + 4.300, y); p.arc(x, y, 4.300, 0, 7); }
+  for (const [a, b] of [[0, 1], [0, 2], [1, 3], [2, 4], [3, 5], [4, 5], [0, 6], [6, 5], [1, 6], [2, 6], [3, 6], [4, 6]]) { const [x, y] = B[a], [u, v] = B[b], l = Math.hypot(u - x, v - y), nx = (v - y) / l * .8, ny = -(u - x) / l * .8; p.moveTo(x + nx, y + ny); p.lineTo(u + nx, v + ny); p.lineTo(u - nx, v - ny); p.lineTo(x - nx, y - ny); p.closePath(); } return p;
 }
-/** l'encre n'est jamais régulière : un bord moins appuyé, des manques, un grain */
-function wear(c: C, W: number, H: number, seed: number, dpr: number) {
-  const r = dice(seed ^ 0x51ED), a = r() * 6.283, x = W / 2 + Math.cos(a) * W * .46, y = H / 2 + Math.sin(a) * H * .5; c.save(); c.globalCompositeOperation = "destination-out";
-  const g = c.createRadialGradient(x, y, 0, x, y, W * .62); g.addColorStop(0, "rgba(0,0,0,.52)"); g.addColorStop(.5, "rgba(0,0,0,.2)"); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  c.fillStyle = "#000"; const n = Math.round(W * H / (dpr * dpr) / 13);
-  for (let i = 0; i < n; i++) { const px = r() * W, py = r() * H, k = r(), near = 1 - Math.min(1, Math.hypot(px - x, py - y) / (W * .9)); c.globalAlpha = .12 + near * .5 * r(); const z = (.35 + k * k * .85) * dpr; c.fillRect(px, py, z, z * (.6 + r() * .8)); }
+
+/** le timbre, centré, sur un fond transparent ; k = largeur voulue, en pixels d'écran ; `off` : pays pas encore visité, tout en gris */
+export function drawStamp(cv: HTMLCanvasElement, w: Words, look: Look, width: number, dpr: number, off = false): boolean {
+  const c = cv.getContext("2d"); if (!c || typeof Path2D === "undefined") return false; const W = Math.round(width * dpr), H = Math.round(width * BOX_H / BOX_W * dpr); cv.width = W; cv.height = H;
+  const [bg, land, hot] = off ? pale(look.pal) : look.pal, on = blend(bg, land, .15), warm = blend(bg, hot, .5);
+  c.save(); c.translate(W / 2, H / 2); c.scale(W / BOX_W, W / BOX_W);
+  /* le papier, dentelé, un peu décollé de la page */
+  c.save(); c.shadowColor = "rgba(30,24,40,.34)"; c.shadowBlur = 4 * W / BOX_W; c.shadowOffsetY = 1.4 * W / BOX_W; perforated(c); c.fillStyle = off ? "#EDEBE6" : PAPER; c.fill(); c.restore();
+  /* l'image */
+  c.save(); c.beginPath(); c.rect(PIC.x, PIC.y, PIC.w, PIC.h); c.clip(); c.fillStyle = bg; c.fillRect(PIC.x, PIC.y, PIC.w, PIC.h); G[look.ground](c, on, warm);
+  const L = LAND.get(look.code), solo = !look.emblem, room = solo ? {w: 112, h: 65, x: 0} : {w: 78, h: 64, x: 24};
+  if (L) { const k = Math.min(room.w / L.w, room.h / L.h), p = new Path2D(L.d); c.save(); c.translate(room.x - L.w * k / 2, -13.500 - L.h * k / 2); c.scale(k, k); c.save(); c.translate(2.200 / k, 2.200 / k); c.fillStyle = hot; c.fill(p); c.restore(); c.fillStyle = land; c.fill(p); c.restore(); }
+  if (look.emblem) { const z = 56 / 40, p = emblemPath(look.emblem), ink = !off && look.tint || best(bg, [PAPER, land, hot, INK]); c.save(); c.translate(-62, -41.500); c.scale(z, z); c.save(); c.lineJoin = "round"; c.lineWidth = 3.200; c.strokeStyle = bg; c.stroke(p); c.restore(); c.fillStyle = ink; c.fill(p, "evenodd"); c.restore(); }
   c.restore();
+  /* sous l'image : le pays, puis le genre d'entrée */
+  c.fillStyle = off ? "#5D5A68" : INK; const two = twoLines(w.name, 13), max = w.date ? 88 : 130;
+  if (two.length === 1) line(c, two[0], -67, w.by ? 40 : 45, max, 17, 800, "semi-condensed", true); else { line(c, two[0], -67, w.by ? 33 : 37, max, 10.500, 800, "semi-condensed", true); line(c, two[1], -67, w.by ? 42.500 : 47, max, 10.500, 800, "semi-condensed", true); }
+  c.globalAlpha = .78; line(c, w.by, -67, 52.200, max, 8.800, 640, "normal", true); c.globalAlpha = 1;
+  if (w.date) postmark(c, w.date, look.seed); c.restore(); return true;
+}
+/** le cachet de la poste : le jour au milieu, « TUNEAWAY » autour, et les vagues qui annulent le timbre */
+function postmark(c: C, date: string, seed: number) {
+  const r = dice(seed ^ 0x51ED), [d, y] = split(date), R = 23; c.save(); c.translate(46.500, 22 + (r() - .5) * 4); c.rotate((r() - .5) * .42); c.fillStyle = "rgba(251,248,240,.86)"; c.beginPath(); c.arc(0, 0, R - 1, 0, 7); c.fill();
+  c.strokeStyle = c.fillStyle = "#1D1C22"; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, R, 0, 7); c.stroke(); c.lineWidth = .8; c.beginPath(); c.arc(0, 0, R - 6.600, 0, 7); c.stroke();
+  font(c, 5.200, 760, "normal"); c.textAlign = "center"; c.textBaseline = "alphabetic"; const s = "TUNEAWAY", step = .255; [...s].forEach((ch, i) => { c.save(); c.rotate((i - (s.length - 1) / 2) * step); c.fillText(ch, 0, -(R - 5.100)); c.restore(); });
+  line(c, d, 0, y ? 1 : 3.500, 29, 11, 800, "semi-condensed"); if (y) line(c, y, 0, 10.500, 26, 9.500, 700, "semi-condensed");
+  c.lineWidth = 1.150; c.globalAlpha = .82; for (let i = 0; i < 4; i++) { c.beginPath(); for (let x = 0; x <= 26; x += 1) { const u = -R - 27 + x, v = -21 + i * 5 + Math.sin(x * .48) * 1.600; if (x) c.lineTo(u, v); else c.moveTo(u, v); } c.stroke(); } c.restore();
 }
 
 /* ---------- le papier : fond irisé et rosace, comme sur un vrai passeport ; la rosace est un sillon ---------- */

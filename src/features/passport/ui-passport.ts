@@ -4,7 +4,7 @@
    Dessous : la semaine en pochettes, les genres découverts en disques, les succès avec leur vraie progression.
    Le dessin des tampons : stamp.ts ; ce qu'il y a dessus : visits.ts (calcul pur, testés) ; l'image à partager : share.ts.
    ===================================================================== */
-import "../racines/racines.css";
+import "../genres/genres.css";
 import "./passport.css";
 import {el, btn, svgBtn, ICON, cover, sec} from "../../core/dom";
 import {SET, saveSet, explore, log, weekStats, profile, type LogEntry} from "../../core/store";
@@ -17,8 +17,8 @@ import {logRow, historySheet} from "../collection/history";
 import {recapCard} from "../collection/ui-recap";
 import {pickForReview} from "../community/ui-community";
 import {openCountry} from "../country/ui-country";
-import {genreDisc, snug, calm, whereShort} from "../racines/disc";
-import {info} from "../racines/graph";
+import {genreDisc, snug, calm, whereShort} from "../genres/disc";
+import {info} from "../genres/info";
 import {doorOf, myVisits, words} from "./mine";
 import {drawPaper, drawStamp, lookOf} from "./stamp";
 import {daysOf, freshSince, machineLines, PER, type Visit} from "./visits";
@@ -33,7 +33,7 @@ export function drawPass(b: HTMLElement) {
 let paper = "", making = false;
 function needPaper(box: HTMLElement) {
   const put = () => box.style.setProperty("--paper", `url("${paper}")`); if (paper) { put(); return; } if (making) return; making = true;
-  setTimeout(() => { const cv = document.createElement("canvas"); cv.width = 882; cv.height = 1100; const c = cv.getContext("2d"); if (!c) { making = false; return; } drawPaper(c, cv.width, cv.height);
+  setTimeout(() => { const cv = document.createElement("canvas"); cv.width = 882; cv.height = 1100; const c = cv.getContext("2d", {willReadFrequently: true}); if (!c) { making = false; return; } drawPaper(c, cv.width, cv.height);
     cv.toBlob(x => { making = false; if (!x) return; paper = URL.createObjectURL(x); document.querySelectorAll<HTMLElement>(".pb").forEach(p => p.style.setProperty("--paper", `url("${paper}")`)); }, "image/jpeg", .93); }, 0);
 }
 /* ---------- les tampons déjà encrés : redessiner l'écran ne les redessine pas ---------- */

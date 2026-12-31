@@ -10,6 +10,7 @@
 import "./onboarding.css";
 import {el, btn, openSheet, closeSheet} from "../../core/dom";
 import {logoImg} from "../../core/logo";
+import {front} from "../../core/front";
 import {ONB, saveOnb} from "../../core/store";
 import {SCENES10} from "../discovery/curation";
 import {WORLD} from "../../data/mondial";
@@ -28,11 +29,10 @@ export const welcomeOpen = () => !!layer;
 
 export function showWelcome(o: {onClose?: () => void} = {}) {
   if (layer) return;
-  const w = el("div", "welcome"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.tabIndex = -1;
+  const w = el("div", "welcome"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true");
   /* dans #app, sous le toast (un message « hors ligne » du choix de langue reste visible) ; l'app dessous est mise hors d'atteinte */
   (document.getElementById("app") || document.body).appendChild(w); layer = w; document.body.classList.add("welcoming");
-  const under = ["views", "mini", "tabs"].map(id => document.getElementById(id)).filter((n): n is HTMLElement => !!n);
-  under.forEach(n => { n.inert = true; });
+  const off = front(w);
   let page: "hello" | "install" | "tuto" | "signup" | "login" = "hello", tutSeen = false;
 
   /* l'éclipse : le disque reste d'une page à l'autre, il monte quand on avance (onboarding.css) */
@@ -89,7 +89,7 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
   }
   function finish() {
     if (layer !== w) return;
-    layer = null; document.body.classList.remove("welcoming"); under.forEach(n => { n.inert = false; });
+    layer = null; document.body.classList.remove("welcoming"); off();
     w.classList.add("out"); setTimeout(() => w.remove(), 240);
     if (o.onClose) o.onClose();
     const tour = () => { if (!tutSeen) setTimeout(() => { if (!layer) offerTour(); }, 280); };
@@ -97,7 +97,6 @@ export function showWelcome(o: {onClose?: () => void} = {}) {
     if (accountUser()) void settle("auto").then(r => { if (r !== "reload") tour(); }); else tour();
   }
   draw();
-  try { w.focus({preventScroll: true}); } catch (e) { /* */ }
 }
 
 /** fiche non bloquante : visite guidée ou exploration libre (deux choix au même niveau) */

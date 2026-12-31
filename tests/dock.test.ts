@@ -45,6 +45,12 @@ describe("un libellé n'est jamais coupé", () => {
     const need = [80, 70, 60, 50], {b, s} = make(need); fit(s); expect(b.className).toBe("");
     need.splice(0, 4, 140, 120, 90, 80); fit(s); expect(b.className).toBe("fit1 fit2"); fit(s); fit(s); expect(b.className).toBe("fit1 fit2");
   });
+  it("un texte posé directement dans le bouton, sans <span>, se resserre aussi (« Créer un compte » sur un petit téléphone)", () => {
+    const old = Range.prototype.getBoundingClientRect, need = [130, 95, 80, 70], b = document.createElement("button"); b.className = "big cop"; b.textContent = "Créer un compte"; b.style.padding = "0 12px"; document.body.append(b);
+    Object.defineProperty(b, "clientWidth", {value: 130}); Object.defineProperty(b, "scrollWidth", {value: 130}); b.getBoundingClientRect = () => ({width: 130}) as DOMRect;
+    const step = () => ["fit1", "fit2", "fit3"].filter(c => b.classList.contains(c)).length; Range.prototype.getBoundingClientRect = () => ({width: need[step()]}) as DOMRect;
+    try { fit(b); expect(b.className).toBe("big cop fit1"); b.textContent = "OK"; need.fill(20); fit(b); expect(b.className).toBe("big cop"); } finally { Range.prototype.getBoundingClientRect = old; }
+  });
 });
 
 describe("les rangées de choix qui défilent", () => {

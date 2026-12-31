@@ -50,6 +50,7 @@ export default defineConfig({
     environment: "happy-dom",
     environmentOptions: {happyDOM: {url: "https://tuneaway.github.io/"}},
     include: ["tests/**/*.test.ts"],
+    setupFiles: ["./tests/reseau-coupe.ts"],
     restoreMocks: true
   }
 });

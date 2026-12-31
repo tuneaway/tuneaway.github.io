@@ -94,25 +94,24 @@ Une seule famille, **Mona Sans** (hébergée avec l'appli) : elle change de larg
 - **Avion** (30/12) : la carte d'abord, les pochettes posées sur leur ville avec leur année ; puis une ligne par escale. Pas d'explication : on voit le voyage.
 - **La page d'un vinyle** (Shop, 30/12) : pochette avec ▶ et titre côte à côte, puis le prix, le plus grand mot de l'écran, et le seul bouton orange. Les trois sortes sont des disques qui sortent de leur pochette (étiquette or = original, crème = réédition, disque de couleur = collector). Les enseignes sont deux par ligne, un mot chacune. En attendant, des formes, jamais « … ». Aucun nom de service technique dans les messages d'attente.
 
-## Racines (30/12/2026)
-- Un genre = un vinyle, sa pochette au milieu (72 % du diamètre), la même forme en 46, 62, 106 et 220 px. Le grand tourne seulement quand c'est lui qu'on entend.
-- Un lien = un sillon : il fait le tour du petit disque, file droit, puis entre dans le grand, comme une courroie. Couleur = la famille du genre ; trait plus fort quand les deux articles de Wikipédia le disent. Au-dessus des disques, jamais sur une pochette.
-- Le fil entre deux genres = un seul sillon de haut en bas ; pendant l'écoute il s'allume à la vitesse de la musique.
-- Haut : ce dont le genre vient. Bas : ce qu'il a donné. Toucher un disque le fait voler au centre et la musique suit.
+## Le Mélangeur (31/12)
+Deux disques de couleur qui se chevauchent, et une seule idée à comprendre : mélanger deux musiques, c'est mélanger deux couleurs. La partie commune a la couleur moyenne et les sillons des deux. Pendant qu'on choisit, les disques s'écartent ; ils se rejoignent quand c'est décidé, et la musique part. Les roues sont celles d'un réveil : le choix en grand au milieu, les voisins qui s'effacent.
 
-## La Boussole (30/12)
-Un seul objet : le disque. Il est noir, ses sillons sont vrais, les pays sont gravés sur le tour comme le texte d'une étiquette. Les couleurs ne servent qu'à dire la famille d'un genre. Le trajet est blanc (c'est une information), l'anneau est à la couleur de l'appli (c'est toi). Les noms ne se chevauchent jamais : un nom qui n'a pas sa place n'est pas écrit.
+## Remonter le temps (31/12)
+L'année est le plus grand mot de l'écran, posée sur la planète. Les pochettes sont rondes comme des disques, posées sur leur pays ; trop serrées, elles deviennent un point. Celle qu'on entend est cerclée à la couleur de l'appli. La règle est sous le pouce : un trait par année, un grand trait par décennie.
 
-## Sorties (30/12)
+## Le bas de l'Atlas (31/12)
+Une seule barre de verre à trois mots pour voyager (Ailleurs, Avion, Remonter le temps). Les deux lieux à visiter, Musée et Défi, sont dans les coins que la planète laisse vides. Plus de rangée de ronds identiques. Quand un genre est visé, sa carte prend la place des deux coins.
 
-Un agenda, pas un fil d'actualité : la date en gros à gauche, le disque à droite, un mois par titre. Le plus récent en grand, avec les deux gestes de toute l'appli (« Tout écouter », « Remplir le bac »). Ce qui n'est pas encore sorti tient dans une ligne repliée, « Bientôt ». Le nouveau depuis la dernière visite porte un point de la couleur de l'appli, rien d'autre.
+## Sorties (30/12, en grand dans le Shop depuis le 31/12)
+« À la une » : les derniers disques en très grand, la date dite comme on la dit (« Hier », « Vendredi », « Dans 5 jours »), la sorte à côté (Réédition, Remaster). Puis ce qui arrive, plus petit. Puis l'agenda : la date en gros à gauche, le disque à droite, un mois par titre. Le nouveau depuis la dernière visite porte un point de la couleur de l'appli.
 
-## Mon étagère (30/12)
-Les disques vus par la tranche, la couleur prise sur chaque pochette : c'est la collection elle-même qui fait le décor. Pas de bois dessiné, une ligne de lumière suffit. Les intercalaires sont blancs, comme chez un disquaire, un peu plus hauts que les disques. Changer de rangement fait voler les disques d'une place à l'autre. Le grand titre n'est pas le nom de l'écran, c'est la raison de sortir ce disque-là.
+## Mes vinyles (31/12)
+Un vrai rayon de disquaire vu de trois quarts : la pochette du milieu est de face, le vinyle en dépasse ; les autres montrent leur tranche (la couleur de la pochette, l'artiste et le titre) et leur épaisseur. Rien n'est animé tout seul : c'est le doigt qui fait pivoter les disques. Dessous, une ligne : le disque, son édition, son prix.
 
 ## Passeport et pays (30/12)
 - **Un objet, pas un tableau de bord** : le livret a un cuir (couleur de l'appli, foncée), un papier (dessiné par l'appli : dégradé irisé et guilloches), une encre qui manque par endroits. Les seules surfaces claires de l'appli : elles restent petites et ne servent qu'au passeport.
-- Les tampons ne sont jamais droits ni tout à fait dans leur case ; neuf encres foncées, toutes lisibles sur le papier (testé). Un nouveau tampon se pose d'un coup sec (0,3 s), jamais avec « mouvement réduit ».
+- Un timbre-poste par pays (31/12) : bord dentelé, silhouette du pays, deux ou trois couleurs de son drapeau, un motif de fond, et un emblème pour les pays les plus visités. Le nom et le genre d'entrée sont dans la marge blanche, toujours lisibles ; le jour est sur le cachet de la poste. Collés un peu de travers, jamais plus de 6°. Un nouveau timbre se pose d'un coup sec (0,3 s), jamais avec « mouvement réduit ».
 - La semaine se lit en pochettes empilées, un succès en anneau qui se remplit : le chiffre est à côté, jamais seul.
 - La page d'un pays commence par ce qu'on peut écouter ; pas de grande image.
 

@@ -1,6 +1,5 @@
 /** Mon étagère : quel disque poser ce soir, et tous ses disques vus par la tranche */
 export const ETAGERE: Record<string, [string, string, string, string, string]> = {
-  "Mon étagère": ["My shelf", "Mi estantería", "Mein Regal", "Il mio scaffale", "マイ棚"],
   "Oubliés": ["Forgotten", "Olvidados", "Vergessen", "Dimenticati", "ご無沙汰"],
   "Jamais sortis": ["Never pulled out", "Nunca sacados", "Nie rausgeholt", "Mai tirati fuori", "まだ出していない"],
   "Plus d'un an": ["Over a year", "Más de un año", "Über ein Jahr", "Più di un anno", "1年以上"],
@@ -18,11 +17,15 @@ export const ETAGERE: Record<string, [string, string, string, string, string]> =
   "Sorti une fois": ["Played once", "Sacado una vez", "Einmal gehört", "Ascoltato una volta", "1回"],
   "Sorti {n} fois": ["Played {n} times", "Sacado {n} veces", "{n}-mal gehört", "Ascoltato {n} volte", "{n}回"],
   "Jamais sorti": ["Never played", "Nunca sacado", "Noch nie gehört", "Mai ascoltato", "まだ聴いていない"],
-  "{n} jamais sorti": ["{n} never played", "{n} sin estrenar", "{n} nie gehört", "{n} mai ascoltato", "未聴{n}枚"],
-  "{n} jamais sortis": ["{n} never played", "{n} sin estrenar", "{n} nie gehört", "{n} mai ascoltati", "未聴{n}枚"],
   "Je le pose": ["I'm playing it", "Lo pongo", "Ich leg sie auf", "Lo metto su", "今からかける"],
   "Posé aujourd'hui": ["Played today", "Puesto hoy", "Heute aufgelegt", "Messo su oggi", "今日かけた"],
-  "Écouter le disque": ["Play the record", "Escuchar el disco", "Platte hören", "Ascolta il disco", "このレコードを聴く"],
-  "Ce soir": ["Tonight", "Esta noche", "Heute Abend", "Stasera", "今夜の1枚"],
-  "Un autre": ["Another one", "Otro", "Eine andere", "Un altro", "別の1枚"]
+  "Prix": ["Price", "Precio", "Preis", "Prezzo", "価格"],
+  "Préciser l'édition": ["Choose the pressing", "Precisar la edición", "Pressung angeben", "Indica l'edizione", "盤を指定する"],
+  "Éditions et prix": ["Pressings and prices", "Ediciones y precios", "Pressungen und Preise", "Edizioni e prezzi", "盤と価格"],
+  "Retiré": ["Removed", "Quitado", "Entfernt", "Rimosso", "取り消しました"],
+  "Prix Discogs en cours…": ["Getting Discogs prices…", "Consultando precios en Discogs…", "Discogs-Preise werden geladen…", "Prezzi Discogs in arrivo…", "Discogsの価格を取得中…"],
+  "Tout racheter": ["Buying it all again", "Volver a comprarlo todo", "Alles neu kaufen", "Ricomprare tutto", "すべて買い直すと"],
+  "Range tes vinyles ici": ["Shelve your vinyl here", "Guarda aquí tus vinilos", "Stell dein Vinyl hier auf", "Metti qui i tuoi vinili", "ここにレコードを並べよう"],
+  "Scanner un vinyle": ["Scan a record", "Escanear un vinilo", "Platte scannen", "Scansiona un vinile", "レコードをスキャン"],
+  "Quel disque ce soir ?": ["Which record tonight?", "¿Qué disco esta noche?", "Welche Platte heute Abend?", "Che disco stasera?", "今夜はどの1枚？"]
 };

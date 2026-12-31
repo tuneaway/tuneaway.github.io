@@ -1,4 +1,4 @@
-/* RACINES, étape 2 : brut.json (encadrés Wikipédia) + notoriete.json (Wikidata) + public/bac → src/data/racines.ts
+/* RACINES, étape 2 : brut.json (encadrés Wikipédia) + notoriete.json (Wikidata) + public/bac → src/data/faces.ts (les liens entre genres ne sont plus écrits : l'écran Racines a été retiré le 31/12)
    · un lien « A a donné B » vient de l'encadré de A (dérivés, sous-genres, fusions) ou de celui de B (origines) ; * = les deux le disent ;
    · un lien contraire aux dates de l'Atlas (l'enfant né bien avant le parent) est écarté ; jamais les deux sens à la fois ;
    · une origine sans fiche dans l'Atlas (chants de travail, musique classique…) garde son nom, traduit par Wikidata ;
@@ -84,15 +84,6 @@ while (wish.size) {
   if (!best) break; const {r, a, n} = best.x; wish.delete(best.id); used.add(name(best.x)); if (n) known++; FACES.push([best.id, r[0], r[6] || a.n, r[1], r[2] > 1905 ? r[2] : "", r[3], r[4] || ""].map(x => String(x).replace(/[|\n]/g, " ")).join("|"));
 }
 FACES.sort();
-writeFileSync("src/data/racines.ts", `/* =====================================================================
-   RACINES : qui vient de qui, entre les genres de l'Atlas (fichier généré par tools/racines/ecrire.mjs : ne pas éditer à la main).
-   Liens : encadrés des articles de Wikipédia en anglais, relevés le ${B.le} (CC BY-SA 4.0, source citée à l'écran). Noms : Wikidata (CC0).
-   KIN    enfant<parent,parent…   (* = les deux articles le disent ; _n = une origine sans fiche dans l'Atlas)
-   ROOTS  _n|fr|en|es|de|it|ja
-   ===================================================================== */
-export const KIN = ${JSON.stringify(KIN).replace(/\\n/g, "\\n")};
-export const ROOTS = ${JSON.stringify(RT.join("\n"))};
-`);
 writeFileSync("src/data/faces.ts", `/* =====================================================================
    LA FACE D'UN GENRE : un vrai disque, le plus connu de ses artistes vérifiés (fichier généré par tools/racines/ecrire.mjs : ne pas éditer à la main).
    Notoriété : nombre de Wikipédias qui parlent de l'album (Wikidata, CC0). Disque et pochette : catalogue Apple (public/bac).

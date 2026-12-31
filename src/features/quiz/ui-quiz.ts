@@ -11,6 +11,7 @@ import {keepBtn} from "../../shared/ui-common";
 import {lamp} from "../../app/aura";
 import {NAV} from "../../app/nav";
 import {rng} from "../../core/util";
+import {front} from "../../core/front";
 import {SET} from "../../core/store";
 import type {Album, Track} from "../../core/types";
 import type {Artist, CurItem} from "../discovery/types";
@@ -81,14 +82,13 @@ export function quizMenu() {
 let layer: HTMLElement | null = null, stop: (() => void) | null = null;
 export const quizOpen = () => !!layer;
 export const closeQuiz = () => stop?.();
-/** le plein écran du défi (partie ou résultat) : ce qui est dessous ne répond plus, Échap et « Retour » passent par quit */
+/** le plein écran du défi (partie ou résultat) : Échap et « Retour » passent par quit */
 function mount(label: string, quit: () => void, onEnd: () => void) {
   const w = el("section", "quiz"), glow = lamp(w, "quiz"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", label);
-  (document.getElementById("app") || document.body).appendChild(w); layer = w; document.body.classList.add("quizzing");
-  const under = ["views", "mini", "tabs"].map(id => document.getElementById(id)).filter((n): n is HTMLElement => !!n); under.forEach(n => { n.inert = true; });
+  (document.getElementById("app") || document.body).appendChild(w); layer = w; document.body.classList.add("quizzing"); const off = front(w);
   const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !sheetIsOpen()) { e.preventDefault(); quit(); } };
   document.addEventListener("keydown", onKey);
-  const end = () => { onEnd(); w.remove(); layer = null; stop = null; document.body.classList.remove("quizzing"); under.forEach(n => { n.inert = false; }); document.removeEventListener("keydown", onKey); };
+  const end = () => { onEnd(); off(); w.remove(); layer = null; stop = null; document.body.classList.remove("quizzing"); document.removeEventListener("keydown", onKey); };
   glow(null); stop = end; return {w, end, glow};
 }
 export function openQuiz(mode: Mode) {

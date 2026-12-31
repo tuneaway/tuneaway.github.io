@@ -12,7 +12,7 @@ export function loves(): Love[] {
   };
   hearts().forEach(x => add(x.a, 3, x.id)); owned().forEach(x => add(x.a, 3, x.id)); wanted().forEach(x => add(x.a, 3, x.id)); side().forEach(x => add(x.a, 2, x.id));
   log().forEach(e => add(e.a, .5, e.id));                                                    // trois écoutes suffisent
-  follows().forEach(f => { const k = ukey(f.n); if (f.off) { M.delete(k); return; } add(f.n, 50); M.get(k)!.am = f.am; });
+  follows().forEach(f => { const k = ukey(f.n); if (f.off) { M.delete(k); return; } add(f.n, 50); const x = M.get(k); if (x) x.am = f.am; });
   return [...M.values()].filter(x => x.w >= 1.5).sort((a, b) => b.w - a.w);
 }
 /** suivi : choisi sur sa page, sinon parce qu'on l'aime déjà */

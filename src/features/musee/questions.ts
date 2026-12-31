@@ -3,7 +3,7 @@ import {el, btn, ICON} from "../../core/dom";
 import {t as T, nb} from "../../i18n/i18n";
 import {hashStr} from "../../core/util";
 import {dayKey} from "../quiz/quiz";
-import {calm} from "../racines/disc";
+import {calm} from "../genres/disc";
 import {museeMem, roomMem, saveScore, shuffle} from "./musee";
 import {art, find, type Shown} from "./cadre";
 export interface Stage { body: HTMLElement; foot: HTMLElement; screen(cls: string, head: Node[], content: Node[], bottom: Node[]): void; glide(y: number): void; back: HTMLElement; home(): void }

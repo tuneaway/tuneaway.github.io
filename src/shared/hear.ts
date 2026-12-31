@@ -18,6 +18,8 @@ const paintAll = () => document.querySelectorAll<HTMLElement>(".hear").forEach(p
 let wired = false;
 /** fait entendre ce disque tout de suite (dans un appui), et le bouton qui porte la même clé le suit */
 export function hearNow(k: string, h: Heard) { NAV.listen(h.al, {ctx: h.ctx, at: h.at, queue: h.queue}); key = k; disc = h.al; paintAll(); }
+/** la suite est passée à un autre disque, qui a son propre bouton (les morceaux d'une liste) */
+export function hearIs(k: string, al: Album) { key = k; disc = al; paintAll(); }
 /** ce bouton fait entendre un disque sur place ; k = ce qu'il fait entendre (deux boutons du même avis ont le même), ic = où dessiner lecture / pause */
 export function hear(b: HTMLElement, k: string, name: string, get: () => Heard | null | Promise<Heard | null>, ic: HTMLElement = b) {
   if (!wired) { wired = true; on("state", paintAll); on("load", paintAll); on("advance", (al: Album) => { if (disc && P.al === disc) disc = al; }); }

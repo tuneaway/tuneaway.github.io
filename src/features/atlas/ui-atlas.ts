@@ -12,7 +12,8 @@ import {resolveItem, resolvedSync, albumTracks, loadArtist, findAny} from "../..
 import {SCENE_F, WORLD_ARTISTS} from "../../data/artistes";
 import {WORLD, worldById, familyOf, worldPhoto, activeIn, type WorldGenre} from "../../data/mondial";
 import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
-import {ukey} from "../../core/util";
+import {covered, onFront} from "../../core/front";
+import {enough, ukey} from "../../core/util";
 import {VEDETTES, VEDETTE_ERA, SCENE_FAM} from "../../data/vedettes";
 import {nameKey, nameRank, rankOf, type NameKey, type WebFound} from "../artist/find";
 import {openSearch} from "../search/ui-search";
@@ -33,6 +34,7 @@ import {NAV} from "../../app/nav";
 import {quizMenu} from "../quiz/ui-quiz";
 import {hear} from "../../shared/hear";
 import {routeMap} from "./route-map";
+import type {TimeMode} from "../temps/ui-temps";
 import {setGenreSearch} from "../tastes/ui-tastes";
 import {startRadio} from "../platine/radio";
 import type {Album, Track} from "../../core/types";
@@ -108,7 +110,7 @@ export {nameRank};
 /** tout ce qui correspond, sans accents ni majuscules ni espaces en trop : genres, pays, artistes, albums */
 export function searchCatalog(q: string, fam: string | null = null): CatHits {
   const k = ukey(q), out: CatHits = {genres: searchGenres(q, fam), countries: [], artists: [], albums: []};
-  if (k.length < 2) return out;
+  if (!enough(q)) return out;
   const rank = (name: string) => nameRank(name, k), best = <X, Y>(L: X[], r: (x: X) => number, get: (x: X) => Y) => { const B: Y[][] = [[], [], [], [], []]; for (const x of L) { const n = r(x); if (n) B[n].push(get(x)); } return [...B[4], ...B[3], ...B[2]]; };   // listes déjà rangées par nom : il ne reste qu'à trier par ressemblance
   if (!LAND) { const per = new Map<string, number>(); for (const g of WORLD) per.set(g.pays, (per.get(g.pays) || 0) + 1); for (const sc of SCENES10) per.set(sc.pays, (per.get(sc.pays) || 0) + 1); LAND = [...per].map(([c, n]) => ({c, n, name: cn(c), a: nameKey(cn(c)), b: nameKey(COUNTRY_NAME[c] || "")})).sort((a, b) => byFr(a.name, b.name)); }
   out.countries = best(LAND, x => Math.max(rankOf(x.a, k), rankOf(x.b, k)), ({c, name, n}) => ({c, name, n}));
@@ -144,51 +146,50 @@ export function mountAtlas(view: HTMLElement) {
   const zc = el("div", "zctl"); zc.append(btn("glass", "+", () => G && G.zoomBy(1.7)), btn("glass", "−", () => G && G.zoomBy(1 / 1.7))); wrap.appendChild(zc);
   const fchip = el("div", "fchip"); wrap.appendChild(fchip);
 
-  /* dock : Ailleurs · Avion (le curseur familier ↔ aventure a été retiré : réglage fixe, voir ADV dans discover.ts) */
-  const dock = el("div", "a-dock");
-  const row = el("div", "dock-row");
-  const far = btn("dbtn", null, () => ailleurs()); far.innerHTML = ICON.far + "<span>" + T("Ailleurs") + "</span>";
-  const vol = btn("dbtn", null, () => flightSheet()); vol.innerHTML = ICON.plane + "<span>" + T("Avion") + "</span>";
-  const quiz = btn("dbtn", null, () => { stopPreview(); quizMenu(); }); quiz.innerHTML = ICON.target + "<span>" + T("Défi") + "</span>";
-  /* le musée a sa ligne à lui : les trois boutons gardent leur place (écran chargé à la demande) */
-  const mus = btn("dock-musee", null, () => { stopPreview(); void import("../musee/ui-musee").then(m => m.openMusee()).catch(() => toast(T("Le musée n'a pas pu s'ouvrir : vérifie ta connexion."))); }); mus.innerHTML = ICON.museum + "<span>" + T("Musée") + "</span>";
-  /* d'où vient chaque musique, et ce qu'elle a donné */
-  const roots = btn("dbtn", null, () => openRoots()); roots.innerHTML = ICON.roots + "<span>" + T("Racines") + "</span>";
-  row.append(roots, far, vol, quiz); dock.append(mus, row); wrap.appendChild(dock); setGenreSearch(searchGenres);
+  /* en bas : une seule barre pour voyager (au hasard, en avion, dans le temps) ; les deux lieux à visiter, Musée et Défi, dans les coins que la planète laisse vides */
+  const dock = el("div", "a-dock"), trip = el("div", "a-trip"), words: [HTMLElement, () => string][] = [];
+  const key = (cls: string, icon: string, name: () => string, act: () => void) => { const b = btn(cls, null, act), s = el("span", "", name()); b.innerHTML = icon; b.appendChild(s); words.push([s, name]); return b; };
+  /* le musée est chargé à la demande */
+  const mus = key("a-place dock-musee", ICON.museum, () => T("Musée"), () => { stopPreview(); void import("../musee/ui-musee").then(m => m.openMusee()).catch(() => toast(T("Le musée n'a pas pu s'ouvrir : vérifie ta connexion."))); });
+  const quiz = key("a-place dbtn", ICON.trophy, () => T("Défi"), () => { stopPreview(); quizMenu(); });
+  trip.append(key("dbtn", ICON.far, () => T("Ailleurs"), () => ailleurs()), key("dbtn", ICON.plane, () => T("Avion"), () => flightSheet()), key("dbtn a-time", ICON.rewind, () => T("Remonter le temps"), () => openYear()));
+  dock.append(mus, trip, quiz); wrap.appendChild(dock); setGenreSearch(searchGenres);
   /* textes, redits quand la langue change (le globe n'est pas touché) */
   relabel = () => {
+    time?.close();   // « Remonter le temps » resté ouvert derrière les Réglages : il se rouvrira dans la bonne langue
     bk.textContent = T("Atlas · {0} genres", {0: WORLD.length + SCENES10.length});
     find.setAttribute("aria-label", T("Rechercher"));
-    far.querySelector("span")!.textContent = T("Ailleurs"); vol.querySelector("span")!.textContent = T("Avion"); quiz.querySelector("span")!.textContent = T("Défi"); mus.querySelector("span")!.textContent = T("Musée"); roots.querySelector("span")!.textContent = T("Racines");
+    words.forEach(([s, name]) => { s.textContent = name(); });
     drawDecs(decs); aim.classList.remove("on"); fchip.querySelector("button:last-child")?.setAttribute("aria-label", T("Revenir au monde")); const land = fchip.querySelector<HTMLElement>(".fc-n"); if (land?.dataset.c) land.firstElementChild!.textContent = landName(land.dataset.c);
   };
   relabel();
 
   const {big, small} = globeLists();
   G = createGlobe(gh, big, {
-    onPick: sc => openAny(sc.id),
+    onPick: sc => { if (!time) openAny(sc.id); },
     onPickMany: list => {
+      if (time) return;
       const root = el("div", "sh-pad"); root.append(el("h2", "sh-h", T("Quel genre ?")));
       list.forEach(sc => { const b = btn("scbtn wide", null, () => { closeSheet(); setTimeout(() => openAny(sc.id), 280); }); b.style.setProperty("--a", sc.acc); b.append(el("b", "", sc.nom), el("span", "", sc.lieu + " · " + sc.annees)); root.appendChild(b); });
       openSheet(root, {closeButton: true});
     },
-    onAim: sc => aimed(() => aimAny(sc && sc.id, aim, ret)),
-    onAimWorld: g => { if (g) aimed(() => aimAny(g.id, aim, ret)); },
-    onPickWorld: g => openAny(g.id),
+    onAim: sc => { if (!time) aimed(() => aimAny(sc && sc.id, aim, ret)); },
+    onAimWorld: g => { if (g && !time) aimed(() => aimAny(g.id, aim, ret)); },
+    onPickWorld: g => { if (!time) openAny(g.id); },
     onTouch: () => { touches++; landed(); stopPreview(); },
-    canIdle: () => !sheetIsOpen() && !touches,           // touché une fois, il ne bouge plus tout seul : les points restent sous le doigt
-    onFocus: code => { fchip.textContent = ""; fchip.classList.toggle("on", !!code); if (code) { const x = svgBtn("", ICON.x, T("Revenir au monde"), () => G?.reset()); const n = btn("fc-n", null, () => openCountry(code)); n.append(el("span", "", landName(code))); n.insertAdjacentHTML("beforeend", ICON.right); n.dataset.c = code; fchip.append(n, x); } }
+    canIdle: () => !sheetIsOpen() && !touches && !time,           // touché une fois, il ne bouge plus tout seul : les points restent sous le doigt
+    onFocus: code => { if (time) { if (code && !time.land(code)) { toast(T("Pas de chanson de ce pays cette année-là")); setTimeout(() => { if (time) G?.reset(); }, 0); } return; } fchip.textContent = ""; fchip.classList.toggle("on", !!code); if (code) { const x = svgBtn("", ICON.x, T("Revenir au monde"), () => G?.reset()); const n = btn("fc-n", null, () => openCountry(code)); n.append(el("span", "", landName(code))); n.insertAdjacentHTML("beforeend", ICON.right); n.dataset.c = code; fchip.append(n, x); } }
   }, small);
-  G.setDim(sc => { const f = famPick(), w = worldById.get(sc.id); return (!!f && famOf(sc.id) !== f) || (!!SET.dec && (w ? !activeIn(w, SET.dec) : !itemsFor(SC.get(sc.id)!, SET.dec).length)); });
+  G.setDim(sc => { const f = famPick(), w = worldById.get(sc.id); return !!time || (!!f && famOf(sc.id) !== f) || (!!SET.dec && (w ? !activeIn(w, SET.dec) : !itemsFor(SC.get(sc.id)!, SET.dec).length)); });
   applyWorldFilter();
   pinchGlobeOnly(wrap, gh, () => G, () => NAV.view() === "atlas" && !sheetIsOpen());   // pincer = le globe, jamais la page
-  onPlayer("advance", (al: Album) => { if (al && al.sc && NAV.view() === "atlas") travel(al.sc, {k: 2.6}); });
+  onPlayer("advance", (al: Album) => { if (al && al.sc && NAV.view() === "atlas" && !time) travel(al.sc, {k: 2.6}); });
   hideAim = () => aimAt(null, aim, ret);
   onSheetClosed(() => { const f = recentre; recentre = null; f?.(); });
-  /* un plein écran (Musée, Racines, Défi…) ou la recherche le couvre : il s'arrête derrière, les gestes et la batterie y gagnent ; rien ne change à son dessin */
-  const views = document.getElementById("views"), sheet = document.getElementById("sheetin"), hidden = () => !!views?.inert || (innerWidth < 700 && !!document.querySelector("#sheet.on .gsearch")); let nap: ReturnType<typeof setTimeout> | undefined;
+  /* un plein écran (Musée, Mélangeur, Défi…) ou la recherche le couvre : il s'arrête derrière, les gestes et la batterie y gagnent ; rien ne change à son dessin */
+  const hidden = () => covered() || (innerWidth < 700 && !!document.querySelector("#sheet.on .gsearch")); let nap: ReturnType<typeof setTimeout> | undefined;
   const watch = () => { clearTimeout(nap); if (NAV.view() !== "atlas") return; if (hidden()) nap = setTimeout(() => { if (NAV.view() === "atlas" && hidden()) G?.stop(); }, 600); else G?.start(); };
-  if (views && sheet && typeof MutationObserver === "function") { const o = new MutationObserver(watch); o.observe(views, {attributes: true, attributeFilter: ["inert"]}); o.observe(sheet, {childList: true}); onSheetClosed(watch); }
+  onFront(watch);
   onPlayer("state", (s: string) => { if (s === "playing") stopPreview(); });
 }
 /* ---------- ce qu'on voit de loin (VEDETTES, les plus connus) et ce qui apparaît en zoomant (tous les autres, à égalité) ---------- */
@@ -209,12 +210,19 @@ const openAny = (id: string) => (SC.has(id) ? openScene(id) : openWorld(id));
 /** n'importe quel genre, d'après son identifiant */
 export const openGenre = (id: string, o: {dec?: number | null} = {}) => (SC.has(id) ? openScene(id, o) : openWorld(id));
 const aimAny = (id: string | null, box: HTMLElement, ret: HTMLElement) => { const g = id ? worldById.get(id) : null; if (g) aimAtWorld(g, box, ret); else aimAt((id && SC.get(id)) || null, box, ret); };
-/** « Racines », chargé à la demande */
 /** un pays, vu sur le globe (depuis sa page) */
-export function showCountry(code: string) { closeSheet(); NAV.go("atlas"); setTimeout(() => G?.focusCountry(code), 300); }
-export const openRoots = (id?: string) => { stopPreview(); void import("../racines/ui-racines").then(m => m.openRacines(id)).catch(() => toast(T("Racines n'a pas pu s'ouvrir : vérifie ta connexion."))); };
-/** la ligne « Racines » d'une fiche de genre : elle arrive une fois l'arbre chargé, et seulement s'il y a quelque chose à montrer */
-function rootsSlot(root: HTMLElement, id: string) { const s = el("div"); s.hidden = true; root.appendChild(s); void import("../racines/ui-racines").then(m => { const r = s.isConnected ? m.rootsRow(id) : null; if (r) s.replaceWith(r); }).catch(() => { /* la fiche reste entière sans elle */ }); }
+export function showCountry(code: string) { time?.close(); closeSheet(); NAV.go("atlas"); setTimeout(() => G?.focusCountry(code), 300); }
+/** « Remonter le temps » : un mode du globe (temps/ui-temps.ts), chargé à la demande ; y = l'année où l'ouvrir */
+let time: TimeMode | null = null, timing = false;
+export function openYear(y?: number | null) {
+  if (time) { if (y) time.go(y); return; } if (timing) return; timing = true; stopPreview();
+  void import("../temps/ui-temps").then(m => {
+    timing = false; const wrap = document.querySelector<HTMLElement>("#v-atlas .atlas"); if (!wrap || !G || time) return; landed(); hideAim(); G.setActive(null); touches++;
+    time = m.openTime({wrap, globe: G, leave: () => { time = null; applyWorldFilter(); G?.reset(); }}, y); applyWorldFilter();
+  }).catch(() => { timing = false; toast(T("Impossible de remonter le temps : vérifie ta connexion.")); });
+}
+/** la ligne « Mélanger » d'une fiche de genre : elle arrive une fois le Mélangeur chargé, et seulement s'il connaît cette musique */
+function mixSlot(root: HTMLElement, id: string) { const s = el("div"); s.hidden = true; root.appendChild(s); void import("../melange/ui-melange").then(m => { const r = s.isConnected ? m.mixRow(id) : null; if (r) s.replaceWith(r); }).catch(() => { /* la fiche reste entière sans elle */ }); }
 let relabel: (() => void) | null = null;
 /** langue changée : redit les textes de l'Atlas */
 export const relabelAtlas = () => { if (relabel) relabel(); };
@@ -228,7 +236,7 @@ function drawDecs(box: HTMLElement) {
 }
 /** famille choisie (mémorisée dans les réglages ph17:set) : masque les genres des autres familles ; la décennie les estompe */
 const famPick = () => (typeof SET.fam === "string" && familyOf(SET.fam) ? SET.fam : null) as string | null;
-function applyWorldFilter() { const f = famPick(); G?.redraw(); G?.setWorldFilter(g => !!f && g.fam !== f, g => !activeIn(g, SET.dec)); }
+function applyWorldFilter() { const f = famPick(); G?.redraw(); G?.setWorldFilter(g => !!time || (!!f && g.fam !== f), g => !activeIn(g, SET.dec)); }
 export const startGlobe = () => G && G.start();
 export const stopGlobe = () => { if (G) G.stop(); stopPreview(); };
 
@@ -351,7 +359,7 @@ function newsLink(root: HTMLElement, id: string) {
 const place = (g: WorldGenre) => where(g) + (/\d/.test(g.annees) ? " · " + g.annees : "");
 const where = (g: WorldGenre) => { const c = cn(g.pays); return g.ville && g.ville !== c ? g.ville + " · " + c : c; };
 export function openWorld(id: string, o: {artist?: string} = {}) {
-  const g = worldById.get(id); if (!g) return; stopPreview();
+  const g = worldById.get(id); if (!g) return; time?.close(); stopPreview();
   markExplore({g: g.id, c: g.pays});   // passeport : genre découvert, pays visité
   makeRoom(id, 3.6);
   const fam = familyOf(g.fam), wsc = worldScene(g.id), link = WORLD_LINKS.get(g.id);
@@ -381,7 +389,7 @@ export function openWorld(id: string, o: {artist?: string} = {}) {
     arts.forEach((a, i) => { const b = btn("wg-art", a.n, () => void show(a, b)) as HTMLButtonElement; chips.appendChild(b); if (i === first || arts.length === 1) requestAnimationFrame(() => { void show(a, b); if (i) b.scrollIntoView?.({inline: "center", block: "nearest"}); }); });
     root.appendChild(radioBtn(wsc.id, () => null));
   }
-  rootsSlot(root, g.id);
+  mixSlot(root, g.id);
   /* famille, puis l'ADN */
   const meta = el("div", "wg-meta"); if (fam) { const f = el("span", "wg-fam", fam[1]); f.style.setProperty("--f", fam[2]); meta.appendChild(f); } g.adn.forEach(x => meta.appendChild(el("span", "wg-adn", x)));
   /* l'histoire écrite, puis la présentation Wikipédia (page vérifiée à l'avance), citée avec son lien et sa licence */
@@ -438,7 +446,7 @@ export function openArtist(n: string, o: {dz?: number; am?: number; shop?: boole
 
 /* ---------- une scène : histoire, époques, disques ---------- */
 export function openScene(id: string, o: {dec?: number | null; banner?: HTMLElement | null} = {}) {
-  const sc = SC.get(id); if (!sc) return; curScene = sc; stopPreview();
+  const sc = SC.get(id); if (!sc) return; time?.close(); curScene = sc; stopPreview();
   markExplore({sc: sc.id, c: sc.pays});
   makeRoom(id, 3);
   let dec = o.dec !== undefined ? o.dec : (SET.dec && itemsFor(sc, SET.dec).length ? SET.dec : null);
@@ -462,7 +470,7 @@ export function openScene(id: string, o: {dec?: number | null; banner?: HTMLElem
     });
     sh.count(L.length);
   };
-  draw(); root.appendChild(radioBtn(sc.id, () => dec)); rootsSlot(root, sc.id);
+  draw(); root.appendChild(radioBtn(sc.id, () => dec)); mixSlot(root, sc.id);
   genreStory(root, sc.histoire, photo, [el("p", "curator", T("Sélection Tuneaway · albums de référence, puis tout le catalogue"))]);
   openSheet(root, {half: true, closeButton: true});
 }

@@ -4,7 +4,7 @@ import type {EngineEvents} from "../src/features/platine/engine";
 
 /* --- aucune requête réseau : catalogue et notes de pochette factices --- */
 const TRACKS: Record<string, Track[]> = {};
-vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, 
   albumTracks: async (al: Album) => (TRACKS[String(al.id)] || []).map(t => ({...t})),
   refreshTrack: async () => null, forgetTracks: () => {},
   srcOf: (al: Album) => String(al.id || "").startsWith("dz") ? "deezer" : "apple",

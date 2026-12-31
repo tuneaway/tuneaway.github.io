@@ -194,6 +194,7 @@ body.hasvideo[data-view=deck] #edge{display:none}
 .ttprev{max-width:320px;margin:4px auto 10px;padding:0 var(--gut)}
 .ttmods{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 var(--gut) 8px}
 .ttm{min-width:0;justify-content:space-between}
+@media (max-width:699px){.ttm,.vyset .ttth{font-size:min(var(--fs-meta),4.100vw)}}   /* texte « Très grand » : « Automatique » tient dans sa case */
 :lang(ja) .ttm{font-size:11px;letter-spacing:-.05em}
 .ttm .rega{width:min(100%,96px);margin:auto}
 .ttm .rg-label span{display:none}

@@ -2,6 +2,8 @@
    MON ÉTAGÈRE, la tête : quand chaque disque est sorti pour la dernière fois, comment on les range, et lequel poser ce soir.
    Calcul pur (tests/etagere.test.ts). Rien n'est deviné : une raison n'est donnée que si les dates la prouvent.
    ===================================================================== */
+import {midnight} from "../../core/util";
+
 export const DAY = 864e5, MONTH = 30.44 * DAY;
 export interface Rec<T = unknown> { k: string; al: T; /** arrivé sur l'étagère */ at: number; /** posé pour la dernière fois (0 : jamais) */ last: number; n: number; /** famille de genre */ fam: string | null; year: number | null; artist: string }
 export type Why = {id: "never"} | {id: "asleep"; months: number} | {id: "birthday"; years: number} | {id: "vein"} | {id: "change"};
@@ -9,7 +11,7 @@ export interface Pick<T = unknown> { r: Rec<T>; why: Why }
 
 /** sorties de chaque disque : ce qu'on a noté soi-même et ce qu'on a écouté dans l'appli ; deux écoutes le même jour = une sortie */
 export function tally(spins: readonly {k: string; at: number}[], log: readonly {k: string; t: number}[]): Map<string, {last: number; n: number}> {
-  const out = new Map<string, {last: number; n: number}>(), days = new Set<string>(), add = (k: string, t: number) => { let w = out.get(k); if (!w) out.set(k, w = {last: 0, n: 0}); const d = k + "@" + Math.floor(t / DAY); if (!days.has(d)) { days.add(d); w.n++; } if (t > w.last) w.last = t; };
+  const out = new Map<string, {last: number; n: number}>(), days = new Set<string>(), add = (k: string, t: number) => { let w = out.get(k); if (!w) out.set(k, w = {last: 0, n: 0}); const d = k + "@" + midnight(t); if (!days.has(d)) { days.add(d); w.n++; } if (t > w.last) w.last = t; };
   spins.forEach(s => add(s.k, s.at)); log.forEach(e => add(e.k, e.t)); return out;
 }
 /** toutes les raisons vraies de sortir ce disque aujourd'hui, la plus parlante d'abord */

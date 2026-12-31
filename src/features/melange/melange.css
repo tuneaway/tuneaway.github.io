@@ -1,0 +1,69 @@
+/* LE MÉLANGEUR : deux disques de couleur qui se chevauchent, une roue sous chacun. Là où les disques se touchent, les couleurs se mélangent : c'est l'idée. */
+.mx{--d:min(46vw,25vh,220px);--ih:50px}
+.mx-h{margin-left:6px;font:760 21px/1.1 var(--disp);font-stretch:var(--semi);letter-spacing:-.032em}
+.mx-dice svg{display:block!important}
+
+/* ---------- les disques ---------- */
+.mx-deck{position:relative;flex:none;display:block;width:calc(var(--d) * 1.7);height:var(--d);margin:10px auto 8px;padding:0;touch-action:manipulation}
+.mx-d,.mx-lens{position:absolute;top:0;width:var(--d);height:var(--d);border-radius:50%;transition:transform var(--dur-spring) var(--spring),background-color .22s}
+.mx-d{background-color:var(--c);background-image:conic-gradient(from 28deg,rgb(255 255 255 / 0),rgb(255 255 255 / .38) 8%,rgb(255 255 255 / 0) 18% 50%,rgb(255 255 255 / .30) 58%,rgb(255 255 255 / 0) 68%),repeating-radial-gradient(circle,rgb(0 0 0 / .20) 0 .8px,rgb(0 0 0 / 0) 1.2px 3px),radial-gradient(circle,rgb(0 0 0 / 0) 40%,rgb(0 0 0 / .16) 100%);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .22),0 18px 44px rgb(0 0 0 / .5)}
+.mx-d.a{--c:var(--a);left:0}.mx-d.b{--c:var(--b);right:0}
+/* le mélange : la même couleur moyenne que deux peintures, avec les sillons des deux disques */
+.mx-lens{right:0;overflow:hidden;pointer-events:none;transition:opacity .28s,transform var(--dur-spring) var(--spring)}
+.mx-lens i{position:absolute;top:0;left:calc(var(--d) * -.7);width:100%;height:100%;border-radius:50%;background-color:var(--b);background-color:color-mix(in oklab,var(--a),var(--b));background-image:radial-gradient(circle at 85% 50%,rgb(255 255 255 / .42),rgb(255 255 255 / .06) 26%),repeating-radial-gradient(circle,rgb(0 0 0 / .16) 0 .8px,rgb(0 0 0 / 0) 1.2px 3px),repeating-radial-gradient(circle at 120% 50%,rgb(0 0 0 / .16) 0 .8px,rgb(0 0 0 / 0) 1.2px 3px);transition:background-color .22s}
+/* pendant qu'on choisit, les disques s'écartent ; ils se retrouvent quand c'est décidé */
+.mx-deck.apart .mx-d.a{transform:translateX(-7%)}.mx-deck.apart .mx-d.b{transform:translateX(7%)}
+.mx-deck.apart .mx-lens{opacity:0}
+.mx-turn{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%}
+.mx-turn::before{content:"";position:absolute;width:37%;height:37%;border-radius:50%;background:#fff;background:color-mix(in oklab,var(--c) 34%,#fff);box-shadow:0 0 0 .5px rgb(0 0 0 / .35)}
+.mx-turn::after{content:"";position:absolute;width:max(6px,4%);aspect-ratio:1;border-radius:50%;background:#0b0b0d}
+.mx-turn b{position:absolute;top:38%;max-width:32%;overflow:hidden;font:760 max(7px,calc(var(--d) * .046))/1.1 var(--sans);letter-spacing:-.01em;color:#0b0b0d;white-space:nowrap}
+.mx-d .mx-turn{animation:raspin 1.8s linear infinite paused}
+.mx.playing .mx-turn{animation-play-state:running}
+
+/* ---------- les roues ---------- */
+.mx-pick{position:relative;flex:none;display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:center;width:100%;max-width:470px;margin:0 auto;padding:0 14px}
+.mx-bar{position:absolute;left:14px;right:14px;top:50%;height:var(--ih);transform:translateY(-50%);border-radius:var(--r-pill);background:var(--fill-2);box-shadow:var(--raise)}
+.mx-plus{position:relative;text-align:center;font:600 27px/1 var(--disp);color:var(--ink);pointer-events:none}
+.wh{position:relative;height:calc(var(--ih) * 3);overflow:hidden auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;outline:none;-webkit-mask:linear-gradient(transparent,#000 34% 66%,transparent);mask:linear-gradient(transparent,#000 34% 66%,transparent);cursor:grab}
+.wh::-webkit-scrollbar{display:none}
+.wh-pad{display:block;height:var(--ih)}
+.wh-i{height:var(--ih);display:grid;place-items:center;scroll-snap-align:center;font:740 25px/1 var(--disp);font-stretch:var(--semi);letter-spacing:-.036em;white-space:nowrap;-webkit-user-select:none;user-select:none;will-change:transform,opacity}
+.wh-i.long{font-size:19px;font-stretch:88%}
+.wh:focus-visible{border-radius:var(--r-pill);box-shadow:0 0 0 2px var(--ink)}
+.rolling .wh{pointer-events:none}
+
+/* ---------- ce que ça donne ---------- */
+.mx-res{flex:none;display:flex;align-items:center;gap:8px;width:100%;max-width:560px;margin:8px auto 0;padding:0 14px 6px var(--gut)}
+.mx-name{flex:1;min-width:0;display:flex;align-items:center;gap:3px;min-height:46px;text-align:left}
+.mx-name h2{min-width:0;font:740 23px/1.08 var(--disp);font-stretch:var(--semi);letter-spacing:-.036em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-wrap:balance}
+.mx-name>svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;color:var(--ink-2)}
+button.mx-name:active{opacity:.55}
+.mx-res .ib,.mx-res .pill{height:44px;box-shadow:var(--raise)}.mx-res .ib{width:44px}
+.mx-list{flex:1;min-height:0;width:100%;max-width:560px;margin:0 auto;padding:0 14px 10px var(--gut);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask:linear-gradient(#000 calc(100% - 22px),transparent);mask:linear-gradient(#000 calc(100% - 22px),transparent)}
+.mx-list::-webkit-scrollbar{display:none}
+.mx-list .hmain .cov{position:relative;width:52px}
+.mx-list .hrow.on b{color:var(--copt)}
+/* lecture ou pause, posé sur la pochette */
+.mx .hmain .mx-ic{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:rgb(0 0 0 / .34);color:#fff}
+.mx .mx-ic svg{width:20px;height:20px;fill:currentColor;stroke:none}
+.mx .ra-foot{margin-top:4px}
+
+/* ---------- l'entrée : dans le Bac, dans la fiche d'un genre ---------- */
+.mx-mini{position:relative;flex:none;width:78px;height:50px}
+.mx-mini i{position:absolute;top:0;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#0b0b0d 0 5%,rgb(255 255 255 / .66) 6% 34%,transparent 35%),repeating-radial-gradient(circle,rgb(0 0 0 / .2) 0 .8px,transparent 1.2px 3px),var(--c)}
+.mx-mini i:first-child{left:0}.mx-mini i:last-child{right:0;opacity:.88}
+.mx-mini i.free{background:none;box-shadow:inset 0 0 0 1.6px rgb(var(--lum) / .5)}
+
+@media (max-height:700px){.mx{--ih:42px;--d:min(42vw,22vh,170px)}.mx-deck{margin:4px auto}.wh-i{font-size:22px}.mx-res{margin-top:2px;padding-bottom:0}.mx-name h2{font-size:20px}}
+@media (max-width:350px){.mx-dice span{display:none}.mx-dice{width:44px;padding:0!important}.mx-res .pill span{display:none}.mx-res .pill{width:44px;padding:0}.wh-i{font-size:21px}}
+/* téléphone couché : les disques et les roues à gauche, ce que ça donne à droite */
+@media (max-height:500px) and (min-width:500px){
+  .ra.mx{--ih:40px;--d:min(23vw,36vh,160px);display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  .mx>.ra-top{grid-area:1/1/2/3}.mx>.mx-deck{grid-area:2/1/4/2;margin:0 auto}.mx>.mx-pick{grid-area:3/1/5/2;align-self:end;padding-bottom:8px}.mx-bar{top:calc(50% - 4px)}
+  .mx>.mx-res{grid-area:2/2/3/3;margin:0;padding:0 14px 2px 6px}.mx>.mx-list{grid-area:3/2/4/3;padding-left:6px}.mx>.ra-foot{grid-area:4/2/5/3;width:auto;min-height:60px;margin:2px 14px max(8px,calc(var(--sb) - 6px)) 0;padding:6px 8px}
+}
+@media (max-height:500px) and (min-width:500px) and (max-width:700px){.mx-res .pill span{display:none}.mx-res .pill{width:44px;padding:0}}
+@media (min-width:700px){.mx-pick{max-width:560px}.mx-h{font-size:26px}}
+@media (hover:hover) and (pointer:fine){.mx-list .hmain:hover b{text-decoration:underline;text-decoration-color:rgb(var(--lum) / .4);text-underline-offset:3px}}
+@media (prefers-reduced-motion:reduce){.mx-turn{animation:none!important}.mx-d,.mx-lens{transition:background-color .2s,opacity .2s}}

@@ -5,6 +5,7 @@
    ===================================================================== */
 import "./musee.css";
 import {el, btn, svgBtn, ICON, toast, sheetIsOpen} from "../../core/dom";
+import {front} from "../../core/front";
 import {t as T, tn, nb, getLang} from "../../i18n/i18n";
 import {CARDS} from "../../data/musee";
 import type {Brief, Card} from "../../data/musee/types";
@@ -27,12 +28,11 @@ export function openMusee() {
   if (layer) return;
   const w = el("section", "musee"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", T("Musée"));
   (document.getElementById("app") || document.body).appendChild(w); layer = w; const glow = lamp(w, "musee");
-  const under = ["views", "mini", "tabs"].map(id => document.getElementById(id)).filter((n): n is HTMLElement => !!n); under.forEach(n => { n.inert = true; });
-  const before = document.activeElement as HTMLElement | null;
+  const off = front(w);
   let back: () => void = () => close(), box: {close(): void} | null = null, leave: () => void = () => {};
   const onKey = (e: KeyboardEvent) => { if (e.key !== "Escape" || sheetIsOpen()) return; e.preventDefault(); if (box) box.close(); else back(); }; document.addEventListener("keydown", onKey);
   const offDeck = onDeck("state", () => hold("platine", deckHolds())); hold("platine", deckHolds()); onExtract(on => hold("extrait", on));
-  const close = () => { leave(); hush(); silence(); offDeck(); w.remove(); layer = null; under.forEach(n => { n.inert = false; }); document.removeEventListener("keydown", onKey); before?.focus?.({preventScroll: true}); };
+  const close = () => { leave(); hush(); silence(); offDeck(); off(); w.remove(); layer = null; document.removeEventListener("keydown", onKey); };
 
   const top = el("header", "mu-top"), body = el("div", "mu-body"), foot = el("footer", "mu-foot"); w.append(top, body, foot); watchIn(body);
   /* la pièce prend la lumière de l'archive qu'on a sous les yeux (dès qu'elle arrive, puis en faisant défiler) */

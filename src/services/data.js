@@ -9,9 +9,9 @@
    · Disques enregistrés autrefois avec Deezer (« dz… ») : même identifiant, pistes retrouvées chez Apple par titre + artiste.
    ===================================================================== */
 const CONFIG = {source: typeof location !== "undefined" && new URLSearchParams(location.search).has("mock") ? "mock" : "itunes", cacheDays: 7, timeoutMs: 6000};
-import {rng, hashStr, wait, ukey} from "../core/util";
+import {rng, hashStr, wait, ukey, bareTitle, tkey, enough} from "../core/util";
 import {t as T} from "../i18n/i18n";
-import {fetchT} from "./net";
+import {fetchT, rests} from "./net";
 import {SELECTION_APPLE} from "../data/selection-apple";
 import {WORLD_ARTISTS} from "../data/artistes";
 import {ARTISTS} from "../data/artists";
@@ -66,33 +66,36 @@ export function bump(tag, prio = -1) { let n = 0; lim.queue.forEach(j => { if (j
 export const STALE = "remplacée";
 function drop(tag) { const L = lim.queue.filter(j => j.tag === tag); lim.queue = lim.queue.filter(j => j.tag !== tag); L.forEach(j => j.rej(new Error(STALE))); }
 
-/* ---------- Apple ne répond pas : on arrête d'insister un moment (15 s, puis 30 s, 1 min, 2 min), sans jamais le retenir d'une ouverture à l'autre ---------- */
+/* ---------- Apple ne répond pas : on arrête d'insister un moment (net.ts) ---------- */
 export const net = {err: ""};
-const down = {until: 0, n: 0};
+const rest = rests.apple;
 try { localStorage.removeItem("vb8:itdown"); } catch (e) { /* ancien repère de panne (12 h) : supprimé avec Deezer */ }
-const markDown = () => { if (offline() || Date.now() < down.until) return; down.until = Date.now() + Math.min(120000, 15000 * 2 ** down.n++); };
-export const itunesDown = () => offline() || Date.now() < down.until;
+const markDown = () => { if (!offline()) rest.fail(); };
+export const itunesDown = () => offline() || rest.on();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function viaFetch(url, ms) {
-  const ac = typeof AbortController !== "undefined" ? new AbortController() : null, to = setTimeout(() => ac && ac.abort(), ms);
-  try { const r = await fetch(url, {mode: "cors", signal: ac ? ac.signal : undefined}); if (!r.ok) throw new Error("http " + r.status); return await r.json(); } finally { clearTimeout(to); }
+/** ms = le temps de tout recevoir ; mute = sans le moindre début de réponse au bout de ce temps, on n'attend pas la fin */
+async function viaFetch(url, ms, mute = ms) {
+  const ac = typeof AbortController !== "undefined" ? new AbortController() : null, stop = () => ac && ac.abort(), all = setTimeout(stop, ms), head = setTimeout(stop, mute);
+  try { const r = await fetch(url, {mode: "cors", signal: ac ? ac.signal : undefined}); clearTimeout(head); if (!r.ok) throw new Error("http " + r.status); return await r.json(); } finally { clearTimeout(all); clearTimeout(head); }
 }
-/** une question à Apple ; il refuse parfois une demande au hasard : 3 essais espacés, chacun compté dans la limite */
+/** les grosses questions (ms) : Apple met 3 à 6 s avant de commencer à répondre */
+const MUTE_MS = 9000;
+/** une question à Apple ; il refuse parfois une demande au hasard : 3 essais espacés, chacun compté dans la limite. Une grosse question restée deux fois sans réponse n'est pas reposée. */
 async function ask(path, prio = 0, tag = "", asked = false, ms = 0) {
-  /* asked = la personne vient de taper une recherche : essayé même pendant la pause qui suit un refus */
+  /* asked = la personne vient de taper une recherche ou d'ouvrir une page : essayé même pendant la pause qui suit un refus */
   const paused = () => offline() || !asked && itunesDown();
   if (paused()) throw new Error(net.err || "apple");
-  const url = "https://itunes.apple.com/" + path; let last;
+  const url = "https://itunes.apple.com/" + path; let last, mute = 0;
   for (let k = 0; k < 3; k++) {
-    try { const d = await limited(() => k < 2 || ms ? viaFetch(url, ms || (k ? 6000 : 4000)) : jsonp(url), prio, tag); net.err = ""; down.n = 0; down.until = 0; return d; }
-    catch (e) { last = e; if (e && e.message === STALE) throw e; net.err = String(e && e.message || e); if (paused()) break; if (k < 2) await sleep(k ? 1500 : 500); }
+    try { const d = await limited(() => k < 2 || ms ? ms ? viaFetch(url, ms, MUTE_MS) : viaFetch(url, k ? 6000 : 4000) : jsonp(url), prio, tag); net.err = ""; rest.ok(); return d; }
+    catch (e) { last = e; if (e && e.message === STALE) throw e; net.err = String(e && e.message || e); if (paused() || ms && e && e.name === "AbortError" && mute++) break; if (k < 2) await sleep(k ? 1500 : 500); }
   }
   markDown(); throw last;
 }
 /** « Tester la connexion » (Réglages › Écoute) */
 export async function probe() {
   const out = [], t = performance.now();
-  try { const d = await limited(() => viaFetch("https://itunes.apple.com/search?term=jack+johnson&entity=song&limit=1&country=FR", 6000), NOW - 1, "probe"); down.n = 0; down.until = 0; out.push(["Apple Music", T("ok ({0} résultat, {1} ms)", {0: d.resultCount || 0, 1: Math.round(performance.now() - t)}), true]); } catch (e) { out.push(["Apple Music", T("échec : {0}", {0: e && e.message}), false]); }
+  try { const d = await limited(() => viaFetch("https://itunes.apple.com/search?term=jack+johnson&entity=song&limit=1&country=FR", 6000), NOW - 1, "probe"); rest.ok(); out.push(["Apple Music", T("ok ({0} résultat, {1} ms)", {0: d.resultCount || 0, 1: Math.round(performance.now() - t)}), true]); } catch (e) { out.push(["Apple Music", T("échec : {0}", {0: e && e.message}), false]); }
   try { await fetch("https://is1-ssl.mzstatic.com/image/thumb/Music/v4/00/00/00/00000000-0000-0000-0000-000000000000/x.jpg", {mode: "no-cors"}); out.push([T("images Apple"), T("joignables"), true]); } catch (e) { out.push([T("images Apple"), T("échec : {0}", {0: e && e.message}), false]); }
   return out;
 }
@@ -114,9 +117,6 @@ export const COMPILATION = /best of|greatest|collection|essential|anthology|hits
 /** la page Apple Music d'un disque : la sienne, sinon celle du morceau en cours, sinon la recherche */
 export const appleUrl = (al, tr) => { const ok = u => /^https:\/\/(music|itunes)\.apple\.com\//.test(u || "") ? u : null; return ok(al && al.url) || ok(tr && tr.url) || "https://music.apple.com/fr/search?term=" + enc(((al && al.a) || "") + " " + ((al && al.t) || "")); };
 
-const tkey = s => ukey(String(s || "").replace(/\s*[([].*?[)\]]/g, ""));
-/** « Lovers Logic (2019 Remaster) » → « Lovers Logic » : la mention entre parenthèses empêche souvent de trouver le disque */
-export const bareTitle = s => String(s || "").replace(/\s*[([].*?[)\]]/g, "").trim() || String(s || "");
 export const artistOk = (found, want) => {
   const f = ukey(found), w = ukey(want); if (!f || !w) return false;
   const parts = String(want || "").split(/\s+|&| and | et /).map(ukey).filter(x => x.length >= 3);
@@ -136,7 +136,7 @@ const FIND = new Map();
 const trackOf = (r, cc) => ({id: r.trackId, t: String(r.trackName || "").slice(0, 100), a: String(r.artistName || "").slice(0, 80), src: safeUrl(r.previewUrl), al: albumOf(r, cc)});
 /** only : "album" = les albums seulement ; "artist" = s'il n'y a pas d'artiste à ce nom dans les titres, on demande la liste des artistes */
 export function findAny(q, limit = 6, only = "", tag = "find") {
-  const k = String(q || "").trim().toLowerCase(); if (k.length < 2) return Promise.resolve({artists: [], albums: [], tracks: []});
+  const k = String(q || "").trim().toLowerCase(); if (!enough(k)) return Promise.resolve({artists: [], albums: [], tracks: []});
   const key = (only === "album" ? "album|" : only === "artist" ? "artist|" : "") + limit + "|" + k, hit = FIND.get(key); if (hit && Date.now() - hit.at < 600e3) return hit.p;
   if (tag) drop(tag);
   const p = (async () => {
@@ -335,10 +335,12 @@ async function resolveNow(it, prio, tag) {
 
 /* ---------- pistes d'un album ---------- */
 const trMem = new Map();
+/** où sont gardés ses morceaux ; un vinyle scanné n'a pas de numéro : son nom le désigne (sinon tous partageraient la même place, et l'un jouerait la musique de l'autre) */
+const trId = al => String(al.id || "") || ukey(al.a) + "|" + ukey(al.t);
 /** prépare les pistes du disque qu'on regarde, sans gêner ce que la personne vient de toucher */
 export const warmTracks = al => { if (!offline() && !itunesDown()) albumTracks(al, -5).catch(() => {}); };
 export function albumTracks(al, prio = NOW - 1) {
-  const id = String(al.id || ""), k = "ph17t:" + id;
+  const id = trId(al), k = "ph17t:" + id;
   if (trMem.has(k)) { if (prio < NOW) bump("trk:" + id, prio); return trMem.get(k); }
   /* (pistes gardées du temps de Deezer : leurs extraits ont expiré, on les redemande à Apple) */
   try { const c = JSON.parse(localStorage.getItem(k) || "null"); if (c && Date.now() - c.at < 7 * 864e5 && c.v && c.v.length && !String(c.v[0].id).startsWith("dzt")) { const p = Promise.resolve(c.v); trMem.set(k, p); return p; } } catch (e) { /* */ }
@@ -350,8 +352,8 @@ const songs = async (id, cc, prio, tag) => rows(await ask("lookup?id=" + id + "&
   .sort((x, y) => (x.discNumber || 1) - (y.discNumber || 1) || (x.trackNumber || 0) - (y.trackNumber || 0))
   .map((r, i) => ({i, n: r.trackNumber || i + 1, disc: r.discNumber || 1, t: clean(r.trackName), a: clean(r.artistName), ms: r.trackTimeMillis || 0, src: safeUrl(r.previewUrl), id: String(r.trackId), url: safeUrl(r.trackViewUrl)}));
 async function tracksNow(al, prio) {
-  const id = String(al.id || "");
-  if (CONFIG.source === "mock" || id.startsWith("m")) return Array.from({length: 8}, (_, i) => ({i, n: i + 1, disc: 1, t: (al.t || "Piste") + " · " + (i + 1), a: al.a, ms: 180000 + i * 20000, src: null, id: "m" + i}));
+  const id = trId(al);
+  if (CONFIG.source === "mock" || String(al.id || "").startsWith("m")) return Array.from({length: 8}, (_, i) => ({i, n: i + 1, disc: 1, t: (al.t || "Piste") + " · " + (i + 1), a: al.a, ms: 180000 + i * 20000, src: null, id: "m" + i}));
   const own = /^\d+$/.test(id) ? id : al.appleId || null, first = al.cc || "FR";
   /* un extrait au moins, sinon le même disque dans un autre catalogue */
   const good = tr => tr.some(t => t.src); let had = [];
@@ -368,12 +370,12 @@ export async function refreshTrack(tr) {
   if (!/^\d+$/.test(String(tr && tr.id))) return null;
   try { return safeUrl((rows(await ask("lookup?id=" + tr.id + "&country=FR", NOW - 1, "trk"))[0] || {}).previewUrl); } catch (e) { return null; }
 }
-export function forgetTracks(al) { const k = "ph17t:" + String(al.id || ""); trMem.delete(k); try { localStorage.removeItem(k); } catch (e) { /* */ } }
+export function forgetTracks(al) { const k = "ph17t:" + trId(al); trMem.delete(k); try { localStorage.removeItem(k); } catch (e) { /* */ } }
 /** les morceaux d'un artiste (numéro Apple), avec leur album : page de l'artiste, « Mes goûts » */
 const topMem = new Map();
 export function artistSongs(am, limit = 12) {
   if (topMem.has(am)) return topMem.get(am);
-  const p = ask("lookup?id=" + am + "&entity=song&limit=" + limit + "&country=FR", NOW - 1, "top").then(d => rows(d).filter(r => r.wrapperType === "track" && r.trackName).map(r => trackOf(r, "FR")).filter(x => x.al));
+  const p = ask("lookup?id=" + am + "&entity=song&limit=" + limit + "&country=FR", NOW - 1, "top", true).then(d => rows(d).filter(r => r.wrapperType === "track" && r.trackName).map(r => trackOf(r, "FR")).filter(x => x.al));
   topMem.set(am, p); p.catch(() => topMem.delete(am)); return p;
 }
 

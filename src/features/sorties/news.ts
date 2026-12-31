@@ -62,7 +62,7 @@ const run = new Map<Scope, Promise<News>>(), ears = new Map<Scope, Set<(n: News)
 /** la liste du jour ; part = ce qui est déjà arrivé (les réponses viennent l'une après l'autre) */
 export function news(s: Scope, part?: (n: News) => void, force = false): Promise<News> {
   if (part) (ears.get(s) || ears.set(s, new Set()).get(s)!).add(part);
-  const had = run.get(s); if (had) { const n = sofar.get(s); if (part && n) part(n); return had; }
+  const had = run.get(s); if (had) { const n = sofar.get(s); if (part && n) queueMicrotask(() => part(n)); return had; }   // la rangée qui demande n'est pas encore posée à l'écran
   const p = (async () => {
     const {W, later} = await wanted(s), old = kept(s); let who = sig(W); if (old && old.who === who && today(old) && !force) return old;
     const rows: Row[] = []; let bad = 0, sent = 0;

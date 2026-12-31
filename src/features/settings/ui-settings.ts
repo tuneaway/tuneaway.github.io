@@ -88,7 +88,7 @@ const PAGES: Record<Page, (b: HTMLElement) => void> = {
   discogs(b) { drawDiscogs(b, () => NAV.refresh()); },
   sauvegarde(b) {
     const row = rowIn(b), file = el("input"); file.type = "file"; file.accept = "application/json,.json"; file.hidden = true;
-    file.addEventListener("change", async () => { const f = file.files && file.files[0]; file.value = ""; if (f) askImport(await f.text()); });
+    file.addEventListener("change", () => { const f = file.files && file.files[0]; file.value = ""; if (f) f.text().then(askImport, () => toast(T("Ce fichier n'est pas lisible"))); });
     row(T("Exporter mes données"), T("Un fichier « .json » à garder (Fichiers, iCloud, mail…)."), btn("pill", T("Exporter"), () => void doExport()));
     row(T("Importer une sauvegarde"), T("Remplace les données de ce téléphone par celles du fichier."), btn("pill ghost", T("Importer"), () => file.click()));
     b.append(accountUser() ? infoNote(T("Tes données sont dans ton compte."), T("Collection, playlists, coups de cœur, passeport, profil : tout est gardé dans ton compte, le même sur tous tes appareils. Le fichier exporté reste une sécurité de plus, rien qu'à toi."))
@@ -150,7 +150,8 @@ export const settingsOpen = () => !!now;
 export function refreshSettings() { now?.draw(); }
 export function openSettings(page: Page | "" = "") {
   if (now) { now.page = page; now.draw(); return; }
-  const layer = openLayer("stg", T("Réglages"), {back: () => up(), closed: () => { now = null; }, relang: () => { layer.w.setAttribute("aria-label", T("Réglages")); draw(); }}), w = layer.w, left = el("div", "stg-l"), right = el("div", "stg-r"); w.append(left, right);
+  const mq = matchMedia("(min-width:900px)"), flip = () => draw();
+  const layer = openLayer("stg", T("Réglages"), {back: () => up(), closed: () => { now = null; mq.removeEventListener?.("change", flip); }, relang: () => { layer.w.setAttribute("aria-label", T("Réglages")); draw(); }}), w = layer.w, left = el("div", "stg-l"), right = el("div", "stg-r"); w.append(left, right);
   let was: Page | "" | null = null, root = 0;
   const me = now = {layer, page, draw: () => draw()};
   /** un pas en arrière ; faux = il n'y a plus de page à fermer */
@@ -173,5 +174,5 @@ export function openSettings(page: Page | "" = "") {
   };
   right.addEventListener("click", () => { if (wide()) setTimeout(() => { if (now === me) drawList(me.page); }); });
   draw(); left.querySelector<HTMLElement>(".ib")?.focus({preventScroll: true});
-  const mq = matchMedia("(min-width:900px)"), flip = () => { if (now === me) draw(); else mq.removeEventListener?.("change", flip); }; mq.addEventListener?.("change", flip);
+  mq.addEventListener?.("change", flip);
 }

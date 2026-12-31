@@ -1,6 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {plan} from "../src/features/etagere/image";
-import {thick} from "../src/features/etagere/planches";
+import {plan, thick} from "../src/features/etagere/image";
 import {arrange, DAY, MONTH, planks, reasons, tally, tonight, type Rec} from "../src/features/etagere/soir";
 
 const now = +new Date(2026, 11, 30, 20), rec = (k: string, o: Partial<Rec> = {}): Rec => ({k, al: null, at: now - 400 * DAY, last: 0, n: 0, fam: null, year: null, artist: k, ...o}), ids = (r: Rec, v: string[] = []) => reasons(r, new Set(v), now).map(x => x.id);
@@ -34,5 +33,15 @@ describe("Mon étagère : l'image à partager", () => {
   it("une collection énorme garde des planches entières ; le disque de face a toujours sa place au bout", () => {
     const p = plan(L(900), "color", () => "#888888", false, now)!; expect(p.rows.length * 158 * p.k).toBeLessThanOrEqual(1350 - 306 - 190);
     for (const n of [0, 4, 17, 59]) { const f = plan(L(n), "color", () => "#888888", true, now)!; expect((width(f.rows.at(-1)!) + 136) * f.k).toBeLessThanOrEqual(room + .5); }
+  });
+});
+describe("Mes vinyles : le rayon en relief", () => {
+  it("de face au milieu, rangés de trois quarts sur les côtés, symétriques et jamais plus loin que prévu", async () => {
+    const {pose, TURN} = await import("../src/features/etagere/shelf3d"); expect(pose(0, 200)).toEqual({x: 0, z: -0, r: -0, k: 0});
+    for (const d of [.3, 1, 2, 5]) { const a = pose(d, 200), b = pose(-d, 200); expect(a.x).toBeCloseTo(-b.x); expect(a.r).toBeCloseTo(-b.r); expect(Math.abs(a.r)).toBeLessThanOrEqual(TURN); }
+    let last = -1; for (let d = 0; d <= 6; d += .1) { const x = pose(d, 200).x; expect(x).toBeGreaterThan(last); last = x; }                  // aucun disque n'en double un autre
+  });
+  it("on touche bien le disque qu'on voit", async () => {
+    const {under} = await import("../src/features/etagere/shelf3d"); expect([0, 90, -90].map(x => under(x, 200))).toEqual([0, 0, 0]); expect([110, 150, -120].map(x => under(x, 200))).toEqual([1, 1, -1]); expect(under(185, 200)).toBe(2); expect(under(-215, 200)).toBe(-3);
   });
 });

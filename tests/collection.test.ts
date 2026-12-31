@@ -3,7 +3,7 @@ import {describe, it, expect, beforeEach, vi} from "vitest";
 vi.mock("../src/features/account/config", () => ({SUPABASE_URL: "", SUPABASE_KEY: ""}));
 import type {Album} from "../src/core/types";
 
-vi.mock("../src/services/data", () => ({unpack: () => null, VARIOUS: /^various/i, NOW: -9, bump: () => {}, ownersOf: async () => [], recentOf: async () => [], artistNum: async () => null, appleUrl: () => "https://music.apple.com/fr/album/1", searchAlbumsAny: async () => [], findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, resolveItem: async () => null, probe: async () => [], loadArtist: async () => [], resolvedSync: () => false, srcOf: () => "apple", itunesDown: () => false}));
+vi.mock("../src/services/data", () => ({unpack: () => null, VARIOUS: /^various/i, NOW: -9, bump: () => {}, ownersOf: async () => [], recentOf: async () => [], artistNum: async () => null, appleUrl: () => "https://music.apple.com/fr/album/1", searchAlbumsAny: async () => [], findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, resolveItem: async () => null, probe: async () => [], loadArtist: async () => [], resolvedSync: () => false, srcOf: () => "apple", itunesDown: () => false}));
 vi.mock("../src/features/platine/player", () => ({on: () => {}, toggle: () => {}, setCrackle: () => {}, P: {al: null}}));
 vi.mock("../src/features/country/ui-country", () => ({openCountry: () => {}}));   // la page d'un pays a ses propres tests (atlas.test.ts)
 vi.mock("../src/shared/ui-common", () => ({albumSheet: () => {}, typoSleeve: () => document.createElement("div")}));
@@ -54,7 +54,7 @@ describe("progression : XP, grades, variété, tampons", () => {
   });
 
   it("au-delà de 1 500 écoutes, les anciennes comptent toujours : l'XP ne baisse jamais en écoutant", async () => {
-    const log = Array.from({length: 1500}, (_, i) => ({k: "a|" + i, t: 1000 - i, a: "A", al: "" + i, cover: null, y: 1990, c: "FR", sc: null, g: null}));
+    const log = Array.from({length: 1500}, (_, i) => ({k: "a|" + i, t: 1.7e12 - i, a: "A", al: "" + i, cover: null, y: 1990, c: "FR", sc: null, g: null}));
     Object.assign(log[1499], {y: 1964, c: "BR", sc: "bossa"});                                        // la plus ancienne, seule de son pays
     localStorage.setItem("ph17:log", JSON.stringify(log));
     const {pr, st} = await freshColl(), before = pr.myProgress();
@@ -118,14 +118,15 @@ describe("écran Collection", () => {
     st.toggleSide(AL("Timely!!", "Anri"));
     st.setOwnedEdition(AL("Discovery", "Daft Punk"), {id: 5, y: 2014, c: "Europe", label: "Parlophone", catno: "V2940", fmt: "LP"});
     ui.showColl("bib");
-    /* trois sections l'une sous l'autre (plus de 3e niveau de puces), chacune avec son compteur */
+    /* les vinyles d'abord, une seule fois ; puis des sections l'une sous l'autre, chacune avec son compteur */
     const secs = [...V.querySelectorAll<HTMLElement>(".bibsec")].map(s => s.querySelector("h2")!.textContent + " " + s.querySelector("span")!.textContent);
-    expect(secs).toEqual(["Coups de cœur 1", "Mis de côté 1", "Mes vinyles 1"]);
+    expect(secs).toEqual(["Mes vinyles 1", "Coups de cœur 1", "Mis de côté 1"]);
     expect(V.querySelector(".bibchips")).toBeNull();
     expect(V.querySelector(".hlist .hmain > div > b")!.textContent).toBe("Sparkle");
     expect(V.querySelector(".grid3 .am b")!.textContent).toBe("Timely!!");
-    expect(V.querySelector(".lrow > div > span")!.textContent).toBe("Daft Punk · 2014 · Europe · Parlophone");
-    (V.querySelector(".lrow") as HTMLButtonElement).click(); expect(calls.shop[0].t).toBe("Discovery");
+    expect([...V.querySelectorAll(".mvy-tx > *")].map(x => x.textContent)).toEqual(["Discovery", "Daft Punk · 1980", "2014 · Europe · Parlophone · V2940"]);   // le disque de devant et son édition
+    expect(V.querySelectorAll(".lrow").length).toBe(0);                                  // la liste n'est plus répétée sous le rayon
+    (V.querySelector(".mvy-tx") as HTMLButtonElement).click(); expect(calls.shop[0].t).toBe("Discovery");
     [...V.querySelectorAll<HTMLButtonElement>(".seg.coll button")].find(b => b.textContent!.startsWith("Playlists"))!.click();
     ({ui, V} = await freshColl()); ui.showColl();
     expect(V.querySelector(".seg.coll button.on")!.textContent).toMatch(/^Playlists/);   // mémorisé (ph17:set)
@@ -151,6 +152,16 @@ describe("écran Collection", () => {
     const tog = (t: string) => [...V.querySelectorAll<HTMLButtonElement>(".bibtools .tog")].find(b => b.textContent === t)!.click();
     expect(names()[0]).toBe("Disque 7"); tog("Année"); expect(names()[0]).toBe("Disque 0"); tog("Artiste"); expect(names()[0]).toBe("Disque 7");
     const inp = V.querySelector<HTMLInputElement>(".bibtools input")!; inp.value = "helodie"; inp.dispatchEvent(new Event("input")); expect(names()).toEqual(["Disque 0"]);
+    tog("Récents"); expect([V.querySelector<HTMLInputElement>(".bibtools input")!.value, ...names()]).toEqual(["helodie", "Disque 0"]);   // un autre tri, un disque retiré : le filtre reste
+    st.toggleSide(AL("Disque 3", "Eélodie")); expect(names()).toEqual(["Disque 0"]);
+    [...V.querySelectorAll<HTMLButtonElement>(".bibsec .lnk")].find(b => b.textContent === "Réduire")!.click(); [...V.querySelectorAll<HTMLButtonElement>(".bibsec .lnk")].find(b => b.textContent === "Tout voir")!.click(); expect([V.querySelector<HTMLInputElement>(".bibtools input")!.value, names().length]).toEqual(["", 7]);   // repliée puis dépliée : on repart de tout
+  });
+
+  it("nouvelle playlist : le disque change pendant qu'on tape son nom, le champ et le texte ne bougent pas", async () => {
+    vi.useFakeTimers(); const {ui, st, V} = await freshColl(); ui.showColl("crates"); const inp = V.querySelector<HTMLInputElement>(".inrow input")!; inp.focus(); inp.value = "Dimanche mat"; inp.dispatchEvent(new Event("input"));
+    st.logPlay(AL("Zombie", "Fela Kuti"), {}); expect([inp.isConnected, document.activeElement === inp]).toEqual([true, true]);
+    inp.blur(); vi.advanceTimersByTime(500); const again = V.querySelector<HTMLInputElement>(".inrow input")!; expect([again === inp, again.value]).toEqual([false, "Dimanche mat"]);   // champ quitté sans créer : l'écran se met à jour, le texte reste
+    again.value = "Dimanche matin"; again.closest("form")!.dispatchEvent(new Event("submit", {cancelable: true})); expect([st.crates()[0].name, V.querySelector<HTMLInputElement>(".inrow input")!.value]).toEqual(["Dimanche matin", ""]); vi.useRealTimers();
   });
 
   it("bibliothèque vide : un seul état vide qui explique comment la remplir", async () => {

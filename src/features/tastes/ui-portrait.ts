@@ -5,8 +5,8 @@ import {SET} from "../../core/store";
 import {ukey} from "../../core/util";
 import {sceneById} from "../discovery/discover";
 import {COUNTRIES} from "../../data/countries";
-import {coverAt, faceOf} from "../racines/faces";
-import {genreDisc} from "../racines/disc";
+import {coverAt, faceOf} from "../genres/faces";
+import {genreDisc} from "../genres/disc";
 import {poster, foot, text, jpg, drawable, INK, MUT, FAINT, type LL} from "../../shared/poster";
 import {drawPile, figures, grid, line, map, openStory, pile, record, sharePage, tile, vinyl, type Page, type Voice} from "../../shared/story";
 import {t as T, quote, countryName} from "../../i18n/i18n";
@@ -48,7 +48,7 @@ export function openPortrait(year: number) {
     /* 4. les genres : leurs disques, et d'où ils viennent */
     if (R.genres.length === 1) { const a = R.genres[0]; P.push({kick: label(a), h: answerText(a), snd: a, fit: true, draw: (stage, end) => { stage.appendChild(big(a)); end.append(...why(a), line(placeOf(a.g))); }}); }
     else if (R.genres.length) P.push({kick: "", h: T("Mes genres"), snd: R.genres[0], draw: (stage, end) => {
-      stage.classList.add("top"); end.classList.add("grow"); stage.appendChild(grid(R.genres.map(small), R.genres.length === 2 ? "two" : "")); end.appendChild(map(R.genres.map(a => sceneById(a.g)?.ll as LL | undefined).filter((ll): ll is LL => !!ll)));
+      stage.classList.add("top"); end.classList.add("roomy"); stage.appendChild(grid(R.genres.map(small), R.genres.length === 2 ? "two" : "")); end.appendChild(map(R.genres.map(a => sceneById(a.g)?.ll as LL | undefined).filter((ll): ll is LL => !!ll)));
     }});
     /* 5. tes mots : une phrase par page ; à partir de cinq, les suivantes ensemble */
     const said = R.texts.length > 4 ? 3 : 4;

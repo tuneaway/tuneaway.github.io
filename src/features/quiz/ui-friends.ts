@@ -4,14 +4,13 @@
 import {el, btn, openSheet, closeSheet, toast, emptyState, ICON} from "../../core/dom";
 import {fmtDate, fmtNum, t as T, tn} from "../../i18n/i18n";
 import {accountUser} from "../account/account";
-import {getProfile, myProfile, myId, type PubProfile} from "../community/public";
+import {getProfile, myProfile, myId, whyNot, type PubProfile} from "../community/public";
 import {invalidateFeed, needLogin, openProfile, profileSetup, pubAvatar} from "../community/ui-public";
 import {knowFriend, sawFriends} from "../community/friend-news";
 import {acceptFriend, askFriend, dropRequest, friendRequests, requestsReady, acceptInvite, board, findPeople, following, friendsReady, inviteReady, join, joined, keepInvite, leave, myInvite, readInviteLink, sendToday, setFollow, type BoardRow, type Invite} from "../community/follow";
 import {dayItems} from "./quiz";
 import {openQuiz, openResult} from "./ui-quiz";
 
-const err = (e: unknown): string => e instanceof Error && e.message ? e.message : T("Ça n'a pas marché. Réessaie.");
 /** compte, puis pseudo public ; vrai = prêt (sinon la fiche qu'il faut est ouverte, et then() suit une fois le pseudo choisi) */
 async function ready(then: () => void): Promise<boolean> {
   if (!accountUser()) { needLogin(T("Pour suivre tes amis et voir leurs scores, il faut un compte (gratuit).")); return false; }
@@ -28,7 +27,7 @@ export async function followButton(uid: string, box: HTMLElement, o: {cls?: stri
   const b = btn(cls, null, () => void flip()), draw = () => { b.className = cls + (on ? " ghost" : " cop"); const full = on ? T("Ne plus suivre {0}", {0: p.pseudo}) : T("Suivre {0}", {0: p.pseudo}); b.textContent = cls === "pill" ? (on ? T("Ne plus suivre") : T("Suivre")) : full; b.setAttribute("aria-label", full); };
   const flip = async () => {
     if (busy) return; busy = true;
-    try { if (await ready(() => void flip())) { await setFollow(uid, !on); on = !on; invalidateFeed(); draw(); toast(on ? T("Tu suis {0}", {0: p.pseudo}) : T("Tu ne suis plus {0}", {0: p.pseudo})); o.done?.(); } } catch (e) { toast(err(e)); }
+    try { if (await ready(() => void flip())) { await setFollow(uid, !on); on = !on; invalidateFeed(); draw(); toast(on ? T("Tu suis {0}", {0: p.pseudo}) : T("Tu ne suis plus {0}", {0: p.pseudo})); o.done?.(); } } catch (e) { toast(whyNot(e)); }
     busy = false;
   };
   draw(); box.appendChild(b);
@@ -52,7 +51,7 @@ async function friendButton(uid: string, p: PubProfile, box: HTMLElement, o: {cl
         if (now) { knowFriend(uid); toast(T("{0} et toi êtes amis", {0: p.pseudo})); }
         st = await where(); invalidateFeed(); draw(); o.done?.();
       }
-    } catch (e) { toast(err(e)); }
+    } catch (e) { toast(whyNot(e)); }
     busy = false;
   };
   draw(); box.appendChild(b);
@@ -61,23 +60,23 @@ async function friendButton(uid: string, p: PubProfile, box: HTMLElement, o: {cl
 /* ---------- la fiche « Amis » : inviter, classement du jour, chercher ---------- */
 export async function openFriends() {
   let inv = false;
-  try { if (!await ready(() => void openFriends())) return; inv = await inviteReady(); } catch (e) { toast(err(e)); return; }
+  try { if (!await ready(() => void openFriends())) return; inv = await inviteReady(); } catch (e) { toast(whyNot(e)); return; }
   const root = el("div", "sh-pad qz-fr"), list = el("div"), asks = el("div"), on = joined();
   root.append(el("h2", "sh-h", T("Amis")), el("div", "kick", fmtDate(new Date(), {weekday: "long", day: "numeric", month: "long"})));
   if (!on) root.appendChild(el("p", "sh-sub", T("Tes amis voient ton score du défi du jour, et tu vois le leur.")));
   if (inv) {
     /* le lien est prêt avant l'appui : l'iPhone n'ouvre le partage que tout de suite après le doigt */
     let url = ""; const got = myInvite().then(u => { url = u; }); got.catch(() => {});
-    const b = btn("big cop", null, async () => { try { if (!url) await got; await shareInvite(url); if (!joined()) { await join(); void openFriends(); } } catch (e) { toast(err(e)); } });
+    const b = btn("big cop", null, async () => { try { if (!url) await got; await shareInvite(url); if (!joined()) { await join(); void openFriends(); } } catch (e) { toast(whyNot(e)); } });
     b.innerHTML = ICON.friends; b.appendChild(el("span", "", T("Inviter un ami"))); root.appendChild(b);
   }
-  if (!on) root.appendChild(btn("big " + (inv ? "ghost" : "cop") + " qz-join", T("Rejoindre le classement"), async () => { try { await join(); } catch (e) { toast(err(e)); } void openFriends(); }));
+  if (!on) root.appendChild(btn("big " + (inv ? "ghost" : "cop") + " qz-join", T("Rejoindre le classement"), async () => { try { await join(); } catch (e) { toast(whyNot(e)); } void openFriends(); }));
   root.appendChild(asks); void drawAsks(asks, () => void openFriends());
   const again = () => { list.textContent = ""; list.appendChild(el("p", "cm-wait", T("Chargement…"))); void sendToday().catch(() => {}).then(() => board()).then(L => {
     list.textContent = ""; L.filter(r => on || !r.me).forEach((r, i) => list.appendChild(line(r, i)));
     void friendRequests().then(r => sawFriends(L.filter(x => !x.me).map(x => x.p.id), r.got.length)).catch(() => {});
     if (!L.some(r => !r.me)) list.appendChild(emptyState({icon: ICON.friends, text: T("Pas encore d'amis")}));
-  }).catch(e => { list.textContent = ""; list.appendChild(el("p", "muted", err(e))); }); };
+  }).catch(e => { list.textContent = ""; list.appendChild(el("p", "muted", whyNot(e))); }); };
   root.appendChild(list);
   /* chercher quelqu'un par son pseudo ; un lien d'ami collé ici marche aussi (sur iPhone, un lien s'ouvre dans Safari, pas dans l'appli installée) */
   const lab = el("label", "pfield"), inp = el("input"), found = el("div"); inp.type = "search"; inp.maxLength = 300; inp.autocomplete = "off"; inp.spellcheck = false; inp.enterKeyHint = "search"; inp.setAttribute("autocapitalize", "none");
@@ -86,8 +85,8 @@ export async function openFriends() {
     if (my !== tok) return; found.textContent = "";
     if (!P.length) { if (v.trim().length > 1) found.appendChild(el("p", "muted", T("Personne avec ce pseudo."))); return; }
     P.forEach(p => { const n = el("div", "cm-brow"), who = btn("qz-frp", null, () => openProfile(p.id)); who.append(pubAvatar(p), el("b", "", p.pseudo)); n.appendChild(who); found.appendChild(n); void followButton(p.id, n, {cls: "pill", p, done: again}).catch(() => {}); });
-  }).catch(e => { if (my === tok) { found.textContent = ""; found.appendChild(el("p", "muted", err(e))); } }); }, 350); });
-  if (on) root.appendChild(btn("big ghost qz-leave", T("Quitter le classement"), async () => { if (!confirm(T("Quitter le classement ? Tes scores en ligne seront effacés."))) return; try { await leave(); closeSheet(); toast(T("C'est fait.")); } catch (e) { toast(err(e)); } }));
+  }).catch(e => { if (my === tok) { found.textContent = ""; found.appendChild(el("p", "muted", whyNot(e))); } }); }, 350); });
+  if (on) root.appendChild(btn("big ghost qz-leave", T("Quitter le classement"), async () => { if (!confirm(T("Quitter le classement ? Tes scores en ligne seront effacés."))) return; try { await leave(); closeSheet(); toast(T("C'est fait.")); } catch (e) { toast(whyNot(e)); } }));
   openSheet(root, {tall: true, closeButton: true}); again();
 }
 /** les demandes reçues : accepter ou refuser */
@@ -100,7 +99,7 @@ async function drawAsks(box: HTMLElement, again: () => void) {
       const n = el("div", "qz-rq"), who = btn("qz-frp", null, () => openProfile(p.id)); who.append(pubAvatar(p), el("b", "", p.pseudo)); let busy = false;
       const act = (yes: boolean) => async () => {
         if (busy) return; busy = true;
-        try { if (yes) { await acceptFriend(p.id); knowFriend(p.id); await join().catch(() => {}); invalidateFeed(); toast(T("{0} et toi êtes amis", {0: p.pseudo})); } else await dropRequest(p.id, false); again(); } catch (e) { toast(err(e)); }
+        try { if (yes) { await acceptFriend(p.id); knowFriend(p.id); await join().catch(() => {}); invalidateFeed(); toast(T("{0} et toi êtes amis", {0: p.pseudo})); } else await dropRequest(p.id, false); again(); } catch (e) { toast(whyNot(e)); }
         busy = false;
       };
       const two = el("div", "qz-rq2"); two.append(btn("pill cop", T("Accepter"), act(true)), btn("pill ghost", T("Refuser"), act(false))); n.append(who, two); box.appendChild(n);
@@ -117,7 +116,7 @@ async function shareInvite(url: string) {
 export async function openInvite(i: Invite) {
   if (i.id === myId()) { keepInvite(null); toast(T("C'est ton propre lien : envoie-le à un ami.")); return; }
   let p: PubProfile | null = null;
-  try { p = await getProfile(i.id); } catch (e) { toast(err(e)); return; }
+  try { p = await getProfile(i.id); } catch (e) { toast(whyNot(e)); return; }
   const root = el("div", "sh-pad qz-inv");
   if (!p) { keepInvite(null); root.appendChild(emptyState({icon: ICON.friends, title: T("Profil introuvable"), text: T("Ce profil n'existe plus.")})); openSheet(root, {closeButton: true}); return; }
   const who = p; let busy = false;
@@ -126,7 +125,7 @@ export async function openInvite(i: Invite) {
     try {
       keepInvite(i);                                                                                // pas encore de compte : l'invitation attend
       if (await ready(() => void openInvite(i))) { await acceptInvite(i); knowFriend(i.id); keepInvite(null); await join().catch(() => {}); invalidateFeed(); toast(T("{0} et toi êtes amis", {0: who.pseudo})); void openFriends(); }
-    } catch (e) { keepInvite(null); toast(err(e)); }
+    } catch (e) { keepInvite(null); toast(whyNot(e)); }
     busy = false;
   };
   const ok = btn("big cop", T("Devenir amis"), () => void go());

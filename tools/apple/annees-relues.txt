@@ -1,0 +1,317 @@
+# ANNÉES RELUES À LA MAIN : « année|artiste|titre », comme dans melanges.txt. L'année où cet artiste a sorti la chanson.
+# « ? » : version réenregistrée, ou date introuvable de façon sûre. L'appli n'affiche alors aucune année.
+# Sert quand Apple et MusicBrainz ne s'accordent pas (tools/apple/premiere-annee.mjs).
+1986|Run-DMC|Walk This Way
+2000|Cypress Hill|(Rock) Superstar
+1990|Gang Starr|Jazz Thing
+2008|Kardinal Offishall|Dangerous
+1979|The Sugarhill Gang|Rapper's Delight
+2010|Gangstagrass|Long Hard Times to Come
+1993|Beck|Loser
+1997|Coolio|C U When U Get There
+2013|Clean Bandit|Mozart's House
+2002|Ojos de Brujo|Ventilaor R-80
+2011|Ed Sheeran|You Need Me, I Don't Need You
+2008|Astronautalis|Trouble Hunters
+2018|Soolking|Guérilla
+2006|Sérgio Mendes|Mas Que Nada
+1997|Gabriel O Pensador|Cachimbo da Paz
+2017|BTS|MIC Drop
+2007|MGMT|Kids
+2002|The Rapture|House of Jealous Lovers
+1969|King Crimson|21st Century Schizoid Man
+1970|Van Morrison|Moondance
+1978|The Clash|(White Man) In Hammersmith Palais
+1972|Deep Purple|Smoke on the Water
+1970|Black Sabbath|Paranoid
+1979|AC/DC|Highway to Hell
+1979|The Clash|London Calling
+1968|Janis Joplin|Piece of My Heart
+1991|Lenny Kravitz|It Ain't Over 'Til It's Over
+1970|Creedence Clearwater Revival|I Heard It Through the Grapevine
+1979|KISS|I Was Made for Lovin' You
+1978|The Rolling Stones|Miss You
+1979|Pink Floyd|Another Brick in the Wall, Pt. 2
+1974|Lynyrd Skynyrd|Sweet Home Alabama
+1968|The Byrds|You Ain't Goin' Nowhere
+1956|Carl Perkins|Blue Suede Shoes
+1973|ZZ Top|La Grange
+1970|Led Zeppelin|Since I've Been Loving You
+1975|Queen|Bohemian Rhapsody
+1967|Procol Harum|A Whiter Shade of Pale
+1967|The Moody Blues|Nights in White Satin
+1973|Electric Light Orchestra|Roll Over Beethoven
+1990|Gipsy Kings|Hotel California
+1971|Smash|El Garrotín
+1965|Bob Dylan|Like a Rolling Stone
+1965|Simon & Garfunkel|The Sound of Silence
+1965|The Byrds|Mr. Tambourine Man
+1972|Neil Young|Heart of Gold
+2004|Rachid Taha|Rock El Casbah
+1975|Led Zeppelin|Kashmir
+1966|The Rolling Stones|Paint It Black
+1997|Junoon|Sayonee
+1969|The Rolling Stones|You Can't Always Get What You Want
+1984|Foreigner|I Want to Know What Love Is
+1988|The Waterboys|Fisherman's Blues
+1972|Thin Lizzy|Whiskey in the Jar
+?|Alan Stivell|Pop Plinn
+?|Alan Stivell|Tri martolod
+?|Alan Stivell|Suite sudarmoricaine
+1980|Alain Bashung|Gaby oh Gaby
+1996|Big Bad Voodoo Daddy|You & Me & the Bottle Makes 3 Tonight (Baby)
+1983|Eurythmics|Sweet Dreams (Are Made of This)
+1986|Desireless|Voyage voyage
+1964|Nat "King" Cole|L-O-V-E
+1986|Europe|The Final Countdown
+1966|The Supremes|You Can't Hurry Love
+1989|Chris Rea|The Road to Hell, Pt. 2
+1991|Bonnie Raitt|I Can't Make You Love Me
+1960|Elvis Presley|It's Now or Never
+2014|Enrique Iglesias|Bailando
+2002|Las Ketchup|The Ketchup Song (Aserejé)
+1999|Sting|Desert Rose
+2004|Nancy Ajram|Ah W Noss
+2003|Ivete Sangalo|Sorte Grande
+1997|Céline Dion|My Heart Will Go On
+1965|France Gall|Poupée de cire, poupée de son
+1983|Herbie Hancock|Rockit
+1999|Mr. Scruff|Get a Move On
+1992|SL2|On a Ragga Tip
+1999|Static-X|Push It
+2007|Chromeo|Fancy Footwork
+1998|R.L. Burnside|It's Bad You Know
+1974|Isao Tomita|Clair de lune
+2008|Bomba Estéreo|Fuego
+1996|Beth Orton|She Cries Your Name
+1987|Joe Smooth|Promised Land
+1986|Candi Staton|You Got the Love
+?|The Skatalites|Guns of Navarone
+1991|Atheist|Mother Man
+1971|Marvin Gaye|What's Going On
+1959|Ray Charles|What'd I Say
+1973|Herbie Hancock|Chameleon
+1969|The Meters|Cissy Strut
+1975|Lonnie Liston Smith|Expansions
+1939|Bob Wills & His Texas Playboys|San Antonio Rose
+1959|Miles Davis|All Blues
+1928|Louis Armstrong|West End Blues
+1939|Billie Holiday|Fine and Mellow
+1924|George Gershwin|Rhapsody in Blue
+1959|Dave Brubeck|Blue Rondo à la Turk
+1953|The Modern Jazz Quartet|Vendome
+1947|Dizzy Gillespie|Manteca
+?|Tito Puente|Ran Kan Kan
+1974|Irakere|Bacalao Con Pan
+?|Horace Silver|Song for My Father
+1974|Astor Piazzolla|Libertango
+1949|Machito|Tanga
+?|Mulatu Astatke|Yèkèrmo Sèw
+1960|Miles Davis|Solea
+1969|Pentangle|Light Flight
+1987|Penguin Cafe Orchestra|Perpetuum Mobile
+1937|Duke Ellington|Caravan
+1964|Stan Getz & João Gilberto|The Girl from Ipanema
+1966|Sergio Mendes & Brasil '66|Mas Que Nada
+1967|Antônio Carlos Jobim|Wave
+1962|Quincy Jones|Soul Bossa Nova
+?|Marcos Valle|Crickets Sing for Anamaria
+1937|Benny Goodman|Sing, Sing, Sing
+1932|Duke Ellington|It Don't Mean a Thing (If It Ain't Got That Swing)
+1939|Glenn Miller|In the Mood
+?|Django Reinhardt|Minor Swing
+1931|Cab Calloway|Minnie the Moocher
+1938|Ella Fitzgerald|A-Tisket, A-Tasket
+1958|Art Blakey & The Jazz Messengers|Moanin'
+1960|Charles Mingus|Wednesday Night Prayer Meeting
+1938|Louis Armstrong|When the Saints Go Marching In
+1958|Duke Ellington|Come Sunday
+1962|Claude Nougaro|Le jazz et la java
+1977|The Clash|Police & Thieves
+1969|Jimmy Cliff|Many Rivers to Cross
+1969|Toots & The Maytals|Pressure Drop
+1979|Janet Kay|Silly Games
+1974|Ken Boothe|Everything I Own
+1967|Alton Ellis|I'm Still in Love with You
+1982|Grace Jones|My Jamaican Guy
+1978|Third World|Now That We've Found Love
+1979|Eddy Grant|Living on the Front Line
+1978|Boney M.|Rivers of Babylon
+2005|Willie Nelson|The Harder They Come
+1996|Little Axe|Storm Is Rising
+1997|Los Cafres|Tus Ojos
+1997|Gnawa Diffusion|Ombre-elle
+1997|Natiruts|Liberdade Pra Dentro da Cabeça
+1994|Cidade Negra|A Sombra da Maldade
+1976|Max Romeo|Chase the Devil
+1980|Bernard Lavilliers|Stand the Ghetto
+1998|Pierpoljak|Je sais pas jouer
+1987|Faith No More|We Care a Lot
+1984|Yngwie Malmsteen|Black Star
+1969|Santana|Soul Sacrifice
+1996|Angra|Holy Land
+1996|Angra|Carolina IV
+1996|Angra|Nothing to Say
+2003|The Bellrays|Revolution Get Down
+1979|Blondie|Atomic
+?|The Gun Club|Sex Beat
+1978|The Cramps|Human Fly
+?|Tijuana No!|Pobre de Ti
+2007|AJJ|People II: The Reckoning
+2012|Dropkick Murphys|Rose Tattoo
+1990|Pigalle|Dans la salle du bar-tabac de la rue des Martyrs
+1970|Curtis Mayfield|Move On Up
+1972|The Temptations|Papa Was a Rollin' Stone
+1969|The Isley Brothers|It's Your Thing
+1977|Marvin Gaye|Got to Give It Up
+2015|Chris Stapleton|Tennessee Whiskey
+1969|Elvis Presley|Suspicious Minds
+1967|Etta James|I'd Rather Go Blind
+?|B.B. King|The Thrill Is Gone
+1974|Bobby "Blue" Bland|Ain't No Love in the Heart of the City
+1967|Albert King|Born Under a Bad Sign
+1970|Minnie Riperton|Les Fleurs
+1973|Barry White|Love's Theme
+1971|Rotary Connection|I Am the Black Gold of the Sun
+1966|Joe Cuba Sextet|Bang Bang
+2004|Ray LaMontagne|Trouble
+1982|Sandra Sá|Olhos Coloridos
+2016|MAMAMOO|You're the best
+2016|Crush|Beautiful
+1968|The Edwin Hawkins Singers|Oh Happy Day
+1954|Ray Charles|I Got a Woman
+1999|Jamiroquai|Canned Heat
+1967|Albert King|Cold Feet
+1973|Deodato|Prelude to the Afternoon of a Faun
+1976|Fela Kuti|Zombie
+1974|Lafayette Afro Rock Band|Darkest Light
+?|Antibalas|Che Che Colé
+1977|Ebo Taylor|Heaven
+?|Ahmed Fakroun|Nisyan
+1983|Ahmed Fakroun|Soleil soleil
+?|Asha Bhosle|Piya Tu Ab To Aaja
+1975|Tim Maia|Ela Partiu
+2014|MAMAMOO|Mr. Ambiguous
+1983|Kenny Rogers & Dolly Parton|Islands in the Stream
+1978|Bill Anderson|I Can't Wait Any Longer
+1979|Kiki Gyan|Disco Dancer
+1983|Brenda Fassie|Weekend Special
+1979|Dalida|Helwa ya baladi
+1980|Nazia Hassan|Aap Jaisa Koi
+1981|Nazia Hassan|Disco Deewane
+1985|Bappi Lahiri|Yaar Bina Chain Kahan Re
+1982|The Joubert Singers|Stand on the Word
+1979|McFadden & Whitehead|Ain't No Stoppin' Us Now
+1979|Dalida|Laissez-moi danser (Monday, Tuesday)
+1949|Hank Williams|Lovesick Blues
+1928|Jimmie Rodgers|Blue Yodel No. 1 (T for Texas)
+1969|Merle Haggard|Workin' Man Blues
+?|Johnny Cash|Folsom Prison Blues
+?|Hank Williams|Move It On Over
+1963|Johnny Cash|Ring of Fire
+1959|Marty Robbins|El Paso
+2000|Calexico|Crystal Frontier
+1986|Flaco Jiménez|Ay Te Dejo en San Antonio
+1940|Bob Wills & His Texas Playboys|New San Antonio Rose
+1935|Milton Brown & His Musical Brownies|Taking Off
+1989|k.d. lang|Big Boned Gal
+2000|Steve Earle|The Galway Girl
+2012|Nathan Carter|Wagon Wheel
+1977|Zachary Richard|Travailler c'est trop dur
+1958|Otis Rush|All Your Love (I Miss Loving)
+1953|Professor Longhair|Tipitina
+1955|Bo Diddley|Bo Diddley
+1994|Ali Farka Touré|Diaraby
+1990|Boubacar Traoré|Mariama
+1995|Raimundo Amador|Bolleré
+1944|Lead Belly|Where Did You Sleep Last Night
+1945|Louis Jordan & His Tympany Five|Caldonia
+1954|Big Joe Turner|Shake, Rattle & Roll
+1946|Louis Jordan|Choo Choo Ch'Boogie
+1948|Wynonie Harris|Good Rockin' Tonight
+?|T-Bone Walker|Call It Stormy Monday (But Tuesday Is Just as Bad)
+1956|Louis Prima|Buona Sera
+1945|Sister Rosetta Tharpe|Strange Things Happening Every Day
+1939|Sister Rosetta Tharpe|This Train
+1981|Bill Deraime|Babylone tu déconnes
+1984|Astor Piazzolla|Oblivion
+?|Heitor Villa-Lobos|Bachianas Brasileiras No. 5
+2005|Christopher Tin|Baba Yetu
+1996|Yo-Yo Ma, Mark O'Connor & Edgar Meyer|Appalachia Waltz
+1968|Yehudi Menuhin & Ravi Shankar|Raga Piloo
+1967|Ravi Shankar|Swara-Kakali
+?|Heitor Villa-Lobos|Chôros No. 1
+?|Ernesto Nazareth|Odeon
+1964|The Swingle Singers|Badinerie
+1924|Marian Anderson|Deep River
+1994|Bill Whelan|Riverdance
+1984|Serge Gainsbourg|Lemon Incest
+1991|William Sheller|Un homme heureux
+1982|Orchestra Baobab|Utrus Horas
+1960|Le Grand Kallé et l'African Jazz|Indépendance Cha Cha
+1974|Celia Cruz|Quimbara
+1971|Peret|Borriquito
+1969|Víctor Jara|Te Recuerdo Amanda
+1966|Violeta Parra|Volver a los 17
+1995|Caetano Veloso|Cucurrucucú Paloma
+1968|Caetano Veloso|Soy Loco Por Ti América
+1958|Pérez Prado|Patricia
+1980|Bernard Lavilliers|La salsa
+?|Gloria Lasso|Bon voyage
+?|Nass El Ghiwane|Essiniya
+1973|Os Tincoãs|Deixa a Gira Girar
+1987|Olodum|Faraó Divindade do Egito
+1986|Ladysmith Black Mambazo|Homeless
+1966|Claude Nougaro|L'amour sorcier
+1985|El Lebrijano|Dame la Libertad
+1976|Idir|A Vava Inouva
+1976|Idir|Ssendu
+2018|Prateek Kuhad|cold/mess
+1967|Milton Nascimento|Travessia
+1989|Joan Baez|Swing Low, Sweet Chariot
+1964|The Dubliners|The Wild Rover
+?|Lili Boniche|Alger Alger
+1966|Pierre Barouh|Samba Saravah
+1973|Georges Moustaki|Les eaux de mars
+1973|Pierre Vassiliu|Qui c'est celui-là ?
+1966|Claude Nougaro|Bidonville
+1945|Carmen Miranda|Tico-Tico no Fubá
+1941|Carmen Miranda|Chica Chica Boom Chic
+1941|Sister Rosetta Tharpe|Shout, Sister, Shout!
+?|The Golden Gate Quartet|Joshua Fit the Battle of Jericho
+?|The Golden Gate Quartet|Swing Down, Chariot
+1959|Louis Prima|When the Saints Go Marching In
+?|The Mills Brothers|Swing Is the Thing
+1938|Johnny Hess|Je suis swing
+?|Celtic Woman|Amazing Grace
+1972|Royal Scots Dragoon Guards|Amazing Grace
+1971|Gilles Servat|La blanche hermine
+2015|DIVINE|Mere Gully Mein
+1973|Iggy & The Stooges|Search and Destroy
+1982|Vijay Benedict|I Am a Disco Dancer
+1994|Arturo Márquez|Danzón No. 2
+2015|Sinach|Way Maker
+?|Odetta|Oh, Freedom
+1935|Ray Ventura et ses Collégiens|Tout va très bien, madame la marquise
+# Les deux sources d'accord, mais sur une réédition ou une date de travail
+1998|Panjabi MC|Mundian To Bach Ke
+2000|Rachid Taha|Barra Barra
+1999|Blur|Tender
+1954|Bill Haley & His Comets|Rock Around the Clock
+1996|Sarah Brightman|Time to Say Goodbye
+1990|Azúcar Moreno|Bandido
+1981|The Stranglers|Golden Brown
+1976|Shakti|Joy
+2007|Tiken Jah Fakoly|Ouvrez les frontières
+1990|Social Distortion|Ring of Fire
+1965|James Brown|I Got You (I Feel Good)
+1973|Harold Melvin & The Blue Notes|The Love I Lost
+?|Fadoul|Sid Redad
+?|Al Massrieen|Sah
+1981|Royal Philharmonic Orchestra|Hooked on Classics, Pts. 1 & 2
+1968|Joe Dassin|Siffler sur la colline
+1994|Africando|Yay Boy
+1954|Rosemary Clooney|Mambo Italiano
+1967|The Dubliners|Whiskey in the Jar
+1939|Ary Barroso|Aquarela do Brasil
+1938|Charles Trenet|Y'a d'la joie

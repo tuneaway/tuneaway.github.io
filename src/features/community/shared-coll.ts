@@ -7,7 +7,7 @@
 import {akey, owned, wanted, hearts, side, ld, sv, type Heart} from "../../core/store";
 import {ukey} from "../../core/util";
 import {myProgress} from "../collection/progress";
-import {call, myId, okCover, PubError} from "./public";
+import {call, rows, myId, okCover, PubError} from "./public";
 import {tableReady} from "./follow";
 import type {Album} from "../../core/types";
 import {t as T} from "../../i18n/i18n";
@@ -58,8 +58,8 @@ export function between(C: SharedColl): {want: SharedItem[]; both: SharedItem[];
 }
 /** la collection de quelqu'un ; null = cachée */
 export async function collOf(uid: string): Promise<SharedColl | null> {
-  const r = await call<{data: unknown}[]>("/rest/v1/pub_collections?select=data&user_id=eq." + q(uid) + "&limit=1", {auth: true});
-  return r && r[0] ? readColl(r[0].data) : null;
+  const r = (await rows<{data: unknown}>("/rest/v1/pub_collections?select=data&user_id=eq." + q(uid) + "&limit=1", {auth: true}))[0];
+  return r ? readColl(r.data) : null;
 }
 let last = "";
 /** envoie ma collection si je la montre et si elle a changé */

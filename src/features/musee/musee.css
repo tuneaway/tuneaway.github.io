@@ -2,7 +2,6 @@
    Les photos vont presque d'un bord à l'autre ; le récit se lit comme un livre ; ce qu'il faut retenir est écrit sur un cartel blanc, comme au mur.
    Le plein écran vient de design/shell.css. */
 .musee{overflow:hidden;overflow:clip}
-.musee :is(h1,h2):focus{outline:none}
 
 /* ---------- en haut : des boutons de verre séparés, la page passe dessous ---------- */
 .mu-top{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 8px) 14px 10px;pointer-events:none}

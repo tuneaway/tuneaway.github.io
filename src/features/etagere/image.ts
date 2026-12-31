@@ -3,9 +3,13 @@ import type {Album} from "../../core/types";
 import {textOn} from "../bac/tint";
 import {DISP, drawable, foot, loadPic, png, poster, round} from "../../shared/poster";
 import {tintOf} from "./mine";
-import {DIV, seen, tall, thick} from "./planches";
 import {arrange, planks, type Order, type Rec} from "./soir";
 
+const DIV = 24, hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
+/** une tranche noire sur fond noir ne se verrait pas : elle garde sa teinte, juste assez éclaircie */
+function seen(c: string): string { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), m = Math.max(...v); if (!(m < 72)) return c; const k = 72 - m; return "#" + v.map(x => Math.min(255, Math.round(x + k * (m ? .45 + .55 * x / m : 1))).toString(16).padStart(2, "0")).join(""); }
+/** l'épaisseur et la hauteur changent un peu d'un disque à l'autre : c'est ce qui fait une vraie étagère */
+export const thick = (r: Rec) => 15 + hash(r.k) % 6, tall = (r: Rec) => 128 - hash(r.k + "h") % 7;
 const W = 1080, PAD = 60, TOP = 306, LOW = 190, ROW = 158, MOST = 1350 - TOP - LOW, BIG = 4.2, SMALL = 1.1;
 type Row<T> = ({key: string} | Rec<T>)[];
 const FACE = 124, GAP = 12, OUT = 30, used = (r: Row<unknown> | undefined) => (r || []).reduce((n, x) => n + ("k" in x ? thick(x) : DIV), 0);

@@ -14,7 +14,8 @@ import {popularite} from "../../data/artistes";
 import {dist} from "../discovery/discover";
 import {hashStr, rng, ukey} from "../../core/util";
 import {SELECTION_APPLE} from "../../data/selection-apple";
-import {ld, sv, notifyLog, b64u, ub64u} from "../../core/store";
+import {keep, ld, sv, notifyLog, b64u, ub64u} from "../../core/store";
+import {isObj, refill} from "../../core/clean";
 import {joinQuiz} from "./join";
 import type {CurItem, Scene} from "../discovery/types";
 
@@ -103,7 +104,13 @@ export function artistChoices(p: Plan["place"], who: string, seed: number): Choi
 /** i = pour chaque manche, lequel des disques possibles a été joué ; sent = compte vers lequel le score est parti ; pub = compte qui a rejoint le classement entre amis */
 export interface DayGame { s: number; r: number[]; i?: number[]; sent?: string }
 export interface QuizMem { days: Record<string, DayGame>; best: {sel: number; world: number}; n: number; pub?: string }
-const M: QuizMem = Object.assign({days: {}, best: {sel: 0, world: 0}, n: 0}, ld<Partial<QuizMem>>("quiz", {}));
+/** relit la mémoire sans jamais planter sur une donnée abîmée */
+export function cleanQuiz(x: unknown): QuizMem {
+  const o = isObj(x) ? x : {}, best = isObj(o.best) ? o.best : {}, n = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : 0), nums = (v: unknown): v is number[] => Array.isArray(v) && v.every(y => typeof y === "number"), days: Record<string, DayGame> = {};
+  if (isObj(o.days)) for (const [k, g] of Object.entries(o.days)) if (isObj(g) && nums(g.r)) days[k] = {s: n(g.s), r: g.r, ...(nums(g.i) ? {i: g.i} : {}), ...(typeof g.sent === "string" ? {sent: g.sent} : {})};
+  return {days, best: {sel: n(best.sel), world: n(best.world)}, n: n(o.n), ...(typeof o.pub === "string" ? {pub: o.pub} : {})};
+}
+const M = {} as QuizMem; keep("quiz", "log", () => refill(M, cleanQuiz(ld<unknown>("quiz", null))));
 export const quizMem = () => M;
 export function setQuizPub(uid: string | null) { if (uid) M.pub = uid; else delete M.pub; sv("quiz", M); }
 /** ajoute les défis du jour joués sur un autre appareil (même compte) */

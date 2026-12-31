@@ -17,13 +17,13 @@ import {t as T, tn, langNote} from "../i18n/i18n";
 
 const SC = CUR.SC as unknown as Map<string, Scene>;
 
-/* bouton « mettre de côté » : le disque reste consultable, même hors ligne */
-const KEEPS = new Set<() => void>();
-onChange(w => { if (w === "side") KEEPS.forEach(f => f()); });
+/* bouton « mettre de côté » : le disque reste consultable, même hors ligne ; ceux qui sont à l'écran suivent la sélection, les autres s'oublient */
+const KEEPS = new WeakMap<Element, () => void>();
+onChange(w => { if (w === "side") document.querySelectorAll(".keep").forEach(b => KEEPS.get(b)?.()); });
 export function keepBtn(getAl: () => Album | null | undefined, cls = "ib", /** le mot écrit dessous suit l'état : « Garder », puis « Gardé » */ said?: (on: boolean) => void) {
-  const b = svgBtn(cls + " keep", ICON.keep, T("Mettre de côté")) as HTMLButtonElement & {__seen?: boolean};
-  const upd = () => { if (!b.isConnected && b.__seen) { KEEPS.delete(upd); return; } if (b.isConnected) b.__seen = true; const al = getAl(), on = !!al && isSide(al); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); said?.(on); };
-  KEEPS.add(upd); upd();
+  const b = svgBtn(cls + " keep", ICON.keep, T("Mettre de côté"));
+  const upd = () => { const al = getAl(), on = !!al && isSide(al); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); said?.(on); };
+  KEEPS.set(b, upd); upd();
   b.addEventListener("click", e => {
     e.stopPropagation(); const al = getAl(); if (!al) return;
     const on = toggleSide(al); b.classList.remove("pop"); void b.offsetWidth; if (on) b.classList.add("pop");

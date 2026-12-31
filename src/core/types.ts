@@ -24,6 +24,8 @@ export interface Album {
   dzId?: number | string | null;
   /** pourquoi ce disque est proposé */
   why?: string;
+  /** le morceau par lequel commencer, au lieu du premier (shared/song.ts) */
+  hit?: string;
   c1?: string; c2?: string; p?: number;
   [k: string]: unknown;
 }

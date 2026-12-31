@@ -10,7 +10,7 @@
 .acdot{display:block;width:46px;height:46px;flex:none;border-radius:50%;box-shadow:inset 0 1.5px 0 rgb(255 255 255 / .28),inset 0 0 0 .5px rgb(255 255 255 / .2)}
 /* noms plus longs que la case : 4 par ligne (petits écrans, allemand), jamais un mot coupé */
 @media (max-width:374px){.lgrow.lgc{grid-template-columns:repeat(4,minmax(0,1fr))}:lang(de) .lgrow .ttth{font-size:12px}}
-@media (max-width:699px){:lang(de) .lgrow.lgc{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:699px){:is(:lang(de),html[data-text]) .lgrow.lgc{grid-template-columns:repeat(4,minmax(0,1fr))}.lgrow .ttth{font-size:min(var(--fs-meta),4.100vw)}}
 @media (min-width:700px){.lgrow.lgs,.lgrow.lgc{grid-template-columns:repeat(8,minmax(0,1fr))}}
 /* tuto d'installation : l'icône qui va arriver, et de quoi la changer */
 .lgline{display:flex;align-items:center;gap:14px;padding:14px 0}

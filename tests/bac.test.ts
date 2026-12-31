@@ -2,7 +2,7 @@ import {describe, it, expect, beforeEach, afterEach, vi} from "vitest";
 import type {Album} from "../src/core/types";
 
 /* --- catalogue factice : chaque disque de la Sélection est trouvé ; « Ailleurs » aussi. Aucun appel réseau --- */
-vi.mock("../src/services/data", () => ({unpack: () => null, readyDisco: async () => null, VARIOUS: /^(multi-interprètes|various artists)$/i, appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
+vi.mock("../src/services/data", () => ({unpack: () => null, readyDisco: async () => null, VARIOUS: /^(multi-interprètes|various artists)$/i, appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, 
   resolveItem: async (it: {a: string; t: string; y: number}) => ({id: "x" + it.t, t: it.t, a: it.a, year: it.y, src: "apple", cover: null}),
   resolvedSync: () => false, loadArtist: async () => [], itunesDown: () => false,
   srcOf: () => "apple", albumTracks: async () => [], refreshTrack: async () => null, forgetTracks: () => {},

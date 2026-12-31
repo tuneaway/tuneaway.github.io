@@ -1,5 +1,6 @@
 /* Journal d'écoute : tous les disques passés sur la platine, jour par jour, à relancer d'un appui.
    Bandeau « Écoutés récemment » (Bibliothèque) et fiche complète avec recherche. Tout vient de ph17:log, sur le téléphone. */
+import {daysAgo, midnight} from "../../core/util";
 import {el, btn, cover, openSheet, toast} from "../../core/dom";
 import {log, recent, type LogEntry} from "../../core/store";
 import {resolveItem} from "../../services/data";
@@ -32,9 +33,8 @@ export function logRow(e: LogEntry) {
   const r = btn("lrow", null), d = el("div"); hear(r, "journal:" + e.t, e.al, async () => { const al = await entryAlbum(e); if (!al) toast(T("Disque introuvable en écoute pour l'instant")); return al && {al: {...al}, ctx: CTX()}; }, el("i"));
   d.append(el("b", "", e.al), el("span", "", [e.a, e.y, e.c ? cname(e.c) : null].filter(Boolean).join(" · "))); r.append(cover({cover: e.cover, a: e.a, t: e.al}), d, el("i", "hs-t", new Date(e.t).toLocaleTimeString(locale(), {hour: "2-digit", minute: "2-digit"}))); return r;
 }
-const dayOf = (t: number) => { const d = new Date(t); return +new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 function dayName(d: number) {
-  const n = Math.round((dayOf(Date.now()) - d) / 864e5);
+  const n = daysAgo(d);
   return n === 0 ? T("Aujourd'hui") : n === 1 ? T("Hier") : fmtDate(d, {weekday: "long", day: "numeric", month: "long", ...(new Date(d).getFullYear() !== new Date().getFullYear() ? {year: "numeric"} : {})});
 }
 export function historySheet() {
@@ -46,7 +46,7 @@ export function historySheet() {
   const draw = () => {
     box.textContent = ""; const words = plain(inp.value).split(/\s+/).filter(Boolean);
     const hit = words.length ? L.filter(e => { const h = plain([e.al, e.a, e.y, e.c ? cname(e.c) : ""].join(" ")); return words.every(w => h.includes(w)); }) : L;
-    let day = 0; hit.slice(0, shown).forEach(e => { const d = dayOf(e.t); if (d !== day) { day = d; box.appendChild(el("div", "kick hs-day", dayName(d))); } box.appendChild(logRow(e)); });
+    let day = 0; hit.slice(0, shown).forEach(e => { const d = midnight(e.t); if (d !== day) { day = d; box.appendChild(el("div", "kick hs-day", dayName(d))); } box.appendChild(logRow(e)); });
     if (!hit.length) box.appendChild(el("p", "empty sm", T("Rien dans ton journal pour cette recherche.")));
     if (hit.length > shown) box.appendChild(btn("big ghost", T("Voir plus"), () => { shown += 100; draw(); }));
   };

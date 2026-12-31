@@ -6,7 +6,7 @@
    · Depuis décembre 2026, Discogs exige une clé : on passe par le relais Supabase (tools/supabase/functions/discogs),
      qui la garde secrète. File d'attente : 25 demandes par minute au plus par appareil (la clé est partagée par tous).
    ===================================================================== */
-import {fetchT} from "./net";
+import {fetchT, rests} from "./net";
 import {jsonp as jsonpJS} from "./data";
 import {ukey} from "../core/util";
 import {akey} from "../core/store";
@@ -40,18 +40,27 @@ async function viaRelay(path: string, o?: DOpts): Promise<Response | null> {
     return r.headers.get("x-phono-relay") ? r : null;   // la réponse vient bien du relais (pas d'une page d'erreur Supabase)
   } catch (e) { return null; }
 }
-/* la file : une demande à la fois ; ce que la personne regarde passe devant, le reste (alertes, synchro) attend et n'entame jamais l'avance de cinq */
+/* la file : une demande à la fois ; ce que la personne regarde passe devant, le reste (alertes, synchro) attend, n'entame jamais l'avance de cinq et ne retient personne s'il reste sans réponse */
+interface Job { go(): Promise<void>; no(e: Error): void }
 let due = 0, busy = false, wake = () => {};
-const lanes: (() => Promise<void>)[][] = [[], []];
+const lanes: Job[][] = [[], []], called = () => new Promise<void>(r => { wake = r; });
 async function pump() {
   if (busy) return; busy = true;
   for (;;) {
     const calm = lanes[0].length ? 0 : 1; if (!lanes[calm].length) break;
     const w = due - (calm ? 0 : (DISCOGS_BURST - 1) * DISCOGS_GAP_MS) - Date.now();
-    if (w > 0) { await Promise.race([sleep(w), new Promise<void>(r => { wake = r; })]); continue; }
-    due = Math.max(due, Date.now()) + DISCOGS_GAP_MS; await lanes[calm].shift()!();
+    if (w > 0) { await Promise.race([sleep(w), called()]); continue; }
+    due = Math.max(due, Date.now()) + DISCOGS_GAP_MS; const job = lanes[calm].shift()!.go(); await (calm ? Promise.race([job, called()]) : job);
   }
   busy = false;
+}
+/** ni le relais ni Discogs n'ont répondu */
+const MUTE = "discogs silent";
+/** après un échec : « introuvable » est une réponse ; sinon l'appli n'insiste pas d'elle-même pendant un moment, et si personne ne répond, ceux qui attendaient derrière le savent tout de suite.
+ *  Une demande de fond restée sans réponse n'arrête que ses semblables : ce que la personne regarde a peut-être déjà ses premières réponses */
+function failed(e: Error, calm: boolean) {
+  if (/^discogs 4(?!29)/.test(e.message)) { rests.discogs.ok(); return; }
+  rests.discogs.fail(); (e.message === MUTE && !calm ? lanes : [lanes[1]]).forEach(l => l.splice(0).forEach(j => j.no(e)));
 }
 /** une requête Discogs, dans la file d'attente.
  *  Requête directe (Discogs l'autorise depuis une page web) ; l'ancienne méthode JSONP reste en secours
@@ -60,8 +69,11 @@ export function dGet(path: string, o?: DOpts): Promise<Json> {
   const run = async (again = true): Promise<Json> => {
     const url = "https://api.discogs.com/" + path;
     let res: Response | null = await viaRelay(path, o);
-    if (!res && o && o.pass) throw new Error("discogs relay");                 // au nom de la personne : seulement par le relais
-    if (!res) { try { res = await fetchT(url, {}, 6000); } catch (e) { res = null; } }   // réseau ou blocage : on tente le secours
+    if (!res && o && o.pass) throw new Error(MUTE);                            // au nom de la personne : seulement par le relais
+    if (!res) {
+      try { res = await fetchT(url, {}, 6000); } catch (e) { if (/Timeout|Abort/.test((e as Error).name)) throw new Error(MUTE); }   // blocage : on tente le secours ; silence : inutile d'attendre encore
+      if (res && (res.status === 401 || res.status === 403)) throw new Error(MUTE);   // sans le relais, Discogs refuse tout le monde
+    }
     if (res) {
       if (res.status === 429 && again) { await sleep(10000); due = Date.now() + DISCOGS_BURST * DISCOGS_GAP_MS; return run(false); }   // trop de monde en même temps : on souffle, puis une seule nouvelle demande
       if (!res.ok) throw new Error("discogs " + res.status);
@@ -73,7 +85,8 @@ export function dGet(path: string, o?: DOpts): Promise<Json> {
     if (!r || !r.meta || (r.meta.status || 0) >= 400) throw new Error("discogs " + (r && r.meta && r.meta.status));
     return r.data as Json;
   };
-  return new Promise<Json>((ok, ko) => { lanes[o && o.calm ? 1 : 0].push(() => run().then(ok, ko)); wake(); void pump(); });
+  const calm = !!(o && o.calm); if (calm && rests.discogs.on()) return Promise.reject(new Error(MUTE));
+  return new Promise<Json>((ok, no) => { lanes[calm ? 1 : 0].push({go: () => run().then(v => { rests.discogs.ok(); ok(v); }, (e: Error) => { failed(e, calm); no(e); }), no}); if (!calm) wake(); void pump(); });
 }
 const rd = <T>(k: string, h: number): T | undefined => { try { const c = JSON.parse(localStorage.getItem(k) || "null"); if (c && Date.now() - c.at < h * 3600e3) return c.v as T; } catch (e) { /* */ } return undefined; };
 const wr = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify({at: Date.now(), v})); } catch (e) { /* plein */ } };
@@ -197,7 +210,7 @@ export async function release(id: number, hint?: ReleaseHint): Promise<ReleaseIn
   try { d = await dGet(`releases/${id}`, userPass ? {pass: userPass} : undefined); }
   catch (e) {
     /* depuis décembre 2026, la fiche d'une édition exige le compte d'un utilisateur : on la retrouve par la recherche */
-    if (!hint || !/401|relay/.test(String((e as Error).message))) throw e;
+    if (!hint || !/401/.test((e as Error).message)) throw e;
     if (!userPass) releaseLocked = true;
     const v = await releaseBySearch(id, hint); wr(k, v); return v;
   }

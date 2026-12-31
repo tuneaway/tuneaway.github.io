@@ -57,3 +57,6 @@ dist-essai/
 tools/racines/brut.json
 tools/racines/notoriete.json
 tools/racines/notoriete-dz.json
+
+# Récoltes brutes (refaites par tools/temps/1-wikidata.mjs)
+tools/temps/chansons-brutes.json

@@ -15,7 +15,7 @@
 /* moi */
 .stg-me{display:flex;align-items:center;gap:14px;margin:0 var(--gut) 10px;padding:13px 14px 13px 13px;border-radius:var(--r-lg);background:var(--fill-1);text-align:left;transition:transform var(--dur-press) var(--ease-out),background-color .2s}
 .stg-me .avatar{flex:none;width:54px;height:54px}
-.stg-me b{font:720 var(--fs-lg)/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.03em}
+.stg-me b{font:720 var(--fs-lg)/1.2 var(--disp);font-stretch:var(--semi);letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ce qui se voit : sa platine, sa couleur, son logo, sa taille de texte */
 .stg-look{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 var(--gut) 18px}

@@ -2,9 +2,8 @@
    IMPORTER UNE LISTE (demande de Tao, 26/12) : une liste écrite à la main, copiée d'une appli de musique ou d'un tableau
    → les vrais albums, cherchés un par un. Rien n'est deviné : « sûr » = le titre ET l'artiste sont dans le texte ; sinon on demande.
    ===================================================================== */
-import {ukey} from "../../core/util";
+import {bareTitle, ukey} from "../../core/util";
 import {akey} from "../../core/store";
-import {bareTitle} from "../../services/data";
 import type {Album} from "../../core/types";
 export const IMPORT_MAX = 150;
 /** une ligne propre : sans puce, numéro, case à cocher, prix ni « vinyle » */
@@ -31,8 +30,9 @@ const SEP = /\s+[-–—|/:]\s+|\s*[|;:\t]\s*|,\s+|\s+(?:par|by|von|de|di|du)\s+
 /** sûr = titre et artiste reconnus ; peut-être = le titre seul (à confirmer par la personne) */
 export function pickAlbum(line: string, list: Album[]): {al: Album; sure: boolean} | null {
   const W = new Set(words(line)), whole = ukey(line), parts = line.split(SEP).map(x => ukey(x)).filter(Boolean); let best: {al: Album; sure: boolean} | null = null, top = 0;
+  const there = (s: string) => words(s).length ? part(s, W) : +parts.includes(ukey(s));   // un nom fait de signes (« ÷ ») : seul entre deux séparateurs, sinon « Ed Sheeran + … » serait son disque « + »
   list.forEach((al, i) => {
-    const t = bareTitle(al.t) as string, a = part(al.a, W), ti = part(t, W), exact = parts.includes(ukey(t)) || whole === ukey(t + al.a) || whole === ukey(al.a + t);
+    const t = bareTitle(al.t), a = there(al.a), ti = there(t), exact = parts.includes(ukey(t)) || whole === ukey(t + al.a) || whole === ukey(al.a + t);
     if (ti < 1 || /karaoke|tribute|made famous/i.test(al.t + al.a)) return;
     /* même mot pour l'artiste et le titre (« Air », « Metallica ») : il faut qu'il y soit deux fois */
     const same = ukey(t) === ukey(al.a) && words(line).filter(x => x === words(t)[0]).length < 2, art = new Set(words(al.a)), tw = new Set(words(t));

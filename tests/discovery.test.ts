@@ -3,7 +3,7 @@ import type {Album} from "../src/core/types";
 
 /* --- catalogue factice : chaque disque de la Sélection est « trouvé », aucun appel réseau --- */
 const mockState = vi.hoisted(() => ({disco: false}));
-vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, 
   resolveItem: async (it: {a: string; t: string; y: number}) => ({id: "x" + it.a + it.t, t: it.t, a: it.a, year: it.y, src: "apple"}),
   resolvedSync: () => false,
   /* discographie factice pour un artiste City Pop de la liste : une époque City Pop, une époque tardive, une date inconnue */

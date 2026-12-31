@@ -1,6 +1,7 @@
 /* =====================================================================
    ÉCRAN SHOP : le vinyle physique, côté auditeur.
-   · Accueil en sous-onglets : Comparer (recherche, disque sur la platine) · Wishlist (prix visé) · Collection (mes vinyles).
+   · Accueil en sous-onglets : Comparer (recherche, sorties en grand, rayon du jour) · Sorties (sorties/ui-sorties.ts) · Scanner · Wishlist (prix visé).
+     Ses vinyles et ce qu'ils coûteraient sont dans la Collection (etagere/ui-etagere.ts), nulle part ailleurs.
    · Fiche vinyle d'un disque :
      – « Meilleur prix Discogs » en haut (édition la moins chère parmi celles vérifiées ; + frais de port selon le vendeur),
      – éditions et pressages Discogs par catégorie ; toucher une édition = sa fiche (étiquettes de pressage, note et
@@ -11,22 +12,25 @@
    ===================================================================== */
 import "./shop.css";
 import {el, btn, svgBtn, link, outArrow, ICON, cover, toast, eur, sec, openSheet, closeSheet, infoNote, emptyState} from "../../core/dom";
-import {searchAlbumsAny, resolveItem, findAny, appleCover, appleArtistCover, bareTitle} from "../../services/data";
+import {searchAlbumsAny, findAny} from "../../services/data";
 import {amazonTag, amazonUrl, shopAff} from "../money/money";
 import {mbAlbum} from "../../services/liner";
+import {rests} from "../../services/net";
 import {versions, price, priceCached, release, classify, byBarcode, searchEditions, otherFormats, pressedCached, sellUrl, shopTerm, CAT, SHOPS, SHOP_KIND, type ClassedEdition, type Cat, type ShopKind, type Price, type BarcodeHit} from "../../services/discogs";
 import {eanOk, digits, startCamera, type CameraScan, type CamError, releaseCamera} from "./scanner";
-import {isOwned, toggleOwned, isWanted, toggleWanted, wanted, owned, setTarget, onChange, akey, SET, saveSet, side, hearts, viewed, markViewed, recent,
-  ownedEntry, wantedEntry, editionOf, setOwnedEdition, setWantedEdition, patchWanted, setCover, crateLink, type VinylEdition, type Wanted} from "../../core/store";
+import {isOwned, toggleOwned, isWanted, toggleWanted, wanted, setTarget, onChange, akey, SET, saveSet, side, hearts, viewed, markViewed, recent, log,
+  ownedEntry, wantedEntry, editionOf, setOwnedEdition, setWantedEdition, patchWanted, crateLink, type VinylEdition, type Wanted} from "../../core/store";
 import {checkAlerts, unseenAlerts, markAlertsSeen} from "./alerts";
-import {shelfItems, shelfValue, missing, refreshShelf} from "./shelf";
 import {P} from "../platine/player";
 import {albumSheet} from "../../shared/ui-common";
+import {whenQuiet} from "../../shared/quiet";
+import {unroll} from "../../shared/unroll";
 import {poster, foot, round, COP, text, clip, jpg, shareFile, drawable, loadPic, INK, MUT, FILL} from "../../shared/poster";
-import {ukey, slow} from "../../core/util";
+import {enough, slow} from "../../core/util";
 import {kinds, nextToAsk, cheapest, traits, flat, place, type Kind, type Offer} from "./offers";
 import {dayShelf} from "./rayon";
-import type {CurItem} from "../discovery/types";
+import {freshCount, newsStrip} from "../sorties/strip";
+import {veinOf} from "../etagere/mine";
 import {NAV} from "../../app/nav";
 import {light} from "../../app/aura";
 import {hear} from "../../shared/hear";
@@ -35,33 +39,22 @@ import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, fmtNum} from "../../i18n/i18n";
 import {dgsLink, dgsAdd} from "../../services/discogs-user";
 import {importSheet} from "./ui-import";
+import {dgsAttrLink, editionLine, findCover, fromShop, hit, listSearch, myCover, playRow, row2, SEARCH_DEBOUNCE_MS, SHOP_CTX, withDgsLink, withSound, type ListQ} from "./rows";
 import {namedArtists, type WebFound} from "../artist/find";
 
 const MOCK = typeof location !== "undefined" && new URLSearchParams(location.search).has("mock");
 const searchAny = searchAlbumsAny as unknown as (q: string) => Promise<Album[]>;
-/** attente après la dernière frappe avant de chercher */
-export const SEARCH_DEBOUNCE_MS = 380;
 /** éditions affichées par sorte ; prix demandés tout seuls, et en plus quand on ouvre une sorte */
 export const ROWS_PER_CAT = 8, KIND_PRICED = 3, MAX_PRICED = 8;
 /** sous-onglets de l'accueil (mémorisés dans les réglages ph17:set) */
-export const TABS: [string, string][] = [["compare", tk("Comparer")], ["scan", tk("Scanner")], ["wish", tk("Wishlist")], ["coll", tk("Collection")]];
+export const TABS: [string, string][] = [["compare", tk("Comparer")], ["news", tk("Sorties")], ["scan", tk("Scanner")], ["wish", tk("Wishlist")]];
 const CAT_NAME = (c: Cat) => T((CAT.find(x => x[0] === c) || ["", ""])[1]);
-/** conditions de l'API Discogs : « Data provided by Discogs. » à côté des données, en lien vers la page Discogs qui les porte */
-const DGS_ATTR = "Data provided by Discogs";
-const dgsAttrLink = (href: string, dot = true) => link("dgsattr", DGS_ATTR + (dot ? "." : ""), href);
-/** texte traduit qui finit par « Data provided by Discogs » : le début en texte, la mention en lien */
-const withDgsLink = (box: HTMLElement, txt: string, href: string) => {
-  const i = txt.lastIndexOf(DGS_ATTR);
-  box.append(document.createTextNode(i >= 0 ? txt.slice(0, i) : txt + " "), dgsAttrLink(href, i < 0 || txt.slice(i + DGS_ATTR.length).startsWith(".")));
-  return box;
-};
-
 let V: HTMLElement | null = null, curAl: Album | null = null;
 /** première vérification des alertes, un peu après l'ouverture (laisse l'app démarrer tranquillement) */
 export const ALERT_FIRST_CHECK_MS = 6000;
 export function mountShop(view: HTMLElement) {
   V = view;
-  onChange(w => { if (w === "vinyl" && NAV.view() === "shop" && !curAl) { const y = view.scrollTop; renderShop(); view.scrollTop = y; } });
+  onChange(w => { if (w === "vinyl") redraw(); });
   setTimeout(() => runChecks(false), ALERT_FIRST_CHECK_MS);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") runChecks(false); });
   updateBadges();
@@ -75,8 +68,13 @@ export async function runChecks(force: boolean) {
     const first = unseenAlerts()[0];
     toast(hits.length > 1 ? T("{0} alertes dans ta wishlist vinyle", {0: hits.length}) : first ? alertText(first) : T("Alerte dans ta wishlist vinyle"));
   }
-  if (NAV.view() === "shop" && !curAl && tabNow() === "wish") renderShop();
+  if (tabNow() === "wish") redraw();
   return hits;
+}
+/** l'accueil a changé tout seul : à la même hauteur, et jamais sous les doigts de quelqu'un qui écrit */
+function redraw() {
+  const view = V, here = () => !!view && NAV.view() === "shop" && !curAl; if (!view || !here()) return;
+  whenQuiet(view, () => { if (!here()) return; const y = view.scrollTop; renderShop(); view.scrollTop = y; });
 }
 const alertText = (it: Wanted) => it.hit!.kind === "price" ? T("Alerte : {0} dès {1}", {0: it.t, 1: eur(it.hit!.low!)}) + (it.target ? T(" (prix visé {0})", {0: eur(it.target)}) : "") : T("Remis en vente : {0}", {0: it.t}) + (it.hit!.low != null ? T(" dès {0}", {0: eur(it.hit!.low)}) : "");
 /** pastille sur l'onglet Shop (alertes non vues) */
@@ -88,38 +86,41 @@ function updateBadges() {
   dot.textContent = String(n); dot.setAttribute("aria-label", tn(n, "{n} alerte", "{n} alertes"));
 }
 /** ouvre le Shop (al = un disque → sa fiche vinyle ; null → accueil ; rien → reste où on était) */
-export function showShop(al?: Album | null) { if (al) markViewed(al); if (al !== undefined) curAl = al; if (curAl) renderAlbum(curAl); else renderShop(); }
+export function showShop(al?: Album | null) { if (al) { markViewed(al); if (V && !curAl) TOPS[tabNow()] = V.scrollTop; } if (al !== undefined) curAl = al; if (curAl) renderAlbum(curAl); else renderShop(); }
 /** une fiche vinyle est ouverte dans le Shop (bouton « retour » du téléphone) */
 export const shopDeep = () => !!curAl;
 export const shopKey = (al: Album) => akey(al);
 
-const row2 = (b: string, s: string) => { const d = el("div"); d.append(el("b", "", b), el("span", "", s)); return d; };
-/** « 1982 · Japon · Moon · MOON-28008 » */
-export const editionLine = (e: Pick<VinylEdition, "y" | "c" | "label" | "catno">) => [e.y ? String(e.y) : "", e.c, e.label, String(e.catno || "").split(",")[0].trim()].filter(Boolean).join(" · ");
+/** la famille qu'on écoute le plus : les sorties d'un nouveau venu, qui n'aime encore personne */
+const topFam = () => (typeof SET.newsFam === "string" && SET.newsFam) || [...veinOf(log())][0] || "pop";
 const tabNow = () => (TABS.some(t => t[0] === SET.shopTab) ? SET.shopTab : "compare") as string;
 
 /* ---------- accueil : sous-onglets ---------- */
+/** où l'on en était dans chaque onglet, quand on revient d'une fiche vinyle */
+const TOPS: Record<string, number> = {}; let endNews = () => {};
 function renderShop() {
-  if (!V) return;
+  if (!V) return; endNews(); endNews = () => {};
   const view = V; curAl = null; view.textContent = ""; light("shop", null);
   const h = el("header", "vhead"), t = el("div"); t.append(el("h1", "", T("Shop"))); h.appendChild(t); view.appendChild(h);
   const bar = el("div", "shtabs seg"); bar.setAttribute("role", "tablist"); view.appendChild(bar);
   const body = el("div", "shbody"); view.appendChild(body);
-  const counts: Record<string, number> = {wish: wanted().length, coll: owned().length};
+  const counts: Record<string, number> = {wish: wanted().length, news: freshCount()};
   const draw = () => {
     bar.textContent = ""; const cur = tabNow(); if (cur !== "scan") releaseCamera();
     TABS.forEach(([id, name]) => {
       const b = btn("shtab" + (id === cur ? " on" : ""), null, () => { SET.shopTab = id; saveSet(); draw(); });
       b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(id === cur));
       b.append(T(name)); if (counts[id]) b.appendChild(el("i", "", String(counts[id])));
-      if (id === "wish" && unseenAlerts().length) b.classList.add("alert");
+      if (id === "wish" && unseenAlerts().length || id === "news" && counts.news) b.classList.add("alert");
       bar.appendChild(b);
     });
-    body.textContent = "";
-    if (cur === "wish") drawWish(body); else if (cur === "coll") drawColl(body); else if (cur === "scan") drawScan(body); else drawCompare(body);
+    body.textContent = ""; endNews(); endNews = () => {};
+    if (cur === "news") { counts.news = 0; void import("../sorties/ui-sorties").then(m => { if (body.isConnected && tabNow() === "news" && !curAl) { body.textContent = ""; endNews = m.drawSorties(body, view); if (TOPS.news) { view.scrollTop = TOPS.news; TOPS.news = 0; } } }, () => { if (body.isConnected && tabNow() === "news" && !curAl) body.replaceChildren(el("p", "muted", T("Impossible d'ouvrir les sorties : vérifie ta connexion."))); }); }
+    else if (cur === "wish") drawWish(body); else if (cur === "scan") drawScan(body); else drawCompare(body);
   };
-  draw();
+  draw(); if (tabNow() === "wish" && TOPS.wish) { view.scrollTop = TOPS.wish; TOPS.wish = 0; }
 }
+const toTab = (id: string) => { SET.shopTab = id; saveSet(); renderShop(); if (V) V.scrollTop = 0; };
 /** dernière recherche : gardée quand on ouvre un disque ou un autre onglet (avant, il fallait tout retaper) */
 let LAST: {q: string; list: Album[] | null; top: number; web?: WebFound | null} = {q: "", list: null, top: 0};
 const findAll = (q: string) => (findAny as unknown as (q: string) => Promise<WebFound>)(q);
@@ -141,24 +142,27 @@ function drawCompare(body: HTMLElement) {
     if (songs.length) { res.appendChild(sec("", T("Titres"))); songs.forEach(x => { const r = btn("lrow", null, () => { keepTop(); showShop(x.al); }); r.append(cover(x.al), row2(x.t, x.a + " · " + x.al.t)); res.appendChild(r); }); }
   };
   let tm: ReturnType<typeof setTimeout> | undefined, tok = 0;
-  inp.addEventListener("input", () => {
-    clearTimeout(tm);
+  const look = (ms: number) => {
+    const q = inp.value.trim(), my = ++tok; clearTimeout(tm); LAST = {q, list: null, top: 0};
     tm = setTimeout(async () => {
-      const q = inp.value.trim(), my = ++tok; res.textContent = ""; LAST = {q, list: null, top: 0}; if (q.length < 2) return;
+      res.textContent = ""; if (!enough(q)) return;
       res.appendChild(el("p", "muted", T("Recherche…")));
       let web: WebFound | null = null, list: Album[] | null = null;
       const w = findAll(q).then(d => { web = d; if (my !== tok) return; if (LAST.q === q) LAST.web = d; if (d.artists.length || d.tracks.length) show(list, d); }, () => {});
       try { list = await searchAny(q); } catch (e) { await w; if (my !== tok) return; list = web ? (web as WebFound).albums : null; if (!list) { res.replaceChildren(el("p", "muted", T("Recherche impossible pour l'instant (réseau ?)."))); return; } }
       if (my !== tok) return; if (LAST.q === q && list.length) LAST.list = list; show(list, web);
-    }, SEARCH_DEBOUNCE_MS);
-  });
+    }, ms);
+  };
+  inp.addEventListener("input", () => look(SEARCH_DEBOUNCE_MS));
   inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
   /* raccourcis tirés de TES listes (rien d'inventé) : masqués pendant une recherche */
   const quick = el("div", "shop-quick"); body.appendChild(quick);
-  const mode = () => { quick.hidden = inp.value.trim().length >= 2; wipe.hidden = !inp.value; };
+  const mode = () => { quick.hidden = enough(inp.value); wipe.hidden = !inp.value; };
   inp.addEventListener("input", mode);
-  if (LAST.list) { inp.value = LAST.q; show(LAST.list, LAST.web || null); }
+  inp.value = LAST.q; if (LAST.list) show(LAST.list, LAST.web || null); else if (LAST.q) look(0);   // quittée avant la réponse : la recherche reprend
   mode();
+  /* les sorties, en grand : c'est ce qu'un collectionneur vient voir en premier */
+  quick.appendChild(newsStrip(topFam(), () => toTab("news")));
   if (P.al) {
     const al = P.al as Album;
     quick.appendChild(sec("", T("Sur la platine")));
@@ -168,15 +172,15 @@ function drawCompare(body: HTMLElement) {
     if (!list.length) return;
     quick.appendChild(sec("", title, list.length));
     const row = el("div", "qrow");
-    list.slice(0, 12).forEach(al => { const c = btn("acard", null, () => showShop(al)); c.append(cover(al), row2(al.t, al.a)); c.lastElementChild!.className = "am"; row.appendChild(c); });
+    list.slice(0, 16).forEach(al => { const c = btn("acard", null, () => showShop(al)); c.append(cover(al), row2(al.t, al.a)); c.lastElementChild!.className = "am"; row.appendChild(c); });
     quick.appendChild(row);
   };
   const seen = new Set<string>(), uniq = (l: Album[]) => l.filter(al => { const k = akey(al); if (seen.has(k)) return false; seen.add(k); return true; });
   if (P.al) seen.add(akey(P.al as Album));
   shelf(T("Vus récemment"), uniq(viewed() as unknown as Album[]));
-  shelf(T("Écoutés récemment"), uniq(recent(12).map(e => ({id: e.id, t: e.al, a: e.a, cover: e.cover, y0: e.y, year: e.y, src: e.src, sc: e.sc} as unknown as Album))));
-  shelf(T("Mis de côté"), uniq(side() as unknown as Album[]));
-  shelf(T("Tes coups de cœur"), uniq(hearts() as unknown as Album[]));
+  /* ce qu'on aime et qu'on n'a pas encore en vinyle : une seule rangée. La Bibliothèque, elle, est dans la Collection */
+  const mine = [...recent(12).map(e => ({id: e.id, t: e.al, a: e.a, cover: e.cover, y0: e.y, year: e.y, src: e.src, sc: e.sc}) as unknown as Album), ...side() as unknown as Album[], ...hearts() as unknown as Album[]];
+  shelf(T("À trouver en vinyle"), uniq(mine.filter(al => !isOwned(al) && !isWanted(al))).slice(0, 16));
   /* « rayon du jour » : six disques de six pays, les mêmes toute la journée ; jamais d'accueil vide */
   const day = dayShelf(new Date(), 7), wall = el("div", "daywall"); quick.append(sec("", T("Le rayon du jour")), wall);
   day.forEach((al, i) => { const c = btn("acard", null, () => showShop({...al, y0: al.year} as Album)); c.append(cover(al, !i), row2(al.t, al.a + " · " + al.year)); c.lastElementChild!.className = "am"; wall.appendChild(c); });
@@ -296,38 +300,12 @@ function drawHit(card: HTMLElement, h: BarcodeHit) {
 
 /** « il y a 5 min », « il y a 3 h », « il y a 2 j » */
 export const ago = (t: number, now = Date.now()) => { const m = Math.max(0, Math.round((now - t) / 60000)); return m < 1 ? T("à l'instant") : m < 60 ? T("il y a {0} min", {0: m}) : m < 1440 ? T("il y a {0} h", {0: Math.round(m / 60)}) : T("il y a {0} j", {0: Math.round(m / 1440)}); };
-/* ---------- recherche dans la wishlist et la collection : d'abord les siens, puis de quoi en ajouter d'un geste ---------- */
-const LISTQ: Record<string, {q: string; found: Album[] | null}> = {wish: {q: "", found: null}, coll: {q: "", found: null}};
-const hit = (al: Pick<Album, "a" | "t">, q: string) => { const k = ukey(q); return !k || ukey(al.t + al.a).includes(k) || ukey(al.a + al.t).includes(k); };
-function listSearch(body: HTMLElement, tab: "wish" | "coll", mine: () => Album[], draw: (box: HTMLElement, q: string) => void) {
-  const S = LISTQ[tab], s = el("label", "search"); s.innerHTML = ICON.search;
-  const inp = el("input"); inp.type = "search"; inp.placeholder = T("Artiste ou album…"); inp.enterKeyHint = "search"; inp.autocomplete = "off"; inp.setAttribute("aria-label", T("Chercher un disque")); inp.value = S.q;
-  const wipe = svgBtn("search-x", ICON.x, T("Effacer"), e => { e.preventDefault(); inp.value = ""; inp.dispatchEvent(new Event("input")); inp.focus(); });
-  s.append(inp, wipe); body.appendChild(s);
-  const imp = btn("big ghost", null, () => importSheet(tab)); imp.innerHTML = ICON.plus + "<span>" + T("Importer une liste") + "</span>";
-  const two = el("div", "shop-two"); two.appendChild(imp); body.appendChild(two);
-  if (tab === "wish" && wanted().length) { const share = btn("big ghost wshare", null, () => shareWishSheet()); share.innerHTML = ICON.share + "<span>" + T("Partager ma wishlist") + "</span>"; two.appendChild(share); two.classList.add("pair"); }
-  const box = el("div"), more = el("div", "shopres"); body.append(box, more);
-  const showFound = () => {
-    more.textContent = ""; if (!S.found) return;
-    const have = new Set(mine().map(x => akey(x))), L = S.found.filter(al => !have.has(akey(al)));
-    if (!L.length) return; more.appendChild(sec("", T("Ajouter")));
-    L.slice(0, 10).forEach(al => {
-      const r = btn("lrow", null, () => showShop(al)); r.append(cover(al), row2(al.t, al.a + (al.year ? " · " + al.year : "")));
-      const w = el("div", "lplay"), b = svgBtn("rb addb", ICON.plus, tab === "wish" ? T("Ajouter {0} à ma wishlist", {0: al.t}) : T("Ajouter {0} à mes vinyles", {0: al.t}), () => { if (tab === "wish") toggleWanted(al); else toggleOwned(al); toast(tab === "wish" ? T("Ajouté à ta wishlist vinyle") : T("Ajouté à tes vinyles")); });
-      w.append(r, b); more.appendChild(w);
-    });
-  };
-  const paint = () => { box.textContent = ""; two.hidden = !!S.q; wipe.hidden = !inp.value; draw(box, S.q); showFound(); };
-  let tm: ReturnType<typeof setTimeout> | undefined, tok = 0;
-  inp.addEventListener("input", () => {
-    S.q = inp.value.trim(); S.found = null; clearTimeout(tm); const my = ++tok; paint(); if (S.q.length < 2) return;
-    tm = setTimeout(async () => { const q = S.q; try { const L = await searchAny(q); if (my !== tok || S.q !== q) return; S.found = L; if (more.isConnected) showFound(); } catch (e) { if (my === tok) more.replaceChildren(el("p", "muted", T("Recherche impossible pour l'instant (réseau ?)."))); } }, SEARCH_DEBOUNCE_MS);
-  });
-  inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
-  paint();
+const WISHQ: ListQ = {q: "", found: null}, WISHES = unroll<Wanted>();
+function drawWish(body: HTMLElement) {
+  const imp = btn("big ghost", null, () => importSheet("wish")), acts = [imp]; imp.innerHTML = ICON.plus + "<span>" + T("Importer une liste") + "</span>";
+  if (wanted().length) { const share = btn("big ghost wshare", null, () => shareWishSheet()); share.innerHTML = ICON.share + "<span>" + T("Partager ma wishlist") + "</span>"; acts.push(share); }
+  listSearch(body, {S: WISHQ, mine: () => wanted() as unknown as Album[], draw: wishRows, open: al => showShop(al), addName: t => T("Ajouter {0} à ma wishlist", {0: t}), add: al => { toggleWanted(al); toast(T("Ajouté à ta wishlist vinyle")); }, acts});
 }
-function drawWish(body: HTMLElement) { listSearch(body, "wish", () => wanted() as unknown as Album[], wishRows); }
 function wishRows(body: HTMLElement, q: string) {
   const W = wanted().filter(x => hit(x, q));
   if (!W.length) { if (!q) body.appendChild(emptyState({cls: "shop-empty", icon: ICON.heart, title: T("Ta wishlist est vide"), text: T("Cherche un disque ou importe ta liste.")})); return; }
@@ -337,21 +315,22 @@ function wishRows(body: HTMLElement, q: string) {
     const now = btn("pill", T("Vérifier maintenant"), async () => { now.disabled = true; now.textContent = T("Vérification…"); await runChecks(true); if (now.isConnected) { now.disabled = false; now.textContent = T("Vérifier maintenant"); } });
     head.appendChild(now); body.appendChild(head);
   }
-  W.forEach(it => {
-    const al = it as unknown as Album, ed = editionOf(it), alert = it.hit, last = it.last;
-    const r = el("div", "wrow" + (alert && !alert.seen ? " alert" : "")), c = myCover(al, true), d = row2(al.t, al.a + (ed ? " · " + editionLine(ed) : ""));
+  const list = el("div"), fresh = new Set(W.filter(x => x.hit && !x.hit.seen));   // relevées avant d'être marquées comme vues, plus bas
+  const row = (it: Wanted) => {
+    const al = it as unknown as Album, ed = editionOf(it), alert = it.hit, last = it.last, now = fresh.has(it), two = document.createDocumentFragment();
+    const r = el("div", "wrow" + (now ? " alert" : "")), c = myCover(al, true), d = row2(al.t, al.a + (ed ? " · " + editionLine(ed) : ""));
     const ti = el("input", "tgt"); ti.type = "number"; ti.inputMode = "decimal"; ti.step = "0.5"; ti.min = "0"; ti.placeholder = T("Prix visé €"); ti.setAttribute("aria-label", T("Prix visé"));
     if (it.target) ti.value = String(it.target);
     ti.addEventListener("change", () => setTarget(al, parseFloat(ti.value)));
     c.addEventListener("click", () => showShop(al)); d.addEventListener("click", () => showShop(al));
-    r.append(c, d, ti); body.appendChild(r);
+    r.append(c, d, ti); two.appendChild(r);
     /* ligne d'état : alerte, dernier prix vu, « prévenir si remis en vente » — ou choisir l'édition */
     const st = el("div", "wstate");
     const pr = pressedCached(al.a, al.t);
     if (pr && !pr.vinyl && pr.formats.length) st.appendChild(el("span", "wchip", noVinylText(pr.formats)));
     else if (!ed) st.appendChild(btn("lnk", T("Choisis l'édition pour activer les alertes ›"), () => showShop(al)));
     else {
-      if (alert) st.appendChild(el("span", "wchip " + alert.kind, alert.kind === "price" ? T("Sous ton prix visé") + (alert.seen ? "" : T(" · nouveau")) : T("De nouveau en vente") + (alert.seen ? "" : T(" · nouveau"))));
+      if (alert) st.appendChild(el("span", "wchip " + alert.kind, (alert.kind === "price" ? T("Sous ton prix visé") : T("De nouveau en vente")) + (now ? T(" · nouveau") : "")));
       /* prix Discogs de moins de 6 h seulement (conditions Discogs) : plus vieux, on n'affiche plus le montant */
       const pc = priceCached(ed.id);
       st.appendChild(el("span", "wprice", pc ? (pc.low != null && pc.n > 0 ? T("dès {0} · {1} en vente", {0: eur(pc.low), 1: pc.n}) : T("aucune en vente")) : last ? T("prix à revérifier") : T("prix pas encore vérifié")));
@@ -360,8 +339,9 @@ function wishRows(body: HTMLElement, q: string) {
       });
       st.appendChild(rs);
     }
-    body.appendChild(st);
-  });
+    two.appendChild(st); return two;
+  };
+  body.appendChild(list); WISHES.draw(list, V!, W, row, q);
   body.appendChild(withDgsLink(el("p", "attr"), T("Prix : Data provided by Discogs."), "https://www.discogs.com/"));
   /* elles sont affichées : elles ne sont plus « nouvelles » (l'étiquette reste jusqu'au prochain affichage) */
   markAlertsSeen(); updateBadges();
@@ -393,35 +373,6 @@ function shareWishSheet() {
   root.appendChild(el("p", "fine", T("Ni ton historique ni tes prix visés ne sont envoyés : seulement les titres, les artistes et les éditions recherchées.")));
   openSheet(root, {closeButton: true});
 }
-/* ---------- disques sans pochette affichable (scan, Discogs) : celle du même disque chez Apple, trois recherches à la fois ---------- */
-const COVERS = new Map<string, Promise<string | null>>(), lanes: Promise<unknown>[] = [Promise.resolve(), Promise.resolve(), Promise.resolve()]; let lane = 0;
-/** pochette déjà retrouvée sur ce téléphone (gardée 90 jours, copie effaçable) */
-const coverKept = (k: string): string | null => { try { const c = JSON.parse(localStorage.getItem("ph17cov:" + k) || "null"); return c && Date.now() - c.at < 90 * 864e5 && drawable(c.v) ? c.v as string : null; } catch (e) { return null; } };
-/** la première réponse utile ; null seulement quand personne n'a rien */
-export const firstOf = (L: Promise<string | null>[]) => new Promise<string | null>(res => { let n = L.length; L.forEach(p => p.catch(() => null).then(v => { if (v) res(v); else if (!--n) res(null); })); });
-export function findCover(al: Pick<Album, "a" | "t">): Promise<string | null> {
-  const k = akey(al as Album), had = COVERS.get(k); if (had) return had;
-  const n = lane++ % lanes.length, p = lanes[n].then(async () => {
-    const bare = (z: Pick<Album, "a" | "t">) => akey({a: z.a, t: bareTitle(z.t)} as Album), same = async (t: string) => {
-      const d = await (findAny(al.a + " " + t, 12, "album", "") as unknown as Promise<{albums: Album[]}>).catch(() => ({albums: [] as Album[]})), L = d.albums.filter(z => z.cover);
-      return (L.find(z => akey(z) === k) || L.find(z => bare(z) === bare(al)))?.cover || null;
-    };
-    const keep = coverKept(k); if (keep) return keep;
-    /* pas trouvée ainsi : les autres catalogues d'Apple et l'archive libre des pochettes (MusicBrainz) EN MÊME TEMPS, le premier qui répond gagne */
-    const caa = () => mbAlbum(al).then(async m => { const c = m && "https://coverartarchive.org/release-group/" + m.rg + "/front-500"; return c && await loadPic(c, 8000) ? c : null; });
-    const u = await same(al.t) || (bareTitle(al.t) !== al.t ? await same(bareTitle(al.t)) : null) || await (appleArtistCover(al.a, al.t) as Promise<string | null>).catch(() => null) || await firstOf([appleCover(al.a, al.t) as Promise<string | null>, caa()])
-      || (await (resolveItem({a: al.a, t: al.t} as CurItem) as Promise<Album | null>).catch(() => null))?.cover;
-    if (u) try { localStorage.setItem("ph17cov:" + k, JSON.stringify({at: Date.now(), v: u})); } catch (e) { /* mémoire pleine : on cherchera encore */ } else COVERS.delete(k);
-    return u || null;
-  });
-  lanes[n] = p; COVERS.set(k, p); return p;
-}
-/** la pochette d'un de mes vinyles ; absente ou refusée par Discogs → retrouvée, affichée et gardée */
-function myCover(al: Album, share = false) {
-  const c = cover(al), seek = () => void findCover(al).then(u => { if (!u) return; setCover(al, u); const n = cover({...al, cover: u}); c.className = n.className; c.style.background = ""; c.replaceChildren(...n.childNodes); });
-  if (!al.cover) seek(); else if (!drawable(al.cover)) { c.querySelector("img")?.addEventListener("error", seek); if (share) void findCover(al); }   // image à partager : cherchée d'avance
-  return c;
-}
 /** pochette d'un disque de la wishlist : la sienne, sinon (scan, Discogs) celle du même disque chez Apple */
 async function wishPic(it: Wanted, z?: number) {
   /* chaque pochette a plusieurs chances : la sienne, la même dans une autre taille, puis celle du même disque retrouvée chez Apple */
@@ -452,70 +403,6 @@ export async function wishPNG(): Promise<{blob: Blob | null; miss: number}> {
   let next = 0; await Promise.all(Array.from({length: Math.min(8, L.length)}, async () => { while (next < L.length) await one(next++); }));
   if (!L.length) text(c, T("Wishlist vide pour l'instant"), 80, 400, 500, 34, MUT, {max: G.W - 160});
   await foot(c, G.W, G.H); return {blob: await jpg(cv), miss};
-}
-
-let shelfBusy = false;
-function drawColl(body: HTMLElement) { listSearch(body, "coll", () => owned() as unknown as Album[], collRows); }
-function collRows(body: HTMLElement, q: string) {
-  const O = owned().filter(x => hit(x, q));
-  if (!O.length) { if (!q) body.appendChild(emptyState({cls: "shop-empty", icon: ICON.vinyl, title: T("Aucun vinyle pour l'instant"), text: T("Cherche un disque ou importe ta liste.")})); return; }
-  /* combien coûterait au minimum de tout racheter aujourd'hui + top 3 */
-  const box = el("div", "shelfbox"); body.appendChild(box);
-  const draw = (progress?: string) => {
-    box.textContent = "";
-    const items = shelfItems(), v = shelfValue(items), todo = missing(items).length;
-    const card = el("section", "valcard" + (v.onSale ? "" : " none"));
-    card.append(el("span", "kick", T("Racheter tes éditions coûterait au minimum")), el("b", "", v.onSale ? eur(v.total) : "—"));
-    const parts = [tn(v.onSale, "{n} édition en vente sur Discogs", "{n} éditions en vente sur Discogs")];
-    if (v.notOnSale) parts.push(T("{0} sans exemplaire en vente", {0: v.notOnSale}));
-    if (v.unknown) parts.push(T("{0} prix à vérifier", {0: v.unknown}));
-    if (v.noEdition) parts.push(T("{0} sans édition précisée", {0: v.noEdition}));
-    card.appendChild(el("span", "", parts.join(" · ")));
-    card.appendChild(withDgsLink(el("p", "fine"), T("Ce n'est pas une cote : c'est la somme du moins cher des exemplaires en vente de chacune de tes éditions, hors frais de port (prix de moins de 6 h). Data provided by Discogs."), "https://www.discogs.com/"));
-    if (progress) card.appendChild(el("p", "valprog", progress));
-    else if (todo) {
-      const up = btn("pill", T("Mettre à jour les prix (≈ {0} min)", {0: Math.ceil(todo * 5.2 / 60)}), async () => {
-        if (shelfBusy) return; shelfBusy = true; draw(T("Je demande les prix à Discogs… {0}/{1}", {0: 0, 1: todo}));
-        await refreshShelf((k, n) => { if (box.isConnected) draw(T("Je demande les prix à Discogs… {0}/{1}", {0: k, 1: n})); }, () => box.isConnected);
-        shelfBusy = false; if (box.isConnected) draw();
-      });
-      card.appendChild(up);
-    }
-    box.appendChild(card);
-    if (v.noEdition) box.appendChild(el("p", "fine top", T("Pour compter un vinyle, précise son édition : ouvre-le, touche le pressage qui est le tien, puis « Je l'ai — cette édition ».")));
-    const top = (title: string, list: typeof v.topPrice, sub: (x: (typeof v.topPrice)[number]) => string) => {
-      if (!list.length) return;
-      box.appendChild(sec("", title));
-      list.forEach((x, i) => { const r = btn("lrow toprow", null, () => showShop(x.al)); r.append(el("i", "rank", String(i + 1)), cover(x.al), row2(x.al.t, sub(x))); box.appendChild(r); });
-    };
-    top(T("Les plus chères"), v.topPrice, x => x.al.a + " · " + T("dès {0}", {0: eur(x.p!.low!)}) + " · " + editionLine(x.ed!));
-    top(T("Les plus recherchées"), v.topWanted, x => x.al.a + " · " + T("{0} la veulent, {1} l'ont", {0: fmtNum(x.r!.want), 1: fmtNum(x.r!.have)}));
-    box.appendChild(sec("", T("Mes vinyles"), O.length));
-  };
-  if (!q) draw(shelfBusy ? T("Mise à jour des prix en cours…") : undefined);
-  const list = el("div", "olist");
-  O.forEach(it => {
-    const al = it as unknown as Album, ed = editionOf(it);
-    const r = btn("lrow", null, () => showShop(al)); r.append(myCover(al), row2(al.t, al.a + " · " + (ed ? editionLine(ed) : T("édition non précisée")))); list.appendChild(playRow(r, al));
-  });
-  body.appendChild(list);
-}
-
-/* ---------- écouter un disque depuis le Shop ---------- */
-const SHOP_CTX = () => ({ctx: {kind: "shop", ...lbl(tk("Shop"))}});
-/** disque prêt à être écouté : tel quel, ou retrouvé (wishlist et vinyles venus de Discogs ou d'un code-barres) */
-async function withSound(al: Album, b: HTMLButtonElement): Promise<Album | null> {
-  if (al.id) return al;
-  b.disabled = true; const x = await findSound(al); b.disabled = false;
-  if (!x) toast(T("Pas trouvé en écoute pour l'instant"));
-  return x;
-}
-/** le disque s'écoute sur place : le mini-lecteur suffit, la platine reste à un appui */
-const fromShop = (al: Album, b: HTMLButtonElement) => async () => { const x = await withSound(al, b); return x && {al: {...x}, ...SHOP_CTX()}; };
-/** ligne de disque + bouton lecture à côté */
-function playRow(row: HTMLElement, al: Album) {
-  const w = el("div", "lplay"), b = btn("rb", null); hear(b, "shop:" + akey(al), al.t, fromShop(al, b));
-  w.append(row, b); return w;
 }
 
 /* ---------- fiche vinyle d'un disque ---------- */
@@ -622,7 +509,7 @@ async function renderAlbum(al: Album) {
     budget += more; if (running) return; running = true;
     while (budget > 0) {
       const v = nextToAsk(ks, open, asked, home?.id); if (!v) break; budget--; asked.add(v.id); busy = v.id; cell(v.id);
-      try { const p = await price(v.id); known.set(v.id, p); checked++; } catch (e) { /* ce prix-là manque : on passe au suivant */ }
+      try { const p = await price(v.id); known.set(v.id, p); checked++; } catch (e) { if (rests.discogs.on()) budget = 0; }   // ce prix-là manque : au suivant, sauf si Discogs ne répond plus
       if (!eds.isConnected) return; busy = null; cell(v.id); tile(ks.find(k => k.id === v.cat)!); crown();
     }
     running = false; over = true; ks.forEach(tile); crown();

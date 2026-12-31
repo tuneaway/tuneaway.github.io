@@ -145,6 +145,23 @@ describe("compte : un autre appareil", () => {
     expect(names(await copyOf(d.acc))).toEqual(["A", "A2", "B"]); await vi.waitFor(() => expect(d.reloads).toHaveLength(1)); expect(onPhone()).toEqual(["A", "A2", "B"]); expect(sheetText()).toBe("");
   });
 
+  it("un appui entre l'arrivée de la copie et le rechargement : ce qui vient de l'autre appareil reste, et l'appui aussi", async () => {
+    let d = await fresh(); d.st.newCrate("A"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto");
+    Object.assign(backup()!, {rev: 2, format: "json", data: JSON.stringify({"ph17:crates": [{id: "x", name: "B", by: "", items: []}, ...d.st.crates()]})});
+    d = await fresh(); await d.acc.initAccount(); expect(d.reloads).toHaveLength(1); d.st.newCrate("Pendant");               // la page n'est pas encore partie
+    expect(onPhone()).toEqual(["A", "B", "Pendant"]); d = await fresh(); await d.acc.initAccount(); await vi.waitFor(async () => expect(names(await copyOf(d.acc))).toEqual(["A", "B", "Pendant"]));
+  });
+
+  it("téléphone plein : la copie du compte n'entre pas ; la fois d'après, rien n'est pris pour retiré ici", async () => {
+    let d = await fresh(); d.st.newCrate("A"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto");
+    const all = [{id: "x", name: "B", by: "", items: []}, ...d.st.crates()]; Object.assign(backup()!, {rev: 2, format: "json", data: JSON.stringify({"ph17:crates": all})});
+    /* le téléphone refuse la copie qui arrive, et elle seule */
+    const real = localStorage; let full = true;
+    vi.stubGlobal("localStorage", new Proxy(real, {get: (o, k) => k === "setItem" ? (key: string, v: string) => { if (full && key === "ph17:crates" && v.includes('"B"')) throw new DOMException("plein", "QuotaExceededError"); o.setItem(key, v); } : typeof o[k as "getItem"] === "function" ? (o[k as "getItem"] as (...a: unknown[]) => unknown).bind(o) : Reflect.get(o, k)}));
+    d = await fresh(); await d.acc.initAccount(); expect(d.reloads).toHaveLength(0); expect(onPhone()).toEqual(["A"]);
+    full = false; d = await fresh(); await d.acc.initAccount(); expect(names(await copyOf(d.acc)).sort()).toEqual(["A", "B"]); expect(onPhone().sort()).toEqual(["A", "B"]);
+  });
+
   it("musique, fiche ou défi en cours : le compte est à jour, l'app ne se recharge pas sous les doigts", async () => {
     const d = await fresh(); d.st.newCrate("A"); await d.acc.signUp(MAIL, PASS); await d.acc.settle("auto");
     Object.assign(backup()!, {rev: 2, format: "json", data: JSON.stringify({"ph17:crates": [{id: "x", name: "B", by: "", items: []}, ...d.st.crates()]})});

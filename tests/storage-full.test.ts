@@ -38,4 +38,16 @@ describe("mémoire du téléphone pleine", () => {
     expect(importData({kind: "phono-sauvegarde", v: 1, data: {"ph17:crate": "z".repeat(1500)}})).toBe(1);
     expect(data.has("ph17:crate")).toBe(true);
   });
+
+  it("importer une sauvegarde trop grosse : tout redevient comme avant, et le message se comprend", async () => {
+    const {importData} = await import("../src/core/store"); small.setItem("ph17:heart", '[{"a":"Air","t":"Moon Safari"}]'); small.setItem("ph17:reviews", '[{"id":"r1","a":"Air","t":"Moon Safari"}]'); small.setItem("tuneaway-visit", "2026-12-24"); const was = new Map(data);
+    expect(() => importData({kind: "phono-sauvegarde", v: 1, data: {"ph17:heart": [], "ph17:reviews": [], "ph17:profile": {bio: ""}, "ph17:own": ["x".repeat(5000)]}})).toThrow("Pas assez de place sur cet appareil : rien n'a été remplacé.");
+    expect(data).toEqual(was);
+  });
+
+  it("le nouveau contenu prend la place de l'ancien, même si les deux ensemble ne tiendraient pas", async () => {
+    const {importData, replaceRaw} = await import("../src/core/store"); small.setItem("ph17:log", "x".repeat(2600)); small.setItem("ph17:own", "[]");
+    expect(importData({kind: "phono-sauvegarde", v: 1, data: {"ph17:own": ["y".repeat(2600)], "ph17:log": []}})).toBe(2); expect([data.get("ph17:own")!.length, data.get("ph17:log")]).toEqual([2604, "[]"]);
+    replaceRaw({"ph17:own": []}, ["ph17:log", "ph17:absent"]); expect([data.get("ph17:own"), data.has("ph17:log"), data.has("ph17:absent")]).toEqual(["[]", false, false]);   // celles qui s'en vont (copie du compte)
+  });
 });

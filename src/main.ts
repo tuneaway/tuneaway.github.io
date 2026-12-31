@@ -3,6 +3,7 @@
    Écrans : Atlas · Bac · Platine · Shop · Collection
    Sources : Apple (extraits 30 s) · YouTube (morceaux entiers, au choix) · MusicBrainz · Wikipédia · Discogs · NASA
    ===================================================================== */
+import "./core/memory";                 // AVANT TOUT : une mémoire d'appoint si le navigateur refuse la sienne
 import {MOVING} from "./app/move-in";   // EN PREMIER : arrivée depuis l'ancienne adresse (données du téléphone), avant toute lecture
 import "./design/tokens.css";
 import "./design/style.css";

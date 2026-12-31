@@ -5,6 +5,7 @@
    navigateur, il montre à quoi ressemble la ligne à toucher. Mêmes consignes que la liste (installSteps).
    ===================================================================== */
 import {el, btn} from "../../core/dom";
+import {front} from "../../core/front";
 import {t as T, tk, nb} from "../../i18n/i18n";
 import {installSteps, INSTALL_ICONS, BRANDS, COMPUTERS, type Brand} from "./install";
 
@@ -31,12 +32,11 @@ let open: HTMLElement | null = null;
 export function openGuide(b: Brand, o: {onClose?: () => void} = {}) {
   const spots = guideSpots(b); if (!spots) return;
   const steps = installSteps(b), n = Math.min(steps.length, spots.length);
-  const back = document.activeElement as HTMLElement | null;
   if (open) open.remove();
   const ov = el("div", "guide"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
   const name = [...BRANDS, ...COMPUTERS].find(x => x.id === b)!.name;
   let i = 0;
-  const close = () => { document.removeEventListener("keydown", onKey, true); ov.remove(); if (open === ov) open = null; back?.focus?.(); if (o.onClose) o.onClose(); };
+  const close = () => { document.removeEventListener("keydown", onKey, true); off(); ov.remove(); if (open === ov) open = null; if (o.onClose) o.onClose(); };
   const onKey = (e: KeyboardEvent) => {
     if (e.key === "Escape") { e.preventDefault(); close(); }
     else if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
@@ -71,5 +71,5 @@ export function openGuide(b: Brand, o: {onClose?: () => void} = {}) {
   }
   draw();
   document.addEventListener("keydown", onKey, true);
-  document.body.appendChild(ov); open = ov;
+  document.body.appendChild(ov); open = ov; const off = front(ov);
 }

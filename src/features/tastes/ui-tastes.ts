@@ -6,8 +6,9 @@ import "./tastes.css";
 import {el, btn, svgBtn, ICON, cover, sheetIsOpen, toast, late} from "../../core/dom";
 import {findAny, STALE} from "../../services/data";
 import {sceneById} from "../discovery/discover";
-import {ukey} from "../../core/util";
+import {enough, ukey} from "../../core/util";
 import {hearts, owned} from "../../core/store";
+import {front} from "../../core/front";
 import {t as T, tk, tn, nb, quote, fmtDate} from "../../i18n/i18n";
 import {answers, addAnswer, removeAnswer, nextQuestion, answeredToday, questionById, onTastes, openYear, openDay, ofYear, portrait, shortTitle, PORTRAIT_MIN, WHY_MAX, TEXT_MAX, type Answer, type Kind, type Question} from "./tastes";
 import {hear, hush, hearing, onEnded, wake} from "../../shared/clip";
@@ -48,9 +49,8 @@ export function openTastes() {
   if (layer) return;
   const w = el("section", "tq"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", T("Mes goûts"));
   (document.getElementById("app") || document.body).appendChild(w); layer = w; const glow = lamp(w, "tq");   // l'écran prend la lumière de la réponse
-  const under = ["views", "mini", "tabs"].map(id => document.getElementById(id)).filter((n): n is HTMLElement => !!n); under.forEach(n => { n.inert = true; });
-  const top = el("header", "tq-top"), kick = el("span", "kick"), body = el("div", "tq-body"), foot = el("div", "tq-foot"); let timer: ReturnType<typeof setTimeout> | undefined, tok = 0;
-  const end = () => { clearTimeout(timer); tok++; hush(); w.remove(); layer = null; under.forEach(n => { n.inert = false; }); document.removeEventListener("keydown", key); };
+  const off = front(w), top = el("header", "tq-top"), kick = el("span", "kick"), body = el("div", "tq-body"), foot = el("div", "tq-foot"); let timer: ReturnType<typeof setTimeout> | undefined, tok = 0;
+  const end = () => { clearTimeout(timer); tok++; hush(); off(); w.remove(); layer = null; document.removeEventListener("keydown", key); };
   const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !sheetIsOpen() && !document.querySelector(".recap")) { e.preventDefault(); end(); } };
   document.addEventListener("keydown", key);
   top.append(kick, svgBtn("ib", ICON.x, T("Fermer"), end)); w.append(top, body, foot);
@@ -70,7 +70,7 @@ export function openTastes() {
     const res = el("div", "tq-res"); body.append(inp, res); foot.append(...mineBtn());
     const say = (s: string) => { res.replaceChildren(el("p", "tq-say", s)); };
     const run = () => {
-      const my = ++tok, v = inp.value.trim(); if (v.length < 2 && q.k !== "genre") { mine(); return; }
+      const my = ++tok, v = inp.value.trim(); if (!enough(v) && q.k !== "genre") { mine(); return; }
       if (q.k !== "genre" && !res.childElementCount) say(T("Recherche…"));
       search(q.k, v).then(L => {
         if (my !== tok) return; if (!L.length) { say(q.k === "song" ? T("Rien trouvé. Essaie avec le nom de l'artiste.") : T("Rien trouvé.")); return; }
@@ -80,7 +80,7 @@ export function openTastes() {
     /* avant d'écrire : les artistes de tes disques (morceau, artiste), les genres de l'Atlas (genre) */
     const mine = () => {
       res.textContent = ""; const seen = new Set<string>(), L = [...hearts().map(h => h.a), ...owned().map(o => o.a)].filter(n => { const u = ukey(n); return u && !seen.has(u) && !!seen.add(u); }).slice(0, 8); if (!L.length) return;
-      const c = el("div", "tq-chips"); L.forEach(n => c.appendChild(btn("dchip", n, () => { inp.value = n; run(); }))); res.append(el("p", "gs-sec", T("Dans tes disques")), c);
+      const c = el("div", "tq-chips"); L.forEach(n => { const b = btn("dchip who", null, () => { inp.value = n; run(); }); b.appendChild(el("span", "", n)); c.appendChild(b); }); res.append(el("p", "gs-sec", T("Dans tes disques")), c);
     };
     if (q.k === "genre") run(); else mine();
     inp.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, q.k === "genre" ? 60 : 550); });

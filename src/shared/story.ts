@@ -2,10 +2,11 @@
    Trois étages fixes : le fil en haut, la page au milieu (elle seule défile), ce qu'on entend et les boutons en bas.
    Une page montre un objet, en grand ; il tourne ou s'allume pendant son extrait. */
 import "../features/collection/recap.css";
-import "../features/racines/racines.css";
+import "../features/genres/genres.css";
 import "./story.css";
 import {geoInterpolate} from "d3-geo";
 import {el, btn, svgBtn, link, outArrow, ICON} from "../core/dom";
+import {front} from "../core/front";
 import {t as T} from "../i18n/i18n";
 import {lamp} from "../app/aura";
 import {appleAff} from "../features/money/money";
@@ -92,7 +93,7 @@ export function openStory<K extends object>(name: string, V: Voice<K>, /** les p
   if (layer) return;
   const w = el("section", "recap"); w.setAttribute("role", "dialog"); w.setAttribute("aria-modal", "true"); w.setAttribute("aria-label", name);
   (document.getElementById("app") || document.body).appendChild(w); layer = w;
-  const under = ["views", "mini", "tabs"].map(id => document.getElementById(id)).concat([...document.querySelectorAll<HTMLElement>(".tq")]).filter((n): n is HTMLElement => !!n && !n.inert); under.forEach(n => { n.inert = true; });
+  const off = front(w);
   const top = el("header", "rc-top"), segs = el("div", "qz-bar"), body = el("div", "rc-body"), dock = el("div", "pt-dock"), nav = el("div", "rc-nav"), glow = lamp(w, "recap"), spots = new Map<K, HTMLElement>(), some = lit.filter(c => !!c);
   let i = 0, cur: K | null = null;
 
@@ -115,7 +116,7 @@ export function openStory<K extends object>(name: string, V: Voice<K>, /** les p
   const touch = (k: K) => { if (cur === k && hearing()) { hush(); mark(false); } else play(k); };
 
   const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopImmediatePropagation(); end(); } else if (e.key === "ArrowRight") turn(1); else if (e.key === "ArrowLeft") turn(-1); };
-  const end = () => { hush(); w.remove(); layer = null; under.forEach(n => { n.inert = false; }); document.removeEventListener("keydown", key, true); };
+  const end = () => { hush(); off(); w.remove(); layer = null; document.removeEventListener("keydown", key, true); };
   const P = make({spot: (k, n) => { spots.set(k, n); return n; }, touch, end}); P.forEach(() => segs.appendChild(el("i"))); onEnded(() => { if (layer === w) mark(false); });
   top.append(segs, svgBtn("ib", ICON.x, T("Fermer"), end)); w.append(top, body, dock, nav);
 

@@ -291,6 +291,17 @@ describe("l'appli passe par le relais", () => {
     expect(localStorage.getItem("ph17auth:dgsk")).toBeNull();
   });
 
+  it("avant d'ajouter à la collection Discogs : sans réponse claire, rien n'est envoyé (sinon le disque y serait deux fois)", async () => {
+    vi.resetModules(); localStorage.clear(); vi.useFakeTimers();
+    localStorage.setItem("ph17auth:discogs", JSON.stringify({pass: "PASS", user: "Tao", at: 1, sync: Date.now()})); localStorage.setItem("ph17auth:dgsk", '{"c":[],"w":[]}');
+    let look = 500; const sent: string[] = [], H = {headers: {"x-phono-relay": "1"}};
+    vi.stubGlobal("fetch", vi.fn(async (_u: string, init: RequestInit = {}) => { if (init.method === "POST") sent.push("envoi"); return init.method === "POST" ? new Response("{}", {status: 201, ...H}) : new Response(look === 200 ? '{"releases":[{"instance_id":1}]}' : "{}", {status: look, ...H}); }));
+    const st = await import("../src/core/store"), u = await import("../src/services/discogs-user"), now = async <R>(f: () => Promise<R>) => { const p = f().then(r => r, () => "raté"); await vi.advanceTimersByTimeAsync(40000); return p; };
+    st.setOwnedEdition({id: "z", a: "Taeko Ohnuki", t: "Sunshower"} as never, {id: 20, y: 1977, c: "JP", label: "Panam", catno: "GW-4029", fmt: "LP"} as never);
+    for (look of [500, 429, 401]) { expect(await now(() => u.dgsAdd("coll", 10))).toBe("raté"); expect(await now(u.dgsPushNew)).toEqual({c: 0, w: 0}); } expect(sent).toEqual([]);
+    look = 200; expect(await now(() => u.dgsAdd("coll", 10))).toBe("already"); look = 404; expect(await now(u.dgsPushNew)).toEqual({c: 1, w: 0}); expect(sent).toEqual(["envoi"]);
+  });
+
   it("une erreur venue du relais (limite atteinte) est dite, sans repasser en direct", async () => {
     vi.resetModules(); localStorage.clear(); vi.useFakeTimers();
     const urls: string[] = [];

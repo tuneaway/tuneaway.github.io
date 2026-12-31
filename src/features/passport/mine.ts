@@ -4,7 +4,7 @@ import {worldById} from "../../data/mondial";
 import {sceneById} from "../discovery/discover";
 import {fmtDate, getLang, locale} from "../../i18n/i18n";
 import {cname} from "../collection/ui-coll";
-import {info} from "../racines/graph";
+import {info} from "../genres/info";
 import type {Words} from "./stamp";
 import {visits, type Visit} from "./visits";
 

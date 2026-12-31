@@ -16,31 +16,33 @@ import {P, current} from "../platine/player";
 import {NAV} from "../../app/nav";
 import {hear, type Heard} from "../../shared/hear";
 import type {Album, Track} from "../../core/types";
-import {ukey} from "../../core/util";
-import {pubReady, myId, unpublishId, likesOf, setLike, syncGrade, type PubReview, type Likes} from "./public";
+import {enough, ukey} from "../../core/util";
+import {when} from "../../shared/when";
+import {unroll} from "../../shared/unroll";
+import {pubReady, myId, unpublishId, likesOf, setLike, syncGrade, whyNot, type PubReview, type Likes} from "./public";
 import {checkNews} from "./friend-news";
 import {followLight} from "../../app/aura";
 import {publicFeed, meRow, pubAvatar, openProfile, moreSheet, publishFlow, unpublishFlow, localOf, needLogin, invalidateFeed, checkPhoto, checkName, friendsSheet} from "./ui-public";
 import {collChanged, syncColl} from "./shared-coll";
 import {accountUser} from "../account/account";
-import {t as T, tk, lbl, locale, fmtNum} from "../../i18n/i18n";
+import {t as T, tk, lbl, fmtNum} from "../../i18n/i18n";
 
 const resolve = resolveItem as unknown as (it: {a: string; t: string; y?: number | null}, prio?: number) => Promise<Album | null>;
 const searchAny = searchAlbumsAny as unknown as (q: string) => Promise<Album[]>;
 /** « 8,5 » */
 export const noteText = (n: number) => fmtNum(n);
-const when = (t: number) => { const d = Math.round((Date.now() - t) / 864e5); return d < 1 ? T("aujourd'hui") : d === 1 ? T("hier") : d < 31 ? T("il y a {0} j", {0: d}) : new Date(t).toLocaleDateString(locale(), {day: "numeric", month: "short", year: "numeric"}); };
 /** mon identité d'auteur, telle qu'elle voyage dans un lien */
 export function myBy(): ReviewBy { const g = myProgress(); return {name: SET.name || T("Anonyme"), grade: g.grade.name, gi: g.grade.tier, v: g.variety}; }
 
 type Filter = "pub" | "fr" | "all" | "mine" | "in";
 let V: HTMLElement | null = null, filter: Filter | null = null;
+const FEED = unroll<Review>(16);
 let look: () => void = () => {};
-export function mountCommunity(view: HTMLElement) { V = view; look = followLight("comm", view, ".cm-top .cov img"); onChange(w => { if (w === "review" && NAV.view() === "comm") showCommunity(); if (w === "vinyl" || w === "heart" || w === "side") collChanged(); }); }
+export function mountCommunity(view: HTMLElement) { V = view; look = followLight("comm", view, ".cm-top .cov img"); onChange((w, outside) => { if (w === "review" && NAV.view() === "comm") showCommunity(); if (!outside && (w === "vinyl" || w === "heart" || w === "side")) collChanged(); }); }
 
 export function showCommunity() {
   if (!V) return;
-  const view = V; view.textContent = ""; look();
+  const view = V; view.textContent = ""; FEED.end(); look();
   const mine = myReviews(), got = receivedReviews();
   const h = el("header", "vhead"), t = el("div"); t.append(el("h1", "", T("Communauté"))); h.appendChild(t); view.appendChild(h);
   const pub = pubReady();
@@ -63,7 +65,7 @@ export function showCommunity() {
       text: filter === "in" ? T("Quand un proche te partage un avis Tuneaway, ouvre son lien : tu pourras l'ajouter ici.") : T("Note un disque ou un morceau sur 10, écris quelques lignes, puis partage le lien à tes proches.")}));
     return;
   }
-  const feed = el("div", "cm-feed"); list.forEach(r => feed.appendChild(reviewCard(r))); view.appendChild(feed);
+  const feed = el("div", "cm-feed"), who = myBy(); view.appendChild(feed); FEED.draw(feed, view, list, r => reviewCard(r, {who}), filter);
 }
 
 /* ---------- une carte d'avis ---------- */
@@ -79,9 +81,10 @@ function ownMenu(r: Pick<Review, "t" | "tr" | "a">, rows: [string, () => void][]
   const root = el("div", "sh-pad cm-menu"); root.append(el("h2", "sh-h", r.tr || r.t), el("div", "kick", r.a));
   rows.forEach(([x, go], i) => root.appendChild(btn("cm-mrow" + (i === rows.length - 1 ? " warn" : ""), x, go))); openSheet(root, {closeButton: true});
 }
-export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = {}) {
-  const pb = o.pub || null, me = pb ? pb.user_id === myId() : !r.by;
-  const by = me ? {...myBy(), ...(pb && r.by ? {name: r.by.name} : {})} : r.by || myBy(), c = el("article", "cm-card" + (me ? " mine" : "") + (o.compact ? " compact" : ""));
+/** `who` : mon identité déjà calculée (toute mon XP) ; une longue liste ne la recompte pas à chaque carte */
+export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview; who?: ReviewBy} = {}) {
+  const pb = o.pub || null, me = pb ? pb.user_id === myId() : !r.by, self = () => o.who || myBy();
+  const by = me ? {...self(), ...(pb && r.by ? {name: r.by.name} : {})} : r.by || self(), c = el("article", "cm-card" + (me ? " mine" : "") + (o.compact ? " compact" : ""));
   const head = el("div", "cm-head"), who = el("div", "cm-who");
   const name = pb ? btn("cm-name", by.name + (me ? T(" (toi)") : ""), () => openProfile(pb.user_id)) : el("b", "", by.name + (r.by ? "" : T(" (toi)")));
   who.append(name, (() => { const l = el("div", "cm-line"); l.append(el("span", "gbadge g" + by.gi, T(by.grade)), el("span", "cm-when", when(r.at)));
@@ -124,7 +127,7 @@ export function reviewCard(r: Review, o: {compact?: boolean; pub?: PubReview} = 
         if (!confirm(T("Retirer ton avis sur « {0} » de la Communauté ? Il reste sur ton téléphone.", {0: r.tr || r.t}))) return;
         closeSheet();
         try { await unpublishId(pb.id); const loc = localOf(pb); if (loc) setReviewPub(loc.id, false); invalidateFeed(); toast(T("Retiré de la Communauté")); showCommunity(); }
-        catch (e) { toast((e as Error).message); }
+        catch (e) { toast(whyNot(e)); }
       }]])));
     else acts.appendChild(svgBtn("hb", ICON.more, T("Plus d'options"), () => moreSheet(pb)));
   } else if (!r.by) {
@@ -154,7 +157,7 @@ function likeBtn(pb: PubReview, me: boolean): HTMLElement {
     if (!accountUser()) { needLogin(T("Connecte-toi pour donner un cœur à cet avis.")); return; }
     if (busy) return; busy = true;
     const was = L; L = {n: Math.max(0, L.n + (L.mine ? -1 : 1)), mine: !L.mine}; paint();   // tout de suite, sans attendre la base
-    try { L = await setLike(pb.id, L.mine); } catch (e) { L = was; toast((e as Error).message); }
+    try { L = await setLike(pb.id, L.mine); } catch (e) { L = was; toast(whyNot(e)); }
     busy = false; paint();
   });
   void likesOf(pb.id).then(x => { if (!x) return; L = x; b.hidden = false; paint(); });
@@ -202,8 +205,8 @@ export function pickForReview() {
   const S = side().slice(0, 6);
   if (S.length) { mine.appendChild(el("p", "cm-sec", T("Mis de côté"))); S.forEach(s => { const al = s as unknown as Album; mine.appendChild(row(al, al.t, al.a, () => reviewEditor(al, null))); }); }
   let tm: ReturnType<typeof setTimeout> | undefined, tok = 0;
-  inp.addEventListener("input", () => { mine.hidden = inp.value.trim().length >= 2; clearTimeout(tm); tm = setTimeout(async () => {
-    const q = inp.value.trim(), my = ++tok; res.textContent = ""; if (q.length < 2) return;
+  inp.addEventListener("input", () => { mine.hidden = enough(inp.value); clearTimeout(tm); tm = setTimeout(async () => {
+    const q = inp.value.trim(), my = ++tok; res.textContent = ""; if (!enough(q)) return;
     let L: Album[] = []; try { L = await searchAny(q); } catch (e) { if (my === tok) res.appendChild(el("p", "muted", T("Recherche impossible pour l'instant (réseau ?)."))); return; } if (my !== tok) return;
     if (!L.length) { res.appendChild(el("p", "muted", T("Rien trouvé."))); return; }
     L.slice(0, 8).forEach(al => res.appendChild(row(al, al.t, al.a + (al.year ? " · " + al.year : ""), () => reviewEditor(al, null))));

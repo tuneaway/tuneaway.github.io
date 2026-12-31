@@ -3,7 +3,7 @@
    Son tampon (en pointillé d'encre pâle tant qu'on n'y est pas entré), les deux gestes, puis tous ses genres en disques,
    les plus connus d'abord ou dans l'ordre du temps ; ce qu'on en a déjà écouté ; et le chemin vers le globe.
    ===================================================================== */
-import "../racines/racines.css";
+import "../genres/genres.css";
 import "../artist/artist.css";
 import "./country.css";
 import {btn, closeSheet, el, ICON, openSheet, sec} from "../../core/dom";
@@ -21,10 +21,10 @@ import {makeStream, sceneArtists, sceneById} from "../discovery/discover";
 import {doorOf, myVisits, words} from "../passport/mine";
 import {drawPaper, drawStamp, lookOf} from "../passport/stamp";
 import {P, warmDisc} from "../platine/player";
-import {genreDisc} from "../racines/disc";
-import {coverAt, faceOf} from "../racines/faces";
-import {info} from "../racines/graph";
-import {mixStream, type Part} from "../racines/crate";
+import {genreDisc} from "../genres/disc";
+import {coverAt, faceOf} from "../genres/faces";
+import {info} from "../genres/info";
+import {mixStream, type Part} from "../genres/crate";
 import {discCard, shelf} from "../../shared/shelf";
 
 /** disques dans le bac d'un pays, et genres montrés d'entrée sur l'étagère */
@@ -47,7 +47,7 @@ export function openCountry(code: string) {
   const h = el("header", "cy-h"), tile = el("span", "cy-p" + (v ? "" : " not")), t = el("div", "cy-t"), n = L.filter(g => g.got).length, look = lookOf(code);
   const kick = el("div", "kick"); kick.append(el("span", "", tn(L.length, "{n} genre", "{n} genres"))); if (n) kick.append(" · ", el("span", "", tn(n, "{n} découvert", "{n} découverts")));
   const pg = document.createElement("canvas"), ink = document.createElement("canvas"), dpr = Math.min(3, devicePixelRatio || 1), c = pg.getContext("2d"); pg.width = 148 * dpr; pg.height = 116 * dpr; if (c) drawPaper(c, pg.width, pg.height, dpr * .8);
-  if (drawStamp(ink, v ? words(v) : {code, name: name.toLocaleUpperCase(locale()), date: "", by: ""}, look, 134, dpr, v ? look.ink : "#5d5a68")) { ink.style.rotate = look.turn * .7 + "deg"; tile.append(pg, ink); }
+  if (drawStamp(ink, v ? words(v) : {code, name: name.toLocaleUpperCase(locale()), date: "", by: ""}, look, 134, dpr, !v)) { ink.style.rotate = look.turn * .7 + "deg"; tile.append(pg, ink); }
   tile.setAttribute("aria-hidden", "true"); t.append(el("h2", name.length > 13 ? "long" : "", name), kick); h.append(tile, t); root.appendChild(h);
 
   /* un disque au hasard (les genres connus plus souvent), déjà prêt ; ou un bac qui fait le tour du pays */

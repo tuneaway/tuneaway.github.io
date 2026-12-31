@@ -43,6 +43,9 @@ describe("Mes goûts : mémoire et bilan", () => {
   });
   it("une mémoire abîmée ne fait rien planter", () => {
     for (const x of [null, 3, "a", {list: 4}, {list: [null, {q: "zzz", t: "a", at: 1}, {q: "rain", at: 1}]}]) expect(M.clean(x).list).toEqual([]);
+    /* un seul champ abîmé (la pochette) empêchait le Profil de s'afficher */
+    const at = +day(0), ok = {q: "rain", k: "song", t: "So What", a: "Miles Davis", cover: null, am: 5, why: "La nuit", at}; expect(M.clean({list: [ok]}).list).toEqual([ok]);
+    expect(M.clean({list: [{...ok, a: {}, cover: 12, am: "x", dz: [], g: 4, why: true}]}).list).toEqual([{q: "rain", k: "song", t: "So What", at}]); expect(M.clean({list: [{...ok, k: "zzz"}]}).list[0].k).toBe("song"); expect(M.clean({list: [{...ok, at: 1e18}]}).list).toEqual([]);
   });
   it("le bilan : une réponse par question, la plus récente ; l'image tient en sept lignes", () => {
     const L = [ans("rain", {t: "nouveau"}), ans("rain", {t: "ancien"}), ...M.QUESTIONS.filter(q => q.id !== "rain").map(q => ans(q.id))], p = M.portrait(L);

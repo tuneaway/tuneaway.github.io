@@ -9,11 +9,10 @@ import {albumSheet} from "../../shared/ui-common";
 import {discCard} from "../../shared/shelf";
 import {akey} from "../../core/store";
 import {between, collReady, collOf, myShow, setShow, type SharedColl, type SharedItem, type ShelfId, type Show} from "./shared-coll";
-import {myProfile, type PubProfile} from "./public";
+import {myProfile, whyNot, type PubProfile} from "./public";
 import {needLogin, profileSetup} from "./ui-public";
 import type {Album} from "../../core/types";
 
-const err = (e: unknown): string => e instanceof Error && e.message ? e.message : T("Ça n'a pas marché. Réessaie.");
 const resolve = resolveItem as unknown as (it: {a: string; t: string; y?: number | null}, prio?: number) => Promise<Album | null>;
 const SHELVES: [ShelfId, string][] = [["v", tk("Vinyles")], ["h", tk("Coups de cœur")], ["s", tk("Mis de côté")]];
 const FIRST = 9, STRIP = 20;
@@ -29,7 +28,7 @@ export async function shareRows(box: HTMLElement, done?: () => void) {
       const sw = btn("sw" + (on ? " on" : ""), null, () => void flip());
       const flip = async () => {
         if (busy) return; busy = true; sw.classList.toggle("on", !on);
-        try { const p = await myProfile(); if (!p) { busy = false; draw(); profileSetup(() => void flip()); return; } await setShow(next()); toast(myShow() ? T("Ta collection est visible") : T("Ta collection est cachée")); done?.(); } catch (e) { toast(err(e)); }
+        try { const p = await myProfile(); if (!p) { busy = false; draw(); profileSetup(() => void flip()); return; } await setShow(next()); toast(myShow() ? T("Ta collection est visible") : T("Ta collection est cachée")); done?.(); } catch (e) { toast(whyNot(e)); }
         busy = false; draw();
       };
       sw.setAttribute("aria-label", title); sw.setAttribute("aria-pressed", String(on)); sw.appendChild(el("i")); r.append(d, sw); box.appendChild(r);

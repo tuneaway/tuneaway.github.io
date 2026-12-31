@@ -74,6 +74,13 @@ body.hasmini #mini{height:var(--play)}
 #mini .mbar i{display:block;height:100%;width:0;border-radius:2px;background:var(--cop)}
 /* clavier ouvert : la barre laisse la place */
 body.typing #dock{visibility:hidden}
+/* téléphone couché : c'est la hauteur qui manque. Le lecteur se range à gauche des onglets, la barre garde un seul étage */
+@media (max-height:500px) and (min-width:560px){
+  body.hasmini{--dock:calc(var(--tab) + var(--dock-b))}
+  body.hasmini #dock{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:820px;grid-template:auto/minmax(0,1fr) minmax(0,1.7fr)}
+  body.hasmini #mini{height:auto;border-radius:30px 0 0 30px}
+  #mini .mbar{left:66px;right:62px;bottom:5px}
+}
 
 /* ---------- fiches : elles flottent quand elles sont courtes, se posent sur les bords quand elles prennent l'écran ---------- */
 #scrim{position:fixed;inset:0;background:rgb(0 0 0 / .46);opacity:0;visibility:hidden;transition:opacity var(--dur-sheet) var(--ease-drawer),visibility 0s var(--dur-sheet);z-index:50}
@@ -82,6 +89,7 @@ body.typing #dock{visibility:hidden}
 #scrim.drag{transition:none}
 #sheet{--m:8px;position:fixed;left:var(--m);right:var(--m);bottom:var(--m);max-height:min(86%,calc(100% - var(--st) - 30px));overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:var(--r-xl);background:var(--glass-3);-webkit-backdrop-filter:var(--blur-3);backdrop-filter:var(--blur-3);box-shadow:inset 0 .5px 0 rgb(var(--lum) / .34),inset 0 0 0 .5px rgb(var(--lum) / .13),var(--lift-3);transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform var(--dur-sheet) var(--ease-drawer),visibility 0s var(--dur-sheet),max-height .4s var(--ease-drawer),left .4s var(--ease-drawer),right .4s var(--ease-drawer),bottom .4s var(--ease-drawer),border-radius .4s var(--ease-drawer);z-index:51;padding-bottom:max(22px,var(--sb))}
 #sheet::-webkit-scrollbar{display:none}
+[role=dialog]:focus{outline:none}      /* le curseur est posé sur l'écran entier (core/front.ts) : pas de cadre autour */
 #sheet.on{transform:none;visibility:visible;transition:transform var(--dur-spring) var(--spring),max-height .4s var(--ease-drawer),left .4s var(--ease-drawer),right .4s var(--ease-drawer),bottom .4s var(--ease-drawer),border-radius .4s var(--ease-drawer)}
 #sheet.drag{transition:none}
 /* à demi ouverte : la moitié de l’écran, mais jamais moins que ce qu’il faut pour montrer une rangée de disques (petits téléphones) */
@@ -89,7 +97,7 @@ body.typing #dock{visibility:hidden}
 #sheet.tall,#sheet.find{--m:0px;border-radius:34px 34px 0 0;background:linear-gradient(180deg,rgb(var(--lum) / .05),rgb(var(--lum) / 0) 220px),var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none;padding-bottom:calc(var(--sb) + 28px)}
 #sheet.tall{max-height:calc(100% - var(--st) - 12px)}
 /* recherche : pleine hauteur, champ collé en haut, au-dessus du clavier */
-#sheet.find{top:calc(var(--st) + 12px);max-height:none;padding-bottom:calc(var(--sb) + 28px + var(--kb,0px))}
+#sheet.find{top:calc(var(--st) + 12px);max-height:none;scroll-padding:120px 0 96px;padding-bottom:calc(var(--sb) + 28px + var(--kb,0px))}
 #sheet.find .stick{position:sticky;top:48px;z-index:2;padding-bottom:6px}
 .stick>*{margin-top:0!important}
 .stick>.search{background:var(--fill-2)}
@@ -133,7 +141,7 @@ html[data-pal=galerie] #sheet .sheet-x::before{background:rgb(0 0 0 / .1)}
 :is(.sh-pad,.albsheet,.liner) :is(.sec,.grid3){padding-left:0;padding-right:0}
 .sh-pad .sc-decs{margin:0 -22px;padding-left:22px;padding-right:22px}
 
-/* ---------- pleins écrans (bilan, Mes goûts, Défi, Musée, Racines) : une pièce à part, avec sa propre lampe (app/aura.ts) ---------- */
+/* ---------- pleins écrans (bilan, Mes goûts, Défi, Musée, Mélangeur) : une pièce à part, avec sa propre lampe (app/aura.ts) ---------- */
 .recap,.tq,.quiz,.musee,.layer{position:fixed;inset:0;z-index:48;display:flex;flex-direction:column;background:var(--bg);animation:layerin .42s var(--ease-drawer),viewin .09s linear}
 .tq{z-index:47}
 @keyframes layerin{from{transform:translateY(34px) scale(.985)}to{transform:none}}
@@ -152,11 +160,12 @@ html[data-pal=galerie] #sheet .sheet-x::before{background:rgb(0 0 0 / .1)}
 
 /* ---------- ordinateur, tablette ---------- */
 @media (min-width:700px){
+  :root{--dock-b:max(18px,calc(var(--sb) - 12px))}
   #sheet{left:50%;right:auto;width:560px;bottom:24px;transform:translate(-50%,calc(100% + 40px))}
   #sheet.on{transform:translate(-50%,0)}
+  #sheet.half{max-height:max(62%,min(540px,100% - var(--st) - 36px))}
   #sheet.tall,#sheet.find{bottom:0;border-radius:34px 34px 0 0;width:640px}
   #sheet.tall{max-height:calc(100% - 40px)}#sheet.find{top:40px}
-  #dock{bottom:max(18px,var(--dock-b))}
 }
 @media (prefers-reduced-motion:reduce){
   #dock,#tabs,#tabs::before,#sheet,#sheet.on,#toast,#toast.on{transition-property:opacity,visibility}

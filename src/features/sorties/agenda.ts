@@ -90,3 +90,12 @@ export function leaves(L: readonly Out[], now = new Date()): Leaf[] {
   });
   return out;
 }
+
+/* ---------- ce qu'un collectionneur cherche : du neuf, une réédition, un remaster, ou ce qui arrive ---------- */
+export type Tag = "new" | "again" | "remaster" | "live";
+export const tagOf = (x: Out): Tag => x.kind === "live" ? "live" : /remaster/i.test(x.al.t) ? "remaster" : x.kind === "again" ? "again" : "new";
+/** la date telle qu'on la dit : « aujourd'hui », « hier », « vendredi », « dans 5 jours », sinon « 4 déc. » */
+export function said(d: string, now = new Date()): string {
+  const n = since(d, now); if (Math.abs(n) <= 1) return up(new Intl.RelativeTimeFormat(locale(), {numeric: "auto"}).format(-n, "day"));
+  if (n > 1 && n < 7) return up(dayOf(d).toLocaleDateString(locale(), {weekday: "long"})); if (n < 0 && n > -31) return up(new Intl.RelativeTimeFormat(locale(), {numeric: "always"}).format(-n, "day")); return short(d, now);
+}

@@ -3,7 +3,7 @@
    Les genres les plus connus d'abord, le reste en descendant ; l'époque et le bouton restent sous le pouce, où qu'on soit dans la liste.
    Chargé à part (les disques des genres pèsent lourd) : ui-bac.ts le prépare dès que le bac est à l'écran.
    ===================================================================== */
-import "../racines/racines.css";
+import "../genres/genres.css";
 import "./picker.css";
 import {btn, closeSheet, el, openSheet} from "../../core/dom";
 import {ukey} from "../../core/util";
@@ -15,7 +15,7 @@ import {countryName, t as T} from "../../i18n/i18n";
 import * as CUR from "../discovery/curation";
 import {decadesOf, fansText, sceneById} from "../discovery/discover";
 import type {Scene} from "../discovery/types";
-import {genreDisc} from "../racines/disc";
+import {genreDisc} from "../genres/disc";
 import {artistScore, familyFor, genreLike, genreScore, likeness, words} from "../search/rank";
 
 const SCENES10 = CUR.SCENES10 as unknown as Scene[], decLabel = CUR.decLabel as (d: number) => string;

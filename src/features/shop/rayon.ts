@@ -6,7 +6,7 @@
    ===================================================================== */
 import {ON_VINYL} from "../../data/faces-vinyle";
 import {VEDETTES} from "../../data/vedettes";
-import {faceOf} from "../racines/faces";
+import {faceOf} from "../genres/faces";
 import {hashStr, rng} from "../../core/util";
 import type {Album} from "../../core/types";
 

@@ -16,7 +16,7 @@ vi.mock("../src/features/atlas/globe", () => ({
   }
 }));
 vi.mock("../src/services/data", () => ({
-  unpack: () => null, readyDisco: async () => null,appleUrl: () => "https://music.apple.com/fr/album/1", artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
+  unpack: () => null, readyDisco: async () => null,appleUrl: () => "https://music.apple.com/fr/album/1", artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, 
   resolveItem: async (it: {a: string; t: string; y: number}) => ({id: "x" + it.t, t: it.t, a: it.a, year: it.y, src: "apple", cover: null}),
   resolvedSync: () => false, loadArtist: async () => [], itunesDown: () => false, srcOf: () => "apple",
   albumTracks: async () => [{i: 0, n: 1, disc: 1, t: "Piste 1", ms: 200000, src: "https://audio.test/p.m4a", id: "t0"}],
@@ -98,7 +98,7 @@ describe("écran Atlas", () => {
     expect(text(V, ".brand .kick")).toMatch(/^Atlas · \d{3,4} genres$/);   // 394 + genres ajoutés le 06/12
     const chips = [...V.querySelectorAll<HTMLButtonElement>(".a-decs .dchip")].map(b => b.textContent);
     expect(chips[0]).toBe("Toutes"); expect(chips).toContain("70s"); expect(chips).toContain("80s");
-    expect([...V.querySelectorAll(".dbtn span")].map(s => s.textContent)).toEqual(["Racines", "Ailleurs", "Avion", "Défi"]);
+    expect([...V.querySelectorAll(".dbtn span")].map(s => s.textContent)).toEqual(["Ailleurs", "Avion", "Remonter le temps", "Défi"]);
     expect(V.textContent).not.toMatch(/taxi/i);                                  // le mot « taxi » est banni
   });
 
@@ -384,6 +384,10 @@ describe("Atlas mondial : 394 genres à leur ville d'origine + genres ajoutés (
     expect(activeIn({debut: 1965} as never, 1970)).toBe(true);
   });
 
+  it("« Remonter le temps » resté ouvert se referme quand on ouvre un genre, une scène ou un pays", async () => {
+    const {atlas, V} = await freshAtlas(), on = () => !!V.querySelector(".rtm");
+    for (const go of [() => atlas.openWorld("arabesk"), () => atlas.openScene("citypop"), () => atlas.showCountry("TR")]) { atlas.openYear(1987); await vi.dynamicImportSettled(); await vi.advanceTimersByTimeAsync(50); expect(on()).toBe(true); go(); await vi.advanceTimersByTimeAsync(600); expect(on()).toBe(false); }
+  });
   it("viseur sur un genre mondial : encart avec origine et « Ouvrir »", async () => {
     const {V, cb} = await freshAtlas();
     const {worldById} = await import("../src/data/mondial");

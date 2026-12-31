@@ -16,7 +16,7 @@ import {NAV} from "../../app/nav";
 import {lamp} from "../../app/aura";
 import {P, warmDisc} from "../platine/player";
 import {bacOwn} from "../bac/ui-bac";
-import {listStream} from "../racines/crate";
+import {listStream} from "../genres/crate";
 import {followed} from "../sorties/who";
 import {plain} from "../sorties/agenda";
 import {ukey} from "../../core/util";
@@ -40,7 +40,7 @@ export function artistPage(n: string, o: ArtistPage = {}) {
   const root = el("div", "art-page scene"), hero = el("div", "art-hero"), id = el("div", "art-id"), ctx = {kind: "search", label: n};
   id.append(el("div", "kick", T("Artiste")), el("h2", n.length > 27 ? "xl" : n.length > 14 ? "long" : "", n)); if (o.fans !== undefined) id.appendChild(el("p", "art-few", fansText(o.fans, true))); hero.appendChild(id); root.appendChild(hero);
   /* suivre : ses nouveaux disques arrivent dans « Sorties » (Collection) */
-  let num = o.am || null; const fol = btn("art-fol", null, () => { const now = !followed(n); setFollow(n, num, now); mark(); if (now && !SET.followTold) { SET.followTold = true; saveSet(); toast(T("Ses nouveaux disques arrivent dans ta Collection")); } });
+  let num = o.am || null; const fol = btn("art-fol", null, () => { const now = !followed(n); setFollow(n, num, now); mark(); if (now && !SET.followTold) { SET.followTold = true; saveSet(); toast(T("Ses nouveaux disques arrivent dans le Shop, onglet Sorties")); } });
   const mark = () => { const yes = followed(n); fol.innerHTML = yes ? ICON.check : ICON.plus; fol.appendChild(el("span", "", yes ? T("Suivi") : T("Suivre"))); fol.classList.toggle("on", yes); fol.setAttribute("aria-pressed", String(yes)); }; mark();
   const glow = lamp(root, "alb"); let lit = false; glow(null);                     // la fiche prend la lumière de la photo, sinon du premier album
   const open = (al: Album, why: string) => { if (o.shop) { closeSheet(); NAV.shop(al); } else albumSheet({...al, why}, {ctx}); };

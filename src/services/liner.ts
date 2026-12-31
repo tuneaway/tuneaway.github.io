@@ -7,7 +7,7 @@
    Clés de cache inchangées depuis la v17 : ph17mb:, ph17cr:, ph17wk:.
    ===================================================================== */
 import {fetchT} from "./net";
-import {ukey} from "../core/util";
+import {tkey, ukey} from "../core/util";
 import {akey} from "../core/store";
 import {tk, getLang} from "../i18n/i18n";
 import type {Album} from "../core/types";
@@ -16,7 +16,6 @@ type AlbumRef = Pick<Album, "a" | "t">;
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 const rd = <T>(k: string, days: number): {at: number; v: T} | null => { try { const c = JSON.parse(localStorage.getItem(k) || "null"); if (c && Date.now() - c.at < days * 864e5) return c; } catch (e) { /* */ } return null; };
 const wr = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify({at: Date.now(), v})); } catch (e) { /* plein */ } };
-const titleKey = (s: unknown) => ukey(String(s || "").replace(/\s*[([].*?[)\]]/g, ""));
 const MOCK = typeof location !== "undefined" && new URLSearchParams(location.search).has("mock");
 
 /* ---------- MusicBrainz : une requête par seconde, pas plus ---------- */
@@ -49,9 +48,9 @@ export function mbAlbum(al: AlbumRef): Promise<MbAlbum | null> {
   const p = (async (): Promise<MbAlbum | null> => {
     if (MOCK) return null;
     const s = await mbGet(`release-group/?query=${encodeURIComponent(`releasegroup:"${q(al.t)}" AND artist:"${q(al.a)}"`)}&limit=6`);
-    const groups: Json[] = (s && s["release-groups"]) || [], want = titleKey(al.t);
+    const groups: Json[] = (s && s["release-groups"]) || [], want = tkey(al.t);
     const artistOk = (g: Json) => (g["artist-credit"] || []).some((x: Json) => { const n = ukey(x.name || (x.artist && x.artist.name) || ""), w = ukey(al.a); return n && w && (w.includes(n) || n.includes(w) || String(al.a).split(/\s+/).map(ukey).some(p => p.length > 3 && n.includes(p))); });
-    const rg = groups.find(g => g.score >= 70 && titleKey(g.title) === want && artistOk(g)) || groups.find(g => g.score >= 85 && (titleKey(g.title).includes(want) || want.includes(titleKey(g.title))) && artistOk(g));
+    const rg = groups.find(g => g.score >= 70 && tkey(g.title) === want && artistOk(g)) || groups.find(g => g.score >= 85 && (tkey(g.title).includes(want) || want.includes(tkey(g.title))) && artistOk(g));
     if (!rg) return null;
     const d = await mbGet(`release-group/${rg.id}?inc=url-rels+releases`);
     const rels: Json[] = (d && d.relations) || [];
@@ -167,12 +166,12 @@ export function history(al: AlbumRef): Promise<History | null> {
       }
     } catch (e) { /* on tente la recherche */ }
     /* 2) recherche plein texte, en vérifiant que l'article parle bien de ce disque */
-    const tt = titleKey(al.t), ar = String(al.a).split(/\s+/).map(ukey).filter(x => x.length > 1);
+    const tt = tkey(al.t), ar = String(al.a).split(/\s+/).map(ukey).filter(x => x.length > 1);
     for (const lang of wikiLangs()) {
       try {
         const s = await (await fetchT(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(al.t + " " + al.a + " album")}&srlimit=5&format=json&origin=*`)).json();
         for (const r of (s.query && s.query.search) || []) {
-          if (!titleKey(r.title).includes(tt)) continue;
+          if (!tkey(r.title).includes(tt)) continue;
           const sm = await wpSummary(lang, r.title); if (!sm) continue;
           const ex = ukey(sm.text); if (!ar.some(w => ex.includes(w))) continue;
           return sm;

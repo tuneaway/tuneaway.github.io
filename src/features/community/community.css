@@ -39,7 +39,7 @@
 .cm-top .cm-disc:active .cov{transform:scale(.985)}
 .cm-top .cm-disc>div:not(.cov){display:flex;flex-direction:column;margin-top:15px}
 .cm-top .cm-disc b{font:730 23px/1.12 var(--disp);font-stretch:var(--semi);letter-spacing:-.036em;text-wrap:balance;overflow-wrap:break-word}
-.cm-top .cm-disc span{margin-top:4px;font-size:var(--fs-sm);line-height:1.35;color:var(--ink-2)}
+.cm-top .cm-disc span{margin-top:4px;font-size:var(--fs-sm);line-height:1.35;color:var(--ink-2);overflow-wrap:anywhere}
 .cm-top .cm-disc.wait .cov{opacity:.7}
 .cm-tri,.cm-top .cm-note{position:absolute;right:14px;z-index:1;height:54px;border-radius:27px;color:#fff;background:#0c0c0e;box-shadow:0 4px 14px rgb(0 0 0 / .4)}
 .cm-tri{background:var(--cop);color:var(--on-cop);box-shadow:var(--raise-cop);bottom:14px;width:54px;display:grid;place-items:center}

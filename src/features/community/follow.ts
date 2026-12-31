@@ -3,7 +3,7 @@
    · Un score ne part que si la personne a rejoint le classement (quizMem().pub = son compte) ; il n'est visible que par ceux qui la suivent.
    · Tables absentes → friendsReady() = false : aucun bouton n'apparaît, rien ne casse.
    ===================================================================== */
-import {call, myId, PubError, PROF, type PubProfile} from "./public";
+import {call, rows, myId, PubError, PROF, type PubProfile} from "./public";
 import {addGames, quizMem, setQuizPub, dayKey, daySig, picksOf} from "../quiz/quiz";
 import {t as T} from "../../i18n/i18n";
 
@@ -31,7 +31,7 @@ export function readInviteLink(txt: string): Invite | null { const m = RE.exec(t
 export async function myInvite(): Promise<string> {
   const uid = myId(); if (!uid) throw new PubError(T("Connecte-toi pour continuer."), "auth", 401);
   if (!code || code.uid !== uid) {
-    const get = async () => (await call<{code: string}[]>("/rest/v1/pub_invites?select=code&limit=1", {auth: true}) || [])[0];
+    const get = async () => (await rows<{code: string}>("/rest/v1/pub_invites?select=code&limit=1", {auth: true}))[0];
     let r = await get();
     if (!r) { try { await call("/rest/v1/pub_invites", {method: "POST", auth: true, body: {user_id: uid}, prefer: "return=minimal"}); } catch (e) { if ((e as PubError).code !== "23505") throw e; } r = await get(); }
     if (!r) throw new PubError(T("Ça n'a pas marché. Réessaie.")); code = {uid, code: r.code};
@@ -53,14 +53,14 @@ export function pendingInvite(): Invite | null {
 export async function following(force = false): Promise<Set<string>> {
   const uid = myId(); if (!uid) return new Set();
   if (!force && mine && mine.uid === uid) return mine.ids;
-  const rows = await call<{followed: string}[]>("/rest/v1/pub_follows?select=followed&order=created_at.desc&limit=300", {auth: true});
-  mine = {uid, ids: new Set((rows || []).map(r => r.followed))}; return mine.ids;
+  const r = await rows<{followed: string}>("/rest/v1/pub_follows?select=followed&order=created_at.desc&limit=300", {auth: true});
+  mine = {uid, ids: new Set(r.map(x => x.followed))}; return mine.ids;
 }
 /** combien d'amis, et les derniers visages (gardés le temps de la visite) */
 let faces: {key: string; L: PubProfile[]} | null = null;
 export async function friendFaces(n = 3): Promise<{n: number; L: PubProfile[]}> {
   const all = [...await following()], ids = all.slice(0, n), key = ids.join(); if (!all.length) return {n: 0, L: []};
-  if (!faces || faces.key !== key) faces = {key, L: await call<PubProfile[]>("/rest/v1/pub_profiles?select=" + PROF + "&id=in.(" + key + ")") || []};
+  if (!faces || faces.key !== key) faces = {key, L: await rows<PubProfile>("/rest/v1/pub_profiles?select=" + PROF + "&id=in.(" + key + ")")};
   const by = new Map(faces.L.map(p => [p.id, p])); return {n: all.length, L: ids.map(i => by.get(i)).filter((p): p is PubProfile => !!p)};
 }
 export async function setFollow(id: string, on: boolean): Promise<void> {
@@ -80,8 +80,8 @@ export const requestsReady = () => tableReady("pub_requests", "asker");
 export async function friendRequests(force = false): Promise<{got: string[]; sent: Set<string>}> {
   const uid = myId(); if (!uid || !await requestsReady()) return {got: [], sent: new Set()};
   if (!force && reqs && reqs.uid === uid) return reqs;
-  const rows = await call<{asker: string; asked: string}[]>("/rest/v1/pub_requests?select=asker,asked&order=created_at.desc&limit=100", {auth: true}) || [];
-  reqs = {uid, got: rows.filter(r => r.asked === uid).map(r => r.asker), sent: new Set(rows.filter(r => r.asker === uid).map(r => r.asked))}; return reqs;
+  const all = await rows<{asker: string; asked: string}>("/rest/v1/pub_requests?select=asker,asked&order=created_at.desc&limit=100", {auth: true});
+  reqs = {uid, got: all.filter(r => r.asked === uid).map(r => r.asker), sent: new Set(all.filter(r => r.asker === uid).map(r => r.asked))}; return reqs;
 }
 const linked = async (id: string) => { (await following()).add(id); if (reqs) { reqs.got = reqs.got.filter(i => i !== id); reqs.sent.delete(id); } };
 /** vrai = amis tout de suite (l'autre m'avait déjà demandé) ; faux = demande envoyée */
@@ -101,7 +101,7 @@ export async function dropRequest(id: string, sent: boolean): Promise<void> {
 export async function findPeople(txt: string): Promise<PubProfile[]> {
   const s = txt.replace(/[%_*\\,()"]/g, " ").trim().slice(0, 24); if (s.length < 2) return [];
   const me = myId();
-  return (await call<PubProfile[]>("/rest/v1/pub_profiles?select=" + PROF + "&pseudo=ilike." + q("*" + s + "*") + "&order=pseudo.asc&limit=12") || []).filter(p => p.id !== me);
+  return (await rows<PubProfile>("/rest/v1/pub_profiles?select=" + PROF + "&pseudo=ilike." + q("*" + s + "*") + "&order=pseudo.asc&limit=12")).filter(p => p.id !== me);
 }
 
 /* ---------- le classement du jour ---------- */
@@ -124,17 +124,17 @@ export async function leave(): Promise<void> {
   Object.values(quizMem().days).forEach(d => { delete d.sent; }); setQuizPub(null);
 }
 /** du meilleur score au moins bon ; ceux qui n'ont pas joué à la fin */
-export const rank = (rows: BoardRow[]) => rows.sort((a, b) => Number(!!b.s) - Number(!!a.s) || b.total - a.total || Number(b.me) - Number(a.me) || a.p.pseudo.localeCompare(b.p.pseudo));
+export const rank = (L: BoardRow[]) => L.sort((a, b) => Number(!!b.s) - Number(!!a.s) || b.total - a.total || Number(b.me) - Number(a.me) || a.p.pseudo.localeCompare(b.p.pseudo));
 export async function board(day = dayKey()): Promise<BoardRow[]> {
   const uid = myId(); if (!uid) return [];
   const ids = [uid, ...await following(true)], list = "in.(" + ids.join(",") + ")";
   const [ps, ss] = await Promise.all([
-    call<PubProfile[]>("/rest/v1/pub_profiles?select=" + PROF + "&id=" + list, {auth: true}),
-    call<Score[]>("/rest/v1/pub_quiz?select=user_id,day,rounds,picks,sig&day=eq." + day + "&user_id=" + list, {auth: true})]);
-  const by = new Map((ss || []).map(s => [s.user_id, s])), mine = by.get(uid), g = quizMem().days[day];
+    rows<PubProfile>("/rest/v1/pub_profiles?select=" + PROF + "&id=" + list, {auth: true}),
+    rows<Score>("/rest/v1/pub_quiz?select=user_id,day,rounds,picks,sig&day=eq." + day + "&user_id=" + list, {auth: true})]);
+  const by = new Map(ss.map(s => [s.user_id, s])), mine = by.get(uid), g = quizMem().days[day];
   /* joué ici mais absent en ligne (envoi perdu) : il repart, et il s'affiche tout de suite */
   if (!mine && g && joined()) { delete g.sent; void sendToday(day).catch(() => { /* repartira à la prochaine ouverture */ }); by.set(uid, {user_id: uid, day, rounds: g.r, picks: picksOf(day), sig: daySig(day)}); }
   /* joué sur un autre appareil : le défi est fait ici aussi */
   if (mine && !quizMem().days[day] && mine.sig === daySig(day)) addGames({days: {[day]: {s: mine.rounds.reduce((a, b) => a + b, 0), r: mine.rounds, i: mine.picks, sent: uid}}});
-  return rank((ps || []).map(p => { const s = by.get(p.id) || null; return {p, s, total: s ? s.rounds.reduce((a, b) => a + b, 0) : 0, me: p.id === uid}; }));
+  return rank(ps.map(p => { const s = by.get(p.id) || null; return {p, s, total: s ? s.rounds.reduce((a, b) => a + b, 0) : 0, me: p.id === uid}; }));
 }

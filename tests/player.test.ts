@@ -5,7 +5,7 @@ import type {Album, Track} from "../src/core/types";
 /* --- données factices : aucune requête réseau pendant les tests --- */
 const TRACKS: Record<string, Track[]> = {};
 const FRESH: {url: string | null; wait: Promise<void> | null; down: boolean} = vi.hoisted(() => ({url: null, wait: null, down: false}));
-vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, bareTitle: (s: string) => s, 
+vi.mock("../src/services/data", () => ({appleUrl: () => "https://music.apple.com/fr/album/1", findAny: async () => ({artists: [], albums: [], tracks: []}), artistSongs: async () => [], STALE: "remplacée", appleCover: async () => null, appleArtistCover: async () => null, 
   albumTracks: async (al: Album) => { if (FRESH.down) throw new Error("réseau"); return (TRACKS[String(al.id)] || []).map(t => ({...t})); },
   refreshTrack: async () => { await FRESH.wait; return FRESH.url; },
   forgetTracks: () => {},

@@ -12,7 +12,7 @@
    · Envoyer : ajouter une édition à sa collection ou à sa wantlist Discogs.
    ===================================================================== */
 import {fetchT} from "./net";
-import {dGet, RELAY_FN, setDiscogsPass} from "./discogs";
+import {dGet, RELAY_FN, setDiscogsPass, type DOpts} from "./discogs";
 import {mergeVinyl, owned, wanted, editionOf, type Owned, type Wanted, type VinylEdition} from "../core/store";
 
 type Json = Record<string, unknown> & {[k: string]: any};   // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -89,15 +89,15 @@ export function toPush(own: Owned[], want: Wanted[], known: Known, remote: Known
   const nc = c.slice(0, max);
   return {c: nc, w: w.slice(0, Math.max(0, max - nc.length))};
 }
+/** déjà dans sa collection Discogs (ajouté sur le site entre-temps) ? Sans réponse claire, l'erreur remonte et rien n'est envoyé : ajouté à l'aveugle, le disque y serait deux fois */
+const inColl = (u: string, id: number, o: DOpts) => dGet(`users/${u}/collection/releases/${id}`, o).then(d => Array.isArray(d.releases) && d.releases.length > 0, (e: Error) => { if (/404/.test(e.message)) return false; throw e; });
 let pushing = false;
 /** envoie vers Discogs ce qui manque (ajouts seulement) ; renvoie le nombre envoyé. S'arrête à la première erreur. */
 async function pushList(l: DgsLink, list: Known, known: Known): Promise<{c: number; w: number}> {
   const u = encodeURIComponent(l.user); let c = 0, w = 0;
   try {
     for (const id of list.c) {
-      /* déjà dans la collection Discogs (ajouté sur le site entre-temps) : on ne crée pas de doublon */
-      const have = await dGet(`users/${u}/collection/releases/${id}`, {pass: l.pass, calm: true}).catch(() => null);
-      if (!(have && Array.isArray(have.releases) && have.releases.length)) { await dGet(`users/${u}/collection/folders/1/releases/${id}`, {method: "POST", pass: l.pass, calm: true}); c++; }
+      if (!await inColl(u, id, {pass: l.pass, calm: true})) { await dGet(`users/${u}/collection/folders/1/releases/${id}`, {method: "POST", pass: l.pass, calm: true}); c++; }
       known.c.push(id);
     }
     for (const id of list.w) { await dGet(`users/${u}/wants/${id}`, {method: "PUT", pass: l.pass, calm: true}); known.w.push(id); w++; }
@@ -177,8 +177,7 @@ export async function dgsAdd(kind: "coll" | "want", releaseId: number): Promise<
   const done = <R extends string>(r: R): R => { const k = readKnown(); if (k) { (kind === "want" ? k.w : k.c).push(releaseId); saveKnown(k); } return r; };
   const u = encodeURIComponent(l.user);
   if (kind === "want") { await dGet(`users/${u}/wants/${releaseId}`, {method: "PUT", pass: l.pass}); return done("added"); }
-  const have = await dGet(`users/${u}/collection/releases/${releaseId}`, {pass: l.pass}).catch(() => null);
-  if (have && Array.isArray(have.releases) && have.releases.length) return done("already");
+  if (await inColl(u, releaseId, {pass: l.pass})) return done("already");
   await dGet(`users/${u}/collection/folders/1/releases/${releaseId}`, {method: "POST", pass: l.pass});
   return done("added");
 }

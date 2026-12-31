@@ -73,5 +73,5 @@ export function initDiscogs(redraw: () => void) {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { dgsLink(); claim(false); auto(); } });
   /* un disque ajouté dans Tuneaway avec son édition part vers Discogs quelques secondes après */
   let pt: ReturnType<typeof setTimeout> | null = null;
-  onChange(w => { if (w !== "vinyl" || !dgsAuto() || syncing) return; if (pt) clearTimeout(pt); pt = setTimeout(async () => { pt = null; const r = await dgsPushNew(); if (r.c + r.w) toast(T("Envoyés vers Discogs : {0}", {0: r.c + r.w})); }, 5000); });
+  onChange((w, outside) => { if (w !== "vinyl" || outside || !dgsAuto() || syncing) return; if (pt) clearTimeout(pt); pt = setTimeout(async () => { pt = null; const r = await dgsPushNew(); if (r.c + r.w) toast(T("Envoyés vers Discogs : {0}", {0: r.c + r.w})); }, 5000); });
 }

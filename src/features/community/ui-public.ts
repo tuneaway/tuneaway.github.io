@@ -9,14 +9,13 @@ import {SET, profile, saveProfile, setReviewPub, myReviews, type Review} from ".
 import {accountUser} from "../account/account";
 import {t as T, tk, tn} from "../../i18n/i18n";
 import {feed, getProfile, reviewsOf, myProfile, knownProfile, matchName, saveMyProfile, setMyPhoto, matchPhoto, photoSettled, photoTodo, publish, unpublish, report, block, unblock, myBlocks,
-  isAdmin, modQueue, modSetHidden, modDelete, avatarUrl, asReview, pseudoError, myId, itemKey, PAGE, PSEUDO_MAX,
-  clearLikes, type PubReview, type PubProfile, type Reason, type ModItem} from "./public";
+  isAdmin, modQueue, modSetHidden, modDelete, avatarUrl, asReview, pseudoError, myId, isSame, PAGE, PSEUDO_MAX,
+  clearLikes, whyNot, type PubReview, type PubProfile, type Reason, type ModItem} from "./public";
 import {following} from "./follow";
 import {reviewCard, myBy} from "./ui-community";
 
 /* chargés à la demande : l'écran Communauté reste léger */
 const openAuth = (m: "login" | "signup") => late(import("../account/ui-account"), x => x.openAuth(m));
-const err = (e: unknown): string => e instanceof Error && e.message ? e.message : T("Ça n'a pas marché. Réessaie.");
 
 /* ---------- pastille : photo publique ou initiale ---------- */
 export function pubAvatar(p: Pick<PubProfile, "id" | "photo_v" | "photo_hidden" | "pseudo"> | null, cls = "avatar sm") {
@@ -84,7 +83,7 @@ async function load(f: Feed, next: boolean) {
     const got = await feed(last, f.only || undefined);
     const seen = new Set(f.items.map(x => x.id));
     f.items = f.items.concat(got.filter(x => !seen.has(x.id))); f.more = got.length >= PAGE; f.err = null;
-  } catch (e) { f.err = err(e); }
+  } catch (e) { f.err = whyNot(e); }
   f.busy = false;
   if (F === f || FA === f) redraw();
 }
@@ -120,7 +119,7 @@ export function reportSheet(target: {review?: string; profile?: string}, who: st
   root.append(el("h2", "sh-h", T("Qu'est-ce qui ne va pas ?")), el("div", "kick", target.review ? T("Signaler l'avis") : T("Signaler le profil")),
     el("p", "sh-sub", T("Ton signalement est anonyme pour {0}. Au bout de 3 signalements de personnes différentes, c'est masqué en attendant la modération.", {0: who})));
   REASONS.forEach(([r, name]) => root.appendChild(btn("cm-mrow", T(name), async () => {
-    try { await report(target, r); closeSheet(); toast(T("Merci, c'est signalé.")); } catch (e) { toast(err(e)); }
+    try { await report(target, r); closeSheet(); toast(T("Merci, c'est signalé.")); } catch (e) { toast(whyNot(e)); }
   })));
   openSheet(root, {closeButton: true});
 }
@@ -129,7 +128,7 @@ export function reportSheet(target: {review?: string; profile?: string}, who: st
 export async function blockUser(uid: string, who: string) {
   if (!accountUser()) { needLogin(loginWhy()); return; }
   if (!confirm(T("Bloquer {0} ? Ses avis disparaîtront de ton fil. Tu pourras annuler depuis ton profil public.", {0: who}))) return;
-  try { await block(uid); closeSheet(); invalidateFeed(); redraw(); toast(T("Bloqué : {0}", {0: who})); } catch (e) { toast(err(e)); }
+  try { await block(uid); closeSheet(); invalidateFeed(); redraw(); toast(T("Bloqué : {0}", {0: who})); } catch (e) { toast(whyNot(e)); }
 }
 function blockedSheet() {
   const root = el("div", "sh-pad cm-menu");
@@ -141,10 +140,10 @@ function blockedSheet() {
     if (!L.length) { list.appendChild(el("p", "muted", T("Tu n'as bloqué personne."))); return; }
     L.forEach(p => {
       const r = el("div", "cm-brow"); r.append(pubAvatar(p), el("b", "", p.pseudo));
-      r.appendChild(btn("pill", T("Débloquer"), async () => { try { await unblock(p.id); r.remove(); invalidateFeed(); redraw(); toast(T("Débloqué : {0}", {0: p.pseudo})); } catch (e) { toast(err(e)); } }));
+      r.appendChild(btn("pill", T("Débloquer"), async () => { try { await unblock(p.id); r.remove(); invalidateFeed(); redraw(); toast(T("Débloqué : {0}", {0: p.pseudo})); } catch (e) { toast(whyNot(e)); } }));
       list.appendChild(r);
     });
-  }).catch(e => { list.textContent = ""; list.appendChild(el("p", "muted", err(e))); });
+  }).catch(e => { list.textContent = ""; list.appendChild(el("p", "muted", whyNot(e))); });
 }
 
 /* ---------- profil public ---------- */
@@ -179,7 +178,7 @@ export function openProfile(uid: string, want?: ProfTab) {
     const rb = btn("", T("Avis"), () => tab("rev")); if (R.length) rb.appendChild(el("i", "", String(R.length)));
     seg.append(btn("", T("Collection"), () => tab("coll")), rb); root.append(seg, body);
     tab(want || (K.C || !R.length ? "coll" : "rev"));
-  }).catch(e => { root.textContent = ""; root.appendChild(emptyState({icon: ICON.globe, title: T("Le fil ne répond pas"), text: err(e)})); });
+  }).catch(e => { root.textContent = ""; root.appendChild(emptyState({icon: ICON.globe, title: T("Le fil ne répond pas"), text: whyNot(e)})); });
 }
 
 /* ---------- mon profil public = mon profil (Collection) : même pseudo, même photo ; la première fois, les règles à accepter ---------- */
@@ -214,10 +213,10 @@ export function profileSetup(then?: (p: PubProfile) => void) {
       const g = myBy();
       let p = await saveMyProfile({pseudo: inp.value, grade: g.grade, grade_i: g.gi, variety: g.v});
       saveProfile({name: p.pseudo});
-      if (ph) { try { p = await setMyPhoto(ph); } catch (e) { toast(err(e)); } } photoSettled(ph);
+      if (ph) { try { p = await setMyPhoto(ph); } catch (e) { toast(whyNot(e)); } } photoSettled(ph);
       invalidateFeed(); closeSheet(); toast(T("Profil public créé"));
       if (then) setTimeout(() => then(p), 320); else redraw();
-    } catch (e) { msg.textContent = err(e); lab.hidden = false; }
+    } catch (e) { msg.textContent = whyNot(e); lab.hidden = false; }
     busy = false; go.classList.remove("busy");
   });
   root.appendChild(go);
@@ -229,20 +228,20 @@ export function profileSetup(then?: (p: PubProfile) => void) {
 export async function publishFlow(r: Review): Promise<boolean> {
   if (!accountUser()) { needLogin(T("Ton avis est gardé sur ton téléphone. Connecte-toi pour le publier pour tout le monde.")); return false; }
   let p: PubProfile | null;
-  try { p = await myProfile(); } catch (e) { toast(err(e)); return false; }
+  try { p = await myProfile(); } catch (e) { toast(whyNot(e)); return false; }
   if (!p) { profileSetup(() => { void publishFlow(r); }); return false; }
   try {
     const g = myBy(); await publish(r, {grade: g.grade, gi: g.gi, v: g.v});
     setReviewPub(r.id, true); invalidateFeed(); toast(T("Publié dans la Communauté")); return true;
-  } catch (e) { toast(err(e)); return false; }
+  } catch (e) { toast(whyNot(e)); return false; }
 }
 /** retire de la Communauté (l'avis reste sur le téléphone) */
 export async function unpublishFlow(r: Review): Promise<boolean> {
   try { await unpublish(r); setReviewPub(r.id, false); invalidateFeed(); toast(T("Retiré de la Communauté")); return true; }
-  catch (e) { toast(err(e)); return false; }
+  catch (e) { toast(whyNot(e)); return false; }
 }
 /** mon avis public → l'avis du téléphone qui lui correspond (pour modifier) */
-export const localOf = (p: PubReview) => myReviews().find(x => itemKey(x) === p.item_key) || null;
+export const localOf = (p: PubReview) => myReviews().find(x => isSame(x, p)) || null;
 
 /* ---------- en haut de l'écran : moi (profil public, connexion) + modération ---------- */
 export function meRow(): HTMLElement {
@@ -272,7 +271,7 @@ export function openModeration() {
       list.textContent = "";
       if (!Q.length) { list.appendChild(el("p", "muted", T("Aucun signalement."))); return; }
       Q.forEach(x => list.appendChild(modItem(x, draw)));
-    }).catch(e => { list.textContent = ""; list.appendChild(el("p", "muted", err(e))); });
+    }).catch(e => { list.textContent = ""; list.appendChild(el("p", "muted", whyNot(e))); });
   };
   draw();
 }
@@ -288,12 +287,12 @@ function modItem(x: ModItem, again: () => void) {
   c.appendChild(el("p", "cm-fine", tn(Number(x.reports), "{n} signalement", "{n} signalements") + " · " + (x.reasons || []).map(r => T(REASON_NAME[r] || "Autre chose")).join(", ")
     + " · " + (x.hidden ? T("masqué") : T("visible"))));
   const acts = el("div", "togs");
-  const act = (label: string, fn: () => Promise<unknown>, cls = "pill") => btn(cls, label, async () => { try { await fn(); toast(T("C'est fait.")); invalidateFeed(); again(); } catch (e) { toast(err(e)); } });
+  const act = (label: string, fn: () => Promise<unknown>, cls = "pill") => btn(cls, label, async () => { try { await fn(); toast(T("C'est fait.")); invalidateFeed(); again(); } catch (e) { toast(whyNot(e)); } });
   acts.appendChild(x.hidden ? act(T("Rétablir"), () => modSetHidden(x.kind, x.target, false)) : act(T("Masquer"), () => modSetHidden(x.kind, x.target, true), "pill ghost"));
   if (!x.hidden) acts.appendChild(act(T("Garder et effacer les signalements"), () => modSetHidden(x.kind, x.target, false), "pill ghost"));
   if (x.kind === "review") acts.appendChild(btn("pill ghost", T("Supprimer"), async () => {
     if (!confirm(T("Supprimer cet avis pour de bon ?"))) return;
-    try { await modDelete(x.target); toast(T("C'est fait.")); invalidateFeed(); again(); } catch (e) { toast(err(e)); }
+    try { await modDelete(x.target); toast(T("C'est fait.")); invalidateFeed(); again(); } catch (e) { toast(whyNot(e)); }
   }));
   c.appendChild(acts);
   return c;

@@ -14,10 +14,11 @@ import {openAuth} from "../account/ui-account";
 import {avatar, profileCard, showColl} from "../collection/ui-coll";
 import {tastesBar} from "../tastes/ui-tastes";
 import {slow} from "../../core/util";
+import {unroll} from "../../shared/unroll";
 import {drawPass} from "../passport/ui-passport";
 import {openSettings, refreshSettings, settingsOpen} from "../settings/ui-settings";
 import {initDiscogs} from "../collection/ui-discogs";
-import {reviewCard, pickForReview} from "../community/ui-community";
+import {myBy, reviewCard, pickForReview} from "../community/ui-community";
 import {friendsSheet, openProfile, profileSetup, pubAvatar} from "../community/ui-public";
 import {myProfile} from "../community/public";
 import {friendFaces} from "../community/follow";
@@ -27,6 +28,7 @@ import {t as T, tk, tn, fmtNum} from "../../i18n/i18n";
 type Tab = "pass" | "rev";
 const TABS: [Tab, string][] = [["pass", tk("Passeport")], ["rev", tk("Avis")]];
 const known = (t: unknown): t is Tab => TABS.some(([id]) => id === t);
+const FEED = unroll<Review>(16);
 let V: HTMLElement | null = null, tab: Tab = known(SET.profTab) ? SET.profTab : "pass", was = "";
 const here = () => NAV.view() === "prof";
 export function mountProf(view: HTMLElement) {
@@ -47,7 +49,7 @@ export function showProf(t?: string, jump = false) {
   if (!V) return;
   if (t === "set") { openSettings(); return; }
   if (known(t)) { tab = t; SET.profTab = t; saveSet(); }
-  const view = V, top = view.scrollTop, u = accountUser(); was = u?.id || ""; view.textContent = ""; light("prof", profile().photo);
+  const view = V, top = view.scrollTop, u = accountUser(); was = u?.id || ""; view.textContent = ""; FEED.end(); light("prof", profile().photo);
   const h = el("header", "vhead"), tt = el("div"); tt.append(el("h1", "", SET.name || T("Profil"))); h.appendChild(tt); if (profile().status) tt.appendChild(el("p", "pstatus", profile().status));
   const st = btn("pill pr-set", null, () => openSettings()); st.innerHTML = ICON.tune; st.append(el("span", "", T("Réglages"))); h.appendChild(st); view.appendChild(h);
   const card = profileCard(), acts = card.querySelector(".pacts")!; view.appendChild(card);
@@ -67,7 +69,7 @@ export function showProf(t?: string, jump = false) {
   TABS.forEach(([id, lb]) => { const b = btn(tab === id ? "on" : "", null, () => showProf(id)); b.append(el("span", "", T(lb))); if (id === "rev" && R.length) b.append(el("i", "", String(R.length))); seg.appendChild(b); });
   const body = el("div", "cbody"); view.append(seg, body);
   if (tab === "pass") drawPass(body); else {
-    if (R.length) { body.appendChild(btn("big cop write", T("Écrire un avis"), () => pickForReview())); const list = el("div", "cm-feed"); R.forEach(r => list.appendChild(reviewCard(r))); body.appendChild(list); }
+    if (R.length) { body.appendChild(btn("big cop write", T("Écrire un avis"), () => pickForReview())); const list = el("div", "cm-feed"), who = myBy(); body.appendChild(list); FEED.draw(list, view, R, r => reviewCard(r, {who})); }
     else { body.appendChild(emptyState({cls: "cm-empty", icon: ICON.star, title: T("Ton premier avis t'attend"), text: T("Note un disque ou un morceau sur 10, écris quelques lignes, puis partage le lien à tes proches.")})); body.appendChild(btn("big cop write", T("Écrire un avis"), () => pickForReview())); }
   }
   view.scrollTop = top; if (jump) view.scrollTo({top: Math.max(0, seg.offsetTop - parseFloat(getComputedStyle(view).scrollPaddingTop || "0")), behavior: slow ? "auto" : "smooth"});   // « 3 avis » : on y va, ils sont plus bas
