@@ -12,7 +12,7 @@
    · Envoyer : ajouter une édition à sa collection ou à sa wantlist Discogs.
    ===================================================================== */
 import {fetchT} from "./net";
-import {dGet, RELAY_FN, setDiscogsPass, type DOpts} from "./discogs";
+import {dGet, discText, RELAY_FN, setDiscogsPass, type DOpts} from "./discogs";
 import {mergeVinyl, owned, wanted, editionOf, type Owned, type Wanted, type VinylEdition} from "../core/store";
 
 type Json = Record<string, unknown> & {[k: string]: any};   // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -131,7 +131,7 @@ export function fromDiscogs(it: Json): (Owned & Wanted) | null {
   const y = +b.year || null, l = (b.labels || [])[0] || {};
   const cov = [b.cover_image, b.thumb].find((u: string) => typeof u === "string" && /^https:/.test(u) && !/spacer\.gif/.test(u)) || null;
   const ed: VinylEdition = {id: b.id, y, c: "", label: clean(l.name || ""), catno: l.catno && l.catno !== "none" ? String(l.catno) : "",
-    fmt: ((b.formats || []) as Json[]).map(f => [f.name, ...(f.descriptions || [])].filter(Boolean).join(", ")).join(" + "), tags: []};
+    fmt: ((b.formats || []) as Json[]).map(f => [f.name, ...(f.descriptions || [])].filter(Boolean).join(", ")).join(" + "), tags: [], col: discText(b.formats)};
   const at = Date.parse(it.date_added || "") || Date.now();
   return {id: "dg" + b.id, t: String(b.title), a, cover: cov, year: y, y0: y, url: null, src: "discogs", genre: (b.genres || [])[0] || null, sc: null,
     ed, at, target: null} as unknown as Owned & Wanted;

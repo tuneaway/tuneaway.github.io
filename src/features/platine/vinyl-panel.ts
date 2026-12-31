@@ -6,6 +6,10 @@
 import {el, btn, openSheet, toast} from "../../core/dom";
 import {FINISHES, PRESETS, VINYL_DEFAULT, OPACITY_MIN, loadVinyl, saveVinyl, applyVinyl, onVinyl, withFinish, withPreset, hasOpacity, hasSecond, miniMask, rgba, type VinylStyle, type Preset} from "./vinyl-style";
 import {t as T, tk} from "../../i18n/i18n";
+import {onChange, patchEdition} from "../../core/store";
+import {pressName, pressStyle} from "./press-color";
+import {editionHeld} from "./pressing";
+import {P, on} from "./player";
 
 /** fond d'une pastille : la première couleur (la seconde passe par le même motif que le disque) ; sans motif, un aperçu en CSS */
 export function chipBg(s: VinylStyle): string {
@@ -96,11 +100,16 @@ export function openPressage() {
 }
 export function vinylPanel() {
   let s = loadVinyl(), saveT: ReturnType<typeof setTimeout> | undefined;
+  /* un vinyle qu'on possède dans une édition en couleur : la sienne d'abord ; choisir un style la remplace, pour ce disque seulement */
+  let ed: ReturnType<typeof editionHeld> = null, real: VinylStyle | null = null; const worn = () => !!real && !ed!.plain, mine = btn("vyp-mine", null, () => { if (worn()) return; clearTimeout(saveT); saveVinyl(s); patchEdition(ed!.id, {plain: false}); });
+  /** l'édition du disque posé : relue quand le disque change, ou quand sa couleur arrive */
+  const held = () => { ed = editionHeld(P.al); real = ed && pressStyle(ed.col); mine.hidden = !real; if (real) { const tx = el("span"); tx.append(el("b", "", T("Ton édition")), document.createTextNode(pressName(ed!.col))); mine.replaceChildren(miniDisc(real), tx); } };
   const root = el("div", "sh-pad vyp");
   const head = el("div", "vyp-head"), ttl = el("div");
   ttl.append(el("h2", "sh-h", T("Style du disque")));
   const reset = btn("lnk vyp-reset", T("Réinitialiser"), () => { set({...VINYL_DEFAULT}); toast(T("Retour au noir classique")); });
   head.append(ttl, reset); root.appendChild(head);
+  root.appendChild(mine);
 
   /* les 8 matières (la rangée défile : celle qu'on choisit vient au milieu) */
   const center = (smooth: boolean) => {
@@ -109,7 +118,7 @@ export function vinylPanel() {
     try { fins.scrollTo({left, behavior: smooth ? "smooth" : "auto"}); } catch (e) { fins.scrollLeft = left; }
   };
   const fins = el("div", "seg vyp-fin"); fins.setAttribute("role", "group"); fins.setAttribute("aria-label", T("Matière"));
-  FINISHES.forEach(([id, tab]) => { const b = btn("", T(tab), () => { if (s.finish !== id) set(withFinish(s, id)); center(true); }); b.dataset.f = id; fins.appendChild(b); });
+  FINISHES.forEach(([id, tab]) => { const b = btn("", T(tab), () => { if (s.finish !== id) set(withFinish(s, id)); else if (worn()) set(s); center(true); }); b.dataset.f = id; fins.appendChild(b); });
   const desc = el("p", "vyp-desc");
   const chips = el("div", "vyp-chips");
 
@@ -132,20 +141,22 @@ export function vinylPanel() {
   }
   /** met le panneau à jour sans le reconstruire (on ne casse jamais un glissement en cours) */
   function draw() {
-    fins.querySelectorAll<HTMLButtonElement>("button").forEach(b => { const on = b.dataset.f === s.finish; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    fins.querySelectorAll<HTMLButtonElement>("button").forEach(b => { const on = !worn() && b.dataset.f === s.finish; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    mine.classList.toggle("on", worn()); mine.setAttribute("aria-pressed", String(worn())); desc.hidden = worn();
     const f = FINISHES.find(x => x[0] === s.finish)!;
     desc.textContent = T(f[2]) + " · " + T(f[3]);
-    drawChips();
-    c.draw();
-    reset.hidden = s.finish === "classic";
+    drawChips(); chips.hidden = worn() || !PRESETS[s.finish].length;
+    c.draw(); if (worn()) c.ctl.hidden = true;
+    reset.hidden = worn() || s.finish === "classic";
   }
   /** applique tout de suite (la platine change en direct), enregistre un peu après (pas à chaque pixel du curseur) */
   function set(n: VinylStyle, live = false) {
+    if (worn()) patchEdition(ed!.id, {plain: true});
     s = n; applyVinyl(s); draw();
     clearTimeout(saveT);
     if (live) saveT = setTimeout(() => saveVinyl(s), 400); else saveVinyl(s);
   }
-  draw();
+  const again = () => { held(); draw(); }, offs = [on("load", again), onChange(w => { if (w === "press" || w === "vinyl") again(); })]; again();
   requestAnimationFrame(() => center(false));
-  openSheet(root, {clear: true, closeButton: true, onClose: () => { clearTimeout(saveT); saveVinyl(s); }});
+  openSheet(root, {clear: true, closeButton: true, onClose: () => { offs.forEach(f => f()); clearTimeout(saveT); saveVinyl(s); }});
 }

@@ -9,7 +9,7 @@ import {daysAgo} from "../../core/util";
 import "../genres/genres.css";
 import "./etagere.css";
 import {btn, closeSheet, cover, el, emptyState, eur, ICON, sec, svgBtn, toast} from "../../core/dom";
-import {editionOf, isOwned, log, onChange, owned, SET, saveSet, spunToday, toggleOwned, toggleSpin} from "../../core/store";
+import {editionOf, isOwned, log, onChange, owned, SET, saveSet, spunToday, toggleOwned, toggleSpin, type VinylEdition} from "../../core/store";
 import type {Album} from "../../core/types";
 import {NAV} from "../../app/nav";
 import {lamp} from "../../app/aura";
@@ -21,6 +21,8 @@ import {albumSheet} from "../../shared/ui-common";
 import {P, on, warmDisc} from "../platine/player";
 import {DISCOGS_GAP_MS, price, priceCached, type Price} from "../../services/discogs";
 import {rests} from "../../services/net";
+import {pressName} from "../platine/press-color";
+import {learnPress, pressOf} from "../platine/pressing";
 import {importSheet} from "../shop/ui-import";
 import {dgsAttrLink, editionLine, hit, listSearch, myCover, playRow, row2, withDgsLink, type ListQ} from "../shop/rows";
 import {calm} from "../genres/disc";
@@ -45,6 +47,8 @@ const history = (r: Rec) => r.last ? tn(r.n, "Sorti une fois", "Sorti {n} fois")
 
 /* ---------- le prix d'un vinyle ---------- */
 const edOf = (r: Rec<Album>) => editionOf(r.al as unknown as Parameters<typeof editionOf>[0]);
+/** « Orange translucide · 2022 · Europe · Milan » : la couleur du disque d'abord, si l'édition n'est pas noire */
+const edText = (e: VinylEdition) => [pressName(e.col), editionLine(e)].filter(Boolean).join(" · ");
 const cost = (r: Rec<Album>): Price | undefined => { const e = edOf(r); return e ? priceCached(e.id) : undefined; };
 const lowOf = (r: Rec<Album>) => { const p = cost(r); return p && p.low != null && p.n > 0 ? p.low : null; };
 const costText = (r: Rec<Album>) => { const p = cost(r), low = lowOf(r); return low != null ? T("dès {0}", {0: eur(low)}) : p ? T("aucune en vente") : ""; };
@@ -57,19 +61,19 @@ interface Front { box: HTMLElement; shelf: Shelf3D; set(L: Rec<Album>[]): void; 
 /** `pose` : le bouton « Je le pose » ; `glow` : la lumière de la page suit le disque de devant */
 function front(o: {pose?: boolean; glow?(c: string | null): void; moved?(): void}): Front {
   const box = el("div", "mvy-front"), card = el("div", "mvy-now"), tx = btn("mvy-tx", null, () => { if (cur) NAV.shop(cur.al); }), side = el("div", "mvy-side"); let cur: Rec<Album> | null = null, ask: ReturnType<typeof setTimeout> | undefined, dead = false, shown = "";
-  const sig = (r: Rec<Album>) => [r.k, isOwned(r.al), edOf(r)?.id, costText(r), spunToday(r.al)].join("|");
-  const write = (r: Rec<Album>) => { const e = isOwned(r.al) ? edOf(r) : null; tx.replaceChildren(el("b", "", r.al.t), el("span", "", [r.al.a, r.year].filter(Boolean).join(" · ")), el("small", "", !isOwned(r.al) ? T("Mis de côté") : e ? editionLine(e) : T("Préciser l'édition"))); tx.classList.toggle("todo", isOwned(r.al) && !e); tx.setAttribute("aria-label", T("Éditions et prix") + " : " + r.al.t); };
+  const sig = (r: Rec<Album>) => [r.k, isOwned(r.al), edOf(r)?.id, edOf(r)?.col, costText(r), spunToday(r.al)].join("|");
+  const write = (r: Rec<Album>) => { const e = isOwned(r.al) ? edOf(r) : null; tx.replaceChildren(el("b", "", r.al.t), el("span", "", [r.al.a, r.year].filter(Boolean).join(" · ")), el("small", "", !isOwned(r.al) ? T("Mis de côté") : e ? edText(e) : T("Préciser l'édition"))); tx.classList.toggle("todo", isOwned(r.al) && !e); tx.setAttribute("aria-label", T("Éditions et prix") + " : " + r.al.t); };
   const buttons = (r: Rec<Album>) => {
     shown = sig(r); const al = r.al, c = costText(r), play = btn("ra-play cop", null), ic = el("i"), kids: HTMLElement[] = []; play.appendChild(ic); hear(play, "es:" + r.k, al.t, () => ({al, ctx: ctx()}), ic);
     if (c) { const p = el("span", "mvy-cost", c); if (lowOf(r) == null) p.classList.add("none"); kids.push(p); } else if (isOwned(al) && edOf(r)) kids.push(el("span", "mvy-cost wait", "…"));
     if (o.pose && isOwned(al)) { const done = spunToday(al), b = svgBtn("ib eg-pb" + (done ? " on" : ""), done ? ICON.check : ICON.vinyl, done ? T("Posé aujourd'hui") : T("Je le pose"), () => { toggleSpin(al); toast(spunToday(al) ? T("Posé aujourd'hui") : T("Retiré")); }); b.setAttribute("aria-pressed", String(done)); kids.push(b); }
     side.replaceChildren(...kids, play);
   };
-  /* le prix de celui qu'on regarde arrive tout seul, s'il manque */
-  const fetchCost = (r: Rec<Album>) => { clearTimeout(ask); const e = isOwned(r.al) ? edOf(r) : null; if (!e || priceCached(e.id)) return; ask = setTimeout(() => { void price(e.id, true).then(() => { if (!dead && cur?.k === r.k) { buttons(r); o.moved?.(); } }, () => { if (!dead && cur?.k === r.k) side.querySelector(".mvy-cost.wait")?.remove(); }); }, 450); };
+  /* le prix de celui qu'on regarde et la couleur de son édition arrivent tout seuls, s'ils manquent */
+  const fetchCost = (r: Rec<Album>) => { clearTimeout(ask); const e = isOwned(r.al) ? edOf(r) : null; if (!e || priceCached(e.id) && e.col !== undefined) return; ask = setTimeout(() => { void learnPress(r.al); if (!priceCached(e.id)) void price(e.id, true).then(() => { if (!dead && cur?.k === r.k) { buttons(r); o.moved?.(); } }, () => { if (!dead && cur?.k === r.k) side.querySelector(".mvy-cost.wait")?.remove(); }); }, 450); };
   const live = () => shelf.spin(!!cur && P.al === cur.al && P.state === "playing");
-  const shelf = shelf3d({label: T("Mes vinyles"), pass: r => { cur = r; write(r); live(); }, rest: r => { cur = r; kept = r.k; buttons(r); fetchCost(r); void warmDisc(r.al); o.glow?.(r.al.cover || null); live(); }, tap: r => albumSheet(r.al, ctxOf())});
-  const offs = [on("state", live), on("load", live)]; card.append(tx, side); box.append(shelf.box, card);
+  const shelf = shelf3d({label: T("Mes vinyles"), press: r => pressOf(r.al), pass: r => { cur = r; write(r); live(); }, rest: r => { cur = r; kept = r.k; buttons(r); fetchCost(r); void warmDisc(r.al); o.glow?.(r.al.cover || null); live(); }, tap: r => albumSheet(r.al, ctxOf())});
+  const offs = [on("state", live), on("load", live), onChange(w => { if (w === "press") { shelf.tint(); if (cur) write(cur); } })]; card.append(tx, side); box.append(shelf.box, card);
   return {box, shelf, set(L) { box.hidden = !L.length; if (!L.length) return; shelf.set(L, kept); const r = shelf.front() || L.find(x => x.k === kept) || L[0]; cur = r; write(r); buttons(r); }, again() { if (cur && sig(cur) !== shown) { write(cur); buttons(cur); } }, end() { dead = true; clearTimeout(ask); offs.forEach(f => f()); shelf.end(); }};
 }
 
@@ -152,11 +156,12 @@ export function openEtagere() {
   };
 
   /* ---------- la liste : chercher, ajouter, importer ---------- */
-  const book = el("section", "mvy-list"); let inner: HTMLElement | null = null, q = "", cells: [HTMLElement, Rec<Album>][] = [];
-  const tell = ([em, r]: [HTMLElement, Rec<Album>]) => { const c = isOwned(r.al) ? costText(r) : ""; em.textContent = c; em.hidden = !c; em.classList.toggle("none", lowOf(r) == null); }, costs = () => cells.forEach(tell);
+  const book = el("section", "mvy-list"); let inner: HTMLElement | null = null, q = "", cells: [HTMLElement, Rec<Album>, HTMLElement][] = [];
+  const under = (r: Rec<Album>) => { const e = isOwned(r.al) ? edOf(r) : null; return by === "asleep" ? history(r) : e ? edText(e) : isOwned(r.al) ? T("édition non précisée") : T("Mis de côté"); };
+  const tell = ([em, r]: [HTMLElement, Rec<Album>, HTMLElement]) => { const c = isOwned(r.al) ? costText(r) : ""; em.textContent = c; em.hidden = !c; em.classList.toggle("none", lowOf(r) == null); }, costs = () => cells.forEach(tell);
   const line = (r: Rec<Album>) => {
-    const al = r.al, e = isOwned(al) ? edOf(r) : null, b = btn("lrow", null, () => NAV.shop(al)), c = el("em", "mvy-p"), d = row2(al.t, al.a); d.appendChild(el("small", "", e ? editionLine(e) : isOwned(al) ? T("édition non précisée") : T("Mis de côté"))); if (by === "asleep") d.lastElementChild!.textContent = history(r);
-    b.append(myCover(al), d, c); cells.push([c, r]); tell([c, r]); return playRow(b, al, ctxOf);
+    const al = r.al, b = btn("lrow", null, () => NAV.shop(al)), c = el("em", "mvy-p"), d = row2(al.t, al.a), s = el("small", "", under(r)); d.appendChild(s);
+    b.append(myCover(al), d, c); cells.push([c, r, s]); tell([c, r, s]); return playRow(b, al, ctxOf);
   };
   const roll = unroll<Rec<Album>>(60), rows = () => {
     if (!inner) return; const L = sorted(list(), by).filter(r => hit(r.al, q)); cells = []; roll.draw(inner, body, L, line, by + "|" + q);
@@ -166,6 +171,6 @@ export function openEtagere() {
   const redo = () => { ({own, all} = shelfOf()); if (!list().length) { layer.close(); return; } n.textContent = String(list().length); f.set(sorted(list(), by)); value(); rows(); };
   body.append(chips, book, val, hot); drawBy(); f.set(sorted(list(), by)); n.textContent = String(list().length); value();
   listSearch(book, {S: Q, mine: () => owned() as unknown as Album[], draw: (box, s) => { inner = el("div", "olist"); q = s; box.appendChild(inner); rows(); }, open: al => NAV.shop(al), addName: t => T("Ajouter {0} à mes vinyles", {0: t}), add: al => { toggleOwned(al); toast(T("Ajouté à tes vinyles")); }, acts: [imp, scan]});
-  offs.push(roll.end, onChange(what => { if (what === "vinyl" || what === "side" || what === "heart") redo(); }));
+  offs.push(roll.end, onChange(what => { if (what === "press") cells.forEach(([, r, s]) => { s.textContent = under(r); }); if (what === "vinyl" || what === "side" || what === "heart") redo(); }));
   const ask = () => void askPrices({alive, step: () => { value(); f.again(); costs(); }, most: 40}).then(() => { if (alive()) priced(); }); ask(); value(); refreshed(alive, () => { value(); f.again(); costs(); if (missing(shelfItems()).some(x => !x.p)) ask(); }); requestAnimationFrame(() => h.focus({preventScroll: true}));
 }

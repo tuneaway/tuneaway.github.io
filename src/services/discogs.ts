@@ -149,11 +149,13 @@ export async function price(id: number, calm = false): Promise<Price> {
 export interface ReleaseInfo {
   id: number; title: string; y: number | null; country: string; labels: string[]; catnos: string[];
   /** formats tels que Discogs les décrit (« Vinyl · LP, Album, Reissue · Gatefold ») */
-  formats: string[]; tags: string[];
+  formats: string[]; tags: string[]; /** ce que Discogs écrit sur la couleur du disque, tel quel */ col?: string;
   /** communauté Discogs : combien l'ont, combien la veulent, note moyenne /5 et nombre de votes */
   have: number; want: number; rating: number | null; votes: number;
   barcodes: string[]; master: number | null;
 }
+/** ce que Discogs écrit à côté de chaque disque (« Red », « Orange Translucent »…) ; « Red + Blue » quand l'album en a deux différents */
+export const discText = (formats?: Json[]): string => [...new Set((formats || []).filter(f => f.text && !/all media|box set|cd|cassette|dvd|blu-ray/i.test(f.name || "")).map(f => String(f.text).replace(/\s*\+\s*/g, " & ").trim()).filter(Boolean))].slice(0, 4).join(" + ").slice(0, 160);
 /** étiquettes de pressage, d'après ce que Discogs écrit sur l'édition (rien d'inventé) */
 export function pressTags(r: {formats?: Json[]; notes?: string; country?: string}): string[] {
   const fmt = (r.formats || []).map(f => [f.name, ...(f.descriptions || []), f.text || ""].join(" ")).join(" ");
@@ -179,13 +181,13 @@ let releaseLocked = false, userPass: string | null = null;
 /** pass Discogs de la personne (compte lié) : la fiche complète d'une édition redevient lisible (note comprise) */
 export function setDiscogsPass(p: string | null) { userPass = p; if (p) releaseLocked = false; }
 /** fiche d'une édition reconstituée depuis la recherche Discogs (même édition : même numéro), sans la note Discogs */
-async function releaseBySearch(id: number, h: ReleaseHint): Promise<ReleaseInfo> {
+async function releaseBySearch(id: number, h: ReleaseHint, calm = false): Promise<ReleaseInfo> {
   const e = encodeURIComponent, cat = String(h.catno || "").split(",")[0].trim();   // « 1J 066, 1 J 066 » → le premier numéro
   const byText = [h.t ? `release_title=${e(h.t)}` : "", h.label ? `label=${e(h.label)}` : "", h.y ? `year=${h.y}` : ""].filter(Boolean);
   const tries = [cat && !/^none$/i.test(cat) ? `catno=${e(cat)}` : "", byText.length > 1 ? byText.join("&") : ""].filter(Boolean);
   let x: Json | undefined;
   for (const q of tries) {
-    const d = await dGet(`database/search?type=release&${q}&per_page=100`);
+    const d = await dGet(`database/search?type=release&${q}&per_page=100`, {calm});
     x = ((d && d.results) || []).find((r: Json) => r.id === id);
     if (x) break;
   }
@@ -196,23 +198,23 @@ async function releaseBySearch(id: number, h: ReleaseHint): Promise<ReleaseInfo>
     labels: [...new Set(((x.label || []) as string[]).map(l => String(l).replace(/\s*\(\d+\)$/, "")).filter(Boolean))].slice(0, 3),
     catnos: x.catno && x.catno !== "none" ? [String(x.catno)] : [],
     formats: ((x.formats || []) as Json[]).map(f => [f.qty && +f.qty > 1 ? f.qty + " × " + f.name : f.name, (f.descriptions || []).join(", "), f.text || ""].filter(Boolean).join(" · ")),
-    tags: pressTags({formats: x.formats || [], country: x.country || ""}),
+    tags: pressTags({formats: x.formats || [], country: x.country || ""}), col: discText(x.formats),
     have: +cm.have || 0, want: +cm.want || 0, rating: null, votes: 0,
     barcodes: [...new Set(((x.barcode || []) as string[]).filter(b => /^\d[\d ]{6,}\d$/.test(String(b).trim())).map(b => String(b).replace(/\D/g, "")))],
     master: x.master_id || null
   };
 }
 /** fiche d'une édition (cache 5 h 30) */
-export async function release(id: number, hint?: ReleaseHint): Promise<ReleaseInfo> {
+export async function release(id: number, hint?: ReleaseHint, calm = false): Promise<ReleaseInfo> {
   const k = "ph17dr:" + id, c = rd<ReleaseInfo>(k, VERSIONS_TTL_H); if (c) return c;
   let d: Json;
-  if (releaseLocked && hint && !userPass) { const v = await releaseBySearch(id, hint); wr(k, v); return v; }
-  try { d = await dGet(`releases/${id}`, userPass ? {pass: userPass} : undefined); }
+  if (releaseLocked && hint && !userPass) { const v = await releaseBySearch(id, hint, calm); wr(k, v); return v; }
+  try { d = await dGet(`releases/${id}`, {calm, ...(userPass ? {pass: userPass} : {})}); }
   catch (e) {
     /* depuis décembre 2026, la fiche d'une édition exige le compte d'un utilisateur : on la retrouve par la recherche */
     if (!hint || !/401/.test((e as Error).message)) throw e;
     if (!userPass) releaseLocked = true;
-    const v = await releaseBySearch(id, hint); wr(k, v); return v;
+    const v = await releaseBySearch(id, hint, calm); wr(k, v); return v;
   }
   const cm = (d && d.community) || {};
   const v: ReleaseInfo = {
@@ -220,7 +222,7 @@ export async function release(id: number, hint?: ReleaseHint): Promise<ReleaseIn
     labels: [...new Set(((d.labels || []) as Json[]).map(l => String(l.name || "").replace(/\s*\(\d+\)$/, "")).filter(Boolean))] as string[],
     catnos: [...new Set(((d.labels || []) as Json[]).map(l => String(l.catno || "")).filter(x => x && x !== "none"))] as string[],
     formats: ((d.formats || []) as Json[]).map(f => [f.qty && +f.qty > 1 ? f.qty + " × " + f.name : f.name, (f.descriptions || []).join(", "), f.text || ""].filter(Boolean).join(" · ")),
-    tags: pressTags(d),
+    tags: pressTags(d), col: discText(d.formats),
     have: +cm.have || 0, want: +cm.want || 0, rating: cm.rating && cm.rating.count ? Math.round(+cm.rating.average * 100) / 100 : null, votes: (cm.rating && +cm.rating.count) || 0,
     barcodes: [...new Set(((d.identifiers || []) as Json[]).filter(i => /barcode/i.test(i.type || "")).map(i => String(i.value || "").replace(/\D/g, "")).filter(Boolean))] as string[],
     master: d.master_id || null
@@ -230,7 +232,7 @@ export async function release(id: number, hint?: ReleaseHint): Promise<ReleaseIn
 
 /* ---------- recherche par code-barres (Scanner) ---------- */
 /** une édition trouvée par son code-barres */
-export interface BarcodeHit { id: number; a: string; t: string; y: number | null; c: string; labels: string[]; catno: string; formats: string[]; master: number | null; thumb: string | null; vinyl: boolean }
+export interface BarcodeHit { id: number; a: string; t: string; y: number | null; c: string; labels: string[]; catno: string; formats: string[]; master: number | null; thumb: string | null; vinyl: boolean; col?: string }
 /** « Daft Punk - Discovery » → artiste + titre (sans les « (2) » et « * » de Discogs) */
 export function splitTitle(s: string): {a: string; t: string} {
   const clean = (x: string) => x.replace(/\s*\(\d+\)/g, "").replace(/\*+/g, "").trim();
@@ -244,7 +246,7 @@ export async function byBarcode(ean: string): Promise<BarcodeHit[]> {
   const v: BarcodeHit[] = ((d && d.results) || []).map((x: Json) => {
     const {a, t} = splitTitle(x.title || ""), formats: string[] = x.format || [];
     return {id: x.id, a, t, y: +String(x.year || "").slice(0, 4) || null, c: x.country || "", labels: [...new Set((x.label || []) as string[])].slice(0, 3), catno: x.catno || "",
-      formats, master: x.master_id || null, thumb: x.cover_image && !/spacer\.gif/.test(x.cover_image) ? x.cover_image : x.thumb || null, vinyl: formats.some(f => /vinyl|lp/i.test(f))};
+      formats, master: x.master_id || null, thumb: x.cover_image && !/spacer\.gif/.test(x.cover_image) ? x.cover_image : x.thumb || null, vinyl: formats.some(f => /vinyl|lp/i.test(f)), col: discText(x.formats)};
   }).sort((p: BarcodeHit, q: BarcodeHit) => Number(q.vinyl) - Number(p.vinyl));
   wr(k, v); return v;
 }

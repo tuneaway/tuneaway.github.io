@@ -10,12 +10,12 @@ import {locale, t as T} from "../../i18n/i18n";
 
 export type Kind = "album" | "ep" | "live" | "again" | "single";
 /** une ligne d'Apple : le disque, sa date (aaaa-mm-jj), le numéro de son artiste, le nombre de titres */
-export interface Row { al: Album; d: string; am: number; n: number; clean?: boolean }
-export interface Out { al: Album; d: string; kind: Kind; /** à quel artiste demandé il revient (son rang) */ w: number }
+export interface Row { al: Album; d: string; am: number; n: number; clean?: boolean; /** ses points dans les meilleures ventes */ s?: number }
+export interface Out { al: Album; d: string; kind: Kind; /** à quel artiste demandé il revient (son rang) */ w: number; /** à quel point c'est une grosse sortie : les ventes, et la notoriété de l'artiste */ s?: number }
 /** ce qui reconnaît un disque de l'agenda */
 export const idOf = (x: Out) => String(x.al.id || "");
 /** un artiste demandé à Apple */
-export interface Want { n: string; am: number }
+export interface Want { n: string; am: number; /** notoriété, de 0 à 25 */ f?: number }
 
 const DAY = 864e5, SAME = 45;
 const LIVE = /\blive\b|\bunplugged\b|en concert|en vivo|en directo|dal vivo|ao vivo|ライブ/i;
@@ -41,14 +41,30 @@ const better = (a: Row, b: Row) => !!a.clean !== !!b.clean ? !a.clean : a.al.t.l
 /** le plus récent d'abord ; le même jour, l'artiste qu'on aime le plus */
 const recent = (a: Out, b: Out) => a.d < b.d ? 1 : a.d > b.d ? -1 : a.w - b.w || a.al.t.localeCompare(b.al.t);
 export function tidy(rows: readonly Row[], want: readonly Want[]): Out[] {
-  const ids = new Map(want.map((w, i) => [w.am, i])), names = want.map(w => ukey(w.n)), M = new Map<string, {first: Row; best: Row; kind: Kind; w: number}[]>();
+  const ids = new Map(want.map((w, i) => [w.am, i])), names = want.map(w => ukey(w.n)), M = new Map<string, {first: Row; best: Row; kind: Kind; w: number; s: number}[]>();
   [...rows].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).forEach(r => {
     if (!/^\d{4}-\d\d-\d\d$/.test(r.d) || BEST.test(r.al.t)) return; const w = ids.get(r.am) ?? names.findIndex(k => !!k && has(r.al.a, k)); if (w < 0) return;
     const kind = kindOf(r); if (kind === "single" && TAKE.test(aside(r.al.t))) return;
     const k = (parts(r.al.a)[0] || "") + "|" + bare(r.al.t) + (kind === "single" ? "|s" : ""), L = M.get(k) || [], g = L.find(x => kind === "single" || +dayOf(r.d) - +dayOf(x.first.d) <= SAME * DAY);
-    if (!g) { L.push({first: r, best: r, kind, w}); M.set(k, L); } else if (better(r, g.best)) { g.best = r; g.kind = kind; }
+    if (!g) { L.push({first: r, best: r, kind, w, s: r.s || 0}); M.set(k, L); } else { g.s = Math.max(g.s, r.s || 0); if (better(r, g.best)) { g.best = r; g.kind = kind; } }
   });
-  return [...M.values()].flat().map(g => ({al: g.best.al, d: g.kind === "single" ? g.first.d : g.best.d, kind: g.kind, w: g.w})).sort(recent);
+  return [...M.values()].flat().map(g => ({al: g.best.al, d: g.kind === "single" ? g.first.d : g.best.d, kind: g.kind, w: g.w, s: Math.round(g.s + 3 * (want[g.w].f || 0))})).sort(recent);
+}
+const FILL = /christmas|xmas|no[eë]l\b|navidad|weihnacht|\bhz\b|frequenc|meditat|affirmation|sleep|relax|lounge|karaok|tribute|\bcovers?\b|playlist|background|\bcaf[eé]\b/i;
+/** un vrai label l'a sorti (« ℗ 2026 Stunt Records ») ? Un inconnu qui se publie tout seul, ou de la musique d'ambiance faite à la chaîne, ne prend pas la place d'un disque. */
+export function byLabel(rights: string, artist: string, title: string): boolean {
+  if (FILL.test(artist + " " + title)) return false; if (/\brecords dk\b/i.test(rights)) return false; if (/licen[cs]|exclusiv|distribut|\brelease|a division/i.test(rights)) return true;
+  const p = ukey(rights.replace(/[℗©]|\([cp]\)|\b\d{4}\b/gi, " ")), a = parts(artist)[0] || ukey(artist); return !!p && !p.includes(a) && !ukey(artist).includes(p);
+}
+/** « À la une » : les plus grosses sorties du moment, une par artiste. On regarde les deux derniers mois ; s'il s'est passé peu de choses, on remonte. Un disque neuf passe devant une réédition, un concert, un titre seul ou une émission mixée. */
+const WEIGHT: Record<Kind, number> = {album: 1, ep: .85, again: .7, live: .6, single: .45};
+export function headline(L: readonly Out[], n = 6, now = new Date()): Out[] {
+  const past = L.filter(x => since(x.d, now) >= 0), big = (x: Out) => (x.s || 0) * (/\bdj mix\b/i.test(x.al.t) ? .3 : WEIGHT[x.kind]);
+  for (const [days, least] of [[60, n], [120, n], [240, n], [366, 3], [1e6, 0]]) {
+    const who = new Set<string>(), X = past.filter(x => since(x.d, now) <= days).sort((a, b) => big(b) - big(a) || recent(a, b)).filter(x => { const k = parts(x.al.a)[0] || String(x.w); return !who.has(k) && !!who.add(k); });
+    if (X.length >= least) return X.slice(0, n);
+  }
+  return [];
 }
 /** personne ne remplit l'agenda à lui seul : trois disques par artiste, dont deux rééditions ou concerts (plus quand on ne suit que quelques artistes) */
 function shared(L: readonly Out[], artists: number): Out[] {
@@ -56,9 +72,9 @@ function shared(L: readonly Out[], artists: number): Out[] {
   return L.filter(x => { const extra = x.kind === "live" || x.kind === "again"; return !(extra && (n.get("o" + x.w) || 0) >= old) && take((x.kind === "single" ? "s" : "a") + x.w, all) && (!extra || take("o" + x.w, old)); });
 }
 /** les derniers mois ; quand il s'est peu passé de choses, on remonte plus loin (cinq ans au plus) ; et toujours les trois derniers disques, plutôt qu'une page vide */
-export function lately(all: readonly Out[], artists: number, now = new Date(), months = 18, min = 12, max = 90): Out[] {
+export function lately(all: readonly Out[], artists: number, now = new Date(), months = 18, min = 12, max = 200): Out[] {
   const L = shared(all, artists), ago = (m: number) => iso(new Date(now.getFullYear(), now.getMonth() - m, now.getDate()));
-  const one = (single: boolean) => { const A = L.filter(x => (x.kind === "single") === single), upTo = (d: string) => A.filter(x => x.d >= d).length; return A.slice(0, Math.min(single ? 24 : max, Math.max(upTo(ago(months)), Math.min(min, upTo(ago(60))), single ? 0 : 3))); };
+  const one = (single: boolean) => { const A = L.filter(x => (x.kind === "single") === single), upTo = (d: string) => A.filter(x => x.d >= d).length; return A.slice(0, Math.min(max, Math.max(upTo(ago(months)), Math.min(min, upTo(ago(60))), single ? 0 : 3))); };
   return [...one(false), ...one(true)].sort(recent);
 }
 

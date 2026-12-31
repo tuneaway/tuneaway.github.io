@@ -225,6 +225,9 @@ body.hasvideo[data-view=deck] #edge{display:none}
 .vyp-head .sh-h{padding-right:0}
 .vyp-reset{flex:none}
 :is(.sh-pad) .vyp-fin{margin:16px 0 0}
+.vyp-mine{display:flex;align-items:center;gap:13px;width:100%;margin-top:16px;padding:9px 16px 9px 9px;border-radius:var(--r-md);background:var(--fill-2);text-align:left;font-size:var(--fs-meta);line-height:1.35;color:var(--ink-2)}
+.vyp-mine b:not(i b){display:block;font-size:var(--fs-sm);font-weight:640;color:var(--ink)}
+.vyp-mine.on{background:var(--cop-dim);color:var(--ink-soft)}.vyp-mine.on span b{color:var(--copt)}
 .vyp-desc{margin-top:12px;font-size:var(--fs-meta);line-height:1.45;color:var(--ink-2)}
 .vyp-chips{display:flex;gap:10px;overflow-x:auto;margin:12px -22px 0;padding:5px 22px 4px;scrollbar-width:none}
 .vyp-chips::-webkit-scrollbar{display:none}

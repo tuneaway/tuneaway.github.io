@@ -32,7 +32,11 @@ const LISTS: Record<string, {id: (x: Rec) => string; skip?: string[]; max?: numb
   tastes: {id: x => x.q + "@" + x.at}
 };
 const at = (x: Rec) => Number(x.at) || 0;
-const sig = (k: string, x: Rec) => { const y = {...x}; (LISTS[k].skip || []).forEach(s => delete y[s]); return mark(y); };
+/* la couleur d'une édition s'apprend toute seule (Discogs) : ce n'est pas un geste. Sans cela, un vinyle retiré ailleurs reviendrait, et une ancienne édition écraserait la nouvelle. */
+const colorless = (y: Rec): Rec => { if (!isObj(y.ed) || !("col" in y.ed)) return y; const {col: _c, ...ed} = y.ed; return {...y, ed}; };
+const sig = (k: string, x: Rec) => { const y = {...x}; (LISTS[k].skip || []).forEach(s => delete y[s]); return mark(colorless(y)); };
+/** …mais si un seul des deux côtés connaît la couleur de cette même édition, on la garde */
+const withCol = (v: Rec, o: Rec): Rec => isObj(v.ed) && isObj(o.ed) && v.ed.id === o.ed.id && v.ed.col === undefined && o.ed.col !== undefined ? {...v, ed: {...v.ed, col: o.ed.col}} : v;
 const recs = (v: unknown) => (v as unknown[]).filter(isObj);
 
 /** numéro de chaque élément ; deux éléments de même numéro dans une liste restent deux (…~1), aucun n'est avalé */
@@ -48,7 +52,7 @@ function joinList(b: Marks | undefined, L: Rec[], R: Rec[], id: (x: Rec) => stri
     if (!x) { if (was(k) !== undefined && was(k) === sg(y)) changed = true; else out.push(y); return; }          // retiré ici
     const sx = sg(x), sy = sg(y); let v = y;
     if (sx !== sy) v = was(k) === sx ? y : both ? both(x, y, k) : was(k) === sy || at(x) > at(y) || (b && at(x) === at(y)) ? x : y;
-    if (!same(v, y)) changed = true; out.push(v);
+    v = withCol(v, v === y ? x : y); if (!same(v, y)) changed = true; out.push(v);
   });
   l.forEach((x, k) => { if (!seen.has(k) && !(was(k) !== undefined && was(k) === sg(x))) extra.push(x); });     // retiré ailleurs : on ne le remet pas
   if (!changed && !extra.length) return R;

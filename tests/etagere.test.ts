@@ -39,6 +39,10 @@ describe("Mes vinyles : le rayon en relief", () => {
   it("de face au milieu, rangés de trois quarts sur les côtés, symétriques et jamais plus loin que prévu", async () => {
     const {pose, TURN} = await import("../src/features/etagere/shelf3d"); expect(pose(0, 200)).toEqual({x: 0, z: -0, r: -0, k: 0});
     for (const d of [.3, 1, 2, 5]) { const a = pose(d, 200), b = pose(-d, 200); expect(a.x).toBeCloseTo(-b.x); expect(a.r).toBeCloseTo(-b.r); expect(Math.abs(a.r)).toBeLessThanOrEqual(TURN); }
+    /* et aucun n'en traverse un autre : pendant tout le passage de l'un à l'autre, il reste de l'air entre les pochettes (11 px d'épaisseur, vinyle sorti compris) */
+    const W = 11, corners = (d: number, s: number) => { const q = pose(d, s), t = q.r * Math.PI / 180, c = Math.cos(t), n = Math.sin(t), u = Math.max(0, 1 - Math.abs(d) * 2.4), R = Math.max(s / 2, s * .475 + u * u * (3 - 2 * u) * s * .14); return [[-s / 2, -W / 2], [R, -W / 2], [R, W / 2], [-s / 2, W / 2]].map(([x, z]) => [q.x + x * c + z * n, q.z - x * n + z * c]); };
+    const air = (A: number[][], B: number[][]) => { let best = -1e9; for (const P of [A, B]) P.forEach((a, i) => { const b = P[(i + 1) % 4], nx = b[1] - a[1], nz = a[0] - b[0], l = Math.hypot(nx, nz), on = (Q: number[][]) => Q.map(p => (p[0] * nx + p[1] * nz) / l), x = on(A), y = on(B); best = Math.max(best, Math.min(...y) - Math.max(...x), Math.min(...x) - Math.max(...y)); }); return best; };
+    for (const s of [120, 200, 290]) for (let u = 0; u <= 1; u += .02) { const L = [-3, -2, -1, 0, 1, 2, 3, 4].map(i => corners(i - u, s)); for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) expect(air(L[i], L[j])).toBeGreaterThan(1.5); }
     let last = -1; for (let d = 0; d <= 6; d += .1) { const x = pose(d, 200).x; expect(x).toBeGreaterThan(last); last = x; }                  // aucun disque n'en double un autre
   });
   it("on touche bien le disque qu'on voit", async () => {

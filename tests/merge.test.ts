@@ -32,6 +32,14 @@ describe("réunir le téléphone et le compte", () => {
     const o = m(b, {"ph17:own": [D("A", 5)], "ph17:want": [D("B", 2, {last: {low: 9, n: 1, at: 6}})]}, {"ph17:own": [], "ph17:want": [D("A", 1, {target: 20})]});
     expect(titles(o, "own")).toBe("A"); expect(titles(o, "want")).toBe("");
   });
+  it("couleur d'édition apprise toute seule : ni retour d'un vinyle retiré, ni ancienne édition par-dessus la nouvelle, et la couleur n'est pas perdue", () => {
+    const e = (id: number, more = {}) => ({"ph17:own": [D("A", 1, {ed: {id, ...more}}), D("B", 2)]}), b = e(7);
+    expect(titles(m(b, {"ph17:own": [D("B", 2)]}, e(7, {col: "Red"})), "own")).toBe("B"); expect(titles(m(b, e(7, {col: "Red"}), {"ph17:own": [D("B", 2)]}), "own")).toBe("B");
+    const ed = (d: Data) => (d["ph17:own"] as {id: string; ed: unknown}[]).find(x => x.id === "A")!.ed;
+    expect(ed(m(b, e(7, {col: "Red"}), e(9)))).toEqual({id: 9}); expect(ed(m(b, e(9), e(7, {col: "Red"})))).toEqual({id: 9});
+    expect(ed(m(b, e(7, {col: "Red"}), e(7)))).toEqual({id: 7, col: "Red"}); expect(ed(m(b, e(7), e(7, {col: "Red"})))).toEqual({id: 7, col: "Red"});
+    expect(ed(m(b, e(7, {plain: true}), e(7, {col: "Red"})))).toEqual({id: 7, plain: true, col: "Red"});   // garder son propre style, lui, est un choix
+  });
   it("écoutes, exploration, goûts, propositions : réunis ; journal trop long : l'essentiel reste", () => {
     const e = (k: string, t: number) => ({k, t, a: k, al: k, cover: null, y: 1975, c: "BR", sc: null, g: "samba"});
     const o = m(null, {"ph17:log": [e("x", 5), e("y", 3)], "ph17:explore": {g: {samba: 1}, sc: {}, c: {}, fl: 3, stops: 1}, "ph17:tastes": {list: [{q: "q1", at: 1}]}, "ph17:seen": {a: 1}},

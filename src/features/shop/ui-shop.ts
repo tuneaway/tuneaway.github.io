@@ -19,7 +19,7 @@ import {rests} from "../../services/net";
 import {versions, price, priceCached, release, classify, byBarcode, searchEditions, otherFormats, pressedCached, sellUrl, shopTerm, CAT, SHOPS, SHOP_KIND, type ClassedEdition, type Cat, type ShopKind, type Price, type BarcodeHit} from "../../services/discogs";
 import {eanOk, digits, startCamera, type CameraScan, type CamError, releaseCamera} from "./scanner";
 import {isOwned, toggleOwned, isWanted, toggleWanted, wanted, setTarget, onChange, akey, SET, saveSet, side, hearts, viewed, markViewed, recent, log,
-  ownedEntry, wantedEntry, editionOf, setOwnedEdition, setWantedEdition, patchWanted, crateLink, type VinylEdition, type Wanted} from "../../core/store";
+  ownedEntry, wantedEntry, editionOf, setOwnedEdition, setWantedEdition, patchEdition, patchWanted, crateLink, type VinylEdition, type Wanted} from "../../core/store";
 import {checkAlerts, unseenAlerts, markAlertsSeen} from "./alerts";
 import {P} from "../platine/player";
 import {albumSheet} from "../../shared/ui-common";
@@ -39,6 +39,8 @@ import type {Album} from "../../core/types";
 import {t as T, tk, tn, lbl, fmtNum} from "../../i18n/i18n";
 import {dgsLink, dgsAdd} from "../../services/discogs-user";
 import {importSheet} from "./ui-import";
+import {pressName, pressStyle} from "../platine/press-color";
+import {tintDisc} from "../platine/pressing";
 import {dgsAttrLink, editionLine, findCover, fromShop, hit, listSearch, myCover, playRow, row2, SEARCH_DEBOUNCE_MS, SHOP_CTX, withDgsLink, withSound, type ListQ} from "./rows";
 import {namedArtists, type WebFound} from "../artist/find";
 
@@ -245,7 +247,7 @@ async function lookup(raw: string, out: HTMLElement) {
 function drawHit(card: HTMLElement, h: BarcodeHit) {
   card.textContent = "";
   const al: Album = {t: h.t, a: h.a, year: h.y, cover: h.thumb};
-  const ed: VinylEdition = {id: h.id, y: h.y, c: h.c, label: h.labels[0] || "", catno: h.catno, fmt: h.formats.join(", "), tags: []};
+  const ed: VinylEdition = {id: h.id, y: h.y, c: h.c, label: h.labels[0] || "", catno: h.catno, fmt: h.formats.join(", "), tags: [], col: h.col};
   const top = el("div", "sh-album"); top.appendChild(cover(al, true));
   const m = el("div"); m.append(el("h2", "", h.t || T("Sans titre")), el("p", "", h.a), el("p", "edl", editionLine(ed)));
   if (!h.vinyl) m.appendChild(el("p", "warn", T("Attention : ce code correspond à un {0}, pas à un vinyle.", {0: h.formats[0] || T("autre format")})));
@@ -528,8 +530,8 @@ function roll(node: HTMLElement, to: number) {
 async function openEdition(al: Album, v: ClassedEdition, p0: Price | null, after: () => void) {
   const root = el("div", "sh-pad edsheet");
   root.append(el("h2", "sh-h", (v.y ? v.y + " · " : "") + (v.c ? place(v.c) : T("Pays inconnu"))));
-  root.appendChild(el("p", "ed-sub", [v.label, String(v.catno || "").split(",")[0].trim()].filter(Boolean).join(" · ")));
-  const tags = el("div", "edtags"); root.appendChild(tags);
+  const sub = el("p", "ed-sub", [v.label, String(v.catno || "").split(",")[0].trim()].filter(Boolean).join(" · ")); root.appendChild(sub);
+  const tags = el("div", "edtags");
   const pr = el("div", "edprice"); pr.append(el("b", "wait"), el("span")); root.appendChild(pr);
   const acts = el("div", "edacts"); root.appendChild(acts);
   const facts = el("div", "edfacts"); facts.appendChild(el("p", "muted", T("Je lis la fiche Discogs…"))); root.appendChild(facts);
@@ -550,10 +552,15 @@ async function openEdition(al: Album, v: ClassedEdition, p0: Price | null, after
   }
   root.appendChild(link("srcbtn", T("Voir cette édition sur Discogs ↗"), "https://www.discogs.com/release/" + v.id));
   root.appendChild(withDgsLink(el("p", "attr"), T("Data provided by Discogs."), "https://www.discogs.com/release/" + v.id));
-  const tagsOf = (list: string[]) => { tags.textContent = ""; list.forEach(x => tags.appendChild(el("span", "edtag", T(x)))); if (!list.length) tags.remove(); };
+  /* « Couleur » devient la vraie : un petit disque de sa teinte, et son nom. Vides au départ, elles reprennent leur place quand la fiche arrive */
+  const tagsOf = (list: string[], col?: string) => {
+    const ink = pressStyle(col); tags.replaceChildren(...list.filter(x => !ink || x !== "Couleur").map(x => el("span", "edtag", T(x))));
+    if (ink) { const chip = el("span", "edtag ink"), dot = el("i", "eddot"); tintDisc(dot, ink); chip.append(dot, document.createTextNode(pressName(col))); tags.prepend(chip); }
+    if (tags.childElementCount) sub.after(tags); else tags.remove();
+  };
   tagsOf(v.jp ? [tk("Japon")] : []);
-  const ed = (extra: string[] = []): VinylEdition => ({id: v.id, y: v.y, c: v.c, label: v.label, catno: v.catno, fmt: v.fmt, tags: extra});
-  let curTags: string[] = [];
+  const ed = (extra: string[] = []): VinylEdition => ({id: v.id, y: v.y, c: v.c, label: v.label, catno: v.catno, fmt: v.fmt, tags: extra, col});
+  let curTags: string[] = [], col: string | undefined;
   const drawActs = () => {
     acts.textContent = "";
     const oe = editionOf(ownedEntry(al)), we = editionOf(wantedEntry(al));
@@ -575,7 +582,7 @@ async function openEdition(al: Album, v: ClassedEdition, p0: Price | null, after
   try {
     const r = await release(v.id, {catno: v.catno, label: v.label, t: v.t, y: v.y});
     if (!root.isConnected) return;
-    curTags = r.tags; tagsOf(r.tags);
+    curTags = r.tags; col = r.col; tagsOf(r.tags, col); const held = editionOf(ownedEntry(al)) || editionOf(wantedEntry(al)); if (col !== undefined && held?.id === v.id && held.col === undefined) patchEdition(v.id, {col});
     facts.textContent = "";
     const fact = (k: string, val: string) => { const d = el("div", "edfact"); d.append(el("span", "", k), el("b", "", val)); facts.appendChild(d); };
     if (r.formats.length) fact(T("Format"), r.formats.join(" + "));

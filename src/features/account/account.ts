@@ -156,7 +156,7 @@ async function pullProfile(): Promise<boolean> {
   applying = true;
   try {
     if (isLang(r.lang)) await setLang(r.lang, r.lang === getLang() ? {quiet: true} : {}); else fix.lang = getLang();
-    if (r.vinyl_style && typeof r.vinyl_style === "object") { const v = cleanVinyl(r.vinyl_style); if (!sameVinyl(v, loadVinyl())) { saveVinyl(v); applyVinyl(v); } }
+    if (r.vinyl_style && typeof r.vinyl_style === "object") { const v = cleanVinyl(r.vinyl_style); if (!sameVinyl(v, loadVinyl())) { applyVinyl(v); saveVinyl(v); } }
     else fix.vinyl_style = loadVinyl();
     if (r.tutorial_seen) { tutSent = true; if (!tutDone()) saveOnb({tour: "done"}); }
     else if (tutDone()) { fix.tutorial_seen = true; fix.is_first_login = false; }

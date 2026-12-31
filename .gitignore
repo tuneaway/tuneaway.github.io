@@ -60,3 +60,4 @@ tools/racines/notoriete-dz.json
 
 # Récoltes brutes (refaites par tools/temps/1-wikidata.mjs)
 tools/temps/chansons-brutes.json
+/tools/temps/parutions.json

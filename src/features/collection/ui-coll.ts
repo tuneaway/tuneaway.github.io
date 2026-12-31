@@ -42,7 +42,7 @@ let shelf: Shelf = "hearts";
 /** les longues listes de cet écran */
 const LONG = {hearts: unroll<Heart>(), side: unroll<Album>(), crate: unroll<Album>()};
 export function mountColl(view: HTMLElement) {
-  V = view; onChange(() => { if (NAV.view() === "coll") whenQuiet(view, () => { if (NAV.view() === "coll") showColl(); }); });
+  V = view; onChange(w => { if (w !== "press" && NAV.view() === "coll") whenQuiet(view, () => { if (NAV.view() === "coll") showColl(); }); });
 }
 /** ouvre Collection (t : onglet ; les anciens noms « side » et « hearts » ouvrent la Bibliothèque) */
 export function showColl(t?: string) {

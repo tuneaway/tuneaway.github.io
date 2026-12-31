@@ -424,14 +424,23 @@ describe("globe : calculs de caméra et d'étiquettes", () => {
     expect(m.focusLat(35, 200, 500)).toBeLessThan(35);
     expect(m.focusLat(-60, 400, 450)).toBe(-70);
   });
-  it("place les étiquettes sans chevauchement et hors des zones de l'en-tête et du dock", async () => {
-    const m = await import("../src/features/atlas/globe-math");
-    const screen = {w: 390, h: 800}, taken: [number, number, number, number][] = [];
-    const a = m.placeLabel([200, 400], 80, "Tokyo · 1975–1989", screen, taken)!; taken.push(a.box);
-    const b = m.placeLabel([205, 402], 80, "Tokyo · 1989–2001", screen, taken)!;
-    expect(m.overlaps(a.box, b.box)).toBe(false);
-    expect(m.placeLabel([200, 60], 80, "x", screen, [])).toBeNull();        // sous l'en-tête : pas d'étiquette
-    expect(m.placeLabel([200, 760], 80, "x", screen, [])).toBeNull();       // derrière le dock : pas d'étiquette
+  it("les noms qui se montrent ne se touchent pas, et restent hors des zones de l'en-tête et du dock", async () => {
+    const m = await import("../src/features/atlas/globe-math"), screen = {w: 390, h: 800}, tag = (x: number, y: number, side = 0) => ({_box: m.labelBox([x, y], side, 80, 26), _on: false}), show = (...L: ReturnType<typeof tag>[]) => { m.showTags(L, screen, []); return L.map(t => t._on); };
+    expect(show(tag(200, 400), tag(205, 402))).toEqual([true, false]);        // la même place : le premier de la liste
+    expect(show(tag(200, 400, 0), tag(205, 402, 1))).toEqual([true, true]);   // chacun son côté
+    expect(show(tag(200, 60))).toEqual([false]);                              // sous l'en-tête
+    expect(show(tag(200, 760))).toEqual([false]);                             // derrière le dock
+    expect(show(tag(350, 400))).toEqual([false]);                             // coupé par le bord
+    const a = tag(200, 400), b = tag(205, 402); b._on = true; m.showTags([a, b], screen, []); expect([a._on, b._on]).toEqual([false, true]);   // celui qu'on lisait déjà reste
+    m.showTags([a, b], screen, [], 9, [a]); expect([a._on, b._on]).toEqual([true, false]);   // le genre visé passe devant
     expect(m.sceneSub({lieu: "Tokyo · Shibuya", annees: "1989 – 2001"})).toBe("Tokyo · 1989–2001");
+  });
+  it("un nom de genre a une place et n'en bouge plus : le même côté du point, où que soit la carte et quel que soit le zoom", async () => {
+    const m = await import("../src/features/atlas/globe-math"), {globeLists} = await import("../src/features/atlas/ui-atlas"), {big, small} = globeLists();
+    const spot = (g: {nom: string; ll: [number, number]}) => ({ll: g.ll, tw: Math.max(g.nom.length * 8, 90), th: 24}), sides = m.chooseSides(small.map(spot), [8.4, 14.5, 29], big.map(g => ({...spot(g), side: 0})));
+    expect(sides).toHaveLength(small.length); expect(sides.every(s => s >= 0 && s < 6)).toBe(true); expect(sides).toEqual(m.chooseSides(small.map(spot), [8.4, 14.5, 29], big.map(g => ({...spot(g), side: 0}))));
+    for (const side of new Set(sides)) { const at = (x: number, y: number) => { const b = m.labelBox([x, y], side, 90, 24); return b.map((v, i) => v - (i % 2 ? y : x)); }; expect(at(10, 700)).toEqual(at(-250, 33)); }
+    /* deux villes voisines ne s'écrivent pas l'une sur l'autre quand on est tout près */
+    const near = m.chooseSides([{ll: [2.35, 48.85], tw: 90, th: 24}, {ll: [2.4, 48.86], tw: 90, th: 24}], [30]); expect(near[0]).not.toBe(near[1]);
   });
 });

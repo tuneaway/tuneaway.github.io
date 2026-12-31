@@ -156,6 +156,7 @@ export const GENERAL: Dict = {
   "Moins de {n} fans sur Deezer": ["Under {n} fans on Deezer", "Menos de {n} fans en Deezer", "Unter {n} Fans auf Deezer", "Meno di {n} fan su Deezer", "Deezerのファン{n}人未満"],
   "Un genre précis · {n}": ["One specific genre · {n}", "Un género concreto · {n}", "Ein bestimmtes Genre · {n}", "Un genere preciso · {n}", "ジャンルを選ぶ · {n}"],
   "Ajouté à « Mis de côté »": ["Added to “Saved”", "Añadido a «Guardados»", "Zu „Gemerkt“ hinzugefügt", "Aggiunto a «Messi da parte»", "「キープ」に追加しました"],
+  "Essai": ["Test", "Prueba", "Test", "Prova", "テスト"],
   /* page artiste (26/12/2026) */
   "Photo": ["Photo", "Foto", "Foto", "Foto", "写真"],
 };

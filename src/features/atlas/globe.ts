@@ -14,7 +14,7 @@ import {COUNTRIES as COUNTRIES_JS} from "../../data/countries";
 import type {Scene} from "../discovery/types";
 import {EARTH_VS, EARTH_FS, SUN} from "./earth-shader";
 import {makeStars, drawStars, type StarLayer} from "./stars";
-import {K_MIN, K_MAX, K_HI, ease, clampK, clampLat, lonDelta, vectorFade, focusLat, placeLabel, overlaps, sceneSub, worldAlpha, worldDotR, K_WORLD_LABELS, WORLD_LABELS_MAX, indexLines, linesInView, viewAngle as viewAngleOf, type Line} from "./globe-math";
+import {K_MIN, K_MAX, K_HI, ease, clampK, clampLat, lonDelta, vectorFade, focusLat, overlaps, labelBox, chooseSides, showTags, onRight, sceneSub, worldAlpha, worldDotR, K_WORLD_LABELS, WORLD_LABELS_MAX, indexLines, linesInView, viewAngle as viewAngleOf, type Box, type Line, type Spot, type Tag} from "./globe-math";
 import type {WorldGenre} from "../../data/mondial";
 import {countryName, onLang} from "../../i18n/i18n";
 
@@ -25,10 +25,13 @@ const CBY: Record<string, Country> = {}; COUNTRIES.forEach(c => { CBY[c.c] = c; 
 const NUM2CODE: Record<number, string> = {}; COUNTRIES.forEach(c => { NUM2CODE[c.n] = c.c; });
 const SANS = '-apple-system,"SF Pro Text","Helvetica Neue",sans-serif';
 
-/** scène telle que le globe la manipule (position écran et étiquette, recalculées à chaque image) */
-type GScene = Scene & {_p?: [number, number] | null; _lab?: [number, number, string] | null};
-type GWorld = WorldGenre & {_p?: [number, number] | null; _lab?: [number, number, string] | null};
+/** un genre sur le globe : son point à l'écran, et son nom (texte, taille, place fixe autour du point, opacité quand il apparaît ou s'efface) */
+interface Mark extends Tag { _p?: [number, number] | null; _sub?: string; _tw?: number; _side?: number; _a?: number }
+type GScene = Scene & Mark;
+type GWorld = WorldGenre & Mark;
 export interface GlobeCallbacks {
+  /** quelque chose est posé sur le globe à cet endroit (Remonter le temps) : vrai = c'est pris, le globe ne cherche pas plus loin */
+  onTap?(x: number, y: number): boolean;
   onPick(sc: Scene, x: number, y: number): void;
   onPickMany?(list: Scene[], x: number, y: number): void;
   /** une scène (ou, au zoom, un genre mondial) entre dans le viseur central — ou en sort : null */
@@ -66,7 +69,7 @@ export function createGlobe(host: HTMLElement, scenesIn: Scene[], cb: GlobeCallb
     dim: (_sc: Scene) => false, active: null as string | null, activeWorld: null as string | null, hover: null as string | null, ready: false, aim: null as Scene | WorldGenre | null};
   const proj = geoOrthographic().clipAngle(90).precision(.9), path = geoPath(proj, vx);
   const draw = (o: GeoPermissibleObjects) => path(o);
-  let R = 150, raf = 0, last = 0, dirty = true, lastStars = 0;
+  let R = 150, raf = 0, last = 0, dirty = true, lastStars = 0, lastVec = 0;
   let tween: {t0: number; ms: number; a: {lon: number; lat: number; k: number}; b: {lat: number; k: number}; dl: number; done?: () => void; arc: number} | null = null;
   let inertia: {vx: number; vy: number} | null = null;
   /* retour tout seul (demande de Tao, 09/12) : 20 s sans toucher le globe → il revient doucement dans l'axe du départ
@@ -77,7 +80,17 @@ export function createGlobe(host: HTMLElement, scenesIn: Scene[], cb: GlobeCallb
   const LABELS = COUNTRIES.filter(c => c.k < 30).sort((a, b) => a.k - b.k).map(c => ({c, name: "", ext: 90 / c.k}));
   /* noms des pays dans la langue choisie (seul le texte change : dessin, position et taille des étiquettes identiques) */
   const nameLabels = () => { for (const Lb of LABELS) Lb.name = countryName(Lb.c.c, Lb.c.name).toUpperCase(); dirty = true; };
-  nameLabels(); onLang(nameLabels);
+  nameLabels();
+  /* la place de chaque nom de genre autour de son point : choisie une fois (à refaire seulement si les textes changent de langue), pour des zooms de lecture et un globe de téléphone */
+  const TH = 26, THW = 24, R_REF = 185; let sided = false;
+  const spot = (g: GScene | GWorld, th: number): Spot => ({ll: g.ll, tw: g._tw!, th}), sidesAt = (...ks: number[]) => ks.map(k => R_REF * k * Math.PI / 180);
+  function settle(c: CanvasRenderingContext2D) {
+    sided = true; c.font = `600 12px ${SANS}`; for (const s of scenes) { s._sub = sceneSub(s); s._tw = Math.max(mw(c, s.nom.toUpperCase()) + s.nom.length * .6, s._sub.length * 6.1); }
+    c.font = `600 10.5px ${SANS}`; for (const g of world) { g._sub = g.ville + " · " + g.annees; g._tw = Math.max(mw(c, g.nom.toUpperCase()) + g.nom.length * .5, g._sub.length * 5.6); }
+    chooseSides(scenes.map(s => spot(s, TH)), sidesAt(1, 1.8, 3.2)).forEach((v, i) => { scenes[i]._side = v; });
+    chooseSides(world.map(g => spot(g, THW)), sidesAt(2.6, 4.5, 9), scenes.map(s => ({...spot(s, TH), side: s._side!}))).forEach((v, i) => { world[i]._side = v; });
+  }
+  onLang(() => { nameLabels(); sided = false; });
 
   /* ---------- contours (fichiers statiques, hors du code de l'app) ---------- */
   /* fichier TopoJSON brut (world-atlas), lu tel quel */
@@ -163,7 +176,7 @@ export function createGlobe(host: HTMLElement, scenesIn: Scene[], cb: GlobeCallb
   /* ---------- vectoriel : frontières, noms, scènes ---------- */
   const ls = (c: CanvasRenderingContext2D, v: string) => { if ("letterSpacing" in c) (c as CanvasRenderingContext2D & {letterSpacing: string}).letterSpacing = v; };
   function drawVec(now: number) {
-    const c = vx, w = st.w, h = st.h, t = (now - st.t0) / 1000; setProj();
+    const c = vx, w = st.w, h = st.h, t = (now - st.t0) / 1000, step = Math.min(1, (now - lastVec) / 180); lastVec = now; setProj(); if (!sided) settle(c);
     c.setTransform(st.dpr, 0, 0, st.dpr, 0, 0); c.clearRect(0, 0, w, h);
     const G = (st.k > K_HI && geo.hi) ? geo.hi : geo.lo; if (st.k > K_HI) needHi();
     const flat = !gl || !have, f = vectorFade(st.k), cx = w / 2, cY = cy(), s = S();
@@ -180,33 +193,13 @@ export function createGlobe(host: HTMLElement, scenesIn: Scene[], cb: GlobeCallb
       c.beginPath(); draw(inView(G.bl, va)); c.strokeStyle = `rgba(255,232,200,${Math.min(.34, (flat ? .2 : .09) + st.k * .03 + f * .1).toFixed(3)})`; c.lineWidth = st.k > 4 ? .7 : .5; c.stroke();
       if (st.focus) { const ft = G.feats.find(x => NUM2CODE[+(x.id as number)] === st.focus); if (ft) { c.beginPath(); draw(ft); c.fillStyle = "rgba(201,138,91,.10)"; c.fill(); c.strokeStyle = "rgba(224,168,119,.85)"; c.lineWidth = 1; c.stroke(); } }
     }
-    /* scènes d'abord (positions + étiquettes sans chevauchement), puis les noms de pays autour */
-    const Sdeg = s * Math.PI / 180, placed: [number, number, number, number][] = [];
-    c.font = `600 ${st.k > 2 ? 12 : 11}px ${SANS}`;
-    for (const sc of scenes) {
-      sc._p = null; sc._lab = null; if (!visible(sc.ll)) continue; const p = proj(sc.ll) as [number, number] | null; if (!p) continue; sc._p = p;
-      if (st.dim(sc)) continue;
-      const sub = sceneSub(sc), w1 = mw(c, sc.nom.toUpperCase()) + sc.nom.length * .6, w2 = sub.length * 6.1;
-      const lab = placeLabel(p, Math.max(w1, w2), sub, {w, h}, placed);
-      if (lab) { placed.push(lab.box); sc._lab = [lab.x, lab.y, lab.sub]; }
-    }
-    /* genres mondiaux (au zoom) : seulement ceux de l'hémisphère visible ; noms placés du centre vers les bords */
-    const wa = worldAlpha(st.k);
-    for (const g of world) { g._p = null; g._lab = null; }
-    if (wa > 0) {
-      const vis: GWorld[] = [];
-      for (const g of world) { if (hideW(g) || !visible(g.ll)) continue; const p = proj(g.ll) as [number, number] | null; if (!p) continue; g._p = p; vis.push(g); }
-      if (st.k >= K_WORLD_LABELS) {
-        const dc = (g: GWorld) => Math.hypot(g._p![0] - cx, g._p![1] - cY);
-        c.font = `600 10.5px ${SANS}`; let n = 0;
-        for (const g of vis.filter(g => !dimW(g)).sort((a, b) => dc(a) - dc(b))) {
-          if (n >= WORLD_LABELS_MAX) break;
-          const sub = g.ville + " · " + g.annees, tw = Math.max(mw(c, g.nom.toUpperCase()) + g.nom.length * .5, sub.length * 5.6);
-          const lab = placeLabel(g._p!, tw, sub, {w, h}, placed, 24);
-          if (lab) { placed.push(lab.box); g._lab = [lab.x, lab.y, sub]; n++; }
-        }
-      }
-    }
+    /* scènes d'abord (points, puis les noms qui ont la place), puis les genres mondiaux au zoom, puis les noms de pays autour */
+    const Sdeg = s * Math.PI / 180, placed: Box[] = [], fade = (g: Mark) => { g._a = Math.max(0, Math.min(1, (g._a || 0) + (g._on ? step : -step))); };
+    for (const sc of scenes) { sc._p = visible(sc.ll) ? proj(sc.ll) as [number, number] | null : null; sc._box = sc._p && !st.dim(sc) ? labelBox(sc._p, sc._side!, sc._tw!, TH) : null; }
+    showTags(scenes, {w, h}, placed); scenes.forEach(fade);
+    const wa = worldAlpha(st.k), named = st.k >= K_WORLD_LABELS;
+    for (const g of world) { g._p = wa > 0 && !hideW(g) && visible(g.ll) ? proj(g.ll) as [number, number] | null : null; g._box = named && g._p && !dimW(g) ? labelBox(g._p, g._side!, g._tw!, THW) : null; }
+    showTags(world, {w, h}, placed, WORLD_LABELS_MAX, [st.aim, world.find(g => g.id === st.activeWorld)]); world.forEach(fade);
     c.textAlign = "center"; c.textBaseline = "middle";
     if (st.k >= 2 || st.hover) {
       c.font = `500 ${Math.min(11, 8.5 + st.k * .2)}px ${SANS}`;
@@ -234,15 +227,16 @@ export function createGlobe(host: HTMLElement, scenesIn: Scene[], cb: GlobeCallb
       c.globalAlpha = a * .9; c.fillStyle = "#06080d"; c.beginPath(); c.arc(p[0], p[1], r + 1.5, 0, TAU); c.fill();
       c.globalAlpha = a; c.fillStyle = g.acc; c.beginPath(); c.arc(p[0], p[1], r, 0, TAU); c.fill();
       if (act) { const ph = (t * .7) % 1; c.globalAlpha = wa * (1 - ph); c.strokeStyle = g.acc; c.lineWidth = 1; c.beginPath(); c.arc(p[0], p[1], 4 + ph * 12, 0, TAU); c.stroke(); }
-      if (!dim && g._lab) {
-        const [lx, ly, sub] = g._lab;
-        c.globalAlpha = wa * (act ? 1 : .88); c.textAlign = "left"; c.textBaseline = "top"; c.shadowColor = "rgba(0,0,0,.95)"; c.shadowBlur = 6;
-        c.font = `600 10.5px ${SANS}`; c.fillStyle = g.acc; ls(c, ".5px"); c.fillText(g.nom.toUpperCase(), lx, ly);
-        c.font = `400 9.5px ui-monospace,"SF Mono",Menlo,monospace`; c.fillStyle = "rgba(255,236,214,.7)"; c.fillText(sub, lx, ly + 13);
-        ls(c, "0px"); c.shadowBlur = 0; c.textAlign = "center"; c.textBaseline = "middle";
-      }
       c.globalAlpha = 1;
       const d = Math.hypot(p[0] - cx, p[1] - cY); if (!dim && wa > .6 && d < ndW) { ndW = d; nearW = g; }
+    }
+    /* leurs noms, par-dessus tous les points : aucun point voisin ne raye un nom */
+    for (const g of world) if (g._a && g._box) {
+      const right = onRight(g._side!), lx = right ? g._box[0] + 2 : g._box[2] - 2, ly = g._box[1] + 2;
+      c.globalAlpha = wa * g._a * (st.activeWorld === g.id ? 1 : .88); c.textAlign = right ? "left" : "right"; c.textBaseline = "top"; c.shadowColor = "rgba(0,0,0,.95)"; c.shadowBlur = 6;
+      c.font = `600 10.5px ${SANS}`; c.fillStyle = g.acc; ls(c, ".5px"); c.fillText(g.nom.toUpperCase(), lx, ly);
+      c.font = `400 9.5px ui-monospace,"SF Mono",Menlo,monospace`; c.fillStyle = "rgba(255,236,214,.7)"; c.fillText(g._sub!, lx, ly + 13);
+      ls(c, "0px"); c.shadowBlur = 0; c.textAlign = "center"; c.textBaseline = "middle"; c.globalAlpha = 1;
     }
     /* scènes : points dorés, fondus dans les lumières des villes */
     let near: GScene | null = null, nd = 1e9; const RET = 28;
@@ -255,13 +249,13 @@ export function createGlobe(host: HTMLElement, scenesIn: Scene[], cb: GlobeCallb
       c.fillStyle = gr; c.beginPath(); c.arc(p[0], p[1], r0 * (5 + 3 * pu), 0, TAU); c.fill();
       c.fillStyle = act ? "#fff" : GOLD; c.beginPath(); c.arc(p[0], p[1], act ? r0 + 1 : r0, 0, TAU); c.fill();
       if (act) { const ph = (t * .7) % 1; c.globalAlpha = 1 - ph; c.strokeStyle = GOLD; c.lineWidth = 1; c.beginPath(); c.arc(p[0], p[1], 5 + ph * 14, 0, TAU); c.stroke(); }
-      if (!dim && sc._lab) {
-        const [lx, ly, sub] = sc._lab;
-        c.globalAlpha = act ? 1 : .92; c.textAlign = "left"; c.textBaseline = "top";
+      if (sc._a && sc._box) {
+        const right = onRight(sc._side!), lx = right ? sc._box[0] + 2 : sc._box[2] - 2, ly = sc._box[1] + 2;
+        c.globalAlpha = sc._a * (act ? 1 : .92); c.textAlign = right ? "left" : "right"; c.textBaseline = "top";
         c.font = `600 ${st.k > 2 ? 12 : 11}px ${SANS}`; c.fillStyle = "#fff3e2";
         c.shadowColor = "rgba(0,0,0,.95)"; c.shadowBlur = 7;
         ls(c, ".6px"); c.fillText(sc.nom.toUpperCase(), lx, ly);
-        c.font = `400 10px ui-monospace,"SF Mono",Menlo,monospace`; c.fillStyle = "rgba(255,226,186,.75)"; c.fillText(sub, lx, ly + 14);
+        c.font = `400 10px ui-monospace,"SF Mono",Menlo,monospace`; c.fillStyle = "rgba(255,226,186,.75)"; c.fillText(sc._sub!, lx, ly + 14);
         ls(c, "0px"); c.shadowBlur = 0; c.textAlign = "center"; c.textBaseline = "middle";
       }
       c.globalAlpha = 1;
@@ -343,7 +337,7 @@ export function createGlobe(host: HTMLElement, scenesIn: Scene[], cb: GlobeCallb
   let hovT = 0;
   function hoverAt(e: PointerEvent) { const now = performance.now(); if (now - hovT < 90) return; hovT = now; const [x, y] = local(e.clientX, e.clientY); st.hover = countryAt(x, y); }
   function tap(X: number, Y: number) {
-    const [x, y] = local(X, Y), rr = st.k > 3 ? 24 : 20;
+    const [x, y] = local(X, Y), rr = st.k > 3 ? 24 : 20; if (cb.onTap?.(x, y)) return;
     const d = (sc: GScene) => Math.hypot(sc._p![0] - x, sc._p![1] - y);
     const hits = scenes.filter(sc => sc._p && d(sc) < rr).sort((a, b) => d(a) - d(b));
     if (hits.length > 1 && cb.onPickMany && Math.hypot(hits[0]._p![0] - hits[1]._p![0], hits[0]._p![1] - hits[1]._p![1]) < 12) { cb.onPickMany(hits, X, Y); return; }

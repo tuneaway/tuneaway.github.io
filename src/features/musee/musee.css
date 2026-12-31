@@ -55,7 +55,7 @@
 .mu-src{font-size:var(--fs-xs);line-height:1.45;color:var(--ink-2)}
 .mu-src a{text-decoration-color:rgb(var(--lum) / .3);text-underline-offset:3px;text-decoration-thickness:1px}
 
-/* ---------- le hall : le titre et le compte, le rangement, l'étagère, la légende du disque tiré, puis une salle par casier ---------- */
+/* ---------- le hall : le titre et le compte, l'enfilade des grands parcours, par où continuer, le rangement, puis les salles ---------- */
 .mu-body.in-hall{padding-top:calc(var(--st) + 62px)}
 .mu-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;max-width:1080px;margin:0 auto 12px;padding:0 var(--gut)}
 .mu-hd .mu-h1{font-size:clamp(38px,11vw,54px)}
@@ -64,29 +64,43 @@
 .mu-find[hidden]{display:none}
 .mu-find .gs-in{margin-top:0}
 .mu-top .mu-seek{margin-left:auto}
-.seg.mu-sort{max-width:calc(1080px - 2 * var(--gut));margin-bottom:8px}
+.seg.mu-sort{max-width:calc(1080px - 2 * var(--gut));margin-top:34px;margin-bottom:-8px}
 @media (min-width:1080px){.seg.mu-sort{margin-left:auto;margin-right:auto}}
 .mu-sort button{flex:1 1 0}
-.et{position:relative;max-width:calc(1080px - 2 * var(--gut));margin:0 var(--gut);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-@media (min-width:1080px){.et{margin:0 auto}}
-.et-cv{position:absolute;left:0;top:0;pointer-events:none}
-.et-bin{position:absolute;display:flex;align-items:flex-end;padding:0 0 0 6.500px;text-align:left}
-.et-bin span{height:21px;font-size:11.500px;font-weight:600;line-height:14px;white-space:nowrap;color:var(--ink-soft);transition:color .15s}
-.et-bin:active span{color:var(--ink)}
-/* le disque tiré : son image, son nom, et on l'ouvre */
-.et-cap{display:flex;align-items:center;gap:12px;width:calc(100% - 2 * var(--gut));max-width:calc(1080px - 2 * var(--gut));min-height:60px;margin:6px var(--gut) 0;padding:7px 14px 7px 7px;border-radius:18px;background:var(--fill-1);text-align:left;transition:transform var(--dur-press) var(--ease-out),background-color .2s,opacity .15s}
-@media (min-width:1080px){.et-cap{margin-left:auto;margin-right:auto}}
-.et-cap:active{transform:scale(.985);background:var(--fill-2)}
-.et-cap.wait{opacity:.55}
-.et-pic{position:relative;flex:none;width:46px;height:46px;border-radius:11px;overflow:hidden;background:var(--f,var(--fill-3))}
-.et-pic .mu-pic{width:100%;height:100%;aspect-ratio:1!important;background:none}
-.et-pic .mu-none{display:none}
-.et-pic .mu-pic img,.mu-tp .mu-pic img{object-fit:cover;object-position:50% 20%}
-.et-tx{flex:1;min-width:0}
-.et-tx b{display:block;font-weight:680;line-height:1.2;letter-spacing:-.018em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.et-tx i{display:block;margin-top:2px;font-size:var(--fs-meta);line-height:1.25;color:var(--ink-2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.et-cap>.mu-ic{color:var(--ink-soft)}
-.et-cap>.mu-ic svg{width:20px;height:20px}
+/* l'enfilade : un couloir ; la toile du fond est de face, sous sa lampe, les autres filent sur les murs (enfilade.ts) */
+.mu-enf{--h:clamp(214px,min(74vw,44svh),410px);position:relative;height:calc(var(--h) + 62px);margin-top:4px;container-type:inline-size;overflow-x:clip}   /* les toiles du fond et la lampe dépassent des bords : la page, elle, ne glisse pas de côté */
+/* la lumière de la lampe sur le mur, puis la ligne où le mur touche le sol */
+.mu-enf::before{content:"";position:absolute;left:50%;top:-70px;width:min(150vw,900px);height:calc(var(--h) + 130px);transform:translateX(-50%);background:radial-gradient(closest-side,rgb(255 238 214 / .2),transparent);pointer-events:none}
+.mu-enf-s{position:absolute;left:50%;top:14px;width:0;height:var(--h);perspective:760px;perspective-origin:50% 46%;transform-style:preserve-3d;pointer-events:none}
+.mu-toile{position:absolute;left:0;top:0;height:100%;transform-style:preserve-3d;will-change:transform}
+.mu-toile[hidden]{display:block;visibility:hidden}
+.mu-toile>*{position:absolute;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.mu-toile-f{inset:0;border-radius:2px;overflow:hidden;background:var(--fill-3);transform:translateZ(7px);-webkit-box-reflect:below 2px linear-gradient(transparent 84%,rgb(0 0 0 / .3))}
+.mu-toile-f .mu-pic{position:absolute;inset:0;aspect-ratio:auto!important;border-radius:0}
+.mu-toile-f .mu-pic.net{background:none}
+.mu-toile-f .mu-pic img{object-fit:cover;object-position:50% 20%}
+.mu-toile-f::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(255 255 255 / .16),transparent 26%);box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .2);pointer-events:none}
+/* le châssis : la toile a une épaisseur, peinte de la couleur du courant */
+.mu-toile-g,.mu-toile-d{top:0;width:14px;height:100%;background:linear-gradient(rgb(255 255 255 / .22),rgb(0 0 0 / .3)),color-mix(in srgb,var(--f) 62%,#17120e)}
+.mu-toile-g{left:-7px;transform:rotateY(-90deg)}
+.mu-toile-d{right:-7px;transform:rotateY(90deg)}
+.mu-toile-o{inset:0;background:#000;transform:translateZ(7.500px);border-radius:2px}
+.mu-enf-r{position:absolute;inset:0;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;outline:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.mu-enf-r::-webkit-scrollbar{display:none}
+.mu-enf-r.drag{scroll-snap-type:none;cursor:grabbing}
+.mu-enf-r:focus-visible{box-shadow:inset 0 0 0 2px var(--ink)}
+.mu-enf-i{--step:calc(var(--h) * .56);display:flex;width:max-content;height:100%;padding:0 calc(50cqw - var(--step) / 2)}
+.mu-enf-i i{flex:none;width:var(--step);scroll-snap-align:center}
+/* le nom de la toile d'en face : on touche, on entre */
+.mu-enf-c{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;max-width:1080px;min-height:62px;margin:0 auto;padding:0 var(--gut);text-align:left;transition:transform var(--dur-press) var(--ease-out),opacity .15s}
+.mu-enf-c:active{transform:scale(.985)}
+.mu-enf-c.wait{opacity:.55}
+.mu-enf-t{flex:1;min-width:0}
+.mu-enf-t b{display:block;font:770 min(clamp(26px,8vw,38px),calc((min(100vw,1080px) - 2 * var(--gut) - 62px) / var(--n) / .55))/1.12 var(--disp);font-stretch:var(--semi);letter-spacing:-.05em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-bottom:.08em}
+.mu-enf-t i{display:block;margin-top:3px;font-size:var(--fs-sm);line-height:1.3;color:var(--ink-soft)}
+.mu-enf-t .mu-prog{max-width:220px}
+.mu-enf-c>.mu-ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--cop);color:var(--on-cop)}
+.mu-enf-c>.mu-ic svg{width:22px;height:22px}
 /* reprendre, ou par où commencer : des pochettes carrées */
 .mu-next0{max-width:1080px;margin:24px auto 0}
 .mu-next0 h2,.mu-rh h2{font:740 var(--fs-h2)/1.05 var(--disp);font-stretch:var(--semi);letter-spacing:-.045em}
@@ -98,6 +112,7 @@
 .mu-tile.wait{opacity:.55}
 .mu-tp{display:block;border-radius:16px;overflow:hidden}
 .mu-tp .mu-pic{aspect-ratio:1!important}
+.mu-tp .mu-pic img{object-fit:cover;object-position:50% 20%}
 .mu-tile b{display:block;margin-top:8px;font-weight:660;line-height:1.15;letter-spacing:-.018em;overflow-wrap:anywhere}
 .mu-tile .mu-prog{margin-top:7px}
 /* une salle : son nom, ce qu'on y a lu, ses parcours, puis ses histoires en rangées de trois qu'on pousse du doigt */
@@ -145,7 +160,7 @@
 .mu-row-tx b{font-weight:680;line-height:1.18;letter-spacing:-.018em;overflow-wrap:anywhere}
 .mu-row-tx span{font-size:var(--fs-meta);line-height:1.28;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mu-row-tx i{font-size:var(--fs-2xs);line-height:1.3;color:var(--ink-2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-/* les salles, dans la barre du haut, dès que l'étagère n'est plus à l'écran */
+/* les salles, dans la barre du haut, dès qu'on est dans les salles */
 .mu-ix{flex:1;min-width:0;display:flex;align-items:center;gap:0;height:44px;padding:0 5px;border-radius:22px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--glass-pic);-webkit-backdrop-filter:var(--blur-pic);backdrop-filter:var(--blur-pic);box-shadow:inset 0 .5px 0 rgb(var(--lum) / .42),inset 0 0 0 .5px rgb(var(--lum) / .15);opacity:0;transform:translateY(-10px);pointer-events:none!important;transition:opacity .2s,transform .28s var(--ease-out)}
 .mu-ix.in{opacity:1;transform:none;pointer-events:auto!important}
 .mu-ix::-webkit-scrollbar{display:none}

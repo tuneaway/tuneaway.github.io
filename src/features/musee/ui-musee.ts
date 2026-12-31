@@ -38,7 +38,7 @@ export function openMusee() {
   /* la pièce prend la lumière de l'archive qu'on a sous les yeux (dès qu'elle arrive, puis en faisant défiler) */
   let seeing = 0; const eye = () => {
     seeing = 0; const y = innerHeight * .42; let best = "", far = innerHeight * .9;
-    body.querySelectorAll<HTMLImageElement>(":is(.et-pic,.mu-hero,.mu-fig,.mu-card,.mu-piece,.mu-steps,.mu-stage) .mu-pic.ok img").forEach(im => { const r = im.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - y); if (r.height && d < far) { far = d; best = im.src; } });
+    body.querySelectorAll<HTMLImageElement>(":is(.mu-toile.front,.mu-hero,.mu-fig,.mu-card,.mu-piece,.mu-steps,.mu-stage) .mu-pic.ok img").forEach(im => { const r = im.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - y); if (r.height && d < far) { far = d; best = im.src; } });
     if (best) glow(best);
   }, see = () => { top.classList.toggle("moved", body.scrollTop > 6); if (!seeing) seeing = window.setTimeout(eye, 140); };
   body.addEventListener("scroll", see, {passive: true}); body.addEventListener("transitionend", e => { if (e.target instanceof HTMLImageElement) see(); }); glow(null);
@@ -61,7 +61,7 @@ export function openMusee() {
   };
   const period = (c: Card) => `${c.from} → ${T("Aujourd'hui")}`;
   const st = hallState();
-  const hall = () => { back = close; const v = hallView(st, {body, close, enter: (c, b) => void enter(c, b), brief: (x, list, b) => void brief(x, list, b)}); screen("hall", v.head, v.nodes, []); leave = v.end; v.shown(); };
+  const hall = () => { back = close; const v = hallView(st, {body, close, see, enter: (c, b) => void enter(c, b), brief: (x, list, b) => void brief(x, list, b)}); screen("hall", v.head, v.nodes, []); leave = v.end; v.shown(); };
 
   /* ---------- une histoire courte ---------- */
   const brief = async (x: Brief, list: Brief[], b: HTMLElement) => {

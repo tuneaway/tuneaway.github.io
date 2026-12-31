@@ -13,6 +13,8 @@ import {el, btn, svgBtn, link, outArrow, ICON, cover, bigCover, toast, fmtTime, 
 import {playWanted, unlock, P, on, toggle, tapPlay, next, prev, skipDisc, goSide, pickSide, playTrack, seekFrac, time, setCrackle, setSkate, canPlay, onVideo, hideVideo, videoStuck, setListen, playFull, fullState, engineInfo, current, isRadio, isTrail, stage, ARM_SWING_MS, CUE_DROP_MS, type PlayerModel} from "./player";
 import {openListen, closeListen, ICON_LISTEN} from "./listen-out";
 import {openPressage} from "./vinyl-panel";
+import {dressDisc} from "./pressing";
+import {onVinyl} from "./vinyl-style";
 import {startRadio, stopRadio, stationFor, wholeAlbum, sleepSheet, sleepLeft, initRadio, WORLD_FM} from "./radio";
 import {openFinish, onModel} from "./finish-panel";
 import {SET, saveSet, isHeart, toggleHeart, onChange, isOwned, toggleOwned, isWanted, toggleWanted} from "../../core/store";
@@ -98,7 +100,7 @@ export function mountDeck(view: HTMLElement) {
   /* une fiche recouvrirait la vidéo : pause, puis reprise quand elle se referme */
   let held = false;
   new MutationObserver(() => { const up = document.body.classList.contains("sheeted"); if (up && stage.seen() && hideVideo()) held = true; else if (!up && held) { held = false; if (stage.seen() && onVideo() && P.state === "paused") toggle(); } }).observe(document.body, {attributes: true, attributeFilter: ["class"]});
-  on("load", () => render()); on("state", () => updState()); on("track", () => { updTrack(); updState(); });
+  on("load", () => { dressDisc(stage.seen()); render(); }); on("state", () => updState()); on("track", () => { updTrack(); updState(); });
   on("time", () => updTime());
   on("full", (al: Album) => { if (R.way && P.al === al) { const w = listenChoice(al); R.way.replaceWith(w); R.way = w; if (fullState(al) === "list" && !SET.listen) askListen(al); } });
   on("flip", () => { const w = R.deck, d = w?.querySelector(".rg-flip"); if (!w || !d) return; [w, d].forEach(x => x.classList.remove("flipping")); void w.offsetWidth; [w, d].forEach(x => x.classList.add("flipping")); });
@@ -106,7 +108,7 @@ export function mountDeck(view: HTMLElement) {
   on("error", (m: string) => toast(m));
   on("advance", (al: Album) => { if (!isRadio() && !(isTrail() && document.querySelector(".layer.ra"))) toast(flying() ? T("Escale suivante : {0}", {0: al.t}) : T("Disque suivant · {0}", {0: al.t})); });
   on("queue", () => { drawNext(); updTrack(); }); initRadio();
-  onChange(w => { if (w === "heart") updHeart(); if (w === "vinyl") updMine(); });   // retiré depuis l'onglet Coups de cœur : le cœur s'éteint
+  onChange(w => { if (w === "heart") updHeart(); if (w === "vinyl") updMine(); if (w === "vinyl" || w === "press") dressDisc(stage.seen()); }); onVinyl(() => dressDisc(stage.seen()));   // retiré depuis l'onglet Coups de cœur : le cœur s'éteint
   onModel(m => { settle(m); setSkate(DECK.skate); render(); });   // autre platine : même disque, même lecture
   render();
 }

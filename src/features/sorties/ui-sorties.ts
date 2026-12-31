@@ -1,6 +1,6 @@
 /* =====================================================================
    SORTIES : les nouveaux disques, les rééditions, les remasters et ce qui arrive, pour ses artistes ou pour un genre.
-   En haut, « À la une » : les derniers en très grand, qu'on fait glisser. Puis ce qui arrive, avec le nombre de jours. Puis l'agenda, le jour dans la marge.
+   En haut, « À la une » : les plus grosses sorties du moment, en très grand, qu'on fait glisser. Puis ce qui arrive, avec le nombre de jours. Puis tout l'agenda, d'aujourd'hui vers le passé, le jour dans la marge.
    Sa place : un onglet du Shop (drawSorties), et un grand bloc sur son accueil (strip.ts). Depuis la fiche d'un genre, le même écran s'ouvre par-dessus (openSorties).
    Calcul : agenda.ts ; à qui on demande : who.ts et news.ts.
    ===================================================================== */
@@ -25,7 +25,7 @@ import {listStream} from "../genres/crate";
 import {nowFoot} from "../../shared/now-foot";
 import {veinOf} from "../etagere/mine";
 import {bigCard} from "./card";
-import {dayOf, idOf, leaves, plain, since, tagOf, when, type Kind, type Out, type Tag} from "./agenda";
+import {dayOf, headline, idOf, leaves, plain, since, tagOf, when, type Kind, type Out, type Tag} from "./agenda";
 import {kept, markSeen, news, rush, unseen, type News, type Scope} from "./news";
 import {loves} from "./who";
 import {locale, t as T, tk, tn} from "../../i18n/i18n";
@@ -72,16 +72,16 @@ function agenda(h: Host, o: {genre?: string} = {}): () => void {
 
   /* ---------- la page ---------- */
   const draw = () => {
-    const singles = SET.newsSingles === true; N?.L.forEach(x => known.set(idOf(x), x)); L = (N?.L || []).filter(x => singles || x.kind !== "single"); drawKinds(); const V = L.filter(x => fits(x)), past = V.filter(x => since(x.d) >= 0), soon = V.filter(x => since(x.d) < 0).sort((a, b) => a.d < b.d ? -1 : 1), top = past.slice(0, TOP), kids: HTMLElement[] = [], some = (N?.L || []).some(x => x.kind === "single");
+    const singles = SET.newsSingles !== false; N?.L.forEach(x => known.set(idOf(x), x)); L = (N?.L || []).filter(x => singles || x.kind !== "single"); drawKinds(); const V = L.filter(x => fits(x)), past = V.filter(x => since(x.d) >= 0), soon = V.filter(x => since(x.d) < 0).sort((a, b) => a.d < b.d ? -1 : 1), top = headline(past, TOP), kids: HTMLElement[] = [], some = (N?.L || []).some(x => x.kind === "single");
     const solo = some ? tog(T("Singles"), singles, () => { SET.newsSingles = !singles; saveSet(); draw(); }) : null;
     if (top.length) {
       const s = el("section", "so-une"), acts = el("div", "eg-acts"), all = btn("pill cop", null), pic = el("i", "so-ic"); all.append(pic, el("span", "", T("Tout écouter")));
-      hear(all, "so:all:" + scope + show, T("Tout écouter"), () => { const Q = past.slice(0, 40).map(y => y.al); return {al: Q[0], ctx: {kind: "trail", key: "so:" + scope, label: label()}, queue: Q.slice(1)}; }, pic);
+      hear(all, "so:all:" + scope + show, T("Tout écouter"), () => { const Q = [...top, ...past.filter(y => !top.includes(y))].slice(0, 40).map(y => y.al); return {al: Q[0], ctx: {kind: "trail", key: "so:" + scope, label: label()}, queue: Q.slice(1)}; }, pic);
       acts.append(all, btn("pill ghost", T("Remplir le bac"), () => { const Q = past.map(y => ({...y.al, why: when(y.d)})); h.close(); bacOwn({label: () => T("Sorties"), kick: () => tn(Q.length, "{n} disque", "{n} disques"), stream: given => listStream(Q as Album[], given)}); NAV.go("bac"); }));
       s.append(head(T("À la une"), solo), cards(top), acts); kids.push(s); void warmDisc(top[0].al);
     }
     if (soon.length) { const s = el("section", "so-soon"); s.append(head(T("Bientôt"), top.length ? null : solo), cards(soon, true)); kids.push(s); }
-    leaves(past.slice(TOP)).forEach(m => { const s = el("section", "so-month"); s.append(head(m.name), ...days(m.L, m.key.length > 4)); kids.push(s); });
+    leaves(past).forEach(m => { const s = el("section", "so-month"); s.append(head(m.name), ...days(m.L, m.key.length > 4)); kids.push(s); });
     if (!V.length) kids.push(...(solo ? [head("", solo)] : []), nothing());
     if (mine && loves().length) kids.push(people()); box.replaceChildren(...kids); box.removeAttribute("aria-busy"); h.glow(top[0]?.al.cover || soon[0]?.al.cover || null); live();
   };

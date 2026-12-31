@@ -1,9 +1,9 @@
-/* Le hall du Musée (30/12) : les trois rangements et l'étagère. Chaque histoire a sa place, une seule fois, dans chacun des trois. */
+/* Le hall du Musée (30/12) : les trois rangements, et l'enfilade des grands parcours. Chaque histoire a sa place, une seule fois, dans chacun des trois. */
 import {describe, expect, it} from "vitest";
 import {CARDS} from "../src/data/musee";
 import {BRIEFS} from "../src/data/musee/courts/liste";
-import {byFame, ERES, ereOf, famColor, pieceName, pieces, rooms, shelves, yearOf, type Sort} from "../src/features/musee/salles";
-import {plan} from "../src/features/musee/etagere";
+import {byFame, ERES, ereOf, famColor, pieceName, pieces, rooms, yearOf, type Sort} from "../src/features/musee/salles";
+import {hang, SIDE, TURN} from "../src/features/musee/enfilade";
 
 const SORTS: Sort[] = ["ere", "fam", "zone"];
 describe("musée : les trois rangements", () => {
@@ -28,19 +28,16 @@ describe("musée : les trois rangements", () => {
   });
 });
 
-describe("musée : l'étagère", () => {
-  it("les casiers restent dans l'ordre, sur autant de planches qu'on veut", () => {
-    for (const k of [1, 2, 3]) { const w = [69, 18, 22, 26, 29, 29, 18, 11], S = shelves(w, k); expect(S.flat()).toEqual(w.map((_, i) => i)); expect(S.length).toBe(k); S.forEach(r => expect(r.length).toBeGreaterThan(0)); }
-    expect(shelves([5, 5], 3).flat()).toEqual([0, 1]);
+describe("musée : l'enfilade", () => {
+  const H = 300, W = CARDS.map((_, i) => [222, 300, 240, 268][i % 4]), half = (o: {i: number; r: number}) => W[o.i] / 2 * Math.cos(o.r * Math.PI / 180);
+  it("arrêté devant une toile, elle est de face, au milieu, et les autres sont sur les murs", () => {
+    for (const p of [0, 7, CARDS.length - 1]) { const L = hang(p, W, H), f = L.find(o => o.i === p)!; expect([Math.abs(f.x), Math.abs(f.r), Math.abs(f.z), f.k]).toEqual([0, 0, 0, 0]); L.forEach(o => { if (o.i !== p) expect(o.r).toBeCloseTo(o.i < p ? TURN : -TURN); }); }
   });
-  it("rien ne dépasse, rien ne se chevauche, une étiquette a toujours sa place", () => {
-    for (const s of SORTS) for (const W of [280, 353, 390, 740, 1040]) {
-      const load = rooms(s).map(r => r.list.reduce((n, p) => n + (p.long ? 2.3 : 1), 0)), tags = rooms(s).map(r => r.tag.length * 7 + 3);
-      const rows = plan(load, tags, W, W > 680 ? 2 : 3); expect(rows.flat().map(b => b.i)).toEqual(load.map((_, i) => i));
-      rows.forEach(row => { row.forEach((b, j) => { expect(b.w, `${s} ${W}`).toBeGreaterThanOrEqual(tags[b.i]); expect(b.unit).toBeGreaterThan(1.4); if (j) expect(b.x).toBeGreaterThan(row[j - 1].x + row[j - 1].w); }); const last = row[row.length - 1]; expect(last.x + last.w, `${s} ${W}`).toBeLessThanOrEqual(W + .6); });
-    }
+  it("à aucun moment deux toiles ne se traversent", () => {
+    for (let p = 0; p <= CARDS.length - 1; p += .05) { const L = hang(p, W, H); for (let j = 1; j < L.length; j++) expect(L[j].x - half(L[j])).toBeGreaterThan(L[j - 1].x + half(L[j - 1])); }
   });
-  it("sur un téléphone, chaque planche va presque d'un bord à l'autre", () => {
-    for (const s of SORTS) { const load = rooms(s).map(r => r.list.reduce((n, p) => n + (p.long ? 2.3 : 1), 0)), tags = rooms(s).map(r => r.tag.length * 7 + 3); plan(load, tags, 353, 3).forEach(row => { const last = row[row.length - 1]; expect(last.x + last.w, s).toBeGreaterThan(353 * .9); }); }
+  it("le défilement est continu : aucune toile ne saute", () => {
+    for (let p = 0; p < CARDS.length - 1.01; p += .01) { const b = new Map(hang(p + .01, W, H).map(o => [o.i, o])); hang(p, W, H).forEach(o => { const n = b.get(o.i); if (n) { expect(Math.abs(n.x - o.x)).toBeLessThan(9); expect(Math.abs(n.r - o.r)).toBeLessThan(2); } }); }
   });
+  it("quelques toiles seulement sont dessinées, même au milieu du couloir", () => { expect(hang(20.4, W, H).length).toBe(2 * SIDE + 2); expect(hang(0, W, H).length).toBe(SIDE + 2); });
 });

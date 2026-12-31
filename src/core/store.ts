@@ -60,7 +60,7 @@ export const sv = (k: string, v: unknown): boolean => { turn++; const s = JSON.s
 const raw = <T>(key: string, d: T): T => { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v == null ? d : v; } catch (e) { return d; } };
 
 /* ---------- abonnements (les écrans se redessinent quand la collection change) ---------- */
-type What = "side" | "crates" | "vinyl" | "log" | "heart" | "review" | "follow" | "me";
+type What = "side" | "crates" | "vinyl" | /** la couleur d'une édition, ou le choix de son style : la collection n'a pas bougé */ "press" | "log" | "heart" | "review" | "follow" | "me";
 /** `outside` : écrit par une autre fenêtre de Tuneaway ; à redessiner, mais c'est elle qui prévient les services en ligne */
 type Sub = (what: What, outside: boolean) => void;
 const subs = new Set<Sub>();
@@ -228,7 +228,9 @@ export function readCrateLink(hash: string | null | undefined): SharedCrate | nu
 
 /* ---------- vinyles : possédés + wishlist physique ---------- */
 /** édition précise d'un vinyle (pressage Discogs) */
-export interface VinylEdition { id: number; y: number | null; c: string; label: string; catno: string; fmt: string; tags?: string[] }
+export interface VinylEdition { id: number; y: number | null; c: string; label: string; catno: string; fmt: string; tags?: string[];
+  /** la couleur du disque, telle que Discogs l'écrit (« Orange Translucent ») ; "" = Discogs n'en dit rien ; absent = pas encore demandé */
+  col?: string; /** sur la platine, la personne préfère son propre style de disque pour celui-ci */ plain?: boolean }
 export type Owned = Slim & {ed?: VinylEdition | null; at?: number};
 /** dernier prix Discogs observé pour l'édition recherchée (low = plus bas prix, n = exemplaires en vente) */
 export interface WantSeen { low: number | null; n: number; at: number; under?: boolean }
@@ -280,7 +282,7 @@ export function mergeVinyl(own: Owned[], want: Wanted[]): {own: number; want: nu
   const have = new Map(OW.map(x => [akey(x), x])), wish = new Map(WA.map(x => [akey(x), x]));
   own.forEach(it => {
     const k = akey(it), cur = have.get(k);
-    if (cur) { if (!editionOf(cur) && it.ed) cur.ed = it.ed; }
+    if (cur) { const e = editionOf(cur); if (!e && it.ed) cur.ed = it.ed; else if (e && it.ed && e.id === it.ed.id && e.col === undefined) e.col = it.ed.col; }
     else { OW.push(it); have.set(k, it); o++; }
     wish.delete(k);
   });
@@ -292,6 +294,11 @@ export function mergeVinyl(own: Owned[], want: Wanted[]): {own: number; want: nu
   const newest = (a: {at?: number}, b: {at?: number}) => (b.at || 0) - (a.at || 0); OW.sort(newest); fill(WA, [...wish.values()].sort(newest));
   sv("own", OW); sv("want", WA); emit("vinyl");
   return {own: o, want: w};
+}
+/** complète une édition qu'on possède ou qu'on cherche : sa couleur, ou le choix de garder son propre style sur la platine */
+export function patchEdition(id: number, patch: Pick<VinylEdition, "col" | "plain">) {
+  let hit = false; for (const [L, k] of [[OW, "own"], [WA, "want"]] as [Slim[], string][]) { let n = 0; L.forEach(it => { const e = editionOf(it as Owned); if (e && e.id === id) { Object.assign(e, patch); n++; } }); if (n) { sv(k, L); hit = true; } }
+  if (hit) emit("press");   // pas « vinyl » : la couleur arrive pendant qu'on regarde, aucune page ne doit se redessiner sous le doigt, et rien n'est à renvoyer à Discogs
 }
 /** pochette retrouvée pour un disque qui n'en avait pas d'affichable (scan, Discogs) : gardée, sans rien changer d'autre */
 export function setCover(al: Pick<Album, "a" | "t">, cover: string) { const o = ownedEntry(al), w = wantedEntry(al); if (o) { o.cover = cover; sv("own", OW); } if (w) { w.cover = cover; sv("want", WA); } }

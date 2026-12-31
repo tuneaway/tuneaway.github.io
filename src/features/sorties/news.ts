@@ -1,26 +1,26 @@
 /* =====================================================================
-   SORTIES, côté Apple : une seule question donne les derniers disques de 40 artistes. La réponse nettoyée est gardée la journée
+   SORTIES, côté Apple : une seule question donne les derniers disques de 40 artistes ; pour un genre, on lit aussi les meilleures ventes de plusieurs pays. La réponse nettoyée est gardée la journée
    (copie qu'on peut jeter : hors « ph17: ») et montrée tout de suite la fois suivante, le temps d'en redemander une.
    ===================================================================== */
 import {putRaw, slim} from "../../core/store";
 import type {Album} from "../../core/types";
 import {ukey} from "../../core/util";
-import {artistNum, bump, NOW, ownersOf, recentOf} from "../../services/data";
-import {loadArtists, popularite, WORLD_ARTISTS} from "../../data/artistes";
+import {artistNum, bump, chartOf, NOW, ownersOf, recentOf} from "../../services/data";
+import {loadArtists, popularite, SCENE_AM, SCENE_F, WORLD_ARTISTS} from "../../data/artistes";
 import {WORLD} from "../../data/mondial";
 import {numberOf} from "../../data/numeros";
 import {sceneArtists, sceneById} from "../discovery/discover";
-import {idOf, lately, tidy, type Out, type Row, type Want} from "./agenda";
+import {byLabel, idOf, lately, tidy, type Out, type Row, type Want} from "./agenda";
 import {loves, type Love} from "./who";
 
 /** « mine » = mes artistes ; « f:jazz » = une famille ; « g:morna » = un genre */
 export type Scope = string;
 export interface News { at: number; /** à qui on a demandé : la liste change, on redemande */ who: string; L: Out[] }
-const KEY = "ph17so:", HALF = 432e5, CHUNK = 40, MINE = 80, FAM = 40, TOPS = 14, SINCE = 2020;
+const KEY = "ph17so:", HALF = 432e5, CHUNK = 40, MINE = 80, FAM = 120, SINCE = 2020, EACH = 16;
 const read = <T>(k: string): T | null => { try { return JSON.parse(localStorage.getItem(KEY + k) || "null") as T | null; } catch (e) { return null; } };
 const write = (k: string, v: unknown) => { try { putRaw(KEY + k, JSON.stringify(v)); } catch (e) { /* mémoire pleine : on redemandera */ } };
-/** les mêmes artistes, dans n'importe quel ordre */
-const sig = (W: readonly Want[]) => W.length + ":" + W.map(w => w.am).sort((a, b) => a - b).reduce((h, x) => (h * 31 + x) >>> 0, 7).toString(36);
+/** les mêmes artistes, dans n'importe quel ordre (« 2: » : la liste d'avant le 31/12, sans les meilleures ventes, est redemandée) */
+const sig = (W: readonly Want[]) => "2:" + W.length + ":" + W.map(w => w.am).sort((a, b) => a - b).reduce((h, x) => (h * 31 + x) >>> 0, 7).toString(36);
 
 /** ce qu'on avait la dernière fois (jamais d'attente devant un écran vide) */
 export const kept = (s: Scope): News | null => { const n = read<News>(s); return n && Array.isArray(n.L) ? n : null; };
@@ -48,11 +48,31 @@ const activeOf = (genre: string) => { const L = (WORLD_ARTISTS.get(genre) || [])
 /** y a-t-il de quoi remplir l'agenda de ce genre ? */
 export const hasNews = (genre: string) => !!activeOf(genre).length || !!sceneById(genre)?.items.length;
 const ofGenre = (genre: string): Want[] => { const sc = sceneById(genre), L = !sc || sc.arts ? activeOf(genre) : sceneArtists(sc).sort((a, b) => b.tier - a.tier).map(a => ({n: a.n, am: numberOf(a.n)})), out = new Map<number, Want>(); L.forEach(a => { if (a.am && out.size < CHUNK && !out.has(a.am)) out.set(a.am, {n: a.n, am: a.am}); }); return [...out.values()]; };
-/** une famille : ses genres les plus connus, un artiste de chacun à son tour */
+/** une famille : la moitié pour ses artistes les plus connus, l'autre pour chacun de ses genres à son tour, les plus connus d'abord */
 function ofFamily(fam: string): Want[] {
-  const G = WORLD.filter(g => g.fam === fam).map(g => ({p: popularite(g.id), A: (WORLD_ARTISTS.get(g.id) || []).filter(a => a.am && plays(a))})).filter(x => x.A.length).sort((a, b) => b.p - a.p).slice(0, TOPS), out = new Map<number, Want>();
-  for (let i = 0; i < 12 && out.size < FAM; i++) for (const {A} of G) { const a = A[i]; if (a && out.size < FAM) out.set(a.am!, {n: a.n, am: a.am!}); }
+  const G = WORLD.filter(g => g.fam === fam).map(g => ({p: popularite(g.id), A: (WORLD_ARTISTS.get(g.id) || []).filter(a => a.am && plays(a)), old: (WORLD_ARTISTS.get(g.id) || []).filter(a => a.am && !plays(a))})).sort((a, b) => b.p - a.p), out = new Map<number, Want>(), put = (a?: {n: string; am: number | null; f: number}) => { if (a?.am && out.size < FAM) out.set(a.am, {n: a.n, am: a.am, f: a.f}); };
+  G.flatMap(x => x.A).sort((a, b) => b.f - a.f).slice(0, FAM / 2).forEach(put); for (let i = 0; i < 12 && out.size < FAM; i++) for (const {A} of G) put(A[i]);
+  G.flatMap(x => x.old).sort((a, b) => b.f - a.f).forEach(put);                                 // peu d'artistes en activité (le jazz) : les grands anciens, dont on sort encore des concerts et des rééditions
   return [...out.values()];
+}
+/** notoriété de chaque artiste vérifié : numéro Apple → 0 à 25 */
+const fame = () => { const M = new Map<number, number>(); SCENE_AM.forEach((am, k) => M.set(+am, SCENE_F.get(k) || 0)); WORLD_ARTISTS.forEach(L => L.forEach(a => { if (a.am) M.set(a.am, Math.max(a.f, M.get(a.am) || 0)); })); return M; };
+
+/* ---------- les meilleures ventes : ce qui compte en ce moment, avec les dates d'aujourd'hui ---------- */
+/** les genres d'Apple qui font une de nos familles, et les pays où on regarde */
+const FEEDS: Record<string, [string, number[]]> = {jazz: ["fr us gb de jp", [11]], soul: ["fr us gb de", [15]], hiphop: ["fr us gb de", [18]], rock: ["fr us gb de", [21, 20]], electro: ["fr us gb de", [7, 17]], pop: ["fr us gb", [14, 51]], latin: ["fr us es mx", [12]], afro: ["fr us gb be", [1203]], roots: ["fr us gb", [10, 6, 24]], art: ["fr us gb de", [5]]}, FRPOP = 50000064, EVERY = ["fr", "us", "gb"];
+type Line = Row & {/** rang */ r: number; /** genre d'Apple */ g: number; /** « ℗ 2026 … » */ p: string}; const charts = new Map<string, {at: number; p: Promise<Line[]>}>();
+const chart = (cc: string, g: number) => { const k = cc + g, had = charts.get(k); if (had && Date.now() - had.at < HALF) return had.p; const p = chartOf(cc, g).catch(() => chartOf(cc, g)) as Promise<Line[]>; charts.set(k, {at: Date.now(), p}); p.catch(() => charts.delete(k)); return p; };
+/** les sorties de l'année parmi les meilleures ventes d'une famille. Pour ne laisser entrer ni remplissage ni inconnu d'un jour, un disque compte s'il est d'un artiste vérifié, s'il se vend parmi tous les genres, ou si un vrai label l'a sorti. */
+async function sold(fam: string, F: Map<number, number>): Promise<{L: Row[]; /** classements restés sans réponse */ miss: number}> {
+  const [lands, ids] = FEEDS[fam] || ["", []], own = [...(lands ? lands.split(" ") : []).flatMap(c => ids.map(g => [c, g] as [string, number])), ...(fam === "pop" ? [["fr", FRPOP] as [string, number]] : [])]; if (!own.length) return {L: [], miss: 0}; let miss = 0;
+  const get = async (L: [string, number][]) => (await Promise.all(L.map(async ([c, g]) => (await chart(c, g).catch(() => { miss++; return []; })).map(x => ({x, c})))) ).flat(), [mine, all] = await Promise.all([get(own), get(EVERY.map(c => [c, 0]))]), key = (x: Line) => x.am + "|" + ukey(x.al.t), from = new Date(); from.setFullYear(from.getFullYear() - 1); const since = from.toISOString().slice(0, 10), here = new Set([...ids, ...(fam === "pop" ? [FRPOP] : [])]);
+  if (!mine.length && !all.length) throw new Error("apple"); const M = new Map<string, {row: Line; lands: Set<string>; s: number; top: number}>();
+  for (const [L, every] of [[mine, false], [all, true]] as const) for (const {x, c} of L) {
+    if (x.d < since) continue; const k = key(x), had = M.get(k); if (!had && every && !here.has(x.g)) continue; const o = had || {row: x, lands: new Set<string>(), s: 0, top: 0}; if (!had) M.set(k, o);
+    if (every) o.top = Math.max(o.top, 90 - x.r * .6); else { o.lands.add(c); o.s = Math.max(o.s, 50 - x.r * .5); }
+  }
+  return {miss, L: [...M.values()].filter(o => F.has(o.row.am) || o.top || byLabel(o.row.p, o.row.al.a, o.row.al.t)).map(({row: {al, d, am, n}, ...o}) => ({al, d, am, n, s: o.s + o.top + 12 * (o.lands.size - 1)}))};
 }
 const nobody = async (): Promise<Want[]> => [];
 const wanted = async (s: Scope) => { if (s === "mine") return numbers(loves().slice(0, MINE), "news:mine"); await loadArtists(); return {W: s.startsWith("g:") ? ofGenre(s.slice(2)) : ofFamily(s.slice(2)), later: nobody}; };
@@ -64,11 +84,12 @@ export function news(s: Scope, part?: (n: News) => void, force = false): Promise
   if (part) (ears.get(s) || ears.set(s, new Set()).get(s)!).add(part);
   const had = run.get(s); if (had) { const n = sofar.get(s); if (part && n) queueMicrotask(() => part(n)); return had; }   // la rangée qui demande n'est pas encore posée à l'écran
   const p = (async () => {
-    const {W, later} = await wanted(s), old = kept(s); let who = sig(W); if (old && old.who === who && today(old) && !force) return old;
-    const rows: Row[] = []; let bad = 0, sent = 0;
-    const list = (): News => ({at: Date.now(), who, L: lately(tidy(rows, W), W.length, new Date(), s === "mine" ? 18 : 6).map(x => ({...x, al: slim(x.al) as unknown as Album}))});
-    const ask = async (A: Want[]) => { const cut: Want[][] = []; for (let i = 0; i < A.length; i += CHUNK) cut.push(A.slice(i, i + CHUNK)); sent += cut.length; await Promise.all(cut.map(async c => { try { rows.push(...await recentOf(c.map(w => w.am), s === "mine" ? 10 : 6, prioOf(s), "news:" + s) as Row[]); if (rows.length) { const n = list(); sofar.set(s, n); ears.get(s)?.forEach(f => f(n)); } } catch (e) { bad++; } })); };
-    await ask(W); if (sent && bad === sent) throw new Error("apple");
+    const {W, later} = await wanted(s), old = kept(s), fam = s.startsWith("f:") ? s.slice(2) : ""; let who = sig(W); if (old && old.who === who && today(old) && !force) return old;
+    await loadArtists(); const F = fame(), rows: Row[] = []; let bad = 0, sent = 0, hits: Row[] = [];
+    /* à qui revient chaque disque : ceux qu'on a demandés (les siens : le plus aimé pèse un peu plus), puis les artistes des meilleures ventes */
+    const list = (): News => { const A: Want[] = W.map((w, i) => ({...w, f: (F.get(w.am) || 0) + (s === "mine" ? Math.max(0, 8 - i / 4) : 0)})), have = new Set(W.map(w => w.am)); hits.forEach(h => { if (!have.has(h.am)) { have.add(h.am); A.push({n: h.al.a, am: h.am, f: F.get(h.am) || 0}); } }); return {at: Date.now(), who, L: lately(tidy([...rows, ...hits], A), A.length, new Date(), s === "mine" ? 18 : 12).map(x => ({...x, al: slim(x.al) as unknown as Album}))}; }, tell = () => { const n = list(); sofar.set(s, n); ears.get(s)?.forEach(f => f(n)); };
+    const ask = async (A: Want[]) => { const cut: Want[][] = []; for (let i = 0; i < A.length; i += CHUNK) cut.push(A.slice(i, i + CHUNK)); sent += cut.length; await Promise.all(cut.map(async c => { try { rows.push(...await recentOf(c.map(w => w.am), EACH, prioOf(s), "news:" + s) as Row[]); if (rows.length) tell(); } catch (e) { bad++; } })); };
+    await Promise.all([ask(W), fam ? sold(fam, F).then(({L, miss}) => { hits = L; bad += miss; if (L.length) tell(); }).catch(() => { bad++; }) : null]); if (sent && bad >= sent && !rows.length && !hits.length) throw new Error("apple");
     const more = await later(); if (more.length) { W.push(...more); who = sig(W); await ask(more); }
     const n = list(); if (!bad) write(s, n); return n;                                        // une réponse manque : montrée, mais pas gardée
   })().finally(() => { run.delete(s); ears.delete(s); sofar.delete(s); }); run.set(s, p); return p;

@@ -27,24 +27,46 @@ export function focusLat(lat: number, dy: number | undefined, radiusAtK: number)
   return Math.max(-70, lat - dLat);
 }
 
-/** étiquette d'une scène : nom (ligne 1) + « ville · années » (ligne 2), placée autour du point sans chevaucher */
-export interface LabelBox { x: number; y: number; sub: string; box: [number, number, number, number] }
-/** positions candidates autour du point (à droite, à gauche, dessous, dessus…) */
-const CANDIDATES = (tw: number): [number, number][] => [[9, -13], [-9 - tw, -13], [9, 8], [9, -34], [-9 - tw, 8], [-9 - tw, -34]];
-/**
- * Place l'étiquette d'une scène dans la première position libre : dans l'écran (marges : 110 px en haut pour
- * l'en-tête et les décennies, 150 px en bas pour le dock), sans recouvrir les étiquettes déjà placées.
- */
-export function placeLabel(p: [number, number], tw: number, sub: string, screen: {w: number; h: number}, taken: [number, number, number, number][], th = 26): LabelBox | null {
-  for (const [dx, dy] of CANDIDATES(tw)) {
-    const box: [number, number, number, number] = [p[0] + dx - 2, p[1] + dy - 2, p[0] + dx + tw + 2, p[1] + dy + th + 2];
-    if (box[0] < 6 || box[2] > screen.w - 6 || box[1] < 110 || box[3] > screen.h - 150) continue;
-    if (taken.some(b => overlaps(box, b))) continue;
-    return {x: p[0] + dx, y: p[1] + dy, sub, box};
-  }
-  return null;
-}
+/* ---------- les noms des genres : chacun a SA place autour de son point, choisie une fois, et n'en bouge plus (demande de Tao, 31/12) ----------
+   nom (ligne 1) + « ville · années » (ligne 2). Pas la place ici, à ce zoom ? Le nom s'efface ; il ne tourne jamais autour du point. */
+export type Box = [number, number, number, number];
 export const overlaps = (a: number[], b: number[]) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
+/** les places possibles, la plus naturelle d'abord : à droite, à gauche, puis en biais */
+const SIDES: [right: boolean, dy: number][] = [[true, -13], [false, -13], [true, 8], [true, -34], [false, 8], [false, -34]];
+export const onRight = (side: number) => SIDES[side][0];
+/** le cadre d'un nom de tw × th px, posé à sa place autour du point p */
+export function labelBox(p: readonly number[], side: number, tw: number, th: number): Box { const [r, dy] = SIDES[side], x = p[0] + (r ? 9 : -9 - tw), y = p[1] + dy; return [x - 2, y - 2, x + tw + 2, y + th + 2]; }
+/** ce qu'il faut pour choisir une place : où, et la taille du texte */
+export interface Spot { ll: [number, number]; tw: number; th: number }
+/**
+ * La place de chaque nom, les plus importants d'abord : celle qui gêne le moins ses voisins, aux zooms où on les lit (px par degré ; le plus serré compte le plus).
+ * Calcul sur la carte et non sur l'écran : il ne dépend ni de la vue, ni du doigt.
+ */
+export function chooseSides(L: readonly Spot[], scales: readonly number[], fixed: readonly (Spot & {side: number})[] = []): number[] {
+  const all: (Spot & {side: number})[] = [...fixed, ...L.map(s => ({...s, side: -1}))], far = Math.max(...all.map(s => s.tw), 0) * 2 + 40;
+  for (let i = fixed.length; i < all.length; i++) {
+    const me = all[i], cost = SIDES.map(() => 0);
+    all.forEach((o, j) => { if (j === i) return; const dLat = me.ll[1] - o.ll[1], dLon = lonDelta(me.ll[0], o.ll[0]) * Math.cos((me.ll[1] + o.ll[1]) / 2 / 57.2958);
+      scales.forEach((s, n) => { const q = [dLon * s, dLat * s]; if (Math.abs(q[0]) > far || Math.abs(q[1]) > 90) return;
+        const theirs = o.side < 0 ? null : labelBox(q, o.side, o.tw, o.th), dot = [q[0] - 4, q[1] - 4, q[0] + 4, q[1] + 4];
+        SIDES.forEach((_, k) => { const b = labelBox([0, 0], k, me.tw, me.th); cost[k] += (n + 1) * ((theirs && overlaps(b, theirs) ? 3 : 0) + (overlaps(b, dot) ? 1 : 0)); }); }); });
+    me.side = cost.indexOf(Math.min(...cost));
+  }
+  return all.slice(fixed.length).map(s => s.side);
+}
+/** un nom à l'écran : son cadre à cette image (null : point caché ou estompé), et s'il se montre */
+export interface Tag { _box?: Box | null; _on?: boolean }
+/**
+ * Lesquels se montrent : entiers dans l'écran (110 px en haut pour l'en-tête, 150 en bas pour le dock) et sans se toucher.
+ * Un nom déjà là passe avant les autres et se laisse frôler (3 px) : rien ne clignote quand la carte glisse.
+ */
+export function showTags(L: readonly Tag[], screen: {w: number; h: number}, placed: Box[], max = Infinity, lead: readonly unknown[] = []) {
+  let n = 0; const one = L.filter(t => lead.includes(t)), was = L.filter(t => t._on && !one.includes(t)), rest = L.filter(t => !t._on && !one.includes(t));
+  for (const [group, slack] of [[one, 3], [was, 3], [rest, 0]] as const) for (const t of group) {
+    const b = t._box; t._on = false; if (!b || n >= max || b[0] < 6 || b[2] > screen.w - 6 || b[1] < 110 || b[3] > screen.h - 150) continue;
+    if (placed.some(o => overlaps([b[0] + slack, b[1] + slack, b[2] - slack, b[3] - slack], o))) continue; t._on = true; placed.push(b); n++;
+  }
+}
 /** ligne 2 d'une étiquette de scène : « Tokyo · 1975–1989 » */
 export const sceneSub = (sc: {lieu: string; annees: string}) => sc.lieu.split(" · ")[0] + " · " + sc.annees.replace(/\s/g, "");
 

@@ -1,5 +1,15 @@
 /** Mon étagère : quel disque poser ce soir, et tous ses disques vus par la tranche */
 export const ETAGERE: Record<string, [string, string, string, string, string]> = {
+  /* la couleur d'une édition (press-color.ts) */
+  "bordeaux": ["burgundy", "burdeos", "bordeauxrot", "bordeaux", "ワインレッド"], "turquoise": ["turquoise", "turquesa", "türkis", "turchese", "ターコイズ"],
+  "bleu clair": ["light blue", "azul claro", "hellblau", "azzurro", "ライトブルー"], "bleu nuit": ["navy blue", "azul marino", "nachtblau", "blu notte", "ネイビー"], "bleu": ["blue", "azul", "blau", "blu", "ブルー"],
+  "vert clair": ["light green", "verde claro", "hellgrün", "verde chiaro", "ライトグリーン"], "vert foncé": ["dark green", "verde oscuro", "dunkelgrün", "verde scuro", "ダークグリーン"], "vert": ["green", "verde", "grün", "verde", "グリーン"],
+  "rose": ["pink", "rosa", "rosa", "rosa", "ピンク"], "violet": ["purple", "morado", "violett", "viola", "パープル"], "orange": ["orange", "naranja", "orange", "arancione", "オレンジ"], "jaune": ["yellow", "amarillo", "gelb", "giallo", "イエロー"],
+  "or": ["gold", "dorado", "gold", "oro", "ゴールド"], "argent": ["silver", "plateado", "silber", "argento", "シルバー"], "rouge": ["red", "rojo", "rot", "rosso", "レッド"], "marron": ["brown", "marrón", "braun", "marrone", "ブラウン"],
+  "gris": ["grey", "gris", "grau", "grigio", "グレー"], "crème": ["cream", "crema", "cremefarben", "crema", "クリーム"], "blanc": ["white", "blanco", "weiß", "bianco", "ホワイト"], "noir": ["black", "negro", "schwarz", "nero", "ブラック"],
+  "transparent": ["clear", "transparente", "transparent", "trasparente", "クリア"], "transparent fumé": ["smoky clear", "transparente ahumado", "transparent rauchig", "trasparente fumé", "クリアスモーク"],
+  "{0} translucide": ["translucent {0}", "{0} translúcido", "{0} durchscheinend", "{0} traslucido", "{0}（半透明）"], "{0} marbré": ["{0} marbled", "{0} marmolado", "{0} marmoriert", "{0} marmorizzato", "{0}（マーブル）"], "{0} fumé": ["smoky {0}", "{0} ahumado", "{0} rauchig", "{0} fumé", "{0}（スモーク）"],
+  "{0}, éclats {1}": ["{0} with {1} splatter", "{0}, salpicado de {1}", "{0} mit Spritzern in {1}", "{0}, schizzi {1}", "{0}に{1}のスプラッター"], "{0}, éclaboussé": ["{0} splatter", "{0}, salpicado", "{0} mit Spritzern", "{0}, a schizzi", "{0}（スプラッター）"],
   "Oubliés": ["Forgotten", "Olvidados", "Vergessen", "Dimenticati", "ご無沙汰"],
   "Jamais sortis": ["Never pulled out", "Nunca sacados", "Nie rausgeholt", "Mai tirati fuori", "まだ出していない"],
   "Plus d'un an": ["Over a year", "Más de un año", "Über ein Jahr", "Più di un anno", "1年以上"],

@@ -1,6 +1,6 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import type {Album} from "../src/core/types";
-import {dayOf, iso, kindOf, lately, leaves, plain, said, short, since, tagOf, tidy, when, type Out, type Row, type Want} from "../src/features/sorties/agenda";
+import {byLabel, dayOf, headline, iso, kindOf, lately, leaves, plain, said, short, since, tagOf, tidy, when, type Out, type Row, type Want} from "../src/features/sorties/agenda";
 import {setLang} from "../src/i18n/i18n";
 
 const NOW = new Date(2026, 11, 30, 10); let id = 1000;
@@ -47,7 +47,15 @@ describe("sorties : ce qu'on montre", () => {
     const from = (y: number): Out[] => Array.from({length: 9}, (_, i): Out => ({al: al("y" + (y - i), "a" + i), d: (y - i) + "-01-02", kind: "album", w: i}));
     expect(lately(from(2025), 9, NOW).map(x => x.d.slice(0, 4))).toEqual(["2025", "2024", "2023", "2022"]); expect(lately(from(2012), 9, NOW).map(x => x.d.slice(0, 4))).toEqual(["2012", "2011", "2010"]);
   });
-  it("les singles restent à part, vingt-quatre au plus", () => { expect(lately(Array.from({length: 40}, (_, i) => many(1, i, "single", i % 20)[0]), 40, NOW)).toHaveLength(24); });
+  it("les singles restent à part ; deux cents au plus, comme les disques (soixante ne couvraient que deux mois de pop)", () => { const L = (n: number) => lately(Array.from({length: n}, (_, i) => many(1, i, "single", i % 20)[0]), n, NOW); expect(L(90)).toHaveLength(90); expect(L(260)).toHaveLength(200); });
+  it("un vrai label, pas un inconnu qui se publie seul ni de la musique au kilomètre", () => {
+    expect([["℗ 2026 Stunt Records, Sundance Music", "Fredrik Lundin & Bobo Stenson", "Full Circle"], ["℗ 2026 Heilung, under exclusive license to Season of Mist", "Heilung", "Sagas"], ["℗ 2026 10302836 Records DK", "promptgenix", "Digital Delta"], ["℗ 2026 Queen Butterfly", "Queen Butterfly", "Perfect"], ["℗ 2026 Starlight Society Records", "The Manhattan Starlight", "Christmas Cocktails"], ["", "X", "Y"]].map(([p, a, t]) => byLabel(p, a, t))).toEqual([true, true, false, false, false, false]);
+  });
+  it("à la une : les plus grosses sorties des deux derniers mois, une par artiste, un album neuf avant un titre seul ou un concert", () => {
+    const x = (t: string, a: string, d: string, s: number, kind: Out["kind"] = "album"): Out => ({al: al(t, a), d, kind, w: 0, s});
+    const L = [x("Demain", "Z", "2027-01-08", 200), x("Inconnu d'hier", "I", "2026-12-29", 5), x("Star", "S", "2026-12-04", 120), x("Star encore", "S", "2026-11-20", 90), x("Titre", "T", "2026-12-25", 130, "single"), x("Concert", "C", "2026-12-18", 130, "live"), x("Vieille star", "V", "2026-03-01", 200)];
+    expect(names(headline(L, 4, NOW))).toEqual(["Star", "Concert", "Titre", "Inconnu d'hier"]); expect(names(headline(L, 5, NOW))[0]).toBe("Vieille star"); expect(headline([], 6, NOW)).toEqual([]);
+  });
   it("l'agenda : ce qui arrive, puis mois par mois, puis par année", () => {
     const x = (d: string): Out => ({al: al(d, "a"), d, kind: "album", w: 0}), M = leaves([x("2027-02-05"), x("2027-01-09"), x("2026-12-18"), x("2026-12-04"), x("2026-03-01"), x("2025-06-06"), x("2025-01-06")], NOW);
     expect(M.map(m => m.name + ":" + m.L.length)).toEqual(["Bientôt:2", "Décembre:2", "Mars:1", "2025:2"]); expect(M[0].L[0].d).toBe("2027-01-09");

@@ -180,6 +180,13 @@ export function maskFor(f: Finish): string | null {
   if (!(f in masks)) masks[f] = makeMask(f);
   return masks[f] || null;
 }
+/** le même motif en moyen (le disque qui dépasse d'une pochette) : celui de la platine s'il est déjà dessiné */
+const softs: Partial<Record<Finish, string | null>> = {};
+export function softMask(f: Finish): string | null {
+  if (!hasSecond(f)) return null; if (masks[f]) return masks[f]!;
+  if (!(f in softs)) softs[f] = makeMask(f, 384);
+  return softs[f] || null;
+}
 /** le même motif en tout petit (pastilles) : dessiné en un instant, même pour toutes les matières à la fois */
 const minis: Partial<Record<Finish, string | null>> = {};
 export function miniMask(f: Finish): string | null {
@@ -210,6 +217,9 @@ function grooves(): string | null {
   return fine;
 }
 
+/** le pressage affiché en ce moment */
+export const applied = (): VinylStyle => loadedStyle || VINYL_DEFAULT;
+export const sameVinyl = (a: VinylStyle, b: VinylStyle) => a.finish === b.finish && (a.finish === "classic" || a.primaryColor === b.primaryColor && a.secondaryColor === b.secondaryColor && a.opacity === b.opacity);
 const VARS = ["--vy-base", "--vy-in", "--vy-c2", "--vy-mask", "--vy-fine"];
 /** applique le pressage à toute l'app (disque de la Platine, aperçus) ; later = motifs dessinés juste après le premier affichage (ouverture de l'app) */
 export function applyVinyl(s: VinylStyle = loadVinyl(), root: HTMLElement = document.documentElement, later = false) {

@@ -64,7 +64,7 @@ Une seule famille, **Mona Sans** (hébergée avec l'appli) : elle change de larg
 - Un bouton posé sur une liste qui défile (`.bac-pick-go`, `.imp-go`) a un fondu derrière lui. Un champ de recherche collé en haut (`.stick`) aussi.
 - **La fiche d'un genre** (30/12) : en-tête court (petite photo, nom, lieu et dates), puis TOUT DE SUITE « Sortir un disque » (orange) et « Remplir le bac », puis les disques en deux colonnes avec leur bouton lecture. L'histoire, la photo entière et les genres voisins viennent après. Règle testée par un robot : au moins deux pochettes entières et les deux gestes visibles sans faire défiler (`genre-disques`).
 - Une fiche qui s'ouvre sur une photo (artiste) : la photo va jusqu'au bord de la fiche, sans bande au-dessus.
-- **Le Musée** (30/12) : l'étagère montre les 240 histoires d'un coup d'œil (une tranche par histoire, un coffret plus épais par grand parcours, la couleur du courant). Lue = la tranche dépasse et s'allume ; commencée = elle se remplit par le bas. Trois rangements (Époque, Courant, Région), les disques volent d'un casier à l'autre.
+- **Le Musée** (31/12) : on entre dans un couloir où les 50 grands parcours sont accrochés, en vraies images d'archive. Celle du fond est de face sous sa lampe, avec son nom et le seul bouton plein de l'écran ; les autres filent sur les murs, leur châssis porte la couleur du courant, le sol les reflète. Jamais de tranches de couleur à plat (refusées par Tao). Trois rangements (Époque, Courant, Région) juste au-dessus des salles.
 - `lamp(boîte, écran)` éclaire un plein écran ou une fiche avec une pochette.
 
 ## Règles qui ne se discutent pas

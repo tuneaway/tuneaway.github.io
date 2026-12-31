@@ -32,7 +32,7 @@ const FEED = unroll<Review>(16);
 let V: HTMLElement | null = null, tab: Tab = known(SET.profTab) ? SET.profTab : "pass", was = "";
 const here = () => NAV.view() === "prof";
 export function mountProf(view: HTMLElement) {
-  V = view; onChange(() => { if (here()) showProf(); });
+  V = view; onChange(w => { if (w !== "press" && here()) showProf(); });
   /* le compte change d'état souvent (envoi, copie…) : on ne redessine que si ça se voit */
   onAccount(() => { if (here() && was !== (accountUser()?.id || "")) showProf(); if (settingsOpen()) refreshSettings(); });
   initDiscogs(() => { if (settingsOpen()) refreshSettings(); });

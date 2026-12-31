@@ -1,4 +1,4 @@
-/* REMONTER LE TEMPS : l'année en très grand au-dessus du globe, les pochettes posées sur les pays, les chansons et la règle sous le pouce */
+/* REMONTER LE TEMPS : l'année en très grand au-dessus du globe, les pochettes posées dans les villes, les chansons et la règle sous le pouce */
 .atlas.in-time>:not(.gholder,.rtm){visibility:hidden;opacity:0;pointer-events:none}
 .rtm{position:absolute;inset:0;z-index:4;pointer-events:none;animation:rtmin .34s var(--ease-out)}
 @keyframes rtmin{from{opacity:0}}
@@ -17,19 +17,20 @@
 
 /* ---------- les pochettes sur le globe ---------- */
 .rtm-pins{position:absolute;inset:0;z-index:1}
-.rtm-pin{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;touch-action:none}
-.rtm-pin .cov{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #fff,0 5px 16px rgb(0 0 0 / .6);transition:transform var(--dur-spring) var(--spring),opacity .2s}
-.rtm-pin::after{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgb(255 255 255 / .7);opacity:0;transition:opacity .2s}
-.rtm-pin::before{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%}   /* de quoi le toucher */
-.rtm-pin.dot .cov{transform:scale(.1);opacity:0}.rtm-pin.dot::after{opacity:.9}.rtm-pin.dot{pointer-events:none}
+.rtm-pin{position:absolute;left:0;top:0;width:0;height:0}
+.rtm-pin .cov{position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #fff,0 5px 16px rgb(0 0 0 / .6);transition:transform var(--dur-spring) var(--spring)}
+.rtm-pin.more .cov{left:-15px;top:-15px;width:30px;height:30px}
+.rtm-pin{z-index:1}.rtm-pin.dot{z-index:0}.rtm-pin.dot .cov{transform:scale(.36)}.rtm-pin.more.dot .cov{transform:scale(.46)}   /* trop serré : la même pochette, en tout petit, sous les autres */
+.wide .rtm-pin .cov{transform:scale(.78)}.wide .rtm-pin.dot .cov{transform:scale(.36)}   /* le monde entier à l'écran : des pochettes un peu plus petites, donc plus nombreuses */
 .rtm-pin.far{visibility:hidden}
-.rtm-pin.on{z-index:2}
-.rtm-pin.on .cov{transform:scale(1.62);box-shadow:0 0 0 2px var(--cop),0 6px 20px rgb(0 0 0 / .7)}
+.rtm-pin.rtm-pin.on{z-index:2}
+.rtm-pin.rtm-pin.on .cov{transform:scale(1.62);box-shadow:0 0 0 2px var(--cop),0 6px 20px rgb(0 0 0 / .7)}
 .rtm-pin.on::before{content:"";position:absolute;left:-31px;top:-31px;width:62px;height:62px;border-radius:50%;box-shadow:0 0 0 2px var(--cop);opacity:0}
 .rtm.playing .rtm-pin.on::before{animation:tmpulse 1.9s var(--ease-out) infinite}
 @keyframes tmpulse{from{opacity:.75}to{opacity:0;transform:scale(1.75)}}
 
 /* ---------- les chansons ---------- */
+.rtm-acts{display:flex;justify-content:center;gap:8px;padding:0 16px 10px}
 .rtm-low{position:absolute;left:0;right:0;bottom:calc(var(--dock) + 4px);z-index:2;padding-top:30px}
 /* le fond qui porte les textes : d'un bord à l'autre et jusqu'en bas, il se fond dans la nuit sans dessiner de rectangle */
 .rtm-low::before{content:"";position:absolute;z-index:-1;left:50%;top:0;bottom:calc(-1 * var(--dock) - 4px);width:100vw;margin-left:-50vw;background:linear-gradient(transparent,rgb(5 7 13 / .74) 40%);pointer-events:none}
@@ -50,8 +51,6 @@
 .rtm-ic{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:rgb(0 0 0 / .32);color:#fff}
 .rtm-ic svg{width:21px;height:21px;fill:currentColor}
 .rtm-card .hb{margin-right:4px;color:var(--ink-2)}
-.rtm-more{width:auto;gap:9px;padding:0 20px 0 16px;font-size:var(--fs-sm);font-weight:640;white-space:nowrap}
-.rtm-more svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rtm-apple{display:flex;justify-content:center;gap:9px;height:26px;align-items:center;font-size:var(--fs-2xs);font-weight:600;color:var(--ink-2)}
 .rtm-apple a{color:var(--ink);text-decoration:none}.rtm-apple a i{font-style:normal}.rtm-apple a .ra-short{display:none}
 .rtm-apple a svg{width:11px;height:11px;margin-left:3px}
@@ -79,9 +78,11 @@
   .rtm-top{padding-top:calc(var(--st) + 8px);padding-bottom:0;align-items:center;background:none}.rtm-top>button{margin-bottom:0}
   .rtm-tt{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 12px}
   .rtm-y{margin-left:0;font-size:46px;letter-spacing:-.05em}.rtm-play{width:48px;height:48px;justify-self:end}
-  .rtm-low{padding-top:6px}.rtm-apple{height:22px}
+  /* les deux boutons à gauche des chansons : le globe garde sa place */
+  .rtm-pins{-webkit-mask:linear-gradient(transparent 50px,#000 74px);mask:linear-gradient(transparent 50px,#000 74px)}
+  .rtm-low{padding-top:6px;display:grid;grid-template-columns:auto minmax(0,1fr)}.rtm-apple,.rtm-rule{grid-column:1/-1}.rtm-acts{flex-direction:column;justify-content:center;gap:4px;padding:0 0 0 max(16px,env(safe-area-inset-left,0px))}.rtm-acts .pill{height:32px;justify-content:flex-start;padding:0 14px}.rtm-acts .pill::after{inset:-2px -3px}.rtm-apple{height:22px}
   .rtm-rule{height:46px}.rtm-ink i{top:4px}.rtm-ink i.ten::after{top:27px}.rtm-now{height:34px}
-  .rtm-cards{padding:0 max(34px,env(safe-area-inset-right,0px)) 0 max(34px,env(safe-area-inset-left,0px))}
+  .rtm-cards{padding:0 max(34px,env(safe-area-inset-right,0px)) 0 12px;scroll-padding:0 12px}
 }
 @media (max-height:340px){.rtm-top{padding-top:4px}.rtm-y{font-size:38px}.rtm-play{width:44px;height:44px}.rtm-low{padding-top:2px}.rtm-apple{height:20px}}
-@media (prefers-reduced-motion:reduce){.rtm{animation:none}.rtm.playing .rtm-pin.on::before{animation:none}.rtm-pin .cov{transition:opacity .2s}}
+@media (prefers-reduced-motion:reduce){.rtm{animation:none}.rtm.playing .rtm-pin.on::before{animation:none}.rtm-pin .cov{transition:none}}

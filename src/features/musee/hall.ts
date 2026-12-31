@@ -1,5 +1,5 @@
 /* =====================================================================
-   LE HALL DU MUSÉE : l'étagère d'abord (tout le musée d'un coup d'œil, etagere.ts), puis une salle par casier.
+   LE HALL DU MUSÉE : l'enfilade des grands parcours d'abord (enfilade.ts), puis une salle par époque, courant ou région.
    Trois rangements des mêmes histoires : époque, courant, région (salles.ts). La loupe ouvre la recherche ; en descendant, les salles restent dans la barre du haut.
    Rien ne se perd au retour d'une histoire : rangement, place, recherche, salles dépliées (HallState, gardé tant que le musée est ouvert).
    ===================================================================== */
@@ -11,16 +11,16 @@ import type {Brief, Card} from "../../data/musee/types";
 import {museeMem, readCount} from "./musee";
 import {picture} from "./cadre";
 import {briefRow, fold} from "./bref";
-import {shelf} from "./etagere";
+import {enfilade} from "./enfilade";
 import {byFame, famColor, pieceName, pieces, rooms, type Piece, type Room, type Sort} from "./salles";
 import {sceneById} from "../discovery/discover";
 
 const SORTS: [Sort, string][] = [["ere", tk("Époque")], ["fam", tk("Courant")], ["zone", tk("Région")]];
 /** par où entrer tant que rien n'est commencé */
 const FIRST = ["rock", "hiphop", "jazz", "reggae", "electro"];
-export interface HallState { sort: Sort; ask: string; find: boolean; at: number; open: Set<string>; /** où en étaient les histoires à la dernière visite du hall : ce qui vient d'être lu s'allume sous les yeux */ was: Map<string, number> | null }
-export const hallState = (): HallState => ({sort: "ere", ask: "", find: false, at: 0, open: new Set(), was: null});
-interface Doors { body: HTMLElement; close(): void; enter(c: Card, b: HTMLElement): void; brief(x: Brief, list: Brief[], b: HTMLElement): void }
+export interface HallState { sort: Sort; ask: string; find: boolean; at: number; open: Set<string>; /** la toile devant laquelle on était */ front: string }
+export const hallState = (): HallState => ({sort: "ere", ask: "", find: false, at: 0, open: new Set(), front: ""});
+interface Doors { body: HTMLElement; close(): void; /** l'image qu'on a sous les yeux a changé : la pièce prend sa lumière */ see(): void; enter(c: Card, b: HTMLElement): void; brief(x: Brief, list: Brief[], b: HTMLElement): void }
 
 export function hallView(st: HallState, o: Doors) {
   const {body} = o, read = readCount(museeMem(), []), done = (p: Piece) => (p.long ? Math.min(1, read(p.id) / p.long.chapters) : read(p.id) > 0 ? 1 : 0), all = pieces(), over = all.filter(p => done(p) >= 1).length;
@@ -48,13 +48,19 @@ export function hallView(st: HallState, o: Doors) {
     } return s;
   };
 
-  /* ---------- l'étagère et la légende du disque tiré ---------- */
-  const cap = btn("et-cap", null, () => { if (held) go(held, all, cap); }), thumb = el("span", "et-pic"), ct = el("span", "et-tx"), arrow = el("span", "mu-ic"); arrow.innerHTML = ICON.right; cap.append(thumb, ct, arrow); let held: Piece | null = null, soon = 0;
-  const peek = (p: Piece, now = false) => {
-    held = p; const sub = el("i", "", p.long ? `${T("{0} chapitres", {0: p.long.chapters})} · ${tn(p.long.minutes, "{n} minute", "{n} minutes")}` : p.bref!.title); if (p.bref) sub.lang = "fr"; ct.replaceChildren(el("b", "", pieceName(p)), sub);
-    cap.style.setProperty("--f", famColor(p.fam)); thumb.replaceChildren(); clearTimeout(soon); soon = window.setTimeout(() => thumb.replaceChildren(pic(p, true)), now ? 0 : 140);
+  /* ---------- l'enfilade : les grands parcours au fil du temps, et le nom de celui qu'on a en face ---------- */
+  const walk = all.filter(p => p.long).sort((a, b) => a.born - b.born), cap = btn("mu-enf-c", null, () => enterAt(walk.findIndex(p => p.id === st.front))), ct = el("span", "mu-enf-t"), arrow = el("span", "mu-ic"); arrow.innerHTML = ICON.right; cap.append(ct, arrow);
+  if (!st.front) { const free = walk.filter(p => !done(p)), L = free.length ? free : walk; st.front = L[Math.floor(rng([...dayKey()].reduce((n, c) => n * 31 + c.charCodeAt(0) | 0, 7))() * L.length)].id; }   // chaque jour, une autre toile en face
+  const enterAt = (i: number) => go(walk[i], [], cap), face = (i: number) => {
+    const p = walk[i], c = p.long!, n = Math.min(c.chapters, read(c.id)); st.front = p.id;
+    ct.style.setProperty("--n", String([...T(c.name)].reduce((s, x) => s + (x > "\u2e80" ? 1.9 : 1), 0)));   // un nom long s'écrit plus petit, jamais coupé
+    ct.replaceChildren(el("b", "", T(c.name)), el("i", "", n >= c.chapters ? T("Lu") : n ? tn(n, "{n} chapitre lu sur {1}", "{n} chapitres lus sur {1}", {1: c.chapters}) : `${T("{0} chapitres", {0: c.chapters})} · ${tn(c.minutes, "{n} minute", "{n} minutes")}`)); if (n && n < c.chapters) ct.append(bar(n / c.chapters));
   };
-  const S = shelf({done, was: st.was, go: r => toRoom(r.id), peek, label: r => `${r.name}, ${tn(r.list.length, "{n} histoire", "{n} histoires")}`}); st.was = new Map(all.map(p => [p.id, done(p)]));
+  const S = enfilade({
+    label: T("Tous les genres"), at: st.front, pass: face, rest: o.see, open: enterAt,
+    list: walk.map(p => { const c = p.long!.cover; return {id: p.id, name: T(p.long!.name), ratio: c.status === "ok" ? c.w / c.h : 1, color: famColor(p.fam)}; }),
+    image: (i, big) => picture(walk[i].long!.cover, "ondes", {now: true, small: !big, alt: "", mute: true})
+  }); face(walk.findIndex(p => p.id === st.front));
 
   /* ---------- par où continuer ---------- */
   const next = () => {
@@ -65,11 +71,11 @@ export function hallView(st: HallState, o: Doors) {
 
   /* ---------- le rangement ---------- */
   let R: Room[] = []; const sorts = el("div", "seg mu-sort"), list = el("div", "mu-list"), ix = el("nav", "mu-ix"); sorts.setAttribute("role", "group"); sorts.setAttribute("aria-label", T("Ranger par")); ix.setAttribute("aria-label", T("Tous les genres"));
-  SORTS.forEach(([id, name]) => { const b = btn(id === st.sort ? "on" : "", null, () => { if (id === st.sort) return; st.sort = id; sorts.querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); }); fill(true); }); b.appendChild(el("span", "", T(name))); b.setAttribute("aria-pressed", String(id === st.sort)); sorts.appendChild(b); });
+  SORTS.forEach(([id, name]) => { const b = btn(id === st.sort ? "on" : "", null, () => { if (id === st.sort) return; st.sort = id; sorts.querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); }); fill(); }); b.appendChild(el("span", "", T(name))); b.setAttribute("aria-pressed", String(id === st.sort)); sorts.appendChild(b); });
   /* deux salles tout de suite, les autres l'une après l'autre : l'écran s'ouvre sans attendre ses 240 histoires (un téléphone lent restait figé une seconde) */
   let todo: Room[] = [], job = 0; const build = (n = Infinity) => { while (todo.length && n-- > 0) list.appendChild(room(todo.shift()!)); }, later = (ms: number) => { clearTimeout(job); if (todo.length) job = window.setTimeout(() => { build(1); later(24); }, ms); };
-  const fill = (fly: boolean, whole = false) => {
-    R = rooms(st.sort); S.set(R, fly); list.replaceChildren(); todo = [...R]; build(whole ? Infinity : 2); later(420); ix.replaceChildren(...R.map(r => { const b = btn("", r.tag, () => toRoom(r.id)); b.dataset.room = r.id; return b; })); spy();
+  const fill = (whole = false) => {
+    R = rooms(st.sort); list.replaceChildren(); todo = [...R]; build(whole ? Infinity : 2); later(420); ix.replaceChildren(...R.map(r => { const b = btn("", r.tag, () => toRoom(r.id)); b.dataset.room = r.id; return b; })); spy();
   };
   const secs = () => [...list.children] as HTMLElement[], edge = () => (parseFloat(getComputedStyle(body).paddingTop) || 70) - 4;
   const top = (s: HTMLElement) => Math.max(0, s.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - edge());
@@ -78,15 +84,15 @@ export function hallView(st: HallState, o: Doors) {
     build(); const s = secs().find(x => x.dataset.room === id); if (!s) return; const y = top(s), d = y - body.scrollTop, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!calm && Math.abs(d) > body.clientHeight * 1.4) body.scrollTop = y - Math.sign(d) * 320; body.scrollTo({top: y, behavior: calm ? "auto" : "smooth"});
   };
-  /* en descendant, l'étagère cède la place à sa version courte, dans la barre du haut */
+  /* dans les salles, leurs noms restent dans la barre du haut */
   let tk0 = 0, here = ""; const spy = () => {
-    tk0 = 0; if (!main.isConnected) return; const low = body.getBoundingClientRect().top + edge(), gone = !st.ask.trim() && S.box.getBoundingClientRect().bottom < low; ix.classList.toggle("in", gone); ix.inert = !gone; if (!gone) { here = ""; return; }
+    tk0 = 0; if (!main.isConnected) return; const low = body.getBoundingClientRect().top + edge(), gone = !st.ask.trim() && sorts.getBoundingClientRect().bottom < low; ix.classList.toggle("in", gone); ix.inert = !gone; if (!gone) { here = ""; return; }
     const at = secs().filter(s => s.getBoundingClientRect().top < low + 120).pop()?.dataset.room || R[0]?.id || ""; if (at === here) return; here = at;
     ix.querySelectorAll<HTMLElement>("button").forEach(b => { const on = b.dataset.room === at; b.classList.toggle("on", on); if (on) { b.setAttribute("aria-current", "true"); ix.scrollTo({left: b.offsetLeft - (ix.clientWidth - b.offsetWidth) / 2, behavior: "smooth"}); } else b.removeAttribute("aria-current"); });
   }, onScroll = () => { if (!tk0) tk0 = requestAnimationFrame(spy); }; body.addEventListener("scroll", onScroll, {passive: true});
 
   /* ---------- la recherche ---------- */
-  const find = el("div", "mu-find"), inp = el("input", "gs-in"), main = el("div", "mu-main"), hits = el("div", "mu-hits"), rest = [sorts, S.box, cap, ...next(), list];
+  const find = el("div", "mu-find"), inp = el("input", "gs-in"), main = el("div", "mu-main"), hits = el("div", "mu-hits"), rest = [S.box, cap, ...next(), sorts, list];
   inp.type = "search"; inp.placeholder = T("Chercher un genre"); inp.setAttribute("aria-label", T("Chercher un genre")); inp.enterKeyHint = "search"; inp.autocomplete = "off"; inp.autocapitalize = "none"; inp.spellcheck = false; inp.value = st.ask; find.appendChild(inp);
   const draw = () => {
     const w = fold(st.ask).split(" ").filter(Boolean); if (!w.length) { if (hits.isConnected || !main.childElementCount) main.replaceChildren(...rest); return; }
@@ -100,8 +106,8 @@ export function hallView(st: HallState, o: Doors) {
   const hd = el("div", "mu-hd"); hd.append(el("h1", "mu-h1", T("Musée")), el("span", "mu-all", over ? tn(over, "{n} lue sur {1}", "{n} lues sur {1}", {1: all.length}) : tn(all.length, "{n} histoire", "{n} histoires"))); show(); draw();
   return {
     head: [svgBtn("ib mu-x", ICON.x, T("Fermer le musée"), o.close), ix, seek] as Node[], nodes: [hd, find, main] as Node[],
-    /** une fois à l'écran : l'étagère se range à la bonne largeur, un disque dépasse déjà, et on retrouve sa place */
-    shown() { fill(false, st.at > 0); const free = all.filter(p => !done(p) && (p.long || p.bref!.small)), p = held || (free.length ? free : all)[Math.floor(rng([...dayKey()].reduce((n, c) => n * 31 + c.charCodeAt(0) | 0, 7))() * (free.length || all.length))]; peek(p, true); S.hold(p); body.scrollTop = st.at; spy(); if (!st.at) S.wave(); },
-    end() { clearTimeout(job); cancelAnimationFrame(tk0); clearTimeout(soon); body.removeEventListener("scroll", onScroll); S.end(); }
+    /** une fois à l'écran : les toiles s'accrochent à la bonne taille, et on retrouve sa place */
+    shown() { S.measure(); fill(st.at > 0); body.scrollTop = st.at; spy(); },
+    end() { clearTimeout(job); cancelAnimationFrame(tk0); body.removeEventListener("scroll", onScroll); S.end(); }
   };
 }

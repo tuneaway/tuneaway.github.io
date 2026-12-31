@@ -13,6 +13,7 @@ import {P, on, load, unlock, wantsFull, tapPlay, next, prev, restore, time, curr
 import {mountAtlas, startGlobe, stopGlobe, openGenre, atlasGlobe, relabelAtlas, openArtist, openYear} from "../features/atlas/ui-atlas";
 import {mountBac, showBac, bacSet, refreshBac} from "../features/bac/ui-bac";
 import {mountDeck, refreshDeck} from "../features/platine/ui-deck";
+import {dressDisc} from "../features/platine/pressing";
 import {mountShop, showShop, shopDeep} from "../features/shop/ui-shop";
 import {mountColl, showColl, importCrate} from "../features/collection/ui-coll";
 import {mountCommunity, showCommunity, importReview} from "../features/community/ui-community";
@@ -52,6 +53,7 @@ function go(v) {
   document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   document.body.dataset.view = v; dockAt(v); dockView($("v-" + v)); showLight(v);
+  dressDisc(v === "deck");   // ton édition garde sa couleur sur la platine
   if (v === "atlas") startGlobe(); else stopGlobe();
   if (v === "bac") showBac();
   if (v === "shop" && was !== "shop") showShop(); else if (v !== "shop") releaseCamera();
